@@ -158,6 +158,45 @@ class ArcadeAudio {
     chord.forEach((n, i) => this.tone(n, 0.35, 'triangle', 0.045, i * 0.07));
   }
 
+  playCardDeal() {
+    const notes = [440, 554.37, 659.25, 783.99, 880];
+    notes.forEach((n, i) => {
+      this.noise(0.035, 0.04, i * 0.07, 1600);
+      this.tone(n, 0.07, 'triangle', 0.055, i * 0.07);
+    });
+  }
+
+  playCardFlip() {
+    this.noise(0.045, 0.05, 0, 1900);
+    this.tone(520, 0.06, 'square', 0.045, 0, 780);
+  }
+
+  playCardShuffle() {
+    for (let i = 0; i < 4; i++) {
+      this.noise(0.03, 0.045, i * 0.06, 1500);
+      this.tone(360 + i * 55, 0.04, 'triangle', 0.04, i * 0.06);
+    }
+  }
+
+  playCardReveal() {
+    const seq = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+    seq.forEach((n, i) => this.tone(n, 0.14, 'square', 0.065, i * 0.055));
+    this.tone(1046.5, 0.28, 'triangle', 0.075, 0.26);
+  }
+
+  playRescueOpen() {
+    // Padlock snap + iron gate swing + joyful freedom fanfare!
+    this.noise(0.08, 0.09, 0, 1400);
+    this.tone(880, 0.07, 'square', 0.06, 0, 1240);
+    const fanfare = [523.25, 659.25, 783.99, 1046.5];
+    fanfare.forEach((n, i) => this.tone(n, 0.16, 'triangle', 0.08, 0.12 + i * 0.08));
+  }
+
+  playVictoryFanfare() {
+    const seq = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5, 1318.5, 1567.98];
+    seq.forEach((n, i) => this.tone(n, 0.18, 'square', 0.065, i * 0.085));
+  }
+
   startBgm(mode) {
     this.bgmMode = mode;
     this.stopBgm(false);

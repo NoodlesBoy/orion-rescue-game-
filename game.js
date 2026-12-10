@@ -1,4 +1,4 @@
-import { audio } from './audio.js?v=5';
+import { audio } from './audio.js?v=6';
 
 // ============================================================================
 // CONSTANTS & CHARACTER ROSTER (exact match to reference P1-P6 layout)
@@ -24,7 +24,28 @@ const CAGE = {
   backMaxX: 692,
   frontMinX: 266,
   frontMaxX: 738,
+  // Right-side swinging cage door (bars 5 & 6 hinged on right front post x=776)
+  doorLeftX: 598,
+  doorHingeX: 776,
 };
+
+// Bottom-right foreground wooden crate deck (measured x=887..1007, y=634..755)
+const CRATE_DECK = {
+  x: 948,
+  y: 646,
+  hitX0: 874,
+  hitY0: 590,
+  hitX1: 1008,
+  hitY1: 756,
+};
+
+const CHALLENGE_CARDS = [
+  { id: 1, num: '#01', emoji: '💪', text: 'Chống đẩy 10 cái', foot: 'THỂ LỰC R1' },
+  { id: 2, num: '#02', emoji: '🏋️', text: 'Đứng lên ngồi xuống 10 cái', foot: 'BỀN BỈ R1' },
+  { id: 3, num: '#03', emoji: '🤸', text: 'Chồng cây chuối', foot: 'THĂNG BẰNG' },
+  { id: 4, num: '#04', emoji: '💘', text: 'Tỏ tình với Teamlead', foot: 'CAN ĐẢM CẤP S' },
+  { id: 5, num: '#05', emoji: '📢', text: 'Hô thật to: "Anh Kiên đẹp dzai nhất R1"', foot: 'TRÙM CUỐI R1' },
+];
 
 const ANIM_FRAME_KEYS = [
   'walk0', 'walk1', 'walk2', 'walk3',
@@ -183,6 +204,10 @@ const state = {
   screen: 'menu', // 'menu' | 'chapters' | 'chapter1'
   time: 0,
   hoveredCharId: -1,
+  hoveringDeck: false,
+  rescueMode: false,
+  door: { openAmt: 0, state: 'closed', padlockPop: 0 },
+  challenge: { active: false, phase: 'idle', timers: [], slotToCard: [0, 1, 2, 3, 4], pickedCardIdx: -1 },
   screenShake: 0,
   padlockSwing: 0,
   padlockVel: 0,
@@ -921,6 +946,10 @@ function resetChapter1State() {
   state.screenShake = 0;
   state.padlockSwing = 0;
   state.padlockVel = 0;
+  state.rescueMode = false;
+  state.hoveringDeck = false;
+  state.door = { openAmt: 0, state: 'closed', padlockPop: 0 };
+  closeChallengeOverlay(true);
   state.stageParticles = [];
   state.floatingTexts = [];
   state.steamPuffs = [];
@@ -934,6 +963,7 @@ function resetChapter1State() {
     ...r,
     hp: 3,
     maxHp: 3,
+    rescued: false,
     x: r.startX,
     y: r.startY,
     targetX: r.startX,
@@ -944,6 +974,7 @@ function resetChapter1State() {
     // Actions:
     // 'walk_roam' | 'idle_pose' | 'walk_to_escape' | 'escape_rattle' | 'escape_saw' | 'escape_lockpick'
     // 'walk_to_talk' | 'talk' | 'walk_to_rps' | 'rps' | 'hit' | 'ko'
+    // 'rescue_to_door' | 'rescue_exit_door' | 'rescue_cheer' | 'rescue_run_free' | 'freed'
     action: 'idle_pose',
     pendingEscapeType: 'rattle',
     actionTimer: 0.3 + idx * 0.25,
@@ -973,8 +1004,9 @@ function resetChapter1State() {
   state.escapeCooldown = 1.6;
 
   buildHudDom();
-  updateTeamKoBanner();
-  setActivityPill('CHAPTER 1 • 6 TÙ NHÂN ĐANG ĐI LẠI & TÌM CÁCH THOÁT!');
+  syncRescueModeUi();
+  updateTeamBanners();
+  setActivityPill('CHAPTER 1 • ẤN BỘ BÀI TRÊN THÙNG GỖ ĐỂ RÚT THỬ THÁCH GIẢI CỨU!');
 }
 
 function setActivityPill(text) {
@@ -1013,9 +1045,10 @@ function buildHudDom() {
     btn.title = `Ấn vào mặt ${ch.tag} để trừ 1 máu!`;
     btn.innerHTML = `
       <img id="hud-img-${ch.id}" src="${ch.portraitSrc}" alt="${ch.tag}" />
-      <div class="portrait-hit-cue">💥 -1</div>
+      <div class="portrait-hit-cue" id="hud-cue-${ch.id}">💥 -1</div>
       <div class="portrait-flash"></div>
       <div class="portrait-ko-stamp">K.O.</div>
+      <div class="portrait-freed-stamp">FREE!</div>
     `;
 
     btn.addEventListener('mouseenter', () => {
@@ -1026,7 +1059,11 @@ function buildHudDom() {
       if (state.hoveredCharId === ch.id) state.hoveredCharId = -1;
     });
     btn.addEventListener('click', () => {
-      damagePrisoner(ch.id, btn);
+      if (state.rescueMode) {
+        rescuePrisoner(ch.id, btn);
+      } else {
+        damagePrisoner(ch.id, btn);
+      }
     });
 
     const meta = document.createElement('div');
@@ -1050,15 +1087,31 @@ function refreshHudRow(id, popLostHeart = false) {
   const ch = state.chars[id];
   const img = document.getElementById(`hud-img-${id}`);
   const btn = document.getElementById(`hud-portrait-${id}`);
+  const cue = document.getElementById(`hud-cue-${id}`);
   const stateTxt = document.getElementById(`hud-state-${id}`);
   const heartsWrap = document.getElementById(`hud-hearts-${id}`);
   if (!img || !btn || !heartsWrap) return;
 
-  img.src = ch.hp < 3 ? ch.portraitInjuredSrc : ch.portraitSrc;
-  btn.classList.toggle('state-critical', ch.hp === 1);
-  btn.classList.toggle('state-ko', ch.hp === 0);
+  const isFreed = Boolean(ch.rescued);
+  img.src = !isFreed && ch.hp < 3 ? ch.portraitInjuredSrc : ch.portraitSrc;
+  btn.classList.toggle('state-critical', !isFreed && ch.hp === 1);
+  btn.classList.toggle('state-ko', !isFreed && ch.hp === 0);
+  btn.classList.toggle('state-freed', isFreed);
+  btn.classList.toggle('rescue-target', !isFreed && state.rescueMode);
 
-  if (ch.hp === 3) {
+  if (cue) {
+    cue.textContent = state.rescueMode ? '🔓 CỨU!' : '💥 -1';
+  }
+  btn.title = isFreed
+    ? `${ch.tag} đã được giải thoát!`
+    : state.rescueMode
+      ? `Ấn để mở cửa lồng giải thoát ${ch.tag}!`
+      : `Ấn vào mặt ${ch.tag} để trừ 1 máu!`;
+
+  if (isFreed) {
+    stateTxt.textContent = 'ĐÃ THOÁT ★';
+    stateTxt.className = 'prisoner-state-text freed';
+  } else if (ch.hp === 3) {
     stateTxt.textContent = 'KHỎE';
     stateTxt.className = 'prisoner-state-text';
   } else if (ch.hp === 2) {
@@ -1074,9 +1127,9 @@ function refreshHudRow(id, popLostHeart = false) {
 
   let html = '';
   for (let i = 0; i < ch.maxHp; i++) {
-    const filled = i < ch.hp;
-    const isCriticalLast = ch.hp === 1 && i === 0;
-    const isJustLost = popLostHeart && i === ch.hp;
+    const filled = isFreed ? true : i < ch.hp;
+    const isCriticalLast = !isFreed && ch.hp === 1 && i === 0;
+    const isJustLost = !isFreed && popLostHeart && i === ch.hp;
     const cls = [
       'heart-slot',
       filled ? 'heart-full' : 'heart-lost',
@@ -1087,31 +1140,389 @@ function refreshHudRow(id, popLostHeart = false) {
       .join(' ');
     html += `<span class="${cls}">${heartSvg(filled)}</span>`;
   }
-  const fracCls = ch.hp === 0 ? 'hp-fraction zero' : ch.hp === 1 ? 'hp-fraction low' : 'hp-fraction';
-  html += `<span class="${fracCls}">${ch.hp}/${ch.maxHp}</span>`;
+  const showHp = isFreed ? ch.maxHp : ch.hp;
+  const fracCls = !isFreed && ch.hp === 0 ? 'hp-fraction zero' : !isFreed && ch.hp === 1 ? 'hp-fraction low' : 'hp-fraction';
+  html += `<span class="${fracCls}">${showHp}/${ch.maxHp}</span>`;
   heartsWrap.innerHTML = html;
 }
 
-function updateTeamKoBanner() {
-  const allKo = state.chars.length > 0 && state.chars.every((c) => c.hp === 0);
-  const banner = document.getElementById('team-ko-banner');
-  if (banner) banner.classList.toggle('hidden', !allKo);
+function syncRescueModeUi() {
+  const tip = document.getElementById('hud-tip');
+  if (tip) {
+    if (state.rescueMode) {
+      tip.textContent = '🔓 Chọn chân dung để giải cứu!';
+      tip.classList.add('rescue-mode');
+    } else {
+      tip.textContent = '⚡ Ấn vào mặt nhân vật để trừ máu!';
+      tip.classList.remove('rescue-mode');
+    }
+  }
+  state.chars.forEach((ch) => refreshHudRow(ch.id, false));
+}
+
+function updateTeamBanners() {
+  const trapped = state.chars.filter((c) => !c.rescued);
+  const allKo = trapped.length > 0 && trapped.every((c) => c.hp === 0);
+  const allFreed = state.chars.length > 0 && state.chars.every((c) => c.action === 'freed');
+
+  const koBanner = document.getElementById('team-ko-banner');
+  if (koBanner) koBanner.classList.toggle('hidden', !allKo);
+
+  const winBanner = document.getElementById('team-win-banner');
+  if (winBanner) {
+    const wasHidden = winBanner.classList.contains('hidden');
+    winBanner.classList.toggle('hidden', !allFreed);
+    if (allFreed && wasHidden) {
+      audio.playVictoryFanfare();
+      spawnUiBurst(504, 340, ['#5cff9a', '#ffe26a', '#2cf6ff', '#ff5978', '#ffffff'], 42);
+    }
+  }
+}
+
+// ============================================================================
+// 5-CHALLENGE CARD DECK OVERLAY (FLY OUT -> SHOW 5 -> FLIP -> SHUFFLE -> PICK)
+// ============================================================================
+const CARD_SLOTS_X = [-468, -234, 0, 234, 468];
+
+function clearChallengeTimers() {
+  for (const tid of state.challenge.timers) clearTimeout(tid);
+  state.challenge.timers = [];
+}
+
+function scheduleChallenge(fn, ms) {
+  const tid = setTimeout(() => {
+    if (!state.challenge.active) return;
+    fn();
+  }, ms);
+  state.challenge.timers.push(tid);
+}
+
+function closeChallengeOverlay(silent = false) {
+  clearChallengeTimers();
+  state.challenge.active = false;
+  state.challenge.phase = 'idle';
+  state.challenge.pickedCardIdx = -1;
+  const overlay = document.getElementById('challenge-overlay');
+  if (overlay) overlay.classList.add('hidden');
+  if (!silent) audio.playClick();
+}
+
+function setCardSlotTransform(cardEl, slotIdx, extraY = 0, scale = 1, rotDeg = 0) {
+  const x = CARD_SLOTS_X[slotIdx] ?? 0;
+  cardEl.style.transform = `translate(${x}px, ${extraY}px) scale(${scale}) rotate(${rotDeg}deg)`;
+}
+
+function openChallengeDeck() {
+  if (state.challenge.active) return;
+  const hasTrapped = state.chars.some((c) => !c.rescued);
+  if (!hasTrapped) {
+    audio.playClick();
+    setActivityPill('TẤT CẢ 6 THÀNH VIÊN ĐÃ ĐƯỢC GIẢI CỨU!');
+    return;
+  }
+  if (state.rescueMode) {
+    audio.playClick();
+    setActivityPill('🔓 BẠN ĐANG CÓ LƯỢT GIẢI CỨU — HÃY ẤN VÀO 1 CHÂN DUNG BÊN PHẢI!');
+    spawnUiBurst(CRATE_DECK.x, CRATE_DECK.y, ['#5cff9a', '#ffe26a'], 14);
+    return;
+  }
+
+  audio.ensureContext();
+  audio.playCardDeal();
+  spawnUiBurst(CRATE_DECK.x, CRATE_DECK.y, ['#ffe26a', '#ff9800', '#2cf6ff', '#ffffff'], 24);
+
+  clearChallengeTimers();
+  state.challenge.active = true;
+  state.challenge.phase = 'deal';
+  state.challenge.pickedCardIdx = -1;
+  state.challenge.slotToCard = [0, 1, 2, 3, 4];
+
+  const overlay = document.getElementById('challenge-overlay');
+  const stage = document.getElementById('challenge-stage');
+  const statusEl = document.getElementById('challenge-status');
+  const titleEl = document.getElementById('challenge-title');
+  const actionsEl = document.getElementById('challenge-actions');
+
+  titleEl.textContent = '5 THỬ THÁCH GIẢI CỨU';
+  statusEl.textContent = 'Xem kỹ 5 thử thách — bài sắp úp và tráo ngẫu nhiên!';
+  statusEl.classList.remove('status-pick');
+  actionsEl.classList.add('hidden');
+
+  stage.innerHTML = '';
+  const cardEls = [];
+
+  CHALLENGE_CARDS.forEach((item, idx) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'challenge-card';
+    btn.dataset.cardIndex = String(idx);
+    btn.style.zIndex = String(5 - idx);
+    // Start stacked down at the wooden crate's coordinates so the deck flies out to center!
+    btn.style.transform = `translate(310px, 235px) scale(0.24) rotate(${(idx - 2) * 4}deg)`;
+    btn.style.opacity = '0.25';
+
+    btn.innerHTML = `
+      <div class="card-inner">
+        <div class="card-face card-front">
+          <div class="card-front-top">
+            <span class="card-num">${item.num}</span>
+            <span class="card-tag">ORION</span>
+          </div>
+          <div class="card-emoji">${item.emoji}</div>
+          <div class="card-challenge-text">${item.text}</div>
+          <div class="card-front-foot">${item.foot}</div>
+        </div>
+        <div class="card-face card-back">
+          <div class="card-back-inner">
+            <div class="card-back-q">?</div>
+            <div class="card-back-brand">ORION</div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    btn.addEventListener('mouseenter', () => {
+      if (state.challenge.phase === 'pick') audio.playHover();
+    });
+    btn.addEventListener('click', () => {
+      if (state.challenge.phase === 'pick') {
+        pickChallengeCard(idx, btn);
+      }
+    });
+
+    stage.appendChild(btn);
+    cardEls.push(btn);
+  });
+
+  overlay.classList.remove('hidden');
+  // Force reflow before flying cards out from crate to center fan
+  void stage.offsetWidth;
+
+  // Step 1: Fly all 5 cards smoothly out from the wooden crate to center screen (FACE-UP)
+  cardEls.forEach((el, slotIdx) => {
+    scheduleChallenge(() => {
+      el.style.opacity = '1';
+      setCardSlotTransform(el, slotIdx, 0, 1, (slotIdx - 2) * 1.4);
+    }, 60 + slotIdx * 95);
+  });
+
+  // Step 2: After letting players read all 5 challenges, flip face-down & shuffle randomly!
+  scheduleChallenge(() => {
+    flipAndShuffleCards();
+  }, 3100);
+}
+
+function flipAndShuffleCards() {
+  const stage = document.getElementById('challenge-stage');
+  const statusEl = document.getElementById('challenge-status');
+  const titleEl = document.getElementById('challenge-title');
+  const actionsEl = document.getElementById('challenge-actions');
+  if (!stage) return;
+
+  clearChallengeTimers();
+  state.challenge.phase = 'flip';
+  state.challenge.pickedCardIdx = -1;
+  actionsEl.classList.add('hidden');
+  titleEl.textContent = 'ĐANG ÚP & TRÁO BÀI...';
+  statusEl.textContent = 'Các lá bài đang lật úp và tráo ngẫu nhiên!';
+  statusEl.classList.remove('status-pick');
+
+  const cardEls = Array.from(stage.querySelectorAll('.challenge-card'));
+
+  // Flip all 5 cards face-down & restore full visibility
+  cardEls.forEach((el, i) => {
+    el.classList.remove('is-pickable', 'is-picked', 'is-dimmed');
+    const curSlot = state.challenge.slotToCard.indexOf(i);
+    setCardSlotTransform(el, curSlot >= 0 ? curSlot : i, 0, 1, 0);
+    scheduleChallenge(() => {
+      el.classList.add('is-flipped');
+      if (i === 0) audio.playCardFlip();
+    }, i * 55);
+  });
+
+  // Gather briefly toward center pile -> perform 5 random Fisher-Yates visual swaps -> fan out ready to pick!
+  scheduleChallenge(() => {
+    state.challenge.phase = 'shuffle';
+    cardEls.forEach((el) => el.classList.add('is-shuffling'));
+
+    // Quick gather toward center
+    audio.playCardShuffle();
+    cardEls.forEach((el, idx) => {
+      el.style.transform = `translate(${(idx - 2) * 18}px, ${(idx % 2 === 0 ? -10 : 10)}px) scale(0.96) rotate(${(idx - 2) * 3}deg)`;
+    });
+
+    // 4 rapid random visual permutation passes
+    const swapPasses = 4;
+    for (let pass = 0; pass < swapPasses; pass++) {
+      scheduleChallenge(() => {
+        // Fisher-Yates random shuffle of slotToCard
+        const arr = [...state.challenge.slotToCard];
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        state.challenge.slotToCard = arr;
+        audio.playCardShuffle();
+
+        arr.forEach((cardIdx, slotIdx) => {
+          const el = cardEls[cardIdx];
+          if (!el) return;
+          el.style.zIndex = String(10 + ((slotIdx + pass) % 5));
+          const arcY = (slotIdx + pass) % 2 === 0 ? -24 : 24;
+          setCardSlotTransform(el, slotIdx, arcY, 0.98, (slotIdx - 2) * 3);
+        });
+      }, 280 + pass * 290);
+    }
+
+    // Settle neatly into 5 pickable face-down cards!
+    scheduleChallenge(() => {
+      state.challenge.phase = 'pick';
+      state.challenge.slotToCard.forEach((cardIdx, slotIdx) => {
+        const el = cardEls[cardIdx];
+        if (!el) return;
+        el.classList.remove('is-shuffling');
+        el.classList.add('is-pickable');
+        el.style.zIndex = String(slotIdx + 2);
+        setCardSlotTransform(el, slotIdx, 0, 1, 0);
+      });
+      titleEl.textContent = 'CHỌN 1 LÁ BÀI THỬ THÁCH';
+      statusEl.textContent = '⚡ HÃY ẤN VÀO 1 LÁ BÀI BẤT KỲ ĐỂ LẬT NỘI DUNG!';
+      statusEl.classList.add('status-pick');
+    }, 280 + swapPasses * 290 + 260);
+  }, 620);
+}
+
+function pickChallengeCard(cardIdx, clickedEl) {
+  if (state.challenge.phase !== 'pick') return;
+  clearChallengeTimers();
+  state.challenge.phase = 'revealed';
+  state.challenge.pickedCardIdx = cardIdx;
+
+  audio.playCardReveal();
+  const stage = document.getElementById('challenge-stage');
+  const titleEl = document.getElementById('challenge-title');
+  const statusEl = document.getElementById('challenge-status');
+  const actionsEl = document.getElementById('challenge-actions');
+
+  const cardEls = Array.from(stage.querySelectorAll('.challenge-card'));
+  cardEls.forEach((el) => {
+    el.classList.remove('is-pickable');
+    if (el === clickedEl) {
+      el.classList.add('is-picked');
+      el.style.transform = 'translate(0px, -6px) scale(1.22) rotate(0deg)';
+      el.classList.remove('is-flipped'); // Flip FACE-UP!
+    } else {
+      el.classList.add('is-dimmed');
+    }
+  });
+
+  spawnUiBurst(VIEW_W / 2, VIEW_H / 2 - 20, ['#ffe26a', '#5cff9a', '#2cf6ff', '#ff5978', '#ffffff'], 34);
+
+  const chosen = CHALLENGE_CARDS[cardIdx];
+  titleEl.textContent = `THỬ THÁCH ${chosen.num}`;
+  statusEl.textContent = 'Thực hiện thử thách rồi bấm "Đã hoàn thành" để giải cứu 1 đồng đội!';
+  statusEl.classList.remove('status-pick');
+
+  scheduleChallenge(() => {
+    actionsEl.classList.remove('hidden');
+  }, 360);
+}
+
+function completeChallengeAndEnableRescue(triggerBtnEl) {
+  if (state.challenge.phase !== 'revealed') return;
+  state.challenge.phase = 'completing';
+  audio.playStart();
+  if (triggerBtnEl) {
+    triggerButtonFX(triggerBtnEl, ['#5cff9a', '#ffe26a', '#2cf6ff', '#ffffff']);
+  }
+  setTimeout(() => {
+    closeChallengeOverlay(true);
+    state.rescueMode = true;
+    syncRescueModeUi();
+    setActivityPill('🔓 HOÀN THÀNH THỬ THÁCH! ẤN VÀO CHÂN DUNG BÊN PHẢI ĐỂ MỞ CỬA GIẢI THOÁT!');
+  }, 160);
+}
+
+function rescuePrisoner(id, portraitBtnEl = null) {
+  const ch = state.chars[id];
+  if (!ch) return;
+
+  if (ch.rescued) {
+    audio.playClick();
+    setActivityPill(`${ch.tag} ĐÃ ĐƯỢC GIẢI THOÁT RỒI — HÃY CHỌN NGƯỜI KHÁC TRONG CŨI!`);
+    return;
+  }
+
+  // Consume rescue mode
+  state.rescueMode = false;
+  releasePartner(ch, 'Chúc mừng nha! Cứu tui sớm!');
+
+  // Heal/revive the rescued hero so they can run out happily!
+  ch.rescued = true;
+  ch.hp = ch.maxHp;
+  ch.hitFlash = 0;
+  ch.hitShake = 0;
+  ch.knockVx = 0;
+  ch.action = 'rescue_to_door';
+  ch.targetX = 684;
+  ch.targetY = 614;
+  ch.actionTimer = 8.0;
+  ch.bubble = { text: 'Được giải thoát rồi! ★', timer: 2.6, style: 'happy' };
+
+  // Open the iron cage door & pop padlock sparks!
+  state.door.state = 'opening';
+  state.door.padlockPop = 1.0;
+  audio.playRescueOpen();
+  spawnMetalSparks(CAGE.padlockX + 12, CAGE.padlockY + 18, 16);
+
+  if (portraitBtnEl) {
+    const pos = getElementViewportCenter(portraitBtnEl);
+    spawnUiBurst(pos.x + 40, pos.y, ['#5cff9a', '#ffe26a', '#2cf6ff', '#ffffff'], 28);
+  }
+  for (let i = 0; i < 16; i++) {
+    state.stageParticles.push({
+      x: ch.x + (Math.random() - 0.5) * 65,
+      y: ch.y - 40 - Math.random() * 170,
+      vx: (Math.random() - 0.5) * 55,
+      vy: -70 - Math.random() * 80,
+      size: 6,
+      color: i % 2 === 0 ? '#5cff9a' : '#ffe26a',
+      life: 0.9,
+      maxLife: 0.9,
+      gravity: 40,
+    });
+  }
+
+  state.floatingTexts.push({
+    x: ch.x,
+    y: ch.y - ch.baseH * 0.82,
+    vy: -62,
+    text: 'FREE!',
+    color: '#5cff9a',
+    scale: 1.25,
+    life: 1.25,
+    maxLife: 1.25,
+  });
+
+  syncRescueModeUi();
+  updateTeamBanners();
+  setActivityPill(`🔓 CỬA LỒNG ĐANG MỞ — ${ch.tag} ĐANG CHẠY THOÁT RA NGOÀI!`);
 }
 
 // ============================================================================
 // DAMAGE & HEAL INTERACTIONS
 // ============================================================================
-function releasePartner(ch) {
+function releasePartner(ch, partnerNote = 'Ơ?! Ai đánh vậy!') {
   if (ch.partnerId !== -1) {
     const partner = state.chars[ch.partnerId];
     if (partner && partner.partnerId === ch.id) {
       partner.partnerId = -1;
       partner.rps = null;
       partner.arrivedAtMeet = false;
-      if (partner.hp > 0) {
+      if (partner.hp > 0 && !partner.rescued) {
         partner.action = 'idle_pose';
         partner.actionTimer = 1.2;
-        partner.bubble = { text: 'Ơ?! Ai đánh vậy!', timer: 1.7, style: 'shock' };
+        partner.bubble = { text: partnerNote, timer: 1.9, style: 'shock' };
       }
     }
     ch.partnerId = -1;
@@ -1122,7 +1533,7 @@ function releasePartner(ch) {
 
 function damagePrisoner(id, portraitBtnEl = null) {
   const ch = state.chars[id];
-  if (!ch) return;
+  if (!ch || ch.rescued) return;
 
   releasePartner(ch);
 
@@ -1195,7 +1606,7 @@ function damagePrisoner(id, portraitBtnEl = null) {
     );
   }
 
-  updateTeamKoBanner();
+  updateTeamBanners();
 }
 
 function healAllPrisoners(triggerBtnEl = null) {
@@ -1204,7 +1615,10 @@ function healAllPrisoners(triggerBtnEl = null) {
     triggerButtonFX(triggerBtnEl, ['#4de37e', '#b8ffd0', '#fff59d', '#ffffff']);
   }
 
+  let healedCount = 0;
   state.chars.forEach((ch) => {
+    if (ch.rescued) return;
+    healedCount++;
     ch.hp = ch.maxHp;
     ch.partnerId = -1;
     ch.rps = null;
@@ -1230,8 +1644,12 @@ function healAllPrisoners(triggerBtnEl = null) {
       });
     }
   });
-  setActivityPill('ĐÃ HỒI ĐẦY 3/3 MÁU CHO CẢ 6 THÀNH VIÊN!');
-  updateTeamKoBanner();
+  setActivityPill(
+    healedCount > 0
+      ? `ĐÃ HỒI ĐẦY 3/3 MÁU CHO ${healedCount} THÀNH VIÊN TRONG CŨI!`
+      : 'TẤT CẢ THÀNH VIÊN ĐÃ ĐƯỢC GIẢI THOÁT!'
+  );
+  updateTeamBanners();
 }
 
 function spawnStageHitBurst(x, y, isKo) {
@@ -1319,7 +1737,7 @@ function pickOpenFloorPoint(excludeId = -1, preferFront = false) {
 
     let minDist = 999;
     for (const o of state.chars) {
-      if (o.id === excludeId) continue;
+      if (o.id === excludeId || o.rescued) continue;
       const d = Math.hypot((o.x - x) * 0.75, (o.y - y) * 2.2);
       if (d < minDist) minDist = d;
     }
@@ -1341,24 +1759,27 @@ function assignRoamTarget(ch) {
 }
 
 function assignEscapeMission(ch, forceType = null) {
-  if (ch.hp <= 0) return;
-  const type = forceType || pickRandom(['rattle', 'saw', 'lockpick']);
+  if (ch.hp <= 0 || ch.rescued) return;
+  const doorOpen = state.door.openAmt > 0.05;
+  const type = forceType || pickRandom(doorOpen ? ['rattle', 'saw'] : ['rattle', 'saw', 'lockpick']);
   ch.action = 'walk_to_escape';
   ch.pendingEscapeType = type;
 
-  if (type === 'lockpick') {
+  if (type === 'lockpick' && !doorOpen) {
     ch.activeBar = CAGE.barXs.length - 1;
     ch.targetX = 696;
     ch.targetY = 608;
   } else {
+    if (type === 'lockpick') ch.pendingEscapeType = 'rattle';
     // Pick a front bar not currently occupied by another escaping character
     const usedBars = new Set(
       state.chars
-        .filter((o) => o.id !== ch.id && (o.action.startsWith('escape_') || o.action === 'walk_to_escape'))
+        .filter((o) => o.id !== ch.id && !o.rescued && (o.action.startsWith('escape_') || o.action === 'walk_to_escape'))
         .map((o) => o.activeBar)
     );
-    const candidates = [0, 1, 2, 3, 4, 5, 6].filter((i) => !usedBars.has(i));
-    const barIdx = candidates.length > 0 ? pickRandom(candidates) : Math.floor(Math.random() * 7);
+    const barPool = doorOpen ? [0, 1, 2, 3, 4] : [0, 1, 2, 3, 4, 5, 6];
+    const candidates = barPool.filter((i) => !usedBars.has(i));
+    const barIdx = candidates.length > 0 ? pickRandom(candidates) : pickRandom(barPool);
     ch.activeBar = barIdx;
     ch.targetX = clamp(CAGE.barXs[barIdx], CAGE.frontMinX + 8, CAGE.frontMaxX - 8);
     ch.targetY = CAGE.floorFrontY - 2;
@@ -1368,6 +1789,7 @@ function assignEscapeMission(ch, forceType = null) {
 
 function isAvailableForSocial(ch, minHp) {
   return (
+    !ch.rescued &&
     ch.hp >= minHp &&
     ch.partnerId === -1 &&
     (ch.action === 'idle_pose' || ch.action === 'walk_roam')
@@ -1460,7 +1882,8 @@ function moveTowardsTarget(ch, dt) {
   const dx = ch.targetX - ch.x;
   const dy = ch.targetY - ch.y;
   const dist = Math.hypot(dx, dy);
-  if (dist < 7) {
+  const isRescuing = ch.action === 'rescue_to_door';
+  if (dist < (isRescuing ? 14 : 7)) {
     ch.x = ch.targetX;
     ch.y = ch.targetY;
     ch.vx = 0;
@@ -1468,21 +1891,25 @@ function moveTowardsTarget(ch, dt) {
     return true;
   }
 
-  const baseSpeed = ch.hp === 3 ? 76 : ch.hp === 2 ? 44 : 26;
+  const baseSpeed = isRescuing ? 98 : ch.hp === 3 ? 76 : ch.hp === 2 ? 44 : 26;
   let vx = (dx / dist) * baseSpeed;
   let vy = (dy / dist) * baseSpeed * 0.65;
 
   // Soft steering separation from other characters so everyone spreads across the entire cage!
-  for (const o of state.chars) {
-    if (o.id === ch.id || o.id === ch.partnerId) continue;
-    const ox = ch.x - o.x;
-    const oy = (ch.y - o.y) * 2.1;
-    const od = Math.hypot(ox, oy);
-    const minSep = o.hp === 0 ? 78 : 70;
-    if (od > 0.1 && od < minSep) {
-      const push = ((minSep - od) / minSep) * 86;
-      vx += (ox / od) * push;
-      vy += (oy / od) * push * 0.48;
+  // Rescued heroes smoothly weave past anyone near the open door without getting body-blocked.
+  const sepWeight = isRescuing ? (dist < 110 ? 0 : 0.25) : 1;
+  if (sepWeight > 0) {
+    for (const o of state.chars) {
+      if (o.id === ch.id || o.id === ch.partnerId || o.rescued) continue;
+      const ox = ch.x - o.x;
+      const oy = (ch.y - o.y) * 2.1;
+      const od = Math.hypot(ox, oy);
+      const minSep = o.hp === 0 ? 78 : 70;
+      if (od > 0.1 && od < minSep) {
+        const push = ((minSep - od) / minSep) * 86 * sepWeight;
+        vx += (ox / od) * push;
+        vy += (oy / od) * push * 0.48;
+      }
     }
   }
 
@@ -1516,9 +1943,33 @@ function updateChapter1(dt) {
     b.shake = Math.max(0, b.shake - dt * 9);
   }
 
-  // Padlock pendulum spring
+  // Padlock pendulum spring & animated swinging cage door
   state.padlockVel += (-42 * state.padlockSwing - 5.5 * state.padlockVel) * dt;
   state.padlockSwing += state.padlockVel * dt;
+
+  const anyPassingDoor = state.chars.some(
+    (c) => c.action === 'rescue_to_door' || (c.action === 'rescue_exit_door' && c.y < 658)
+  );
+  if (anyPassingDoor) {
+    state.door.state = 'opening';
+  } else if (state.door.state === 'opening' || state.door.state === 'open') {
+    state.door.state = 'closing';
+  }
+
+  if (state.door.state === 'opening') {
+    state.door.openAmt = Math.min(1, state.door.openAmt + dt * 2.5);
+    if (state.door.openAmt >= 1) state.door.state = 'open';
+  } else if (state.door.state === 'closing') {
+    state.door.openAmt = Math.max(0, state.door.openAmt - dt * 2.2);
+    if (state.door.openAmt <= 0) {
+      state.door.state = 'closed';
+      state.padlockVel += 5.5;
+      audio.playBarRattle();
+    }
+  }
+  if (state.door.padlockPop > 0) {
+    state.door.padlockPop = Math.max(0, state.door.padlockPop - dt * 2.8);
+  }
 
   // Ambient Steam Puffs
   if (Math.random() < dt * 3.8) {
@@ -1630,6 +2081,70 @@ function updateChapter1(dt) {
           ch.bubble = { text: pickRandom(CRITICAL_LINES), timer: 1.7, style: 'hurt' };
         }
       }
+    }
+
+    if (ch.action === 'freed') continue;
+
+    // Rescue escape choreography (walk to open door -> step outside -> victory cheer -> run offscreen!)
+    if (ch.action === 'rescue_to_door') {
+      ch.actionTimer -= dt;
+      const arrived = moveTowardsTarget(ch, dt);
+      if ((arrived || ch.actionTimer <= 0) && state.door.openAmt > 0.55) {
+        ch.x = ch.targetX;
+        ch.y = ch.targetY;
+        ch.action = 'rescue_exit_door';
+        ch.facing = 1;
+      }
+      continue;
+    }
+    if (ch.action === 'rescue_exit_door') {
+      // Step cleanly OUT past the bottom front beam onto the alley floor!
+      ch.y += 115 * dt;
+      ch.x += (708 - ch.x) * Math.min(1, dt * 4);
+      ch.facing = 1;
+      ch.dustTimer -= dt;
+      if (ch.dustTimer <= 0) {
+        ch.dustTimer = 0.22;
+        spawnFootDust(ch.x, ch.y, 1);
+      }
+      if (ch.y >= 676) {
+        ch.y = 676;
+        ch.action = 'rescue_cheer';
+        ch.actionTimer = 0.72;
+        ch.bubble = { text: 'Tự do rồi! Cảm ơn!! ★', timer: 2.0, style: 'happy' };
+        spawnMetalSparks(ch.x, ch.y - ch.baseH * 0.85, 10);
+      }
+      continue;
+    }
+    if (ch.action === 'rescue_cheer') {
+      ch.actionTimer -= dt;
+      if (ch.actionTimer <= 0) {
+        ch.action = 'rescue_run_free';
+        ch.facing = 1;
+      }
+      continue;
+    }
+    if (ch.action === 'rescue_run_free') {
+      ch.x += 195 * dt;
+      ch.y = Math.min(706, ch.y + 18 * dt);
+      ch.facing = 1;
+      ch.dustTimer -= dt;
+      if (ch.dustTimer <= 0) {
+        ch.dustTimer = 0.16;
+        spawnFootDust(ch.x, ch.y, 1);
+      }
+      if (ch.x > STAGE_W + 95) {
+        ch.action = 'freed';
+        ch.bubble = null;
+        const leftCount = state.chars.filter((c) => !c.rescued).length;
+        setActivityPill(
+          leftCount > 0
+            ? `${ch.tag} ĐÃ THOÁT AN TOÀN! CÒN ${leftCount} ĐỒNG ĐỘI — ẤN BỘ BÀI ĐỂ CỨU TIẾP!`
+            : '🏆 TẤT CẢ 6/6 THÀNH VIÊN ĐÃ ĐƯỢC GIẢI THOÁT!'
+        );
+        updateTeamBanners();
+      }
+      continue;
     }
 
     if (ch.action === 'ko') continue;
@@ -1812,7 +2327,15 @@ function selectAnimationFrame(ch) {
   const isWalking =
     ch.action === 'walk_roam' ||
     ch.action === 'walk_to_escape' ||
+    ch.action === 'rescue_to_door' ||
+    ch.action === 'rescue_exit_door' ||
+    ch.action === 'rescue_run_free' ||
     ((ch.action === 'walk_to_talk' || ch.action === 'walk_to_rps') && !ch.arrivedAtMeet);
+
+  if (ch.action === 'rescue_cheer') {
+    const hop = Math.abs(Math.sin(state.time * 10)) * 12;
+    return { frame: 'idle_alt', facing: 1, dx: 0, dy: -hop };
+  }
 
   if (ch.action === 'ko' || ch.hp === 0) {
     return { frame: 'ko', facing: ch.facing, dy: 0, dx: 0 };
@@ -1953,19 +2476,32 @@ function drawChapter1Stage() {
     }
   }
 
-  // LAYER 2: Y-Sorted Animated Prisoners walking freely across the 2.5D cage floor!
-  const sortedChars = [...state.chars].sort((a, b) => a.y - b.y);
-  for (const ch of sortedChars) {
+  // LAYER 2: Y-Sorted Prisoners STILL INSIDE the cage (behind foreground iron bars!)
+  const insideChars = state.chars
+    .filter((c) => c.action !== 'freed' && c.y <= 622)
+    .sort((a, b) => a.y - b.y);
+  for (const ch of insideChars) {
     drawPrisoner(ctx, ch);
   }
 
-  // LAYER 3: Animated Foreground Vertical Iron Bars + Swinging Padlock
+  // LAYER 3: Animated Foreground Vertical Iron Bars + Swinging Cage Door + Padlock
   drawForegroundCageBars(ctx);
 
-  // LAYER 4: Gripping Hands & Escape Tools IN FRONT of bars (only when actively at the front bars!)
-  for (const ch of sortedChars) {
+  // LAYER 4: Gripping Hands & Escape Tools IN FRONT of bars
+  for (const ch of insideChars) {
     drawForegroundEscapeTools(ctx, ch);
   }
+
+  // LAYER 4B: Rescued Prisoners who have STEPPED OUTSIDE the cage door (in front of bars!)
+  const outsideChars = state.chars
+    .filter((c) => c.action !== 'freed' && c.y > 622)
+    .sort((a, b) => a.y - b.y);
+  for (const ch of outsideChars) {
+    drawPrisoner(ctx, ch);
+  }
+
+  // LAYER 4C: Interactive Pixel-Art Challenge Card Deck resting on the foreground wooden crate!
+  drawCrateCardDeck(ctx);
 
   // LAYER 5: Stage Particles
   for (const p of state.stageParticles) {
@@ -1978,9 +2514,10 @@ function drawChapter1Stage() {
   }
   ctx.globalAlpha = 1;
 
-  // LAYER 6: Dizzy Stars, K.O. Surrender Flags, RPS Cards (pass 1), Speech Bubbles (collision-staggered pass 2) & Floating Damage
-  for (const ch of sortedChars) drawCharacterStatusAndRps(ctx, ch);
-  drawAllCharacterBubbles(ctx, sortedChars);
+  // LAYER 6: Dizzy Stars, K.O. Surrender Flags, RPS Cards, Speech Bubbles & Floating Damage
+  const visibleChars = [...insideChars, ...outsideChars];
+  for (const ch of visibleChars) drawCharacterStatusAndRps(ctx, ch);
+  drawAllCharacterBubbles(ctx, visibleChars);
   drawFloatingTexts(ctx);
 
   ctx.restore();
@@ -2001,13 +2538,13 @@ function drawPrisoner(ctx, ch) {
   const drawY = ch.y + dy;
 
   // Hover spotlight ring under character when hovering their right-side portrait!
-  if (state.hoveredCharId === ch.id) {
+  if (state.hoveredCharId === ch.id && !ch.rescued) {
     ctx.save();
-    ctx.fillStyle = 'rgba(255, 70, 102, 0.34)';
+    ctx.fillStyle = state.rescueMode ? 'rgba(77, 227, 126, 0.36)' : 'rgba(255, 70, 102, 0.34)';
     ctx.beginPath();
     ctx.ellipse(ch.x, ch.y - 2, 46 * depthScale, 13, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = '#ffde59';
+    ctx.strokeStyle = state.rescueMode ? '#5cff9a' : '#ffde59';
     ctx.lineWidth = 3;
     ctx.stroke();
     ctx.restore();
@@ -2043,58 +2580,121 @@ function drawPrisoner(ctx, ch) {
   ctx.restore();
 }
 
+function drawSingleIronBar(ctx, xCenter, topY, botY, barW, vib, rustSeed) {
+  const segs = 10;
+  const segH = (botY - topY) / segs;
+
+  for (let s = 0; s < segs; s++) {
+    const t = (s + 0.5) / segs;
+    const bow = Math.sin(t * Math.PI) * vib;
+    const bx = Math.round(xCenter + bow - barW / 2);
+    const by = Math.round(topY + s * segH);
+    const bh = Math.ceil(segH) + 1;
+
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
+    ctx.fillRect(bx + barW, by, 4, bh);
+
+    ctx.fillStyle = '#18141c';
+    ctx.fillRect(bx, by, barW, bh);
+
+    ctx.fillStyle = '#535866';
+    ctx.fillRect(bx + 2, by, barW - 4, bh);
+
+    ctx.fillStyle = '#8b93a6';
+    ctx.fillRect(bx + 3, by, 3, bh);
+
+    ctx.fillStyle = '#363a47';
+    ctx.fillRect(bx + barW - 4, by, 2, bh);
+
+    if ((rustSeed + s) % 4 === 1) {
+      ctx.fillStyle = '#7d442b';
+      ctx.fillRect(bx + 4, by + 6, 6, 8);
+      ctx.fillStyle = '#9c5a37';
+      ctx.fillRect(bx + 5, by + 7, 3, 4);
+    }
+  }
+
+  const capX = Math.round(xCenter - barW / 2 - 2);
+  ctx.fillStyle = '#18141c';
+  ctx.fillRect(capX, topY - 2, barW + 4, 8);
+  ctx.fillStyle = '#6f778a';
+  ctx.fillRect(capX + 2, topY, barW, 4);
+
+  ctx.fillStyle = '#18141c';
+  ctx.fillRect(capX, botY - 6, barW + 4, 8);
+  ctx.fillStyle = '#6f778a';
+  ctx.fillRect(capX + 2, botY - 4, barW, 4);
+}
+
 function drawForegroundCageBars(ctx) {
   const topY = CAGE.topBeamY;
   const botY = CAGE.botBeamY;
   const barW = 14;
+  const openAmt = easeInOutCubic(state.door.openAmt);
 
-  for (let i = 0; i < state.bars.length; i++) {
+  // Fixed bars 0..4 (left and center of cage)
+  for (let i = 0; i < 5; i++) {
     const b = state.bars[i];
     const vib = b.shake > 0.05 ? Math.sin(b.phase) * b.shake : 0;
+    drawSingleIronBar(ctx, b.x, topY, botY, barW, vib, i);
+  }
 
-    const segs = 10;
-    const segH = (botY - topY) / segs;
+  // Right-side swinging gate (hinged at x=776, carrying bars 5 & 6 and its iron gate frame!)
+  const hingeX = CAGE.doorHingeX;
+  const gateAngle = openAmt * 1.95; // Swings wide open outward past 110 degrees!
+  const cosA = Math.cos(gateAngle);
+  const sinA = Math.sin(gateAngle);
 
-    for (let s = 0; s < segs; s++) {
-      const t = (s + 0.5) / segs;
-      const bow = Math.sin(t * Math.PI) * vib;
-      const bx = Math.round(b.x + bow - barW / 2);
-      const by = Math.round(topY + s * segH);
-      const bh = Math.ceil(segH) + 1;
+  // Subtle green-gold doorway highlight glow when door is open!
+  if (openAmt > 0.08) {
+    ctx.save();
+    ctx.fillStyle = `rgba(92, 255, 154, ${(openAmt * 0.14).toFixed(2)})`;
+    ctx.fillRect(CAGE.doorLeftX, topY, hingeX - CAGE.doorLeftX, botY - topY);
+    ctx.restore();
+  }
 
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
-      ctx.fillRect(bx + barW, by, 4, bh);
+  // Project any point along the closed gate [doorLeftX..hingeX] onto the swinging gate plane
+  const projGate = (closedX) => {
+    const distFromHinge = hingeX - closedX;
+    const gx = hingeX - distFromHinge * cosA;
+    const gyShift = distFromHinge * sinA * 0.14; // 2.5D forward outward swing perspective!
+    return { x: gx, yShift: gyShift };
+  };
 
-      ctx.fillStyle = '#18141c';
-      ctx.fillRect(bx, by, barW, bh);
+  // Top & bottom iron door rails when door swings open (clearly reads as a real hinged gate!)
+  if (openAmt > 0.02) {
+    const pEdge = projGate(CAGE.doorLeftX);
+    ctx.save();
+    ctx.strokeStyle = '#18141c';
+    ctx.lineWidth = 14;
+    ctx.beginPath();
+    ctx.moveTo(hingeX, topY + 4);
+    ctx.lineTo(pEdge.x, topY + 4 + pEdge.yShift);
+    ctx.moveTo(hingeX, botY - 4);
+    ctx.lineTo(pEdge.x, botY - 4 + pEdge.yShift);
+    ctx.stroke();
 
-      ctx.fillStyle = '#535866';
-      ctx.fillRect(bx + 2, by, barW - 4, bh);
+    ctx.strokeStyle = '#6f778a';
+    ctx.lineWidth = 8;
+    ctx.beginPath();
+    ctx.moveTo(hingeX, topY + 4);
+    ctx.lineTo(pEdge.x, topY + 4 + pEdge.yShift);
+    ctx.moveTo(hingeX, botY - 4);
+    ctx.lineTo(pEdge.x, botY - 4 + pEdge.yShift);
+    ctx.stroke();
+    ctx.restore();
+  }
 
-      ctx.fillStyle = '#8b93a6';
-      ctx.fillRect(bx + 3, by, 3, bh);
-
-      ctx.fillStyle = '#363a47';
-      ctx.fillRect(bx + barW - 4, by, 2, bh);
-
-      if ((i + s) % 4 === 1) {
-        ctx.fillStyle = '#7d442b';
-        ctx.fillRect(bx + 4, by + 6, 6, 8);
-        ctx.fillStyle = '#9c5a37';
-        ctx.fillRect(bx + 5, by + 7, 3, 4);
-      }
-    }
-
-    const capX = Math.round(b.x - barW / 2 - 2);
-    ctx.fillStyle = '#18141c';
-    ctx.fillRect(capX, topY - 2, barW + 4, 8);
-    ctx.fillStyle = '#6f778a';
-    ctx.fillRect(capX + 2, topY, barW, 4);
-
-    ctx.fillStyle = '#18141c';
-    ctx.fillRect(capX, botY - 6, barW + 4, 8);
-    ctx.fillStyle = '#6f778a';
-    ctx.fillRect(capX + 2, botY - 4, barW, 4);
+  // Gate vertical bars (bars 5 & 6 + outer gate stile when open)
+  for (let i = 5; i < state.bars.length; i++) {
+    const b = state.bars[i];
+    const vib = openAmt < 0.05 && b.shake > 0.05 ? Math.sin(b.phase) * b.shake : 0;
+    const p = projGate(b.x);
+    drawSingleIronBar(ctx, p.x, topY + p.yShift, botY + p.yShift, barW, vib, i);
+  }
+  if (openAmt > 0.02) {
+    const pEdge = projGate(CAGE.doorLeftX);
+    drawSingleIronBar(ctx, pEdge.x, topY + pEdge.yShift, botY + pEdge.yShift, 12, 0, 9);
   }
 
   // Heavy Pixel Iron Latch & Swinging Padlock on right front post
@@ -2111,35 +2711,114 @@ function drawForegroundCageBars(ctx) {
   ctx.fillRect(lx - 7, ly - 7, 4, 4);
   ctx.fillRect(lx - 7, ly + 4, 4, 4);
 
+  // When door is closed, draw locked padlock; when open, hide or animate unlocked shackle popping!
+  if (openAmt < 0.25) {
+    ctx.save();
+    ctx.globalAlpha = 1 - openAmt * 4;
+    ctx.translate(lx + 18, ly + 4 - state.door.padlockPop * 14);
+    ctx.rotate(state.padlockSwing);
+
+    ctx.fillStyle = '#18141c';
+    ctx.fillRect(-13, -18, 26, 24);
+    ctx.fillStyle = '#9ea6b8';
+    ctx.fillRect(-10, -15, 20, 20);
+    ctx.fillStyle = '#18141c';
+    ctx.fillRect(-6, -10, 12, 14);
+
+    ctx.fillStyle = '#18141c';
+    ctx.fillRect(-20, 4, 40, 42);
+    ctx.fillStyle = '#7c8496';
+    ctx.fillRect(-17, 7, 34, 36);
+    ctx.fillStyle = '#aeb6c9';
+    ctx.fillRect(-15, 9, 10, 32);
+    ctx.fillStyle = '#525866';
+    ctx.fillRect(9, 9, 8, 32);
+
+    ctx.fillStyle = '#14101a';
+    ctx.fillRect(-4, 17, 8, 8);
+    ctx.fillRect(-3, 24, 6, 10);
+
+    ctx.restore();
+  }
+}
+
+function drawCrateCardDeck(ctx) {
+  const hasTrapped = state.chars.some((c) => !c.rescued);
+  const cx = CRATE_DECK.x;
+  const hoverLift = state.hoveringDeck ? -6 : 0;
+  const bob = Math.sin(state.time * 3.2) * 2;
+  const cy = CRATE_DECK.y + hoverLift + bob;
+
   ctx.save();
-  ctx.translate(lx + 18, ly + 4);
-  ctx.rotate(state.padlockSwing);
 
-  ctx.fillStyle = '#18141c';
-  ctx.fillRect(-13, -18, 26, 24);
-  ctx.fillStyle = '#9ea6b8';
-  ctx.fillRect(-10, -15, 20, 20);
-  ctx.fillStyle = '#18141c';
-  ctx.fillRect(-6, -10, 12, 14);
+  // Golden beacon halo on the wooden crate lid so players easily spot the interactive card deck!
+  const glowA = state.hoveringDeck ? 0.55 : 0.24 + 0.16 * Math.abs(Math.sin(state.time * 3.4));
+  const glowGrad = ctx.createRadialGradient(cx, cy + 4, 6, cx, cy + 4, 58);
+  glowGrad.addColorStop(0, state.rescueMode ? `rgba(92, 255, 154, ${glowA})` : `rgba(255, 222, 92, ${glowA})`);
+  glowGrad.addColorStop(1, 'rgba(255, 222, 92, 0)');
+  ctx.fillStyle = glowGrad;
+  ctx.fillRect(cx - 60, cy - 54, 120, 116);
 
-  ctx.fillStyle = '#18141c';
-  ctx.fillRect(-20, 4, 40, 42);
-  ctx.fillStyle = '#7c8496';
-  ctx.fillRect(-17, 7, 34, 36);
-  ctx.fillStyle = '#aeb6c9';
-  ctx.fillRect(-15, 9, 10, 32);
-  ctx.fillStyle = '#525866';
-  ctx.fillRect(9, 9, 8, 32);
+  // Ground shadow on wooden crate lid
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+  ctx.fillRect(Math.round(cx - 26), Math.round(CRATE_DECK.y + 12), 54, 14);
 
-  ctx.fillStyle = '#14101a';
-  ctx.fillRect(-4, 17, 8, 8);
-  ctx.fillRect(-3, 24, 6, 10);
+  // Stacked 5-card pixel deck in angled 2.5D tabletop perspective!
+  const w = 44;
+  const h = 30;
+  for (let layer = 4; layer >= 0; layer--) {
+    const ox = Math.round(cx - w / 2 + (layer % 2 === 0 ? -1 : 1));
+    const oy = Math.round(cy - h / 2 + layer * 3);
+    // Dark outline
+    ctx.fillStyle = '#140c1f';
+    ctx.fillRect(ox - 2, oy - 2, w + 4, h + 4);
+    // Cream card side edge
+    ctx.fillStyle = layer === 0 ? '#ffd54f' : '#efe3c2';
+    ctx.fillRect(ox, oy, w, h);
+    if (layer === 0) {
+      // Top card ornate royal-blue & gold pixel card back!
+      ctx.fillStyle = '#1b2b6b';
+      ctx.fillRect(ox + 3, oy + 3, w - 6, h - 6);
+      ctx.fillStyle = '#38c9ff';
+      ctx.fillRect(ox + 6, oy + 6, w - 12, h - 12);
+      ctx.fillStyle = '#141d4a';
+      ctx.fillRect(ox + 8, oy + 8, w - 16, h - 16);
+      // Golden center star/diamond emblem
+      ctx.fillStyle = '#ffe26a';
+      ctx.fillRect(ox + 19, oy + 10, 6, 10);
+      ctx.fillRect(ox + 16, oy + 13, 12, 4);
+    }
+  }
+
+  // Twinkling pixel sparkles around deck
+  if (hasTrapped) {
+    const sp1 = Math.sin(state.time * 5.2);
+    if (sp1 > 0.1) drawPixelStar(ctx, Math.round(cx - 28), Math.round(cy - 18), 4, '#fff699');
+    if (sp1 < -0.1) drawPixelStar(ctx, Math.round(cx + 28), Math.round(cy - 10), 4, '#5ef4ff');
+
+    // Floating crisp retro pixel badge right above the deck
+    const tagText = state.rescueMode ? '🔓 CỨU NGƯỜI!' : '🃏 THỬ THÁCH';
+    const tagY = Math.round(cy - 34 + Math.sin(state.time * 4) * 3);
+    ctx.font = 'bold 15px "Chakra Petch", sans-serif';
+    const tw = Math.ceil(ctx.measureText(tagText).width) + 14;
+    const tx = Math.min(STAGE_W - tw - 6, Math.round(cx - tw / 2));
+    ctx.fillStyle = '#0d0817';
+    ctx.fillRect(tx - 2, tagY - 12, tw + 4, 24);
+    ctx.fillStyle = state.hoveringDeck ? '#fff699' : state.rescueMode ? '#5cff9a' : '#ffd54f';
+    ctx.fillRect(tx, tagY - 10, tw, 20);
+    ctx.fillStyle = '#140a1a';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(tagText, tx + tw / 2, tagY);
+  }
 
   ctx.restore();
 }
 
 function drawForegroundEscapeTools(ctx, ch) {
-  if (ch.hp <= 0) return;
+  if (ch.hp <= 0 || ch.rescued) return;
+  const doorOpen = state.door.openAmt > 0.05;
+  if (doorOpen && (ch.action === 'escape_lockpick' || ch.activeBar >= 5)) return;
 
   const drawGripHand = (barIdx, yPos, offsetX = 0) => {
     const bar = state.bars[barIdx];
@@ -2496,6 +3175,10 @@ function wireEvents() {
     if (e.key === 'Enter' && state.screen === 'menu' && state.intro.revealed && !state.wipe.active) {
       goChapters();
     } else if (e.key === 'Escape') {
+      if (state.challenge.active) {
+        closeChallengeOverlay(false);
+        return;
+      }
       const modal = document.getElementById('chapter-modal');
       if (!modal.classList.contains('hidden')) {
         modal.classList.add('hidden');
@@ -2563,6 +3246,7 @@ function wireEvents() {
 
   const btnCh1Back = document.getElementById('btn-ch1-back');
   btnCh1Back.addEventListener('click', () => {
+    if (state.challenge.active) closeChallengeOverlay(true);
     audio.playClick();
     triggerButtonFX(btnCh1Back, ['#ffe37d', '#ffffff']);
     setTimeout(() => {
@@ -2576,10 +3260,82 @@ function wireEvents() {
   const btnKoRevive = document.getElementById('btn-ko-revive');
   btnKoRevive.addEventListener('click', () => healAllPrisoners(btnKoRevive));
 
-  stageCanvas.addEventListener('click', (e) => {
+  const btnWinReplay = document.getElementById('btn-win-replay');
+  if (btnWinReplay) {
+    btnWinReplay.addEventListener('click', () => {
+      audio.playChapterEnter();
+      triggerButtonFX(btnWinReplay, ['#5cff9a', '#ffe26a', '#2cf6ff', '#ffffff']);
+      setTimeout(() => resetChapter1State(), 150);
+    });
+  }
+
+  // Challenge Card Overlay buttons ("Chọn lại", "Đã hoàn thành", "Đóng")
+  const btnChallengeRetry = document.getElementById('btn-challenge-retry');
+  if (btnChallengeRetry) {
+    btnChallengeRetry.addEventListener('click', () => {
+      if (state.challenge.phase !== 'revealed') return;
+      audio.playClick();
+      triggerButtonFX(btnChallengeRetry, ['#b7aff0', '#2cf6ff', '#ffffff']);
+      flipAndShuffleCards();
+    });
+  }
+
+  const btnChallengeDone = document.getElementById('btn-challenge-done');
+  if (btnChallengeDone) {
+    btnChallengeDone.addEventListener('click', () => {
+      if (state.challenge.phase !== 'revealed') return;
+      completeChallengeAndEnableRescue(btnChallengeDone);
+    });
+  }
+
+  const btnChallengeClose = document.getElementById('btn-challenge-close');
+  if (btnChallengeClose) {
+    btnChallengeClose.addEventListener('click', () => {
+      triggerButtonFX(btnChallengeClose, ['#ff5978', '#ffffff']);
+      setTimeout(() => closeChallengeOverlay(false), 90);
+    });
+  }
+
+  // Stage canvas hover cursor & clicks (Wooden Crate Card Deck + Padlock!)
+  const getStageCoords = (e) => {
     const rect = stageCanvas.getBoundingClientRect();
-    const sx = ((e.clientX - rect.left) / rect.width) * STAGE_W;
-    const sy = ((e.clientY - rect.top) / rect.height) * STAGE_H;
+    return {
+      sx: ((e.clientX - rect.left) / rect.width) * STAGE_W,
+      sy: ((e.clientY - rect.top) / rect.height) * STAGE_H,
+    };
+  };
+
+  stageCanvas.addEventListener('mousemove', (e) => {
+    const { sx, sy } = getStageCoords(e);
+    const overDeck =
+      sx >= CRATE_DECK.hitX0 &&
+      sx <= CRATE_DECK.hitX1 &&
+      sy >= CRATE_DECK.hitY0 &&
+      sy <= CRATE_DECK.hitY1;
+    const overLock = Math.hypot(sx - (CAGE.padlockX + 18), sy - (CAGE.padlockY + 24)) < 44;
+    if (overDeck && !state.hoveringDeck) audio.playHover();
+    state.hoveringDeck = overDeck;
+    stageCanvas.style.cursor = overDeck || overLock ? 'pointer' : 'default';
+  });
+
+  stageCanvas.addEventListener('mouseleave', () => {
+    state.hoveringDeck = false;
+    stageCanvas.style.cursor = 'default';
+  });
+
+  stageCanvas.addEventListener('click', (e) => {
+    const { sx, sy } = getStageCoords(e);
+    // 1) Click on the foreground wooden crate card deck -> open 5-challenge card deck!
+    if (
+      sx >= CRATE_DECK.hitX0 &&
+      sx <= CRATE_DECK.hitX1 &&
+      sy >= CRATE_DECK.hitY0 &&
+      sy <= CRATE_DECK.hitY1
+    ) {
+      openChallengeDeck();
+      return;
+    }
+    // 2) Click on the padlock -> jiggle padlock!
     if (Math.hypot(sx - (CAGE.padlockX + 18), sy - (CAGE.padlockY + 24)) < 44) {
       state.padlockVel += (Math.random() < 0.5 ? -1 : 1) * 7;
       audio.playBarRattle();

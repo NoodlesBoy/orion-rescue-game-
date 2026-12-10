@@ -954,6 +954,15 @@ html, body {
   padding: 4px 6px;
   margin-bottom: 10px;
   letter-spacing: 0.01em;
+  transition: background 0.18s, border-color 0.18s, color 0.18s;
+}
+
+.hud-tip.rescue-mode {
+  background: linear-gradient(180deg, #103d22 0%, #092414 100%);
+  border-color: #4de37e;
+  color: #9effbf;
+  box-shadow: 0 0 14px rgba(77, 227, 126, 0.55);
+  animation: rescueBannerPulse 0.9s steps(2) infinite;
 }
 
 /* 6 Prisoner Rows */
@@ -1081,6 +1090,403 @@ html, body {
 
 .portrait-btn.state-ko .portrait-ko-stamp {
   display: block;
+}
+
+/* Rescue Mode HUD Portrait & Freed States */
+.portrait-btn.rescue-target {
+  border-color: #4de37e;
+  box-shadow: 0 0 16px rgba(77, 227, 126, 0.85), 0 3px 0 #0a361a;
+  animation: rescueBorderPulse 0.75s steps(2) infinite;
+}
+
+.portrait-btn.rescue-target:hover {
+  border-color: #fff699;
+  box-shadow: 0 0 22px rgba(255, 240, 120, 0.95), 0 3px 0 #1c4d14;
+}
+
+.portrait-btn.rescue-target .portrait-hit-cue {
+  background: rgba(24, 179, 86, 0.34);
+  color: #fff9b0;
+  text-shadow: 2px 2px 0 #082914;
+}
+
+.portrait-btn.state-freed {
+  border-color: #4de37e;
+  box-shadow: 0 0 12px rgba(77, 227, 126, 0.45);
+  cursor: default;
+}
+
+.portrait-btn.state-freed:hover {
+  transform: none;
+  border-color: #4de37e;
+  box-shadow: 0 0 12px rgba(77, 227, 126, 0.45);
+}
+
+.portrait-btn.state-freed .portrait-hit-cue {
+  display: none;
+}
+
+.portrait-freed-stamp {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 2px;
+  text-align: center;
+  font-family: var(--font-arcade);
+  font-size: 10px;
+  color: #7dffb0;
+  background: rgba(6, 36, 18, 0.9);
+  padding: 2px 0;
+  text-shadow: 1px 1px 0 #000;
+  display: none;
+}
+
+.portrait-btn.state-freed .portrait-freed-stamp {
+  display: block;
+}
+
+.prisoner-state-text.freed {
+  color: #5cff9a;
+}
+
+/* Victory Banner */
+.win-banner {
+  background: rgba(4, 22, 16, 0.7);
+}
+
+.win-banner-inner {
+  border-color: #4de37e;
+  box-shadow: 0 10px 0 #000, 0 0 42px rgba(77, 227, 126, 0.5);
+}
+
+.win-badge {
+  display: inline-block;
+  font-family: var(--font-arcade);
+  font-size: 11px;
+  color: #092212;
+  background: #5cff9a;
+  padding: 6px 12px;
+  margin-bottom: 12px;
+}
+
+.win-title {
+  font-family: var(--font-vn-bold);
+  font-size: 38px;
+  font-weight: 700;
+  color: #ffe26a;
+  text-shadow: 3px 3px 0 #000;
+  margin-bottom: 8px;
+}
+
+/* ================= 5-CARD CHALLENGE OVERLAY ================= */
+.challenge-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 70;
+  background: radial-gradient(circle at center, rgba(16, 12, 38, 0.92) 0%, rgba(5, 4, 14, 0.96) 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px 30px 28px;
+  animation: fadeOverlayIn 0.22s ease-out;
+}
+
+.challenge-overlay.hidden {
+  display: none;
+}
+
+.challenge-close-btn {
+  position: absolute;
+  top: 20px;
+  right: 24px;
+  z-index: 8;
+  cursor: pointer;
+  background: rgba(20, 16, 38, 0.9);
+  color: #c8c2e6;
+  border: 3px solid #6b6199;
+  padding: 8px 14px;
+  font-family: var(--font-vn-bold);
+  font-size: 15px;
+  font-weight: 700;
+  box-shadow: 0 4px 0 #000;
+  transition: transform 0.08s steps(2), border-color 0.1s, color 0.1s;
+}
+
+.challenge-close-btn:hover {
+  border-color: #ff5978;
+  color: #ffffff;
+  transform: translateY(-2px);
+}
+
+.challenge-header {
+  text-align: center;
+  z-index: 4;
+}
+
+.challenge-eyebrow {
+  display: inline-block;
+  font-family: var(--font-vn-bold);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #2cf6ff;
+  background: rgba(12, 22, 46, 0.85);
+  border: 2px solid #2cf6ff;
+  padding: 4px 14px;
+  margin-bottom: 10px;
+}
+
+.challenge-title {
+  font-family: var(--font-vn-bold);
+  font-size: 40px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #ffe36e;
+  text-shadow: 3px 3px 0 #7a1b39, 6px 6px 0 #000;
+  margin-bottom: 6px;
+}
+
+.challenge-status {
+  font-family: var(--font-vn-pixel);
+  font-size: 28px;
+  color: #e6e2ff;
+  text-shadow: 2px 2px 0 #000;
+}
+
+.challenge-status.status-pick {
+  color: #5cff9a;
+  animation: blinkText 1s steps(2) infinite;
+}
+
+.challenge-stage {
+  position: relative;
+  width: 1220px;
+  height: 410px;
+  perspective: 1400px;
+}
+
+.challenge-card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 214px;
+  height: 316px;
+  margin-left: -107px;
+  margin-top: -158px;
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: default;
+  outline: none;
+  transform-style: preserve-3d;
+  transition: transform 0.56s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease, filter 0.2s ease;
+}
+
+.challenge-card.is-shuffling {
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.challenge-card.is-pickable {
+  cursor: pointer;
+}
+
+.challenge-card.is-pickable:hover {
+  z-index: 15 !important;
+}
+
+.challenge-card.is-pickable:hover .card-back {
+  border-color: #fff6a8;
+  box-shadow: 0 12px 0 #07050d, 0 0 0 4px #07050d, 0 0 28px rgba(255, 222, 77, 0.95);
+  transform: rotateY(180deg) translateY(-14px) scale(1.05);
+}
+
+.challenge-card.is-dimmed {
+  opacity: 0.16;
+  pointer-events: none;
+}
+
+.challenge-card.is-picked {
+  z-index: 25 !important;
+}
+
+.challenge-card.is-picked .card-front {
+  box-shadow: 0 10px 0 #07050d, 0 0 0 4px #07050d, 0 0 36px rgba(255, 206, 66, 0.92);
+}
+
+.card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.challenge-card.is-flipped .card-inner {
+  transform: rotateY(180deg);
+}
+
+.card-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border: 4px solid #fff3b0;
+  box-shadow: 0 8px 0 #07050d, 0 0 0 4px #07050d;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.card-front {
+  transform: rotateY(0deg);
+  background: linear-gradient(180deg, #fffdf0 0%, #f5ebd1 100%);
+  color: #171026;
+  padding: 14px 12px 16px;
+  justify-content: space-between;
+  align-items: center;
+  text-align: center;
+}
+
+.card-front-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 3px solid #2b2042;
+  padding-bottom: 6px;
+}
+
+.card-num {
+  font-family: var(--font-arcade);
+  font-size: 13px;
+  color: #ffffff;
+  background: #e03c14;
+  padding: 4px 7px;
+  border: 2px solid #180c1c;
+}
+
+.card-tag {
+  font-family: var(--font-arcade);
+  font-size: 9px;
+  color: #4f3d73;
+}
+
+.card-emoji {
+  font-size: 50px;
+  line-height: 1;
+  margin: 6px 0 4px;
+  filter: drop-shadow(0 4px 0 rgba(0, 0, 0, 0.22));
+}
+
+.card-challenge-text {
+  font-family: var(--font-vn-bold);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.28;
+  color: #160d29;
+  padding: 0 4px;
+}
+
+.card-front-foot {
+  width: 100%;
+  border-top: 2px dashed #b5a37d;
+  padding-top: 6px;
+  font-family: var(--font-vn-pixel);
+  font-size: 20px;
+  color: #783318;
+}
+
+.card-back {
+  transform: rotateY(180deg);
+  background:
+    repeating-linear-gradient(
+      45deg,
+      #1b2559 0px,
+      #1b2559 12px,
+      #131b45 12px,
+      #131b45 24px
+    );
+  border-color: #ffd54f;
+  padding: 12px;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.14s steps(3), border-color 0.12s;
+}
+
+.card-back-inner {
+  width: 100%;
+  height: 100%;
+  border: 3px solid rgba(255, 213, 79, 0.85);
+  background: radial-gradient(circle at center, rgba(44, 246, 255, 0.18) 0%, rgba(8, 12, 34, 0.85) 72%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.card-back-q {
+  font-family: var(--font-arcade);
+  font-size: 58px;
+  color: #ffe26a;
+  text-shadow: 4px 4px 0 #120826, 0 0 16px rgba(255, 226, 106, 0.65);
+}
+
+.card-back-brand {
+  font-family: var(--font-arcade);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: #5ef4ff;
+  text-shadow: 2px 2px 0 #000;
+}
+
+.challenge-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  min-height: 74px;
+  z-index: 6;
+  animation: popIn 0.18s steps(4);
+}
+
+.challenge-actions.hidden {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.arcade-btn-retry {
+  font-size: 22px;
+  padding: 14px 30px;
+  border-color: #b7aff0;
+}
+
+.arcade-btn-done {
+  font-size: 22px;
+  padding: 14px 34px;
+  background: linear-gradient(180deg, #69ff9c 0%, #24c960 58%, #128a3d 100%);
+  color: #062110;
+  border-color: #d6ffe5;
+}
+
+.arcade-btn-done:hover {
+  background: linear-gradient(180deg, #9effbf 0%, #34e073 58%, #18a34a 100%);
+}
+
+@keyframes fadeOverlayIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes rescueBannerPulse {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.18); }
+}
+
+@keyframes rescueBorderPulse {
+  0%, 100% { border-color: #4de37e; box-shadow: 0 0 14px rgba(77, 227, 126, 0.85); }
+  50% { border-color: #fff6a8; box-shadow: 0 0 22px rgba(255, 246, 168, 0.95); }
 }
 
 .prisoner-meta {

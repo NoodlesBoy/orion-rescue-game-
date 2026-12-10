@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=5" />
+  <link rel="stylesheet" href="./style.css?v=6" />
 </head>
 <body>
   <div id="arcade-shell">
@@ -178,13 +178,25 @@
               </div>
             </div>
 
-            <!-- Team KO overlay banner (only appears if all 6 hit 0/3 HP) -->
+            <!-- Team KO overlay banner (only appears if all trapped prisoners hit 0/3 HP) -->
             <div id="team-ko-banner" class="ko-banner hidden">
               <div class="ko-banner-inner">
                 <div class="ko-title">TOÀN ĐỘI ĐÃ GỤC!</div>
-                <div class="ko-sub">6/6 tù nhân đã hết máu — hồi phục để tiếp tục giải cứu!</div>
+                <div class="ko-sub">Các tù nhân trong cũi đã hết máu — hồi phục để tiếp tục giải cứu!</div>
                 <button id="btn-ko-revive" class="arcade-btn arcade-btn-primary arcade-btn-compact" type="button">
                   ♥ HỒI PHỤC TẤT CẢ (3/3)
+                </button>
+              </div>
+            </div>
+
+            <!-- Team Rescue Victory Banner (when all 6/6 teammates are freed!) -->
+            <div id="team-win-banner" class="ko-banner win-banner hidden">
+              <div class="ko-banner-inner win-banner-inner">
+                <div class="win-badge">★ STAGE CLEAR • GIẢI CỨU THÀNH CÔNG ★</div>
+                <div class="win-title">TOÀN ĐỘI ORION ĐÃ TỰ DO!</div>
+                <div class="ko-sub">Cả 6/6 thành viên đã thoát khỏi cũi sắt thành công!</div>
+                <button id="btn-win-replay" class="arcade-btn arcade-btn-primary arcade-btn-compact" type="button">
+                  ↺ CHƠI LẠI CHAPTER 1
                 </button>
               </div>
             </div>
@@ -198,7 +210,7 @@
               <div class="hud-rescue-sub">RESCUE THEM!</div>
             </header>
 
-            <div class="hud-tip" title="Ấn trực tiếp vào khuôn mặt từng nhân vật để trừ máu">
+            <div id="hud-tip" class="hud-tip" title="Ấn trực tiếp vào khuôn mặt từng nhân vật">
               ⚡ Ấn vào mặt nhân vật để trừ máu!
             </div>
 
@@ -217,9 +229,32 @@
           </aside>
         </div>
       </section>
+      <!-- ================= 5-CARD CHALLENGE OVERLAY ================= -->
+      <div id="challenge-overlay" class="challenge-overlay hidden" role="dialog" aria-modal="true" aria-label="Bộ bài thử thách">
+        <button id="btn-challenge-close" class="challenge-close-btn" type="button" title="Đóng bộ bài">
+          ✕ ĐÓNG
+        </button>
+
+        <div class="challenge-header">
+          <div class="challenge-eyebrow">🃏 BỘ BÀI THỬ THÁCH • GIẢI CỨU ORION</div>
+          <h2 id="challenge-title" class="challenge-title">5 THỬ THÁCH GIẢI CỨU</h2>
+          <p id="challenge-status" class="challenge-status">Đang chia 5 lá bài thử thách...</p>
+        </div>
+
+        <div id="challenge-stage" class="challenge-stage"></div>
+
+        <div id="challenge-actions" class="challenge-actions hidden">
+          <button id="btn-challenge-retry" class="arcade-btn arcade-btn-small arcade-btn-retry" type="button">
+            ↺ CHỌN LẠI
+          </button>
+          <button id="btn-challenge-done" class="arcade-btn arcade-btn-primary arcade-btn-done" type="button">
+            ✔ ĐÃ HOÀN THÀNH
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 
-  <script type="module" src="./game.js?v=5"></script>
+  <script type="module" src="./game.js?v=6"></script>
 </body>
 </html>
