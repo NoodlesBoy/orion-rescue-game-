@@ -15,20 +15,30 @@
       <!-- Global ambient particle & transition canvas (always on top of UI for button bursts & wipes) -->
       <canvas id="fx-canvas" width="1344" height="756"></canvas>
 
-      <!-- ================= MAIN MENU SCREEN ================= -->
-      <section id="screen-menu" class="screen screen-active" aria-label="Main Menu">
+      <!-- ================= MAIN MENU & INTRO SCREEN ================= -->
+      <section id="screen-menu" class="screen screen-active intro-playing" aria-label="Main Menu">
         <canvas id="menu-canvas" width="1344" height="756"></canvas>
         <div class="crt-scanlines"></div>
 
-        <div class="menu-topbar">
+        <!-- Subtle skip button visible only during the opening vortex intro -->
+        <button id="btn-skip-intro" class="skip-intro-btn" type="button">
+          BỎ QUA INTRO ▶▶
+        </button>
+
+        <div class="menu-topbar menu-fade-layer">
           <div class="arcade-chip">1P • CREDIT 09</div>
-          <button id="btn-menu-sound" class="pixel-icon-btn sound-toggle-btn" type="button" title="Bật / Tắt âm thanh">
-            <span class="sound-icon">🔊</span>
-            <span class="sound-label">SFX: BẬT</span>
-          </button>
+          <div class="menu-topbar-right">
+            <button id="btn-replay-intro" class="pixel-icon-btn" type="button" title="Xem lại Intro Vortex">
+              <span>↺ INTRO</span>
+            </button>
+            <button id="btn-menu-sound" class="pixel-icon-btn sound-toggle-btn" type="button" title="Bật / Tắt âm thanh">
+              <span class="sound-icon">🔊</span>
+              <span class="sound-label">SFX: BẬT</span>
+            </button>
+          </div>
         </div>
 
-        <div class="menu-hero">
+        <div class="menu-hero menu-fade-layer">
           <div class="title-badge">PIXEL ARCADE EDITION • 2026</div>
           <h1 class="game-title" aria-label="Hành Trình Giải Cứu Orion">
             <span class="title-line title-top">HÀNH TRÌNH GIẢI CỨU</span>

@@ -40,9 +40,7 @@ const ROSTER = [
     skin: '#f2c1a0',
     startX: 306,
     startY: 610,
-    baseH: 258,
-    normalSrc: './assets/p1_normal.png',
-    injuredSrc: './assets/p1_injured.png',
+    baseH: 240,
     portraitSrc: './assets/p1_portrait.png',
     portraitInjuredSrc: './assets/p1_portrait_injured.png',
   },
@@ -53,9 +51,7 @@ const ROSTER = [
     skin: '#e8b38f',
     startX: 386,
     startY: 552,
-    baseH: 268,
-    normalSrc: './assets/p2_normal.png',
-    injuredSrc: './assets/p2_injured.png',
+    baseH: 264,
     portraitSrc: './assets/p2_portrait.png',
     portraitInjuredSrc: './assets/p2_portrait_injured.png',
   },
@@ -66,9 +62,7 @@ const ROSTER = [
     skin: '#e2a87b',
     startX: 448,
     startY: 608,
-    baseH: 264,
-    normalSrc: './assets/p3_normal.png',
-    injuredSrc: './assets/p3_injured.png',
+    baseH: 254,
     portraitSrc: './assets/p3_portrait.png',
     portraitInjuredSrc: './assets/p3_portrait_injured.png',
   },
@@ -79,9 +73,7 @@ const ROSTER = [
     skin: '#f0bfa0',
     startX: 554,
     startY: 606,
-    baseH: 254,
-    normalSrc: './assets/p4_normal.png',
-    injuredSrc: './assets/p4_injured.png',
+    baseH: 248,
     portraitSrc: './assets/p4_portrait.png',
     portraitInjuredSrc: './assets/p4_portrait_injured.png',
   },
@@ -92,9 +84,7 @@ const ROSTER = [
     skin: '#ebb591',
     startX: 606,
     startY: 550,
-    baseH: 270,
-    normalSrc: './assets/p5_normal.png',
-    injuredSrc: './assets/p5_injured.png',
+    baseH: 262,
     portraitSrc: './assets/p5_portrait.png',
     portraitInjuredSrc: './assets/p5_portrait_injured.png',
   },
@@ -105,9 +95,7 @@ const ROSTER = [
     skin: '#e3ad87',
     startX: 682,
     startY: 610,
-    baseH: 266,
-    normalSrc: './assets/p6_normal.png',
-    injuredSrc: './assets/p6_injured.png',
+    baseH: 260,
     portraitSrc: './assets/p6_portrait.png',
     portraitInjuredSrc: './assets/p6_portrait_injured.png',
   },
@@ -201,7 +189,16 @@ const state = {
   wipe: { active: false, progress: 0, phase: 'in', onMid: null },
   bars: CAGE.barXs.map((x) => ({ x, shake: 0, phase: 0 })),
   chars: [],
-  menuWalkers: [],
+  intro: {
+    active: true,
+    t: 0,
+    camY: 0,
+    revealed: false,
+    vortexClosedSounded: false,
+    victims: [],
+    vortexMotes: [],
+    shockwaves: [],
+  },
   stageParticles: [],
   floatingTexts: [],
   steamPuffs: [],
@@ -209,9 +206,9 @@ const state = {
   fxParticles: [],
   menuStars: [],
   menuFireflies: [],
-  rpsCooldown: 1.2,
-  talkCooldown: 2.0,
-  escapeCooldown: 0.4,
+  rpsCooldown: 1.5,
+  talkCooldown: 2.4,
+  escapeCooldown: 0.6,
 };
 
 const assets = {
@@ -243,11 +240,7 @@ async function loadAllAssets() {
   await Promise.all(
     ROSTER.map(async (r) => {
       const pack = {};
-      const entries = [
-        ['normal', r.normalSrc],
-        ['injured', r.injuredSrc],
-        ...ANIM_FRAME_KEYS.map((k) => [k, `./assets/anims/p${r.id + 1}/${k}.png`]),
-      ];
+      const entries = ANIM_FRAME_KEYS.map((k) => [k, `./assets/anims/p${r.id + 1}/${k}.png`]);
       await Promise.all(
         entries.map(async ([k, src]) => {
           pack[k] = await loadImage(src);
@@ -394,7 +387,7 @@ function updateAndDrawFx(dt) {
 }
 
 // ============================================================================
-// MAIN MENU & CHAPTER SELECT AMBIENT CANVAS RENDERING
+// BLUE VORTEX INTRO + CAMERA PAN + MAIN MENU AMBIENT RENDERING (NO CHARS ON MENU)
 // ============================================================================
 const menuCanvas = document.getElementById('menu-canvas');
 const menuCtx = menuCanvas.getContext('2d');
@@ -404,15 +397,30 @@ const chaptersCanvas = document.getElementById('chapters-canvas');
 const chaptersCtx = chaptersCanvas.getContext('2d');
 chaptersCtx.imageSmoothingEnabled = false;
 
+const INTRO_SKY_H = 560; // Seamless high night sky above menu_bg.jpg (camY: 0 -> 560)
+const VORTEX_CX = VIEW_W / 2;
+const VORTEX_CY = 355;
+const INTRO_PAN_START = 3.95;
+const INTRO_PAN_END = 5.55;
+const INTRO_REVEAL_AT = 5.05;
+const INTRO_CRY_LINES = ['Áaaa!', 'Xoáy gì vậy?!', 'Cứu với!', 'Khônggg!', 'Cuốn vào rồi!', 'Orionnn!'];
+
+function easeInOutCubic(t) {
+  const x = clamp(t, 0, 1);
+  return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+}
+
 function initMenuAmbience() {
+  // Stars spanning BOTH the upper intro cosmos (y=0..560) and the rooftop sky (y=560..840)
   state.menuStars = [];
-  for (let i = 0; i < 42; i++) {
+  for (let i = 0; i < 110; i++) {
     state.menuStars.push({
-      x: 220 + Math.random() * 900,
-      y: 20 + Math.random() * 260,
+      x: 24 + Math.random() * (VIEW_W - 48),
+      y: 16 + Math.random() * (INTRO_SKY_H + 260),
       phase: Math.random() * Math.PI * 2,
-      speed: 2 + Math.random() * 3.5,
-      size: Math.random() < 0.28 ? 4 : 2,
+      speed: 1.6 + Math.random() * 2.8,
+      size: Math.random() < 0.25 ? 4 : 2,
+      tint: Math.random() < 0.35 ? '#9eeeff' : '#fff8d6',
     });
   }
   state.menuFireflies = [];
@@ -426,44 +434,78 @@ function initMenuAmbience() {
       phase: Math.random() * Math.PI * 2,
     });
   }
-
-  // Animated walking rooftop heroes on left & right wings (clear of center Start button!)
-  const zones = [
-    { minX: 165, maxX: 430, x: 215, y: 696 },
-    { minX: 165, maxX: 430, x: 305, y: 706 },
-    { minX: 165, maxX: 430, x: 392, y: 698 },
-    { minX: 915, maxX: 1180, x: 950, y: 698 },
-    { minX: 915, maxX: 1180, x: 1038, y: 706 },
-    { minX: 915, maxX: 1180, x: 1126, y: 696 },
-  ];
-  state.menuWalkers = ROSTER.map((r, i) => ({
-    id: r.id,
-    ...zones[i],
-    targetX: zones[i].x,
-    facing: i < 3 ? 1 : -1,
-    walking: i % 2 === 0,
-    timer: 0.6 + i * 0.4,
-    animT: i * 0.5,
-  }));
 }
 
-function drawSpriteFrame(ctx, charId, frameKey, footX, footY, targetH, facing = 1, extraScaleX = 1, extraScaleY = 1) {
-  const pack = assets.sprites[charId];
-  const img = pack?.[frameKey] || pack?.normal;
-  if (!img) return { drawW: 80, drawH: targetH };
-
-  const meta = assets.meta?.[charId]?.[frameKey];
-  const anchorX = meta ? meta.anchorX : 0.5;
-  let hRatio = meta ? meta.hRatio : 1.0;
-  // Keep standing/walking frames super consistent while letting K.O. & bent-knee crouches show real height change
-  if (frameKey !== 'ko' && frameKey !== 'escape2') {
-    hRatio = clamp(hRatio, 0.94, 1.04);
-  } else if (frameKey === 'ko') {
-    hRatio = clamp(hRatio, 0.72, 0.84);
+function startIntroSequence() {
+  const menuEl = document.getElementById('screen-menu');
+  if (menuEl) {
+    menuEl.classList.add('intro-playing');
+    menuEl.classList.remove('intro-revealing');
   }
 
-  const drawH = Math.round(targetH * hRatio);
-  const drawW = Math.round((img.width / img.height) * drawH);
+  // 6 Orion heroes starting in a dramatic ring around the giant blue vortex, pulled inward one by one!
+  const victims = ROSTER.map((r, i) => ({
+    id: r.id,
+    tag: r.tag,
+    cry: INTRO_CRY_LINES[i],
+    delay: 0.45 + i * 0.24,
+    duration: 2.05,
+    startAngle: -Math.PI * 0.85 + (i * Math.PI * 2) / 6,
+    startRadius: 495 + (i % 2) * 55,
+    swallowed: false,
+    trail: [],
+  }));
+
+  const motes = [];
+  for (let i = 0; i < 92; i++) {
+    motes.push({
+      angle: Math.random() * Math.PI * 2,
+      radius: 26 + Math.random() * 390,
+      speedR: 110 + Math.random() * 170,
+      size: Math.random() < 0.35 ? 6 : 4,
+      color: ['#0e49e8', '#1d84ff', '#3cd6ff', '#a8f8ff', '#ffffff'][i % 5],
+    });
+  }
+
+  state.intro = {
+    active: true,
+    t: 0,
+    camY: 0,
+    revealed: false,
+    vortexClosedSounded: false,
+    victims,
+    vortexMotes: motes,
+    shockwaves: [],
+  };
+}
+
+function finishIntroImmediately() {
+  state.intro.active = false;
+  state.intro.t = INTRO_PAN_END + 1;
+  state.intro.camY = INTRO_SKY_H;
+  state.intro.revealed = true;
+  const menuEl = document.getElementById('screen-menu');
+  if (menuEl) {
+    menuEl.classList.remove('intro-playing');
+    menuEl.classList.add('intro-revealing');
+  }
+}
+
+// Strict uniform native-sheet pixel scaling -> ZERO oversized-head frames!
+function drawSpriteFrame(ctx, charId, frameKey, footX, footY, targetH, facing = 1, extraScaleX = 1, extraScaleY = 1) {
+  const pack = assets.sprites[charId];
+  const img = pack?.[frameKey] || pack?.walk1 || pack?.idle_alt;
+  if (!img) return { drawW: 80, drawH: targetH };
+
+  const charMeta = assets.meta?.[charId];
+  const meta = charMeta?.[frameKey];
+  const anchorX = meta ? meta.anchorX : 0.5;
+  // ONE constant sheet-pixel-to-screen scale per character so head size NEVER jumps between frames!
+  const refStandH = charMeta?.walk1?.h || charMeta?.idle_alt?.h || 234;
+  const pxScale = targetH / refStandH;
+
+  const drawH = Math.round(img.height * pxScale);
+  const drawW = Math.round(img.width * pxScale);
 
   ctx.save();
   ctx.translate(Math.round(footX), Math.round(footY));
@@ -474,33 +516,207 @@ function drawSpriteFrame(ctx, charId, frameKey, footX, footY, targetH, facing = 
   return { drawW, drawH };
 }
 
+function drawBlueVortex(ctx, cx, cy, maxR, t, alpha = 1) {
+  if (maxR <= 3 || alpha <= 0.01) return;
+  ctx.save();
+  ctx.globalAlpha = alpha;
+
+  // 1) Deep layered electric-blue pixel glow halo
+  const haloGrad = ctx.createRadialGradient(cx, cy, maxR * 0.04, cx, cy, maxR * 1.45);
+  haloGrad.addColorStop(0, 'rgba(215, 252, 255, 0.95)');
+  haloGrad.addColorStop(0.16, 'rgba(32, 210, 255, 0.85)');
+  haloGrad.addColorStop(0.45, 'rgba(18, 82, 230, 0.62)');
+  haloGrad.addColorStop(0.78, 'rgba(7, 24, 96, 0.32)');
+  haloGrad.addColorStop(1, 'rgba(6, 14, 52, 0)');
+  ctx.fillStyle = haloGrad;
+  ctx.fillRect(Math.round(cx - maxR * 1.5), Math.round(cy - maxR * 1.5), Math.round(maxR * 3), Math.round(maxR * 3));
+
+  // 2) Concentric quantized pixel depth rings (outer bright -> deep funnel -> glowing inner rim -> dark abyss)
+  const rings = [
+    { frac: 1.0, col: '#0b2a7d' },
+    { frac: 0.86, col: '#1144ba' },
+    { frac: 0.72, col: '#1868e8' },
+    { frac: 0.58, col: '#1e95ff' },
+    { frac: 0.44, col: '#1250c4' },
+    { frac: 0.31, col: '#09266e' },
+    { frac: 0.2, col: '#04123b' },
+    { frac: 0.11, col: '#02071c' },
+  ];
+  for (const r of rings) {
+    const rad = Math.round(maxR * r.frac);
+    const pulse = 1 + Math.sin(t * 7 - r.frac * 8) * 0.035;
+    ctx.fillStyle = r.col;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, rad * pulse, rad * 0.84 * pulse, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // 3) 7 Twisting logarithmic pixel spiral arms plunging into the deep core!
+  const arms = 7;
+  const steps = 28;
+  for (let a = 0; a < arms; a++) {
+    const baseAng = (a * Math.PI * 2) / arms + t * 3.8;
+    for (let s = 0; s < steps; s++) {
+      const f = s / (steps - 1); // 0 = outer edge, 1 = deep core
+      const r = maxR * (1.02 - f * 0.94);
+      const twist = baseAng + f * 4.4;
+      const px = cx + Math.cos(twist) * r;
+      const py = cy + Math.sin(twist) * r * 0.84;
+      const block = Math.max(4, Math.round((1 - f * 0.55) * 14));
+      if (f < 0.25) ctx.fillStyle = '#196eff';
+      else if (f < 0.55) ctx.fillStyle = '#33c3ff';
+      else if (f < 0.82) ctx.fillStyle = '#8ef5ff';
+      else ctx.fillStyle = '#e8ffff';
+      ctx.fillRect(Math.round(px - block / 2), Math.round(py - block / 2), block, block);
+    }
+  }
+
+  // 4) Deep abyssal pupil + blinding electric-cyan inner rim
+  const coreR = Math.max(6, maxR * 0.14);
+  ctx.strokeStyle = '#9cf8ff';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, coreR * 1.35, coreR * 1.15, 0, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.fillStyle = '#020617';
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, coreR, coreR * 0.85, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 5) Crisp pixel lightning crackles around the swirling vortex
+  const boltCount = 3;
+  ctx.strokeStyle = '#c8fbff';
+  ctx.lineWidth = 3;
+  for (let b = 0; b < boltCount; b++) {
+    const ang = t * 5.2 + b * 2.1 + Math.floor(t * 10) * 0.4;
+    const r0 = maxR * 0.35;
+    const r1 = maxR * 1.05;
+    ctx.beginPath();
+    for (let k = 0; k <= 4; k++) {
+      const f = k / 4;
+      const rk = lerp(r0, r1, f);
+      const jitter = k === 0 || k === 4 ? 0 : Math.sin(t * 40 + k * 7 + b) * 16;
+      const bx = Math.round(cx + Math.cos(ang + f * 0.7) * rk + jitter);
+      const by = Math.round(cy + Math.sin(ang + f * 0.7) * rk * 0.84 + jitter * 0.6);
+      if (k === 0) ctx.moveTo(bx, by);
+      else ctx.lineTo(bx, by);
+    }
+    ctx.stroke();
+  }
+
+  ctx.restore();
+}
+
 function drawMenuScene(dt) {
+  const intro = state.intro;
+
+  // Advance intro timeline
+  if (intro.active) {
+    intro.t += dt;
+    const t = intro.t;
+
+    // Update inward-spiraling blue vortex particles
+    for (const m of intro.vortexMotes) {
+      m.radius -= m.speedR * dt;
+      m.angle += (2.4 + 260 / Math.max(30, m.radius)) * dt;
+      if (m.radius < 12) {
+        m.radius = 280 + Math.random() * 190;
+        m.angle = Math.random() * Math.PI * 2;
+      }
+    }
+
+    // Update shockwaves
+    for (let i = intro.shockwaves.length - 1; i >= 0; i--) {
+      const sw = intro.shockwaves[i];
+      sw.life -= dt;
+      sw.r += sw.speed * dt;
+      if (sw.life <= 0) intro.shockwaves.splice(i, 1);
+    }
+
+    // Trigger collapse shockwave right after all 6 heroes get sucked in
+    if (t >= 3.55 && !intro.vortexClosedSounded) {
+      intro.vortexClosedSounded = true;
+      audio.playVortexClose();
+      intro.shockwaves.push({ r: 24, speed: 520, life: 0.55, maxLife: 0.55, color: '#8ef5ff' });
+    }
+
+    // Camera pans smoothly downward from upper night sky (0) to rooftop Main Menu (INTRO_SKY_H)
+    if (t >= INTRO_PAN_START) {
+      const panProg = (t - INTRO_PAN_START) / (INTRO_PAN_END - INTRO_PAN_START);
+      intro.camY = INTRO_SKY_H * easeInOutCubic(panProg);
+    } else {
+      intro.camY = 0;
+    }
+
+    // Reveal Main Menu UI slowly as camera settles onto the rooftop
+    if (t >= INTRO_REVEAL_AT && !intro.revealed) {
+      intro.revealed = true;
+      audio.playMenuReveal();
+      const menuEl = document.getElementById('screen-menu');
+      if (menuEl) {
+        menuEl.classList.remove('intro-playing');
+        menuEl.classList.add('intro-revealing');
+      }
+    }
+
+    if (t >= INTRO_PAN_END + 0.9) {
+      intro.active = false;
+      intro.camY = INTRO_SKY_H;
+    }
+  } else {
+    intro.camY = INTRO_SKY_H;
+  }
+
   menuCtx.clearRect(0, 0, VIEW_W, VIEW_H);
+  menuCtx.save();
+  menuCtx.translate(0, -Math.round(intro.camY));
+
+  // 1) Seamless upper cosmic night sky above menu_bg.jpg (worldY = 0..INTRO_SKY_H + 10)
+  const skyGrad = menuCtx.createLinearGradient(0, 0, 0, INTRO_SKY_H + 20);
+  skyGrad.addColorStop(0, '#070a1f');
+  skyGrad.addColorStop(0.55, '#0d1333');
+  skyGrad.addColorStop(1, '#141738');
+  menuCtx.fillStyle = skyGrad;
+  menuCtx.fillRect(0, 0, VIEW_W, INTRO_SKY_H + 20);
+
+  // 2) Rooftop Main Menu background below upper sky (worldY = INTRO_SKY_H..INTRO_SKY_H+756)
   if (assets.menuBg) {
-    menuCtx.drawImage(assets.menuBg, 0, 0, VIEW_W, VIEW_H);
+    menuCtx.drawImage(assets.menuBg, 0, INTRO_SKY_H, VIEW_W, VIEW_H);
   } else {
     menuCtx.fillStyle = '#140f26';
-    menuCtx.fillRect(0, 0, VIEW_W, VIEW_H);
+    menuCtx.fillRect(0, INTRO_SKY_H, VIEW_W, VIEW_H);
   }
 
-  const grad = menuCtx.createLinearGradient(0, 0, 0, VIEW_H);
-  grad.addColorStop(0, 'rgba(9, 6, 22, 0.45)');
-  grad.addColorStop(0.55, 'rgba(12, 8, 28, 0.16)');
-  grad.addColorStop(1, 'rgba(8, 5, 16, 0.48)');
-  menuCtx.fillStyle = grad;
-  menuCtx.fillRect(0, 0, VIEW_W, VIEW_H);
+  // Soft seamless horizon blend across the join at worldY = INTRO_SKY_H
+  const seamGrad = menuCtx.createLinearGradient(0, INTRO_SKY_H - 40, 0, INTRO_SKY_H + 80);
+  seamGrad.addColorStop(0, 'rgba(20, 23, 56, 0.55)');
+  seamGrad.addColorStop(0.45, 'rgba(20, 23, 56, 0.35)');
+  seamGrad.addColorStop(1, 'rgba(20, 23, 56, 0)');
+  menuCtx.fillStyle = seamGrad;
+  menuCtx.fillRect(0, INTRO_SKY_H - 40, VIEW_W, 120);
 
-  // Twinkling pixel stars
+  // Rooftop contrast vignette so Main Menu title pops crisply
+  const menuVignette = menuCtx.createLinearGradient(0, INTRO_SKY_H, 0, INTRO_SKY_H + VIEW_H);
+  menuVignette.addColorStop(0, 'rgba(9, 6, 22, 0.36)');
+  menuVignette.addColorStop(0.55, 'rgba(12, 8, 28, 0.14)');
+  menuVignette.addColorStop(1, 'rgba(8, 5, 16, 0.44)');
+  menuCtx.fillStyle = menuVignette;
+  menuCtx.fillRect(0, INTRO_SKY_H, VIEW_W, VIEW_H);
+
+  // 3) Twinkling pixel stars across both sky & rooftop night sky
   for (const s of state.menuStars) {
-    const a = 0.25 + 0.75 * Math.abs(Math.sin(state.time * s.speed + s.phase));
-    menuCtx.fillStyle = `rgba(255, 250, 210, ${a.toFixed(2)})`;
+    const a = 0.22 + 0.78 * Math.abs(Math.sin(state.time * s.speed + s.phase));
+    menuCtx.globalAlpha = a;
+    menuCtx.fillStyle = s.tint;
     menuCtx.fillRect(Math.round(s.x), Math.round(s.y), s.size, s.size);
   }
+  menuCtx.globalAlpha = 1;
 
-  // Spinning AC fan shadow blades on right brick wall
+  // 4) Spinning AC fan shadow blades on right rooftop brick wall (NO characters on Main Menu!)
   menuCtx.save();
-  menuCtx.translate(1268, 318);
-  menuCtx.rotate(state.time * 5.2);
+  menuCtx.translate(1268, INTRO_SKY_H + 318);
+  menuCtx.rotate(state.time * 4.5);
   menuCtx.fillStyle = 'rgba(20, 18, 32, 0.55)';
   for (let b = 0; b < 4; b++) {
     menuCtx.rotate(Math.PI / 2);
@@ -508,44 +724,7 @@ function drawMenuScene(dt) {
   }
   menuCtx.restore();
 
-  // Animated rooftop heroes walking & posing on left and right sides!
-  for (const w of state.menuWalkers) {
-    w.animT += dt;
-    w.timer -= dt;
-    if (w.walking) {
-      const dx = w.targetX - w.x;
-      if (Math.abs(dx) < 6 || w.timer <= 0) {
-        w.walking = false;
-        w.timer = 1.4 + Math.random() * 1.8;
-      } else {
-        const dir = Math.sign(dx);
-        w.facing = dir;
-        w.x += dir * 68 * dt;
-      }
-    } else if (w.timer <= 0) {
-      w.walking = true;
-      w.targetX = w.minX + Math.random() * (w.maxX - w.minX);
-      w.timer = 3.2;
-    }
-  }
-
-  const sortedWalkers = [...state.menuWalkers].sort((a, b) => a.y - b.y);
-  for (const w of sortedWalkers) {
-    let frameKey = 'normal';
-    if (w.walking) {
-      const idx = Math.floor(w.animT * 8) % 4;
-      frameKey = `walk${idx}`;
-    } else {
-      frameKey = Math.floor(w.animT * 1.6) % 2 === 0 ? 'idle_alt' : 'normal';
-    }
-    menuCtx.fillStyle = 'rgba(0, 0, 0, 0.42)';
-    menuCtx.beginPath();
-    menuCtx.ellipse(w.x, w.y - 2, 26, 7, 0, 0, Math.PI * 2);
-    menuCtx.fill();
-    drawSpriteFrame(menuCtx, w.id, frameKey, w.x, w.y, 128, w.facing);
-  }
-
-  // Floating neon sparks / fireflies
+  // 5) Floating neon fireflies on the rooftop scene
   for (const f of state.menuFireflies) {
     f.x += f.vx * dt;
     f.y += f.vy * dt;
@@ -555,12 +734,121 @@ function drawMenuScene(dt) {
     }
     if (f.x < 0) f.x = VIEW_W;
     if (f.x > VIEW_W) f.x = 0;
-    const a = 0.3 + 0.65 * Math.abs(Math.sin(state.time * 3 + f.phase));
+    const a = 0.28 + 0.62 * Math.abs(Math.sin(state.time * 3 + f.phase));
     menuCtx.globalAlpha = a;
     menuCtx.fillStyle = f.color;
-    menuCtx.fillRect(Math.round(f.x), Math.round(f.y), 4, 4);
+    menuCtx.fillRect(Math.round(f.x), Math.round(INTRO_SKY_H + f.y), 4, 4);
   }
   menuCtx.globalAlpha = 1;
+
+  // 6) BLUE DEEP VORTEX & 6 HEROES GETTING SUCKED IN (visible while intro sky is in view!)
+  if (intro.active && intro.t < 4.5) {
+    const t = intro.t;
+    let vortexRadius = 0;
+    let vortexAlpha = 1;
+
+    if (t < 0.95) {
+      vortexRadius = 255 * easeInOutCubic(t / 0.95);
+    } else if (t < 3.55) {
+      vortexRadius = 255 + Math.sin(t * 7) * 10;
+    } else if (t < 4.25) {
+      const closeP = (t - 3.55) / 0.7;
+      vortexRadius = 255 * Math.pow(1 - closeP, 2.2);
+      vortexAlpha = 1 - closeP;
+    }
+
+    drawBlueVortex(menuCtx, VORTEX_CX, VORTEX_CY, vortexRadius, t, vortexAlpha);
+
+    // Spiraling blue vortex debris motes
+    if (vortexAlpha > 0.05) {
+      menuCtx.globalAlpha = vortexAlpha * 0.85;
+      for (const m of intro.vortexMotes) {
+        const mx = Math.round(VORTEX_CX + Math.cos(m.angle) * m.radius);
+        const my = Math.round(VORTEX_CY + Math.sin(m.angle) * m.radius * 0.84);
+        menuCtx.fillStyle = m.color;
+        menuCtx.fillRect(mx, my, m.size, m.size);
+      }
+      menuCtx.globalAlpha = 1;
+    }
+
+    // Draw the 6 heroes getting pulled & spun deep into the blue vortex!
+    for (const v of intro.victims) {
+      if (v.swallowed) continue;
+      const localT = t - v.delay;
+      if (localT < 0) {
+        // Hovering alarmed near outer rim right before the pull grabs them!
+        const r = v.startRadius;
+        const x = VORTEX_CX + Math.cos(v.startAngle) * r;
+        const y = VORTEX_CY + Math.sin(v.startAngle) * r * 0.62;
+        const wobble = Math.sin(t * 14 + v.id) * 6;
+        drawSpriteFrame(menuCtx, v.id, 'escape1', x, y + 80 + wobble, 170, x < VORTEX_CX ? 1 : -1);
+        continue;
+      }
+
+      const p = clamp(localT / v.duration, 0, 1);
+      if (p >= 1) {
+        v.swallowed = true;
+        audio.playVortexSuck(v.id);
+        intro.shockwaves.push({ r: 10, speed: 320, life: 0.32, maxLife: 0.32, color: '#54f5ff' });
+        continue;
+      }
+
+      // Accelerating inward spiral pull into the deep core!
+      const pullEase = Math.pow(p, 1.55);
+      const radius = v.startRadius * (1 - pullEase);
+      const angle = v.startAngle + p * 6.8 + pullEase * 4.5;
+      const x = VORTEX_CX + Math.cos(angle) * radius;
+      const y = VORTEX_CY + Math.sin(angle) * radius * 0.78;
+      const scale = Math.max(0.06, 1 - Math.pow(p, 1.25) * 0.94);
+      const spinRot = p * 9.5 * (v.id % 2 === 0 ? 1 : -1);
+
+      // Save cyan pixel trail behind hero being pulled in
+      v.trail.push({ x, y, scale });
+      if (v.trail.length > 7) v.trail.shift();
+
+      for (let ti = 0; ti < v.trail.length; ti++) {
+        const tp = v.trail[ti];
+        const ta = ((ti + 1) / v.trail.length) * 0.38;
+        const sz = Math.max(4, Math.round(14 * tp.scale));
+        menuCtx.fillStyle = `rgba(64, 224, 255, ${ta.toFixed(2)})`;
+        menuCtx.fillRect(Math.round(tp.x - sz / 2), Math.round(tp.y - sz / 2), sz, sz);
+      }
+
+      const frameKey = Math.floor(t * 4 + v.id) % 2 === 0 ? 'escape1' : 'hurt_walk0';
+      menuCtx.save();
+      menuCtx.translate(Math.round(x), Math.round(y));
+      menuCtx.rotate(spinRot);
+      menuCtx.globalAlpha = clamp((1 - p) * 2.4, 0, 1);
+      // Slight cyan vortex glow tint as they get deep inside
+      if (p > 0.55) {
+        menuCtx.filter = `brightness(${(1 + (p - 0.55) * 1.6).toFixed(2)}) drop-shadow(0 0 8px #38f6ff)`;
+      }
+      const spriteH = Math.round(176 * scale);
+      drawSpriteFrame(menuCtx, v.id, frameKey, 0, Math.round(spriteH * 0.5), spriteH, 1);
+      menuCtx.filter = 'none';
+      menuCtx.restore();
+
+      // Panicked pixel cry bubble during first half of being pulled in!
+      if (p > 0.05 && p < 0.52) {
+        drawPixelSpeechBubble(menuCtx, x, y - 82 * scale, v.cry, 'escape', VIEW_W);
+      }
+    }
+
+    // Expanding cyan shockwave rings when characters vanish & vortex shuts
+    for (const sw of intro.shockwaves) {
+      const a = Math.max(0, sw.life / sw.maxLife);
+      menuCtx.save();
+      menuCtx.globalAlpha = a;
+      menuCtx.strokeStyle = sw.color;
+      menuCtx.lineWidth = 6;
+      menuCtx.beginPath();
+      menuCtx.ellipse(VORTEX_CX, VORTEX_CY, sw.r, sw.r * 0.84, 0, 0, Math.PI * 2);
+      menuCtx.stroke();
+      menuCtx.restore();
+    }
+  }
+
+  menuCtx.restore();
 }
 
 function drawChaptersScene(dt) {
@@ -1139,7 +1427,7 @@ function moveTowardsTarget(ch, dt) {
     return true;
   }
 
-  const baseSpeed = ch.hp === 3 ? 112 : ch.hp === 2 ? 62 : 36;
+  const baseSpeed = ch.hp === 3 ? 76 : ch.hp === 2 ? 44 : 26;
   let vx = (dx / dist) * baseSpeed;
   let vy = (dy / dist) * baseSpeed * 0.65;
 
@@ -1318,7 +1606,7 @@ function updateChapter1(dt) {
       const arrived = moveTowardsTarget(ch, dt);
       if (arrived || ch.actionTimer <= 0) {
         ch.action = 'idle_pose';
-        ch.actionTimer = ch.hp === 1 ? 1.8 + Math.random() * 1.4 : 1.0 + Math.random() * 1.4;
+        ch.actionTimer = ch.hp === 1 ? 2.6 + Math.random() * 1.6 : 1.8 + Math.random() * 1.8;
       }
     } else if (ch.action === 'idle_pose') {
       ch.actionTimer -= dt;
@@ -1411,21 +1699,21 @@ function updateChapter1(dt) {
       const rps = ch.rps;
       rps.timer += dt;
       if (rps.phase === 'windup') {
-        const beatIdx = Math.floor(rps.timer / 0.52);
+        const beatIdx = Math.floor(rps.timer / 0.68);
         if (beatIdx > rps.beat && beatIdx <= 3) {
           rps.beat = beatIdx;
           const calls = ['', 'Oẳn...', 'Tù...', 'Tì!'];
           if (ch.id < ch.partnerId) audio.playRpsBeat();
-          ch.bubble = { text: calls[beatIdx], timer: 0.48, style: 'rps' };
+          ch.bubble = { text: calls[beatIdx], timer: 0.62, style: 'rps' };
         }
-        if (rps.timer >= 1.65) {
+        if (rps.timer >= 2.15) {
           rps.phase = 'reveal';
           rps.timer = 0;
           ch.bubble = null;
           if (ch.id < ch.partnerId) audio.playRpsReveal();
         }
       } else if (rps.phase === 'reveal') {
-        if (rps.timer >= 1.75) {
+        if (rps.timer >= 1.95) {
           rps.phase = 'result';
           rps.timer = 0;
           if (rps.outcome === 'win') {
@@ -1476,7 +1764,7 @@ function updateChapter1(dt) {
 }
 
 // ============================================================================
-// FRAME SELECTOR (CHOOSES TRUE ANIMATION FRAME FOR EACH STATE & HP LEVEL)
+// FRAME SELECTOR (HALVED ANIMATION SPEED + 100% CONSISTENT 4x3 SHEET FRAMES!)
 // ============================================================================
 function selectAnimationFrame(ch) {
   const t = ch.animTime;
@@ -1491,98 +1779,92 @@ function selectAnimationFrame(ch) {
 
   if (ch.action === 'hit') {
     return {
-      frame: 'injured',
+      frame: 'hurt_walk1',
       facing: ch.facing,
-      dx: Math.sin(state.time * 68) * 9,
-      dy: -8 * Math.sin(ch.actionTimer * Math.PI * 2),
+      dx: Math.sin(state.time * 48) * 8,
+      dy: -7 * Math.sin(ch.actionTimer * Math.PI * 2),
     };
   }
 
   if (isWalking) {
     if (ch.hp === 3) {
-      const idx = Math.floor(t * 9.5) % 4;
-      const bounce = idx % 2 === 1 ? -4 : 0;
+      // Halved from 9.5 -> 4.75 FPS for crisp, readable beat-'em-up stride!
+      const idx = Math.floor(t * 4.75) % 4;
+      const bounce = idx % 2 === 1 ? -3 : 0;
       return { frame: `walk${idx}`, facing: ch.facing, dx: 0, dy: bounce };
     }
-    // Injured limp walk!
-    const fps = ch.hp === 2 ? 5.8 : 3.8;
-    const seq = ['hurt_walk0', 'injured', 'hurt_walk1', 'injured'];
-    const idx = Math.floor(t * fps) % seq.length;
-    const limpDip = idx === 0 ? 3 : idx === 2 ? -2 : 0;
-    const shiver = ch.hp === 1 ? Math.sin(state.time * 40 + ch.id) * 2 : 0;
-    return { frame: seq[idx], facing: ch.facing, dx: shiver, dy: limpDip };
+    // Injured limp walk (halved: 2.9 FPS light, 1.9 FPS critical; strictly 4x3 sheet frames!)
+    const fps = ch.hp === 2 ? 2.9 : 1.9;
+    const idx = Math.floor(t * fps) % 2;
+    const frame = idx === 0 ? 'hurt_walk0' : 'hurt_walk1';
+    const limpDip = idx === 0 ? 2 : -1;
+    const shiver = ch.hp === 1 ? Math.sin(state.time * 24 + ch.id) * 1.8 : 0;
+    return { frame, facing: ch.facing, dx: shiver, dy: limpDip };
   }
 
   if (ch.action === 'escape_rattle' || ch.action === 'escape_saw') {
     if (ch.hp <= 1) {
-      // Weak painful bar tap when critically injured
-      const frame = Math.floor(t * 3.5) % 2 === 0 ? 'injured' : 'hurt_walk0';
-      return { frame, facing: 1, dx: Math.sin(state.time * 36) * 2, dy: 0 };
+      const frame = Math.floor(t * 1.75) % 2 === 0 ? 'hurt_walk0' : 'hurt_walk1';
+      return { frame, facing: 1, dx: Math.sin(state.time * 22) * 1.8, dy: 0 };
     }
-    const fps = ch.hp === 3 ? 7.5 : 4.8;
+    const fps = ch.hp === 3 ? 3.75 : 2.4;
     const frame = Math.floor(t * fps) % 2 === 0 ? 'escape1' : 'escape2';
-    const shakeAmp = ch.action === 'escape_rattle' ? (ch.hp === 3 ? 4 : 2) : 2;
-    return { frame, facing: 1, dx: Math.sin(state.time * 34) * shakeAmp, dy: 0 };
+    const shakeAmp = ch.action === 'escape_rattle' ? (ch.hp === 3 ? 3.2 : 1.8) : 1.5;
+    return { frame, facing: 1, dx: Math.sin(state.time * 20) * shakeAmp, dy: 0 };
   }
 
   if (ch.action === 'escape_lockpick') {
-    const frame = Math.floor(t * 5.2) % 2 === 0 ? 'escape2' : 'rps';
-    return { frame, facing: 1, dx: Math.sin(state.time * 18) * 2, dy: 0 };
+    const frame = Math.floor(t * 2.6) % 2 === 0 ? 'escape2' : 'rps';
+    return { frame, facing: 1, dx: Math.sin(state.time * 12) * 1.5, dy: 0 };
   }
 
   if (ch.action === 'talk') {
     if (ch.hp < 3) {
-      const frame = ch.bubble && Math.floor(t * 4.5) % 2 === 0 ? 'hurt_walk0' : 'injured';
+      const frame = ch.bubble && Math.floor(t * 2.25) % 2 === 0 ? 'hurt_walk1' : 'hurt_walk0';
       return { frame, facing: ch.facing, dx: 0, dy: 0 };
     }
     if (ch.bubble) {
-      // Actively talking -> animate open mouth & gestures!
-      const frame = Math.floor(t * 5.8) % 2 === 0 ? 'talk' : 'idle_alt';
-      return { frame, facing: ch.facing, dx: 0, dy: Math.floor(t * 5.8) % 2 === 0 ? -2 : 0 };
+      const step = Math.floor(t * 2.9) % 2;
+      return { frame: step === 0 ? 'talk' : 'idle_alt', facing: ch.facing, dx: 0, dy: step === 0 ? -2 : 0 };
     }
-    // Listening attentively
-    const frame = Math.floor(t * 1.6) % 2 === 0 ? 'normal' : 'idle_alt';
+    const frame = Math.floor(t * 0.8) % 2 === 0 ? 'walk1' : 'idle_alt';
     return { frame, facing: ch.facing, dx: 0, dy: 0 };
   }
 
   if (ch.action === 'rps' && ch.rps) {
     if (ch.rps.phase === 'windup') {
-      // Energetic 3-beat pump!
-      const beatCycle = Math.floor(ch.rps.timer * 4.2) % 2;
+      const beatCycle = Math.floor(ch.rps.timer * 2.1) % 2;
       return {
         frame: beatCycle === 0 ? 'rps' : 'idle_alt',
         facing: ch.facing,
         dx: 0,
-        dy: beatCycle === 0 ? -5 : 0,
+        dy: beatCycle === 0 ? -4 : 0,
       };
     }
     if (ch.rps.phase === 'reveal') {
-      return { frame: 'rps', facing: ch.facing, dx: 0, dy: -3 };
+      return { frame: 'rps', facing: ch.facing, dx: 0, dy: -2 };
     }
-    // Result reaction!
     if (ch.rps.outcome === 'win') {
-      const hop = Math.abs(Math.sin(state.time * 13)) * 12;
-      return { frame: Math.floor(t * 6) % 2 === 0 ? 'idle_alt' : 'rps', facing: ch.facing, dx: 0, dy: -hop };
+      const hop = Math.abs(Math.sin(state.time * 8)) * 9;
+      return { frame: Math.floor(t * 3.0) % 2 === 0 ? 'idle_alt' : 'rps', facing: ch.facing, dx: 0, dy: -hop };
     }
     if (ch.rps.outcome === 'lose') {
-      return { frame: 'injured', facing: ch.facing, dx: Math.sin(state.time * 24) * 2, dy: 2 };
+      return { frame: 'hurt_walk1', facing: ch.facing, dx: Math.sin(state.time * 14) * 1.5, dy: 2 };
     }
     return { frame: 'talk', facing: ch.facing, dx: 0, dy: 0 };
   }
 
-  // Default lively idle_pose (never frozen!)
+  // Calm idle_pose (strictly 4x3 sheet frames, halved switch frequency!)
   if (ch.hp === 3) {
-    const seq = ['normal', 'idle_alt', 'normal', 'idle_alt'];
-    const idx = Math.floor(t * 1.9) % seq.length;
-    return { frame: seq[idx], facing: ch.facing, dx: 0, dy: 0 };
+    const frame = Math.floor(t * 0.95) % 2 === 0 ? 'walk1' : 'idle_alt';
+    return { frame, facing: ch.facing, dx: 0, dy: 0 };
   }
   if (ch.hp === 2) {
-    const frame = Math.floor(t * 2.2) % 2 === 0 ? 'injured' : 'hurt_walk0';
-    return { frame, facing: ch.facing, dx: Math.sin(state.time * 24) * (Math.sin(t * 3) > 0.6 ? 2 : 0), dy: 0 };
+    const frame = Math.floor(t * 1.1) % 2 === 0 ? 'hurt_walk0' : 'hurt_walk1';
+    return { frame, facing: ch.facing, dx: Math.sin(state.time * 16) * (Math.sin(t * 2) > 0.65 ? 1.8 : 0), dy: 0 };
   }
-  // Critical hp === 1 trembling stagger idle
-  const frame = Math.floor(t * 2.6) % 2 === 0 ? 'injured' : 'hurt_walk1';
-  return { frame, facing: ch.facing, dx: Math.sin(state.time * 42 + ch.id) * 2.4, dy: 2 };
+  const frame = Math.floor(t * 1.3) % 2 === 0 ? 'hurt_walk0' : 'hurt_walk1';
+  return { frame, facing: ch.facing, dx: Math.sin(state.time * 26 + ch.id) * 2.0, dy: 2 };
 }
 
 // ============================================================================
@@ -2004,7 +2286,7 @@ function drawRpsCard(ctx, cx, cy, move, outcome) {
   ctx.fillText(RPS_LABELS[move], x + w / 2, y + h - 11);
 }
 
-function drawPixelSpeechBubble(ctx, anchorX, anchorY, text, style = 'talk') {
+function drawPixelSpeechBubble(ctx, anchorX, anchorY, text, style = 'talk', maxWidth = STAGE_W) {
   ctx.save();
   ctx.font = '22px "VT323", monospace';
   const metrics = ctx.measureText(text);
@@ -2013,9 +2295,9 @@ function drawPixelSpeechBubble(ctx, anchorX, anchorY, text, style = 'talk') {
   const bh = 30;
 
   let bx = Math.round(anchorX - bw / 2);
-  bx = Math.max(14, Math.min(STAGE_W - bw - 14, bx));
+  bx = Math.max(14, Math.min(maxWidth - bw - 14, bx));
   let by = Math.round(anchorY - bh);
-  by = Math.max(58, by);
+  by = Math.max(24, by);
 
   let bg = '#fffdf2';
   let border = '#161124';
@@ -2130,8 +2412,29 @@ function wireEvents() {
     });
   });
 
+  const btnSkipIntro = document.getElementById('btn-skip-intro');
+  if (btnSkipIntro) {
+    btnSkipIntro.addEventListener('click', () => {
+      audio.ensureContext();
+      audio.playClick();
+      triggerButtonFX(btnSkipIntro, ['#38f6ff', '#ffffff', '#1d84ff']);
+      finishIntroImmediately();
+    });
+  }
+
+  const btnReplayIntro = document.getElementById('btn-replay-intro');
+  if (btnReplayIntro) {
+    btnReplayIntro.addEventListener('click', () => {
+      audio.ensureContext();
+      audio.playClick();
+      triggerButtonFX(btnReplayIntro, ['#38f6ff', '#1d84ff', '#ffffff']);
+      startIntroSequence();
+    });
+  }
+
   const btnStart = document.getElementById('btn-start');
   const goChapters = () => {
+    if (!state.intro.revealed) return;
     audio.ensureContext();
     audio.playStart();
     audio.startBgm('menu');
@@ -2141,7 +2444,14 @@ function wireEvents() {
   btnStart.addEventListener('click', goChapters);
 
   window.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && state.screen === 'menu' && !state.wipe.active) {
+    if (state.screen === 'menu' && state.intro.active && !state.intro.revealed && (e.key === ' ' || e.key === 'Enter' || e.key === 'Escape')) {
+      e.preventDefault();
+      audio.ensureContext();
+      audio.playClick();
+      finishIntroImmediately();
+      return;
+    }
+    if (e.key === 'Enter' && state.screen === 'menu' && state.intro.revealed && !state.wipe.active) {
       goChapters();
     } else if (e.key === 'Escape') {
       const modal = document.getElementById('chapter-modal');
@@ -2156,7 +2466,9 @@ function wireEvents() {
   btnBackMenu.addEventListener('click', () => {
     audio.playClick();
     triggerButtonFX(btnBackMenu, ['#a79be0', '#ffffff', '#2cf6ff']);
-    setTimeout(() => switchScreenWithWipe('menu'), 140);
+    setTimeout(() => {
+      switchScreenWithWipe('menu', () => finishIntroImmediately());
+    }, 140);
   });
 
   document.querySelectorAll('.chapter-card').forEach((card) => {
@@ -2266,6 +2578,7 @@ async function init() {
   syncSoundButtons();
   await loadAllAssets();
   resetChapter1State();
+  startIntroSequence();
   requestAnimationFrame(gameLoop);
 }
 

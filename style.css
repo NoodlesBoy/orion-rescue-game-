@@ -241,6 +241,68 @@ html, body {
   padding: 20px 28px;
 }
 
+.menu-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Smooth fade-in of Main Menu UI after the blue vortex intro camera pan */
+.menu-fade-layer {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 1.15s ease-out, transform 1.15s ease-out;
+}
+
+#screen-menu.intro-playing .menu-fade-layer {
+  opacity: 0;
+  transform: translateY(28px);
+  pointer-events: none;
+  transition: none;
+}
+
+#screen-menu.intro-revealing .menu-fade-layer {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.skip-intro-btn {
+  position: absolute;
+  right: 26px;
+  bottom: 22px;
+  z-index: 35;
+  cursor: pointer;
+  background: rgba(8, 16, 44, 0.82);
+  color: #8eeeff;
+  border: 3px solid #38c9ff;
+  padding: 9px 16px;
+  font-family: var(--font-vn-bold);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  box-shadow: 0 4px 0 #04091a, 0 0 16px rgba(56, 201, 255, 0.35);
+  transition: opacity 0.35s ease, transform 0.1s steps(2), background 0.12s;
+  opacity: 0;
+  pointer-events: none;
+}
+
+#screen-menu.intro-playing .skip-intro-btn {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.skip-intro-btn:hover {
+  background: rgba(20, 48, 112, 0.95);
+  color: #ffffff;
+  border-color: #ffffff;
+  transform: translateY(-2px);
+}
+
+.skip-intro-btn:active {
+  transform: translateY(2px);
+}
+
 .arcade-chip {
   font-family: var(--font-arcade);
   font-size: 13px;

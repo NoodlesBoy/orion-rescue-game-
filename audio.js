@@ -139,6 +139,25 @@ class ArcadeAudio {
     notes.forEach((n, i) => this.tone(n, 0.1, 'triangle', 0.075, i * 0.045));
   }
 
+  playVortexSuck(idx = 0) {
+    if (!this.ctx || this.ctx.state !== 'running') return;
+    const base = 540 + idx * 45;
+    this.tone(base, 0.24, 'sine', 0.055, 0, 140);
+    this.tone(base * 1.5, 0.18, 'triangle', 0.035, 0.03, 210);
+  }
+
+  playVortexClose() {
+    if (!this.ctx || this.ctx.state !== 'running') return;
+    this.noise(0.16, 0.07, 0, 900);
+    this.tone(720, 0.26, 'sawtooth', 0.055, 0, 110);
+  }
+
+  playMenuReveal() {
+    if (!this.ctx || this.ctx.state !== 'running') return;
+    const chord = [261.63, 329.63, 392.0, 523.25];
+    chord.forEach((n, i) => this.tone(n, 0.35, 'triangle', 0.045, i * 0.07));
+  }
+
   startBgm(mode) {
     this.bgmMode = mode;
     this.stopBgm(false);
