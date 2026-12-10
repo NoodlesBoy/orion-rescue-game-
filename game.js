@@ -1,4 +1,4 @@
-import { audio } from './audio.js?v=4';
+import { audio } from './audio.js?v=5';
 
 // ============================================================================
 // CONSTANTS & CHARACTER ROSTER (exact match to reference P1-P6 layout)
@@ -211,80 +211,53 @@ const state = {
   escapeCooldown: 0.6,
 };
 
+// Pre-packed 6-character sprite atlas metadata (embedded inline = zero extra fetch round-trip!)
+const ATLAS_META = {"0":{"standH":234,"frames":{"walk0":{"x":0,"y":0,"w":137,"h":225,"anchorX":0.478},"walk1":{"x":139,"y":0,"w":104,"h":234,"anchorX":0.545},"walk2":{"x":245,"y":0,"w":133,"h":225,"anchorX":0.479},"walk3":{"x":380,"y":0,"w":105,"h":234,"anchorX":0.537},"idle_alt":{"x":487,"y":0,"w":126,"h":234,"anchorX":0.461},"talk":{"x":615,"y":0,"w":141,"h":234,"anchorX":0.419},"escape1":{"x":758,"y":0,"w":138,"h":231,"anchorX":0.504},"escape2":{"x":898,"y":0,"w":134,"h":212,"anchorX":0.509},"rps":{"x":1034,"y":0,"w":137,"h":226,"anchorX":0.439},"hurt_walk0":{"x":1173,"y":0,"w":103,"h":239,"anchorX":0.541},"hurt_walk1":{"x":1278,"y":0,"w":110,"h":223,"anchorX":0.501},"ko":{"x":1390,"y":0,"w":172,"h":177,"anchorX":0.42}}},"1":{"standH":237,"frames":{"walk0":{"x":0,"y":0,"w":121,"h":236,"anchorX":0.483},"walk1":{"x":123,"y":0,"w":79,"h":237,"anchorX":0.522},"walk2":{"x":204,"y":0,"w":137,"h":235,"anchorX":0.488},"walk3":{"x":343,"y":0,"w":82,"h":236,"anchorX":0.515},"idle_alt":{"x":427,"y":0,"w":112,"h":235,"anchorX":0.454},"talk":{"x":541,"y":0,"w":139,"h":235,"anchorX":0.4},"escape1":{"x":682,"y":0,"w":140,"h":224,"anchorX":0.503},"escape2":{"x":824,"y":0,"w":131,"h":215,"anchorX":0.396},"rps":{"x":957,"y":0,"w":147,"h":229,"anchorX":0.441},"hurt_walk0":{"x":1106,"y":0,"w":101,"h":230,"anchorX":0.548},"hurt_walk1":{"x":1209,"y":0,"w":105,"h":227,"anchorX":0.514},"ko":{"x":1316,"y":0,"w":172,"h":175,"anchorX":0.467}}},"2":{"standH":233,"frames":{"walk0":{"x":0,"y":0,"w":122,"h":229,"anchorX":0.496},"walk1":{"x":124,"y":0,"w":84,"h":233,"anchorX":0.469},"walk2":{"x":210,"y":0,"w":119,"h":228,"anchorX":0.49},"walk3":{"x":331,"y":0,"w":86,"h":233,"anchorX":0.465},"idle_alt":{"x":419,"y":0,"w":105,"h":230,"anchorX":0.518},"talk":{"x":526,"y":0,"w":128,"h":230,"anchorX":0.382},"escape1":{"x":656,"y":0,"w":138,"h":229,"anchorX":0.503},"escape2":{"x":796,"y":0,"w":149,"h":210,"anchorX":0.498},"rps":{"x":947,"y":0,"w":166,"h":224,"anchorX":0.477},"hurt_walk0":{"x":1115,"y":0,"w":93,"h":233,"anchorX":0.515},"hurt_walk1":{"x":1210,"y":0,"w":112,"h":228,"anchorX":0.504},"ko":{"x":1324,"y":0,"w":180,"h":188,"anchorX":0.566}}},"3":{"standH":231,"frames":{"walk0":{"x":0,"y":0,"w":110,"h":223,"anchorX":0.48},"walk1":{"x":112,"y":0,"w":81,"h":231,"anchorX":0.51},"walk2":{"x":195,"y":0,"w":128,"h":223,"anchorX":0.492},"walk3":{"x":325,"y":0,"w":91,"h":231,"anchorX":0.463},"idle_alt":{"x":418,"y":0,"w":87,"h":227,"anchorX":0.503},"talk":{"x":507,"y":0,"w":116,"h":228,"anchorX":0.391},"escape1":{"x":625,"y":0,"w":104,"h":223,"anchorX":0.504},"escape2":{"x":731,"y":0,"w":112,"h":212,"anchorX":0.51},"rps":{"x":845,"y":0,"w":128,"h":222,"anchorX":0.466},"hurt_walk0":{"x":975,"y":0,"w":101,"h":225,"anchorX":0.461},"hurt_walk1":{"x":1078,"y":0,"w":102,"h":222,"anchorX":0.458},"ko":{"x":1182,"y":0,"w":165,"h":171,"anchorX":0.417}}},"4":{"standH":238,"frames":{"walk0":{"x":0,"y":0,"w":138,"h":235,"anchorX":0.488},"walk1":{"x":140,"y":0,"w":96,"h":238,"anchorX":0.522},"walk2":{"x":238,"y":0,"w":139,"h":233,"anchorX":0.506},"walk3":{"x":379,"y":0,"w":99,"h":238,"anchorX":0.503},"idle_alt":{"x":480,"y":0,"w":95,"h":236,"anchorX":0.48},"talk":{"x":577,"y":0,"w":145,"h":237,"anchorX":0.394},"escape1":{"x":724,"y":0,"w":160,"h":237,"anchorX":0.502},"escape2":{"x":886,"y":0,"w":165,"h":206,"anchorX":0.497},"rps":{"x":1053,"y":0,"w":167,"h":231,"anchorX":0.417},"hurt_walk0":{"x":1222,"y":0,"w":93,"h":236,"anchorX":0.495},"hurt_walk1":{"x":1317,"y":0,"w":101,"h":231,"anchorX":0.541},"ko":{"x":1420,"y":0,"w":196,"h":173,"anchorX":0.424}}},"5":{"standH":235,"frames":{"walk0":{"x":0,"y":0,"w":119,"h":232,"anchorX":0.495},"walk1":{"x":121,"y":0,"w":80,"h":235,"anchorX":0.505},"walk2":{"x":203,"y":0,"w":146,"h":227,"anchorX":0.494},"walk3":{"x":351,"y":0,"w":91,"h":235,"anchorX":0.501},"idle_alt":{"x":444,"y":0,"w":123,"h":229,"anchorX":0.489},"talk":{"x":569,"y":0,"w":128,"h":234,"anchorX":0.388},"escape1":{"x":699,"y":0,"w":137,"h":224,"anchorX":0.503},"escape2":{"x":838,"y":0,"w":149,"h":205,"anchorX":0.497},"rps":{"x":989,"y":0,"w":162,"h":224,"anchorX":0.443},"hurt_walk0":{"x":1153,"y":0,"w":88,"h":236,"anchorX":0.485},"hurt_walk1":{"x":1243,"y":0,"w":92,"h":230,"anchorX":0.475},"ko":{"x":1337,"y":0,"w":184,"h":178,"anchorX":0.453}}}};
+
 const assets = {
   menuBg: null,
   stageBg: null,
-  sprites: {}, // sprites[id] = { normal, injured, walk0..ko }
-  meta: {},    // meta[id][frameKey] = { w, h, anchorX, hRatio }
+  atlases: {}, // atlases[id] = single HTMLImageElement holding all 12 frames for character id
 };
 
-function loadImage(src, retries = 1) {
-  return new Promise((resolve) => {
-    let settled = false;
-    const img = new Image();
-    const timer = setTimeout(() => {
-      if (settled) return;
-      settled = true;
-      if (retries > 0) resolve(loadImage(src, retries - 1));
-      else resolve(null);
-    }, 8000);
-    img.onload = () => {
-      if (settled) return;
-      settled = true;
-      clearTimeout(timer);
-      resolve(img);
-    };
-    img.onerror = () => {
-      if (settled) return;
-      settled = true;
-      clearTimeout(timer);
-      if (retries > 0) resolve(loadImage(src, retries - 1));
-      else resolve(null);
-    };
-    img.src = src;
-  });
+function loadImagePersistent(src, onSuccess, attempt = 0) {
+  let settled = false;
+  const img = new Image();
+  const retry = () => {
+    if (attempt < 6) {
+      setTimeout(() => loadImagePersistent(src, onSuccess, attempt + 1), 1200 * (attempt + 1));
+    }
+  };
+  const timer = setTimeout(() => {
+    if (settled) return;
+    settled = true;
+    retry();
+  }, 12000);
+  img.onload = () => {
+    if (settled) return;
+    settled = true;
+    clearTimeout(timer);
+    if (img.naturalWidth > 0) onSuccess(img);
+    else retry();
+  };
+  img.onerror = () => {
+    if (settled) return;
+    settled = true;
+    clearTimeout(timer);
+    retry();
+  };
+  img.src = attempt === 0 ? src : `${src}?r=${attempt}`;
 }
 
-async function runBatched(tasks, batchSize = 10) {
-  for (let i = 0; i < tasks.length; i += batchSize) {
-    await Promise.all(tasks.slice(i, i + batchSize).map((fn) => fn()));
-  }
-}
-
-async function loadAllAssets() {
-  // Initialize sprite packs immediately so frames appear seamlessly as each finishes loading
+function loadAllAssets() {
+  // ONLY 8 total independent parallel image loads — ZERO blocking, ZERO waterfall, ZERO meta fetch!
+  loadImagePersistent('./assets/menu_bg.jpg', (img) => { assets.menuBg = img; });
+  loadImagePersistent('./assets/stage_empty_bg.jpg', (img) => { assets.stageBg = img; });
   for (const r of ROSTER) {
-    if (!assets.sprites[r.id]) assets.sprites[r.id] = {};
+    loadImagePersistent(`./assets/anims/p${r.id + 1}_atlas.png`, (img) => {
+      assets.atlases[r.id] = img;
+    });
   }
-
-  // Wave 1 (high priority for Intro & Menu): menu background, meta.json, and intro poses (escape1 + hurt_walk0)
-  const wave1 = [
-    async () => {
-      const m = await fetch('./assets/anims/meta.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
-      assets.meta = m || {};
-    },
-    async () => {
-      assets.menuBg = await loadImage('./assets/menu_bg.jpg');
-    },
-    async () => {
-      assets.stageBg = await loadImage('./assets/stage_empty_bg.jpg');
-    },
-    ...ROSTER.flatMap((r) =>
-      ['escape1', 'hurt_walk0'].map((k) => async () => {
-        assets.sprites[r.id][k] = await loadImage(`./assets/anims/p${r.id + 1}/${k}.png`);
-      })
-    ),
-  ];
-  await runBatched(wave1, 8);
-
-  // Wave 2 (polite batches of 10 so GitHub Pages CDN never throttles 75 concurrent image fetches)
-  const restKeys = ANIM_FRAME_KEYS.filter((k) => k !== 'escape1' && k !== 'hurt_walk0');
-  const wave2 = ROSTER.flatMap((r) =>
-    restKeys.map((k) => async () => {
-      assets.sprites[r.id][k] = await loadImage(`./assets/anims/p${r.id + 1}/${k}.png`);
-    })
-  );
-  await runBatched(wave2, 10);
 }
 
 // ============================================================================
@@ -554,26 +527,31 @@ function finishIntroImmediately() {
   }
 }
 
-// Strict uniform native-sheet pixel scaling -> ZERO oversized-head frames!
+// Strict uniform native-sheet pixel scaling from single character atlas -> ZERO missing frames & ZERO head popping!
 function drawSpriteFrame(ctx, charId, frameKey, footX, footY, targetH, facing = 1, extraScaleX = 1, extraScaleY = 1) {
-  const pack = assets.sprites[charId];
-  const img = pack?.[frameKey] || pack?.walk1 || pack?.idle_alt || pack?.escape1;
-  if (!img || !img.naturalWidth || !img.naturalHeight) return { drawW: 80, drawH: targetH };
+  const atlas = assets.atlases[charId];
+  const charMeta = ATLAS_META[charId];
+  const frame = charMeta?.frames?.[frameKey] || charMeta?.frames?.walk1;
+  if (!atlas || !atlas.naturalWidth || !frame) return { drawW: 80, drawH: targetH };
 
-  const charMeta = assets.meta?.[charId];
-  const meta = charMeta?.[frameKey];
-  const anchorX = meta ? meta.anchorX : 0.5;
-  // ONE constant sheet-pixel-to-screen scale per character so head size NEVER jumps between frames!
-  const refStandH = charMeta?.walk1?.h || charMeta?.idle_alt?.h || 234;
-  const pxScale = targetH / refStandH;
-
-  const drawH = Math.round(img.height * pxScale);
-  const drawW = Math.round(img.width * pxScale);
+  const pxScale = targetH / (charMeta.standH || 234);
+  const drawH = Math.round(frame.h * pxScale);
+  const drawW = Math.round(frame.w * pxScale);
 
   ctx.save();
   ctx.translate(Math.round(footX), Math.round(footY));
   ctx.scale(facing * extraScaleX, extraScaleY);
-  ctx.drawImage(img, Math.round(-drawW * anchorX), -drawH, drawW, drawH);
+  ctx.drawImage(
+    atlas,
+    frame.x,
+    frame.y,
+    frame.w,
+    frame.h,
+    Math.round(-drawW * frame.anchorX),
+    -drawH,
+    drawW,
+    drawH
+  );
   ctx.restore();
 
   return { drawW, drawH };
