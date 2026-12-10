@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hành Trình Giải Cứu Orion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="arcade-shell">
+    <div id="game-viewport" class="viewport-frame">
+      <!-- Global ambient particle & transition canvas (always on top of UI for button bursts & wipes) -->
+      <canvas id="fx-canvas" width="1344" height="756"></canvas>
+
+      <!-- ================= MAIN MENU SCREEN ================= -->
+      <section id="screen-menu" class="screen screen-active" aria-label="Main Menu">
+        <canvas id="menu-canvas" width="1344" height="756"></canvas>
+        <div class="crt-scanlines"></div>
+
+        <div class="menu-topbar">
+          <div class="arcade-chip">1P • CREDIT 09</div>
+          <button id="btn-menu-sound" class="pixel-icon-btn sound-toggle-btn" type="button" title="Bật / Tắt âm thanh">
+            <span class="sound-icon">🔊</span>
+            <span class="sound-label">SFX: BẬT</span>
+          </button>
+        </div>
+
+        <div class="menu-hero">
+          <div class="title-badge">PIXEL ARCADE EDITION • 2026</div>
+          <h1 class="game-title" aria-label="Hành Trình Giải Cứu Orion">
+            <span class="title-line title-top">HÀNH TRÌNH GIẢI CỨU</span>
+            <span class="title-line title-main">ORION</span>
+          </h1>
+          <p class="menu-subtitle">6 ĐỒNG ĐỘI ĐANG BỊ GIAM GIỮ — BẠN ĐÃ SẴN SÀNG CHƯA?</p>
+
+          <div class="menu-actions">
+            <button id="btn-start" class="arcade-btn arcade-btn-primary" type="button">
+              <span class="btn-arrow">▶</span>
+              <span class="btn-text">BẮT ĐẦU</span>
+              <span class="btn-arrow-r">◀</span>
+            </button>
+          </div>
+          <div class="press-hint">NHẤN BẮT ĐẦU HOẶC PHÍM ENTER</div>
+        </div>
+      </section>
+
+      <!-- ================= CHAPTER SELECT SCREEN ================= -->
+      <section id="screen-chapters" class="screen" aria-label="Chọn Chapter">
+        <canvas id="chapters-canvas" width="1344" height="756"></canvas>
+        <div class="crt-scanlines"></div>
+
+        <div class="chapters-header">
+          <button id="btn-back-menu" class="arcade-btn arcade-btn-small" type="button">
+            <span>◀ QUAY LẠI</span>
+          </button>
+          <div class="chapters-title-wrap">
+            <div class="chapters-eyebrow">HÀNH TRÌNH GIẢI CỨU ORION</div>
+            <h2 class="chapters-title">CHỌN CHAPTER</h2>
+          </div>
+          <button id="btn-chapters-sound" class="pixel-icon-btn sound-toggle-btn" type="button" title="Bật / Tắt âm thanh">
+            <span class="sound-icon">🔊</span>
+            <span class="sound-label">SFX: BẬT</span>
+          </button>
+        </div>
+
+        <div class="chapters-grid">
+          <!-- CHAPTER 1 -->
+          <button class="chapter-card chapter-unlocked" data-chapter="1" type="button">
+            <div class="chapter-ribbon">SẴN SÀNG</div>
+            <div class="chapter-thumb chapter-thumb-1">
+              <img src="./assets/stage_empty_bg.jpg" alt="Chapter 1 preview" />
+              <div class="chapter-mini-cast">
+                <img src="./assets/p1_portrait.png" alt="P1" />
+                <img src="./assets/p2_portrait.png" alt="P2" />
+                <img src="./assets/p3_portrait.png" alt="P3" />
+                <img src="./assets/p4_portrait.png" alt="P4" />
+                <img src="./assets/p5_portrait.png" alt="P5" />
+                <img src="./assets/p6_portrait.png" alt="P6" />
+              </div>
+              <div class="chapter-stage-tag">STAGE 1-B</div>
+            </div>
+            <div class="chapter-info">
+              <div class="chapter-label">CHAPTER 1</div>
+              <div class="chapter-name">CŨI SẮT NGẦM</div>
+              <div class="chapter-desc">6 thành viên đang mắc kẹt trong cũi sắt. Quan sát họ tìm cách thoát, trò chuyện &amp; tương tác!</div>
+            </div>
+            <div class="chapter-cta">
+              <span class="cta-pulse">▶ VÀO MÀN CHƠI</span>
+            </div>
+          </button>
+
+          <!-- CHAPTER 2 -->
+          <button class="chapter-card chapter-locked" data-chapter="2" type="button">
+            <div class="chapter-ribbon ribbon-locked">LOCKED</div>
+            <div class="chapter-thumb chapter-thumb-2">
+              <div class="locked-art">
+                <div class="pixel-lock-icon">🔒</div>
+                <div class="locked-wave">STAGE 2-A</div>
+              </div>
+            </div>
+            <div class="chapter-info">
+              <div class="chapter-label">CHAPTER 2</div>
+              <div class="chapter-name">ĐƯỜNG HẦM CỐNG NGẦM</div>
+              <div class="chapter-desc">Vượt qua đội tuần tra và tìm chiếc chìa khóa mở cổng khu vực B.</div>
+            </div>
+            <div class="chapter-cta cta-locked">
+              <span>★ SẮP RA MẮT</span>
+            </div>
+          </button>
+
+          <!-- CHAPTER 3 -->
+          <button class="chapter-card chapter-locked chapter-boss" data-chapter="3" type="button">
+            <div class="chapter-ribbon ribbon-boss">FINAL BOSS</div>
+            <div class="chapter-thumb chapter-thumb-3">
+              <div class="locked-art locked-art-boss">
+                <div class="pixel-lock-icon">💀</div>
+                <div class="locked-wave">STAGE 3-X</div>
+              </div>
+            </div>
+            <div class="chapter-info">
+              <div class="chapter-label">CHAPTER 3</div>
+              <div class="chapter-name">PHÁO ĐÀI ORION</div>
+              <div class="chapter-desc">Đối đầu trùm cuối trên sân thượng neon để giải cứu toàn đội!</div>
+            </div>
+            <div class="chapter-cta cta-locked">
+              <span>★ SẮP RA MẮT</span>
+            </div>
+          </button>
+        </div>
+
+        <!-- Modal for Chapter 2 / Chapter 3 interactive click feedback -->
+        <div id="chapter-modal" class="pixel-modal hidden" role="dialog" aria-modal="true">
+          <div class="pixel-modal-box">
+            <div id="modal-badge" class="modal-badge">THÔNG BÁO</div>
+            <h3 id="modal-title" class="modal-title">CHAPTER 2</h3>
+            <p id="modal-body" class="modal-body">Màn chơi này đang được xây dựng!</p>
+            <div class="modal-actions">
+              <button id="btn-modal-play1" class="arcade-btn arcade-btn-primary arcade-btn-compact" type="button">
+                ▶ CHƠI CHAPTER 1
+              </button>
+              <button id="btn-modal-close" class="arcade-btn arcade-btn-small" type="button">
+                ĐÓNG
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= CHAPTER 1 GAMEPLAY SCREEN ================= -->
+      <section id="screen-chapter1" class="screen" aria-label="Chapter 1 Gameplay">
+        <div class="ch1-layout">
+          <!-- LEFT 75%: Interactive Pixel Art Stage Canvas (1008 x 756) -->
+          <div class="stage-pane">
+            <canvas id="stage-canvas" width="1008" height="756"></canvas>
+            <div class="crt-scanlines crt-subtle"></div>
+
+            <!-- Floating top-left mini stage pill -->
+            <div class="stage-overlay-top">
+              <button id="btn-ch1-back" class="mini-arcade-btn" type="button" title="Quay về chọn Chapter">
+                ◀ CHAPTERS
+              </button>
+              <div class="stage-status-pill" id="stage-activity-pill">
+                <span class="pill-dot"></span>
+                <span id="stage-activity-text">CHAPTER 1 • ĐANG TÌM CÁCH THOÁT...</span>
+              </div>
+            </div>
+
+            <!-- Team KO overlay banner (only appears if all 6 hit 0/3 HP) -->
+            <div id="team-ko-banner" class="ko-banner hidden">
+              <div class="ko-banner-inner">
+                <div class="ko-title">TOÀN ĐỘI ĐÃ GỤC!</div>
+                <div class="ko-sub">6/6 tù nhân đã hết máu — hồi phục để tiếp tục giải cứu!</div>
+                <button id="btn-ko-revive" class="arcade-btn arcade-btn-primary arcade-btn-compact" type="button">
+                  ♥ HỒI PHỤC TẤT CẢ (3/3)
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT 25%: Black Retro Arcade Prisoners HUD (336 x 756) -->
+          <aside class="hud-pane" aria-label="Bảng trạng thái tù nhân">
+            <header class="hud-header">
+              <div class="hud-title-main">PRISONERS</div>
+              <div class="hud-stage-sub">STAGE 1-B</div>
+              <div class="hud-rescue-sub">RESCUE THEM!</div>
+            </header>
+
+            <div class="hud-tip" title="Ấn trực tiếp vào khuôn mặt từng nhân vật để trừ máu">
+              ⚡ Ấn vào mặt nhân vật để trừ máu!
+            </div>
+
+            <!-- 6 Character Portrait + 3-Heart Rows (populated cleanly by game.js) -->
+            <div id="prisoner-list" class="prisoner-list"></div>
+
+            <footer class="hud-footer">
+              <button id="btn-heal-all" class="hud-util-btn hud-heal-btn" type="button" title="Hồi đầy 3/3 máu cho cả 6 người">
+                ♥ HỒI MÁU
+              </button>
+              <button id="btn-ch1-sound" class="hud-util-btn sound-toggle-btn" type="button" title="Bật / Tắt âm thanh">
+                <span class="sound-icon">🔊</span>
+                <span class="sound-label">SFX</span>
+              </button>
+            </footer>
+          </aside>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script type="module" src="./game.js"></script>
+</body>
+</html>
