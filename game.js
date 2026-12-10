@@ -1,4 +1,4 @@
-import { audio } from './audio.js';
+import { audio } from './audio.js?v=4';
 
 // ============================================================================
 // CONSTANTS & CHARACTER ROSTER (exact match to reference P1-P6 layout)
@@ -218,37 +218,73 @@ const assets = {
   meta: {},    // meta[id][frameKey] = { w, h, anchorX, hRatio }
 };
 
-function loadImage(src) {
+function loadImage(src, retries = 1) {
   return new Promise((resolve) => {
+    let settled = false;
     const img = new Image();
-    img.onload = () => resolve(img);
-    img.onerror = () => resolve(null);
+    const timer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      if (retries > 0) resolve(loadImage(src, retries - 1));
+      else resolve(null);
+    }, 8000);
+    img.onload = () => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      resolve(img);
+    };
+    img.onerror = () => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      if (retries > 0) resolve(loadImage(src, retries - 1));
+      else resolve(null);
+    };
     img.src = src;
   });
 }
 
-async function loadAllAssets() {
-  const [menuBg, stageBg, metaResp] = await Promise.all([
-    loadImage('./assets/menu_bg.jpg'),
-    loadImage('./assets/stage_empty_bg.jpg'),
-    fetch('./assets/anims/meta.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({})),
-  ]);
-  assets.menuBg = menuBg;
-  assets.stageBg = stageBg;
-  assets.meta = metaResp || {};
+async function runBatched(tasks, batchSize = 10) {
+  for (let i = 0; i < tasks.length; i += batchSize) {
+    await Promise.all(tasks.slice(i, i + batchSize).map((fn) => fn()));
+  }
+}
 
-  await Promise.all(
-    ROSTER.map(async (r) => {
-      const pack = {};
-      const entries = ANIM_FRAME_KEYS.map((k) => [k, `./assets/anims/p${r.id + 1}/${k}.png`]);
-      await Promise.all(
-        entries.map(async ([k, src]) => {
-          pack[k] = await loadImage(src);
-        })
-      );
-      assets.sprites[r.id] = pack;
+async function loadAllAssets() {
+  // Initialize sprite packs immediately so frames appear seamlessly as each finishes loading
+  for (const r of ROSTER) {
+    if (!assets.sprites[r.id]) assets.sprites[r.id] = {};
+  }
+
+  // Wave 1 (high priority for Intro & Menu): menu background, meta.json, and intro poses (escape1 + hurt_walk0)
+  const wave1 = [
+    async () => {
+      const m = await fetch('./assets/anims/meta.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+      assets.meta = m || {};
+    },
+    async () => {
+      assets.menuBg = await loadImage('./assets/menu_bg.jpg');
+    },
+    async () => {
+      assets.stageBg = await loadImage('./assets/stage_empty_bg.jpg');
+    },
+    ...ROSTER.flatMap((r) =>
+      ['escape1', 'hurt_walk0'].map((k) => async () => {
+        assets.sprites[r.id][k] = await loadImage(`./assets/anims/p${r.id + 1}/${k}.png`);
+      })
+    ),
+  ];
+  await runBatched(wave1, 8);
+
+  // Wave 2 (polite batches of 10 so GitHub Pages CDN never throttles 75 concurrent image fetches)
+  const restKeys = ANIM_FRAME_KEYS.filter((k) => k !== 'escape1' && k !== 'hurt_walk0');
+  const wave2 = ROSTER.flatMap((r) =>
+    restKeys.map((k) => async () => {
+      assets.sprites[r.id][k] = await loadImage(`./assets/anims/p${r.id + 1}/${k}.png`);
     })
   );
+  await runBatched(wave2, 10);
 }
 
 // ============================================================================
@@ -311,17 +347,40 @@ function triggerButtonFX(el, colors) {
   spawnUiBurst(pos.x, pos.y, colors);
 }
 
+let wipeFailsafeTimer = null;
+
+function applyScreenSwitch(targetScreen, onReady = null) {
+  document.querySelectorAll('.screen').forEach((s) => s.classList.remove('screen-active'));
+  const el = document.getElementById(`screen-${targetScreen}`);
+  if (el) el.classList.add('screen-active');
+  state.screen = targetScreen;
+  if (onReady) onReady();
+}
+
 function switchScreenWithWipe(targetScreen, onReady = null) {
-  if (state.wipe.active) return;
+  // Never deadlock if a previous wipe was interrupted or stuck!
+  if (wipeFailsafeTimer) {
+    clearTimeout(wipeFailsafeTimer);
+    wipeFailsafeTimer = null;
+  }
+  let midDone = false;
+  const runMidOnce = () => {
+    if (midDone) return;
+    midDone = true;
+    applyScreenSwitch(targetScreen, onReady);
+  };
+
   state.wipe.active = true;
   state.wipe.phase = 'in';
   state.wipe.progress = 0;
-  state.wipe.onMid = () => {
-    document.querySelectorAll('.screen').forEach((s) => s.classList.remove('screen-active'));
-    document.getElementById(`screen-${targetScreen}`).classList.add('screen-active');
-    state.screen = targetScreen;
-    if (onReady) onReady();
-  };
+  state.wipe.onMid = runMidOnce;
+
+  // Failsafe guarantees screen ALWAYS switches even if rAF is throttled/backgrounded
+  wipeFailsafeTimer = setTimeout(() => {
+    runMidOnce();
+    state.wipe.active = false;
+    wipeFailsafeTimer = null;
+  }, 850);
 }
 
 function updateAndDrawFx(dt) {
@@ -381,6 +440,10 @@ function updateAndDrawFx(dt) {
       }
       if (state.wipe.progress >= 1.05) {
         state.wipe.active = false;
+        if (wipeFailsafeTimer) {
+          clearTimeout(wipeFailsafeTimer);
+          wipeFailsafeTimer = null;
+        }
       }
     }
   }
@@ -494,8 +557,8 @@ function finishIntroImmediately() {
 // Strict uniform native-sheet pixel scaling -> ZERO oversized-head frames!
 function drawSpriteFrame(ctx, charId, frameKey, footX, footY, targetH, facing = 1, extraScaleX = 1, extraScaleY = 1) {
   const pack = assets.sprites[charId];
-  const img = pack?.[frameKey] || pack?.walk1 || pack?.idle_alt;
-  if (!img) return { drawW: 80, drawH: targetH };
+  const img = pack?.[frameKey] || pack?.walk1 || pack?.idle_alt || pack?.escape1;
+  if (!img || !img.naturalWidth || !img.naturalHeight) return { drawW: 80, drawH: targetH };
 
   const charMeta = assets.meta?.[charId];
   const meta = charMeta?.[frameKey];
@@ -2434,12 +2497,13 @@ function wireEvents() {
 
   const btnStart = document.getElementById('btn-start');
   const goChapters = () => {
-    if (!state.intro.revealed) return;
+    // If the button was clicked, ensure intro completes and NEVER silently drop the click
+    if (!state.intro.revealed) finishIntroImmediately();
     audio.ensureContext();
     audio.playStart();
     audio.startBgm('menu');
     triggerButtonFX(btnStart, ['#fff59d', '#ffb72b', '#ff3b5c', '#2cf6ff']);
-    setTimeout(() => switchScreenWithWipe('chapters'), 170);
+    setTimeout(() => switchScreenWithWipe('chapters'), 150);
   };
   btnStart.addEventListener('click', goChapters);
 
@@ -2556,30 +2620,35 @@ function gameLoop(ts) {
   lastTs = ts;
   state.time += dt;
 
-  if (state.screen === 'menu') {
-    drawMenuScene(dt);
-  } else if (state.screen === 'chapters') {
-    drawChaptersScene(dt);
-  } else if (state.screen === 'chapter1') {
-    updateChapter1(dt);
-    drawChapter1Stage();
+  try {
+    if (state.screen === 'menu') {
+      drawMenuScene(dt);
+    } else if (state.screen === 'chapters') {
+      drawChaptersScene(dt);
+    } else if (state.screen === 'chapter1') {
+      updateChapter1(dt);
+      drawChapter1Stage();
+    }
+    updateAndDrawFx(dt);
+  } catch (err) {
+    console.error('[OrionGame loop error]', err);
   }
 
-  updateAndDrawFx(dt);
   requestAnimationFrame(gameLoop);
 }
 
 // ============================================================================
-// BOOTSTRAP
+// BOOTSTRAP (NON-BLOCKING INSTANT START — NEVER FREEZES ON SLOW CDN!)
 // ============================================================================
-async function init() {
+function init() {
   initMenuAmbience();
   wireEvents();
   syncSoundButtons();
-  await loadAllAssets();
   resetChapter1State();
   startIntroSequence();
   requestAnimationFrame(gameLoop);
+  // Load all images in prioritized batches in the background without blocking UI or intro
+  loadAllAssets();
 }
 
 init();
