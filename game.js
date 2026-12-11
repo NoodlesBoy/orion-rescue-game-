@@ -1256,10 +1256,6 @@ function syncChapter1Preview() {
       .map((r) => `<img src="${r.portraitSrc}" alt="${r.tag}" title="${r.tag}" />`)
       .join('');
   }
-  const descEl = document.getElementById('chapter1-desc');
-  if (descEl) {
-    descEl.textContent = `${active.length} thành viên sẵn sàng lên Ghế Nóng trả lời bộ câu hỏi thông số Galaxy S26!`;
-  }
   const healBtn = document.getElementById('btn-heal-all');
   if (healBtn) {
     healBtn.title = `Hồi đầy ${MAX_HP}/${MAX_HP} máu cho cả ${active.length} người`;
