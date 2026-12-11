@@ -149,6 +149,15 @@ class ArcadeAudio {
     notes.forEach((n, i) => this.tone(n, 0.1, 'triangle', 0.075, i * 0.045));
   }
 
+  playLightningZap() {
+    this.ensureContext();
+    this.noise(0.16, 0.16, 0, 2200);
+    this.noise(0.28, 0.11, 0.04, 340);
+    this.tone(1280, 0.06, 'sawtooth', 0.09, 0, 260);
+    this.tone(860, 0.09, 'square', 0.07, 0.03, 140);
+    this.tone(130, 0.28, 'triangle', 0.11, 0.05, 42);
+  }
+
   playVortexSuck(idx = 0) {
     if (!this.ctx || this.ctx.state !== 'running') return;
     const base = 540 + idx * 45;

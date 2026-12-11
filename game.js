@@ -1,4 +1,4 @@
-import { audio } from './audio.js?v=17';
+import { audio } from './audio.js?v=28';
 
 // ============================================================================
 // CONSTANTS & CHARACTER ROSTER (9 Orion heroes in matching black polo uniform)
@@ -209,46 +209,32 @@ const ROSTER = [
   },
 ];
 
-// Dialogue banks (Vietnamese witty retro arcade banter)
+// Dialogue banks (Vietnamese witty retro arcade banter — Cannibal Tropical Island / Jumanji theme!)
 const TALK_SCRIPTS = [
-  ['Ai có kế hoạch chưa?', 'Cưa song sắt thử xem!'],
-  ['Trưa nay ăn gì nhỉ?', 'Thoát ra trước đã!'],
-  ['Ổ khóa cứng quá trời...', 'Dùng kẹp tóc cạy coi!'],
-  ['Orion đang ở đâu rồi?', 'Chắc sắp tới cứu đó!'],
-  ['Coi chừng lính canh!', 'Suỵt... nói nhỏ thôi!'],
-  ['Ở đây hơi chật ghê...', 'Đi vòng vòng cho đỡ mỏi!'],
-  ['Ai cầm chìa khóa vậy?', 'Hỏi ông gác cổng ấy!'],
-  ['Bẻ song sắt nổi không?', 'Qua kia lắc mạnh lên!'],
+  ['Cái vạc kia đang sôi kìa!', 'Đừng để thổ dân bắt nha!'],
+  ['Núi lửa sắp phun rồi!', 'Chạy nhanh còn kịp không?!'],
+  ['Trong rừng có mắt đỏ kìa!', 'Suỵt... đừng nhìn vào đó!'],
+  ['Ai dám lên Ngai Vàng ngồi?', 'Lên trả lời S26 cứu cả đội!'],
+  ['Đảo này nóng quá trời...', 'Trả lời sai là ăn sét đó!'],
+  ['Thuyền đâu rồi anh em?', 'Vượt Stage 1 mới có thuyền!'],
+  ['Trưa nay ăn gì trên đảo?', 'Coi chừng tụi mình bị ăn á!'],
+  ['Tượng Tiki nhìn ghê quá...', 'Đi chỗ khác chơi oẳn tù tì!'],
 ];
 
 const INJURED_TALK_SCRIPTS = [
-  ['Á đau quá ông ơi...', 'Ráng chịu chút đi!'],
-  ['Ai cứ bấm mặt tụi mình!', 'Chạy trốn thôi má ơi!'],
-  ['Bầm hết mặt rồi nè...', 'Cố cầm cự nha bro!'],
-];
-
-const ESCAPE_LINES = {
-  rattle: ['Mở raaa!', 'Hự... cứng quá!', 'Lắc mạnh lên!', 'Sắp bung rồi!'],
-  saw: ['Két... két...', 'Cưa nhanh nào!', 'Sắp đứt rồi!'],
-  lockpick: ['Cạch... cạch...', 'Sắp mở khóa rồi!', 'Chút nữa thôi!'],
-};
-
-const HURT_LINES = [
-  'Á! Ai đánh tui?!',
-  'Đau quá trời ơi!',
-  'Ê đừng bấm nữa!',
-  'Ối! Nhẹ tay thôi!',
-  'Bị trừ máu rồi!',
+  ['Khét lẹt cả người rồi...', 'Ráng né sét chút đi ông!'],
+  ['Trời ơi cháy tóc rồi nè!', 'Trả lời đúng S26 mới thoát!'],
+  ['Đen thui hết mặt rồi...', 'Cố cầm cự nha đồng đội!'],
 ];
 
 const CRITICAL_LINES = [
-  'Còn 1 máu thôi...',
-  'Choáng quá trời...',
-  'Sắp xỉu rồi...',
+  'Khét quá trời ơi...',
+  'Choáng váng quá...',
+  'Sắp xỉu trên đảo...',
   'Cứu tui với...',
 ];
 
-const KO_LINES = ['K.O...', 'Xỉu ngang...', 'Đầu hàng...'];
+const KO_LINES = ['K.O...', 'Cháy khét...', 'Xỉu ngang...'];
 
 const RPS_MOVES = ['rock', 'paper', 'scissors'];
 const RPS_LABELS = { rock: 'BÚA', paper: 'BAO', scissors: 'KÉO' };
@@ -341,6 +327,7 @@ const state = {
     shockwaves: [],
   },
   stageParticles: [],
+  lightningBolts: [],
   floatingTexts: [],
   steamPuffs: [],
   waterDrops: [],
@@ -1642,6 +1629,7 @@ function resetChapter1State() {
   state.hotSeat.questionIdx = 0;
   closeQuizOverlay(true);
   state.stageParticles = [];
+  state.lightningBolts = [];
   state.floatingTexts = [];
   state.steamPuffs = [];
   state.waterDrops = [];
@@ -1674,6 +1662,8 @@ function resetChapter1State() {
       animTime: idx * 0.45,
       hitFlash: 0,
       hitShake: 0,
+      charredTimer: 0,
+      sitProgress: 0,
       knockVx: 0,
       partnerId: -1,
       arrivedAtMeet: false,
@@ -1919,10 +1909,11 @@ function returnFromHotSeat(ch, celebrate = false) {
     state.hotSeat.hoveringChar = false;
   }
   const pt = pickOpenFloorPoint(ch.id, false);
-  ch.action = 'return_from_hot_seat';
+  ch.action = 'hop_off_hot_seat';
+  ch.sitProgress = 0;
   ch.targetX = pt.x;
   ch.targetY = pt.y;
-  ch.actionTimer = 6.0;
+  ch.actionTimer = 0.34;
   if (celebrate) {
     ch.bubble = { text: 'Chuẩn luôn! Về bãi đảo! ★', timer: 2.4, style: 'happy' };
   }
@@ -1933,9 +1924,9 @@ function isPointOnHotSeatChar(sx, sy) {
   if (state.hotSeat.charId === -1 || state.hotSeat.quizOpen) return false;
   const ch = getCharById(state.hotSeat.charId);
   if (!ch || ch.hp <= 0 || ch.action !== 'hot_seat') return false;
-  const halfW = 68;
-  const topY = ch.y - ch.baseH * getDepthScale(ch.y) - 12;
-  const botY = ch.y + 18;
+  const halfW = 74;
+  const topY = ch.y - ch.baseH * getDepthScale(ch.y) - 18;
+  const botY = ch.y + 42;
   return sx >= ch.x - halfW && sx <= ch.x + halfW && sy >= topY && sy <= botY;
 }
 
@@ -2102,6 +2093,41 @@ function releasePartner(ch, partnerNote = 'Ơ?! Ai đánh vậy!') {
   }
 }
 
+function spawnLightningBolt(targetX, targetY) {
+  // Build jagged Hi-Bit pixel lightning segments from top storm sky (y=0) straight down to character!
+  const pts = [{ x: targetX + (Math.random() - 0.5) * 44, y: 0 }];
+  const steps = 9;
+  for (let i = 1; i < steps; i++) {
+    const frac = i / steps;
+    pts.push({
+      x: targetX + (Math.random() - 0.5) * (66 * (1 - frac * 0.5)),
+      y: Math.round(targetY * frac),
+    });
+  }
+  pts.push({ x: targetX, y: Math.round(targetY) });
+
+  // Add 2 crisp side branches
+  const branches = [];
+  for (const idx of [3, 6]) {
+    const p = pts[idx];
+    const dir = idx === 3 ? -1 : 1;
+    branches.push([
+      { x: p.x, y: p.y },
+      { x: p.x + dir * (28 + Math.random() * 20), y: p.y + 34 },
+      { x: p.x + dir * (46 + Math.random() * 24), y: p.y + 66 },
+    ]);
+  }
+
+  state.lightningBolts.push({
+    pts,
+    branches,
+    tx: targetX,
+    ty: targetY,
+    life: 0.42,
+    maxLife: 0.42,
+  });
+}
+
 function damagePrisoner(id, portraitBtnEl = null, silentPill = false, playSfx = true) {
   const ch = getCharById(id);
   if (!ch) return;
@@ -2121,12 +2147,15 @@ function damagePrisoner(id, portraitBtnEl = null, silentPill = false, playSfx = 
     btnEl.classList.remove('is-flashing');
     void btnEl.offsetWidth;
     btnEl.classList.add('is-flashing');
+    btnEl.classList.add('is-zapped');
+    clearTimeout(btnEl._zapTimer);
+    btnEl._zapTimer = setTimeout(() => btnEl.classList.remove('is-zapped'), 1650);
     const pos = getElementViewportCenter(btnEl);
     spawnUiBurst(
       pos.x + 58,
       pos.y,
-      ch.hp > 0 ? ['#ff2e4d', '#ff8da1', '#ffffff', '#ffd54f'] : ['#888', '#ff4769'],
-      ch.hp > 0 ? 14 : 8
+      ['#fff9a6', '#2cf6ff', '#ffffff', '#ffd54f'],
+      14
     );
   }
 
@@ -2134,24 +2163,42 @@ function damagePrisoner(id, portraitBtnEl = null, silentPill = false, playSfx = 
     if (playSfx) audio.playLocked();
     ch.hitShake = 0.25;
     ch.hitFlash = 0.14;
-    ch.bubble = { text: 'Xỉu rồi mà...', timer: 1.4, style: 'hurt' };
     return;
   }
 
   ch.hp = Math.max(0, ch.hp - 1);
-  if (playSfx) audio.playHit(ch.hp <= 2 ? 1 : 2);
+  if (playSfx) audio.playLightningZap();
   refreshHudRow(id, true);
 
+  // Lightning strike + blackened charred face — NO speech bubble when taking damage!
+  ch.bubble = null;
   ch.hitFlash = 0.34;
-  ch.hitShake = 0.45;
-  ch.knockVx = (ch.x > 500 ? -1 : 1) * (ch.hp === 0 ? 120 : 75);
-  state.screenShake = Math.max(state.screenShake, ch.hp === 0 ? 12 : 7);
+  ch.hitShake = 0.48;
+  ch.charredTimer = 1.65;
+  ch.knockVx = (ch.x > 500 ? -1 : 1) * (ch.hp === 0 ? 110 : 65);
+  state.screenShake = Math.max(state.screenShake, ch.hp === 0 ? 14 : 9);
 
-  const headY = ch.y - ch.baseH * getDepthScale(ch.y) * 0.72;
+  const headY = ch.y - ch.baseH * getDepthScale(ch.y) * 0.68;
+  spawnLightningBolt(ch.x, headY);
   spawnStageHitBurst(ch.x, headY, ch.hp === 0);
+  // Electric yellow-cyan sparks + soot smoke puffs
+  for (let i = 0; i < 12; i++) {
+    state.stageParticles.push({
+      x: ch.x + (Math.random() - 0.5) * 44,
+      y: headY + (Math.random() - 0.5) * 40,
+      vx: (Math.random() - 0.5) * 160,
+      vy: -60 - Math.random() * 120,
+      size: 5,
+      color: i % 2 === 0 ? '#fff699' : '#5ef4ff',
+      life: 0.42,
+      maxLife: 0.42,
+      gravity: 240,
+    });
+  }
+
   state.floatingTexts.push({
     x: ch.x + (Math.random() - 0.5) * 16,
-    y: headY - 12,
+    y: headY - 16,
     vy: -68,
     text: ch.hp === 0 ? 'K.O.!' : '-1 HP',
     color: ch.hp === 0 ? '#ffd54f' : '#ff3859',
@@ -2163,20 +2210,9 @@ function damagePrisoner(id, portraitBtnEl = null, silentPill = false, playSfx = 
   if (ch.hp === 0) {
     ch.action = 'ko';
     ch.actionTimer = 999;
-    ch.bubble = { text: pickRandom(KO_LINES), timer: 2.5, style: 'hurt' };
-    if (!silentPill) setActivityPill(`${ch.tag} ĐÃ GỤC NGÃ (0/${ch.maxHp} MÁU)!`);
   } else {
     ch.action = 'hit';
     ch.actionTimer = 0.52;
-    const pool = ch.hp <= 3 ? CRITICAL_LINES : HURT_LINES;
-    ch.bubble = { text: pickRandom(pool), timer: 2.0, style: 'hurt' };
-    if (!silentPill) {
-      setActivityPill(
-        ch.hp <= 3
-          ? `${ch.tag} NGUY KỊCH (${ch.hp}/${ch.maxHp} MÁU)!`
-          : `${ch.tag} BỊ THƯƠNG (${ch.hp}/${ch.maxHp} MÁU)!`
-      );
-    }
   }
 
   updateTeamBanners();
@@ -2569,6 +2605,24 @@ function updateChapter1(dt) {
     ch.animTime += dt;
     if (ch.hitFlash > 0) ch.hitFlash = Math.max(0, ch.hitFlash - dt);
     if (ch.hitShake > 0) ch.hitShake = Math.max(0, ch.hitShake - dt);
+    if (ch.charredTimer > 0) {
+      ch.charredTimer = Math.max(0, ch.charredTimer - dt);
+      // Wisps of dark grey pixel smoke rising from charred face/head!
+      if (Math.random() < dt * 7.5) {
+        const headTopY = ch.y - ch.baseH * getDepthScale(ch.y) * 0.88;
+        state.stageParticles.push({
+          x: ch.x + (Math.random() - 0.5) * 34,
+          y: headTopY + (Math.random() - 0.5) * 16,
+          vx: (Math.random() - 0.5) * 20,
+          vy: -36 - Math.random() * 24,
+          size: 5 + Math.floor(Math.random() * 4),
+          color: Math.random() < 0.55 ? '#3a3542' : '#635c6e',
+          life: 0.65,
+          maxLife: 0.65,
+          gravity: -14,
+        });
+      }
+    }
     if (Math.abs(ch.knockVx) > 2) {
       if (state.hotSeat.charId === ch.id) {
         ch.x = clamp(ch.x + ch.knockVx * dt, HOT_SEAT.x - 24, HOT_SEAT.x + 24);
@@ -2599,7 +2653,7 @@ function updateChapter1(dt) {
       }
     }
 
-    // Hot Seat ("Ghế Nóng") choreography: walk out to Hot Seat -> sit in spotlight -> return to holding cell!
+    // Hot Seat ("Ghế Nóng") choreography: walk to Throne -> hop up & sit onto rattan cushion -> seated -> hop off back to sand!
     if (ch.action === 'walk_to_hot_seat') {
       ch.actionTimer -= dt;
       const arrived = moveTowardsTarget(ch, dt);
@@ -2609,20 +2663,44 @@ function updateChapter1(dt) {
         ch.vx = 0;
         ch.vy = 0;
         ch.facing = 1;
+        ch.action = 'sit_onto_hot_seat';
+        ch.sitProgress = 0;
+        ch.actionTimer = 0.42;
+      }
+      continue;
+    }
+
+    if (ch.action === 'sit_onto_hot_seat') {
+      ch.sitProgress = Math.min(1, ch.sitProgress + dt / 0.42);
+      ch.x = HOT_SEAT.x;
+      ch.y = lerp(HOT_SEAT.y, HOT_SEAT.y - 34, easeInOutCubic(ch.sitProgress));
+      ch.facing = 1;
+      if (ch.sitProgress >= 1) {
+        ch.y = HOT_SEAT.y - 34;
         ch.action = 'hot_seat';
         ch.bubble = { text: 'Ấn vào mình để mở câu hỏi! ❓', timer: 2.6, style: 'rps' };
         audio.playCardReveal();
         spawnMetalSparks(HOT_SEAT.x, HOT_SEAT.y - 120, 12);
         syncHotSeatUi();
-        setActivityPill(`🔥 ${ch.tag} ĐÃ NGỒI GHẾ NÓNG — ẤN VÀO ${ch.tag} ĐỂ MỞ BẢNG CÂU HỎI S26!`);
       }
       continue;
     }
 
     if (ch.action === 'hot_seat') {
       ch.x += (HOT_SEAT.x - ch.x) * Math.min(1, dt * 8);
-      ch.y = HOT_SEAT.y;
+      ch.y = HOT_SEAT.y - 34;
       ch.facing = 1;
+      continue;
+    }
+
+    if (ch.action === 'hop_off_hot_seat') {
+      ch.sitProgress = Math.min(1, ch.sitProgress + dt / 0.34);
+      ch.y = lerp(HOT_SEAT.y - 34, HOT_SEAT.y, easeInOutCubic(ch.sitProgress));
+      if (ch.sitProgress >= 1) {
+        ch.y = HOT_SEAT.y;
+        ch.action = 'return_from_hot_seat';
+        ch.actionTimer = 6.0;
+      }
       continue;
     }
 
@@ -2756,6 +2834,12 @@ function updateChapter1(dt) {
     p.y += p.vy * dt;
   }
 
+  // Update lightning bolts
+  for (let i = state.lightningBolts.length - 1; i >= 0; i--) {
+    state.lightningBolts[i].life -= dt;
+    if (state.lightningBolts[i].life <= 0) state.lightningBolts.splice(i, 1);
+  }
+
   // Update floating combat texts
   for (let i = state.floatingTexts.length - 1; i >= 0; i--) {
     const f = state.floatingTexts[i];
@@ -2780,8 +2864,13 @@ function selectAnimationFrame(ch) {
     ch.action === 'return_from_hot_seat' ||
     ((ch.action === 'walk_to_talk' || ch.action === 'walk_to_rps') && !ch.arrivedAtMeet);
 
+  if (ch.action === 'sit_onto_hot_seat' || ch.action === 'hop_off_hot_seat') {
+    const arc = Math.sin(ch.sitProgress * Math.PI) * 32;
+    return { frame: 'idle_alt', facing: 1, dx: 0, dy: -arc };
+  }
+
   if (ch.action === 'hot_seat') {
-    const hoverBob = state.hotSeat.hoveringChar ? -5 : Math.sin(state.time * 3.2) * 2;
+    const hoverBob = state.hotSeat.hoveringChar ? -4 : Math.sin(state.time * 3.0) * 1.5;
     if (ch.hp <= 4) {
       const frame = Math.floor(t * 1.4) % 2 === 0 ? 'hurt_walk0' : 'hurt_walk1';
       return { frame, facing: 1, dx: 0, dy: hoverBob };
@@ -2947,6 +3036,9 @@ function drawChapter1Stage() {
   }
   ctx.globalAlpha = 1;
 
+  // LAYER 6.5: Dramatic Hi-Bit Pixel Lightning Bolts striking damaged characters!
+  drawLightningBolts(ctx);
+
   // LAYER 7: Dizzy Stars, K.O. Surrender Flags, RPS Cards, Speech Bubbles & Floating Damage
   const visibleChars = [...insideChars, ...foregroundChars];
   for (const ch of visibleChars) drawCharacterStatusAndRps(ctx, ch);
@@ -2999,20 +3091,86 @@ function drawPrisoner(ctx, ch) {
   ctx.fill();
 
   ctx.save();
+  const isSeatedOnThrone = ch.action === 'hot_seat';
   if (ch.action === 'ko') {
-    ctx.filter = 'brightness(0.84) saturate(0.86)';
+    ctx.filter = ch.charredTimer > 0 ? 'brightness(0.28) contrast(1.4) saturate(0.2)' : 'brightness(0.84) saturate(0.86)';
   } else if (ch.hitFlash > 0.16) {
-    ctx.filter = 'brightness(2.4) contrast(1.4)';
-  } else if (ch.hitFlash > 0) {
-    ctx.filter = 'sepia(1) hue-rotate(-50deg) saturate(5) brightness(1.15)';
+    ctx.filter = 'brightness(3.0) contrast(1.6)';
+  } else if (ch.charredTimer > 0) {
+    // Charred / blackened from lightning strike ("mặt bị đen")!
+    const soot = Math.min(1, ch.charredTimer / 0.35);
+    const br = lerp(1.0, 0.25, soot).toFixed(2);
+    const sat = lerp(1.0, 0.16, soot).toFixed(2);
+    ctx.filter = `brightness(${br}) contrast(1.45) saturate(${sat})`;
   } else if (isHotSeatHovered) {
     ctx.filter = 'brightness(1.18) drop-shadow(0 0 10px rgba(94, 244, 255, 0.85))';
   } else if (ch.hp > 0 && ch.hp <= 2 && Math.sin(state.time * 8) > 0.45) {
     ctx.filter = 'brightness(1.08) sepia(0.26) hue-rotate(-40deg) saturate(1.8)';
   }
 
-  drawSpriteFrame(ctx, ch.id, pose.frame, drawX, drawY, targetH, pose.facing);
+  // When seated on the Tribal Throne, gently squash-settle into the woven rattan cushion!
+  if (isSeatedOnThrone) {
+    const settleY = 0.88 + Math.sin(state.time * 3.0) * 0.015;
+    ctx.translate(drawX, drawY);
+    ctx.scale(1.05, settleY);
+    drawSpriteFrame(ctx, ch.id, pose.frame, 0, 0, targetH, pose.facing);
+  } else {
+    drawSpriteFrame(ctx, ch.id, pose.frame, drawX, drawY, targetH, pose.facing);
+  }
   ctx.filter = 'none';
+  ctx.restore();
+}
+
+function drawLightningBolts(ctx) {
+  if (!state.lightningBolts.length) return;
+  ctx.save();
+  for (const bolt of state.lightningBolts) {
+    const ratio = bolt.life / bolt.maxLife;
+    const flicker = ratio > 0.6 || Math.floor(state.time * 38) % 2 === 0 ? 1 : 0.45;
+    ctx.globalAlpha = Math.min(1, ratio * 1.7) * flicker;
+
+    // Outer cyan-gold glow pass
+    ctx.lineCap = 'square';
+    ctx.lineJoin = 'miter';
+    ctx.strokeStyle = '#5ef4ff';
+    ctx.lineWidth = 14;
+    ctx.beginPath();
+    bolt.pts.forEach((p, idx) => (idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+    ctx.stroke();
+
+    // Bright golden electric mid-core
+    ctx.strokeStyle = '#ffe866';
+    ctx.lineWidth = 8;
+    ctx.stroke();
+
+    // Pure white blazing inner core
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 4;
+    ctx.stroke();
+
+    // Forked side branches
+    for (const br of bolt.branches) {
+      ctx.strokeStyle = '#ffe866';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      br.forEach((p, idx) => (idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+      ctx.stroke();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
+    // Blazing impact flash starburst right on the struck character
+    const impactR = 34 * (1.2 - ratio * 0.4);
+    const g = ctx.createRadialGradient(bolt.tx, bolt.ty, 2, bolt.tx, bolt.ty, impactR);
+    g.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+    g.addColorStop(0.45, 'rgba(255, 232, 92, 0.75)');
+    g.addColorStop(1, 'rgba(94, 244, 255, 0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(bolt.tx, bolt.ty, impactR, 0, Math.PI * 2);
+    ctx.fill();
+  }
   ctx.restore();
 }
 

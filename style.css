@@ -1534,6 +1534,10 @@ html, body {
   animation: damageFlash 0.24s steps(3);
 }
 
+.portrait-btn.is-zapped img {
+  filter: brightness(0.25) contrast(1.5) saturate(0.15) !important;
+}
+
 .portrait-btn.state-critical {
   border-color: #ff3859;
   animation: criticalBorder 0.7s steps(2) infinite;
