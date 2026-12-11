@@ -264,11 +264,10 @@ const state = {
   intro: {
     active: true,
     t: 0,
-    camY: 0,
+    ejected: false,
     revealed: false,
-    vortexClosedSounded: false,
-    victims: [],
-    vortexMotes: [],
+    closedSounded: false,
+    motes: [],
     shockwaves: [],
   },
   stageParticles: [],
@@ -522,13 +521,13 @@ function getCharById(id) {
   return state.chars.find((c) => c.id === id);
 }
 
-const INTRO_SKY_H = 560; // Seamless high night sky above menu_bg.jpg (camY: 0 -> 560)
-const VORTEX_CX = VIEW_W / 2;
-const VORTEX_CY = 355;
-const INTRO_PAN_START = 3.95;
-const INTRO_PAN_END = 5.55;
-const INTRO_REVEAL_AT = 5.05;
-const INTRO_CRY_LINES = ['Áaaa!', 'Xoáy gì vậy?!', 'Cứu với!', 'Khônggg!', 'Cuốn vào rồi!', 'Orionnn!', 'Giữ tui lại!', 'Rơi kính mất!', 'Áaa cứu team!'];
+// Hi-Bit 2D Arcade Black Hole Intro constants (opens right in center of the Milky Way & ejects the Title!)
+const BH_CX = VIEW_W / 2;
+const BH_CY = 326;
+const INTRO_EJECT_AT = 1.28;
+const INTRO_CLOSE_START = 2.05;
+const INTRO_REVEAL_AT = 2.22;
+const INTRO_END_AT = 3.05;
 
 function easeInOutCubic(t) {
   const x = clamp(t, 0, 1);
@@ -536,15 +535,15 @@ function easeInOutCubic(t) {
 }
 
 function initMenuAmbience() {
-  // Stars spanning BOTH the upper intro cosmos (y=0..560) and the vast Milky Way Main Menu!
+  // Crisp twinkling pixel stars across the entire vast Milky Way galaxy!
   state.menuStars = [];
-  for (let i = 0; i < 165; i++) {
+  for (let i = 0; i < 140; i++) {
     state.menuStars.push({
       x: 16 + Math.random() * (VIEW_W - 32),
-      y: 12 + Math.random() * (INTRO_SKY_H + VIEW_H - 24),
+      y: 12 + Math.random() * (VIEW_H - 24),
       phase: Math.random() * Math.PI * 2,
       speed: 1.5 + Math.random() * 2.8,
-      size: Math.random() < 0.22 ? 4 : 2,
+      size: Math.random() < 0.24 ? 4 : 2,
       tint: Math.random() < 0.35 ? '#9eeeff' : Math.random() < 0.5 ? '#ffe6f7' : '#fff8d6',
     });
   }
@@ -552,7 +551,7 @@ function initMenuAmbience() {
   for (let i = 0; i < 20; i++) {
     state.menuFireflies.push({
       x: Math.random() * VIEW_W,
-      y: 120 + Math.random() * 540,
+      y: 80 + Math.random() * 600,
       vx: -14 + Math.random() * 28,
       vy: -12 - Math.random() * 18,
       color: i % 2 === 0 ? '#2cf6ff' : '#ffde59',
@@ -565,54 +564,47 @@ function startIntroSequence() {
   const menuEl = document.getElementById('screen-menu');
   if (menuEl) {
     menuEl.classList.add('intro-playing');
-    menuEl.classList.remove('intro-revealing');
+    menuEl.classList.remove('intro-ejecting');
   }
 
-  // 9 Orion heroes starting in a dramatic ring around the giant blue vortex, pulled inward one by one!
-  const victims = ROSTER.map((r, i) => ({
-    id: r.id,
-    tag: r.tag,
-    cry: INTRO_CRY_LINES[i % INTRO_CRY_LINES.length],
-    delay: 0.32 + i * 0.16,
-    duration: 1.92,
-    startAngle: -Math.PI * 0.88 + (i * Math.PI * 2) / ROSTER.length,
-    startRadius: 485 + (i % 2) * 58,
-    swallowed: false,
-    trail: [],
-  }));
-
+  // Chunky Hi-Bit pixel cosmic debris & plasma blocks orbiting the accretion disk!
   const motes = [];
-  for (let i = 0; i < 92; i++) {
+  const palette = ['#2cf6ff', '#5ef4ff', '#ffd54f', '#ff8c1a', '#ff3d9a', '#b388ff', '#ffffff'];
+  for (let i = 0; i < 82; i++) {
     motes.push({
       angle: Math.random() * Math.PI * 2,
-      radius: 26 + Math.random() * 390,
-      speedR: 110 + Math.random() * 170,
-      size: Math.random() < 0.35 ? 6 : 4,
-      color: ['#0e49e8', '#1d84ff', '#3cd6ff', '#a8f8ff', '#ffffff'][i % 5],
+      radius: 76 + Math.random() * 240,
+      speedA: 1.5 + Math.random() * 2.6,
+      speedR: 35 + Math.random() * 75,
+      size: i % 3 === 0 ? 8 : 6,
+      color: palette[i % palette.length],
+      burstVx: 0,
+      burstVy: 0,
+      bx: BH_CX,
+      by: BH_CY,
+      bursting: false,
     });
   }
 
   state.intro = {
     active: true,
     t: 0,
-    camY: 0,
+    ejected: false,
     revealed: false,
-    vortexClosedSounded: false,
-    victims,
-    vortexMotes: motes,
+    closedSounded: false,
+    motes,
     shockwaves: [],
   };
 }
 
 function finishIntroImmediately() {
   state.intro.active = false;
-  state.intro.t = INTRO_PAN_END + 1;
-  state.intro.camY = INTRO_SKY_H;
+  state.intro.t = INTRO_END_AT + 1;
+  state.intro.ejected = true;
   state.intro.revealed = true;
   const menuEl = document.getElementById('screen-menu');
   if (menuEl) {
-    menuEl.classList.remove('intro-playing');
-    menuEl.classList.add('intro-revealing');
+    menuEl.classList.remove('intro-playing', 'intro-ejecting');
   }
 }
 
@@ -646,93 +638,134 @@ function drawSpriteFrame(ctx, charId, frameKey, footX, footY, targetH, facing = 
   return { drawW, drawH };
 }
 
-function drawBlueVortex(ctx, cx, cy, maxR, t, alpha = 1) {
-  if (maxR <= 3 || alpha <= 0.01) return;
+// Quantized Hi-Bit 2D Pixel Art Ellipse (stepped scanlines on Q-pixel arcade grid!)
+function fillPixelEllipse(ctx, cx, cy, rx, ry, q, color) {
+  if (rx <= 1 || ry <= 1) return;
+  ctx.fillStyle = color;
+  const sy0 = Math.floor(-ry / q) * q;
+  const sy1 = Math.ceil(ry / q) * q;
+  for (let dy = sy0; dy <= sy1; dy += q) {
+    const ny = dy / ry;
+    if (Math.abs(ny) >= 1) continue;
+    const hw = Math.round((rx * Math.sqrt(1 - ny * ny)) / q) * q;
+    if (hw < q) continue;
+    const px = Math.round((cx - hw) / q) * q;
+    const py = Math.round((cy + dy) / q) * q;
+    ctx.fillRect(px, py, hw * 2, q);
+  }
+}
+
+function drawHiBitBlackHole(ctx, cx, cy, R, t, alpha = 1, flashAmt = 0) {
+  if (R <= 4 || alpha <= 0.01) return;
+  const Q = 6; // Chunky crisp Hi-Bit 2D Arcade pixel block size!
+  const snap = (v) => Math.round(v / Q) * Q;
+  const tilt = -0.22;
+  const cosT = Math.cos(tilt);
+  const sinT = Math.sin(tilt);
+
+  const diskPt = (ang, radX, radY) => {
+    const lx = Math.cos(ang) * radX;
+    const ly = Math.sin(ang) * radY;
+    return {
+      x: cx + lx * cosT - ly * sinT,
+      y: cy + lx * sinT + ly * cosT,
+    };
+  };
+
   ctx.save();
   ctx.globalAlpha = alpha;
 
-  // 1) Deep layered electric-blue pixel glow halo
-  const haloGrad = ctx.createRadialGradient(cx, cy, maxR * 0.04, cx, cy, maxR * 1.45);
-  haloGrad.addColorStop(0, 'rgba(215, 252, 255, 0.95)');
-  haloGrad.addColorStop(0.16, 'rgba(32, 210, 255, 0.85)');
-  haloGrad.addColorStop(0.45, 'rgba(18, 82, 230, 0.62)');
-  haloGrad.addColorStop(0.78, 'rgba(7, 24, 96, 0.32)');
-  haloGrad.addColorStop(1, 'rgba(6, 14, 52, 0)');
-  ctx.fillStyle = haloGrad;
-  ctx.fillRect(Math.round(cx - maxR * 1.5), Math.round(cy - maxR * 1.5), Math.round(maxR * 3), Math.round(maxR * 3));
+  // 1) Quantized Pixel Gravitational Distortion Halo (deep violet -> electric indigo stepped rings)
+  const pulse = 1 + Math.sin(t * 10) * 0.03;
+  fillPixelEllipse(ctx, cx, cy, R * 1.95 * pulse, R * 1.48 * pulse, Q, 'rgba(26, 12, 66, 0.42)');
+  fillPixelEllipse(ctx, cx, cy, R * 1.45 * pulse, R * 1.24 * pulse, Q, 'rgba(68, 24, 148, 0.50)');
+  fillPixelEllipse(ctx, cx, cy, R * 1.08 * pulse, R * 1.04 * pulse, Q, 'rgba(30, 92, 224, 0.56)');
 
-  // 2) Concentric quantized pixel depth rings (outer bright -> deep funnel -> glowing inner rim -> dark abyss)
-  const rings = [
-    { frac: 1.0, col: '#0b2a7d' },
-    { frac: 0.86, col: '#1144ba' },
-    { frac: 0.72, col: '#1868e8' },
-    { frac: 0.58, col: '#1e95ff' },
-    { frac: 0.44, col: '#1250c4' },
-    { frac: 0.31, col: '#09266e' },
-    { frac: 0.2, col: '#04123b' },
-    { frac: 0.11, col: '#02071c' },
+  // 2) Upper & Lower Stepped Pixel Gravitational Lensing Arch (classic black hole warped halo!)
+  const lensBands = [
+    { rMul: 0.98, col: '#7c3aed', sz: 8 },
+    { rMul: 0.88, col: '#2cf6ff', sz: 8 },
+    { rMul: 0.78, col: '#ffe26a', sz: 6 },
+    { rMul: 0.72, col: '#ffffff', sz: 6 },
   ];
-  for (const r of rings) {
-    const rad = Math.round(maxR * r.frac);
-    const pulse = 1 + Math.sin(t * 7 - r.frac * 8) * 0.035;
-    ctx.fillStyle = r.col;
-    ctx.beginPath();
-    ctx.ellipse(cx, cy, rad * pulse, rad * 0.84 * pulse, 0, 0, Math.PI * 2);
-    ctx.fill();
-  }
+  for (const band of lensBands) {
+    ctx.fillStyle = band.col;
+    const steps = 42;
+    for (let i = 0; i <= steps; i++) {
+      // Upper arch (top lensing light bent over the black hole) + subtler lower arch
+      const aTop = Math.PI + (i / steps) * Math.PI;
+      const wobble = Math.sin(aTop * 6 + t * 9) * 3;
+      const rx = R * band.rMul + wobble;
+      const ry = R * band.rMul * 0.94 + wobble;
+      const px = snap(cx + Math.cos(aTop) * rx);
+      const py = snap(cy + Math.sin(aTop) * ry);
+      ctx.fillRect(px - band.sz / 2, py - band.sz / 2, band.sz, band.sz);
 
-  // 3) 7 Twisting logarithmic pixel spiral arms plunging into the deep core!
-  const arms = 7;
-  const steps = 28;
-  for (let a = 0; a < arms; a++) {
-    const baseAng = (a * Math.PI * 2) / arms + t * 3.8;
-    for (let s = 0; s < steps; s++) {
-      const f = s / (steps - 1); // 0 = outer edge, 1 = deep core
-      const r = maxR * (1.02 - f * 0.94);
-      const twist = baseAng + f * 4.4;
-      const px = cx + Math.cos(twist) * r;
-      const py = cy + Math.sin(twist) * r * 0.84;
-      const block = Math.max(4, Math.round((1 - f * 0.55) * 14));
-      if (f < 0.25) ctx.fillStyle = '#196eff';
-      else if (f < 0.55) ctx.fillStyle = '#33c3ff';
-      else if (f < 0.82) ctx.fillStyle = '#8ef5ff';
-      else ctx.fillStyle = '#e8ffff';
-      ctx.fillRect(Math.round(px - block / 2), Math.round(py - block / 2), block, block);
+      if (i % 2 === 0 && band.rMul < 0.92) {
+        const aBot = (i / steps) * Math.PI;
+        const bx = snap(cx + Math.cos(aBot) * rx * 0.94);
+        const by = snap(cy + Math.sin(aBot) * ry * 0.86);
+        ctx.fillRect(bx - Q / 2, by - Q / 2, Q, Q);
+      }
     }
   }
 
-  // 4) Deep abyssal pupil + blinding electric-cyan inner rim
-  const coreR = Math.max(6, maxR * 0.14);
-  ctx.strokeStyle = '#9cf8ff';
-  ctx.lineWidth = 4;
-  ctx.beginPath();
-  ctx.ellipse(cx, cy, coreR * 1.35, coreR * 1.15, 0, 0, Math.PI * 2);
-  ctx.stroke();
-
-  ctx.fillStyle = '#020617';
-  ctx.beginPath();
-  ctx.ellipse(cx, cy, coreR, coreR * 0.85, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  // 5) Crisp pixel lightning crackles around the swirling vortex
-  const boltCount = 3;
-  ctx.strokeStyle = '#c8fbff';
-  ctx.lineWidth = 3;
-  for (let b = 0; b < boltCount; b++) {
-    const ang = t * 5.2 + b * 2.1 + Math.floor(t * 10) * 0.4;
-    const r0 = maxR * 0.35;
-    const r1 = maxR * 1.05;
-    ctx.beginPath();
-    for (let k = 0; k <= 4; k++) {
-      const f = k / 4;
-      const rk = lerp(r0, r1, f);
-      const jitter = k === 0 || k === 4 ? 0 : Math.sin(t * 40 + k * 7 + b) * 16;
-      const bx = Math.round(cx + Math.cos(ang + f * 0.7) * rk + jitter);
-      const by = Math.round(cy + Math.sin(ang + f * 0.7) * rk * 0.84 + jitter * 0.6);
-      if (k === 0) ctx.moveTo(bx, by);
-      else ctx.lineTo(bx, by);
+  // 3) Accretion Disk Drawer helper (pass frontOnly=false for BACK half behind core, true for FRONT half!)
+  const drawAccretionHalf = (frontOnly) => {
+    const bands = [
+      { rx: R * 2.28, ry: R * 0.62, col: '#c81e78', speed: 2.2, count: 44, sz: 8 },
+      { rx: R * 1.94, ry: R * 0.52, col: '#ff5e1a', speed: 2.9, count: 40, sz: 8 },
+      { rx: R * 1.62, ry: R * 0.43, col: '#ffb72b', speed: 3.6, count: 38, sz: 8 },
+      { rx: R * 1.32, ry: R * 0.34, col: '#fff199', speed: 4.5, count: 32, sz: 6 },
+      { rx: R * 1.06, ry: R * 0.27, col: '#5ef4ff', speed: 5.4, count: 28, sz: 6 },
+    ];
+    for (const b of bands) {
+      for (let i = 0; i < b.count; i++) {
+        const ang = (i / b.count) * Math.PI * 2 + t * b.speed;
+        const isFront = Math.sin(ang) >= 0;
+        if (isFront !== frontOnly) continue;
+        const p = diskPt(ang, b.rx, b.ry);
+        const px = snap(p.x);
+        const py = snap(p.y);
+        // Dark arcade outline + bright stepped plasma pixel block!
+        ctx.fillStyle = '#090414';
+        ctx.fillRect(px - b.sz / 2 - 2, py - b.sz / 2 - 2, b.sz + 4, b.sz + 4);
+        ctx.fillStyle = b.col;
+        ctx.fillRect(px - b.sz / 2, py - b.sz / 2, b.sz, b.sz);
+      }
     }
-    ctx.stroke();
+  };
+
+  // Back half of accretion disk (passes BEHIND the black hole core!)
+  drawAccretionHalf(false);
+
+  // 4) Pure Pitch-Black Hi-Bit Pixel Event Horizon + Blazing Photon Ring
+  const coreR = Math.max(12, R * 0.64);
+  fillPixelEllipse(ctx, cx, cy, coreR + Q * 1.6, coreR + Q * 1.6, Q, flashAmt > 0.1 ? '#ffffff' : '#5ef4ff');
+  fillPixelEllipse(ctx, cx, cy, coreR + Q * 0.6, coreR + Q * 0.6, Q, flashAmt > 0.25 ? '#ffe26a' : '#ffffff');
+  fillPixelEllipse(ctx, cx, cy, coreR, coreR, Q, flashAmt > 0.55 ? '#d8fdff' : '#03020a');
+
+  // Subtle inner pixel sparkle swirl inside the event horizon edge
+  if (flashAmt > 0.08) {
+    fillPixelEllipse(ctx, cx, cy, coreR * (0.35 + flashAmt * 0.65), coreR * (0.35 + flashAmt * 0.65), Q, '#ffffff');
+  }
+
+  // Front half of accretion disk (sweeps BOLDLY IN FRONT of the pitch-black event horizon!)
+  drawAccretionHalf(true);
+
+  // 5) Crisp Stepped Pixel Plasma Lightning Bolts crackling around the Black Hole!
+  const boltCols = ['#7cf2ff', '#ffe26a', '#ff59a8'];
+  for (let b = 0; b < 3; b++) {
+    const ang = t * 5.8 + b * 2.1 + Math.floor(t * 12) * 0.5;
+    ctx.fillStyle = boltCols[b];
+    for (let k = 0; k < 7; k++) {
+      const f = k / 6;
+      const rk = lerp(coreR * 1.05, R * 1.95, f);
+      const jit = k === 0 || k === 6 ? 0 : Math.sin(t * 48 + k * 9 + b) * 18;
+      const bx = snap(cx + Math.cos(ang + f * 0.45) * rk + jit);
+      const by = snap(cy + Math.sin(ang + f * 0.45) * rk * 0.72 + jit * 0.6);
+      ctx.fillRect(bx, by, Q, Q);
+    }
   }
 
   ctx.restore();
@@ -741,22 +774,29 @@ function drawBlueVortex(ctx, cx, cy, maxR, t, alpha = 1) {
 function drawMenuScene(dt) {
   const intro = state.intro;
 
-  // Advance intro timeline
+  // Advance Hi-Bit Black Hole -> Title Ejection intro timeline!
   if (intro.active) {
     intro.t += dt;
     const t = intro.t;
 
-    // Update inward-spiraling blue vortex particles
-    for (const m of intro.vortexMotes) {
-      m.radius -= m.speedR * dt;
-      m.angle += (2.4 + 260 / Math.max(30, m.radius)) * dt;
-      if (m.radius < 12) {
-        m.radius = 280 + Math.random() * 190;
-        m.angle = Math.random() * Math.PI * 2;
+    // Update orbiting pixel debris cubes (orbit inward -> blast outward when title ejects!)
+    for (const m of intro.motes) {
+      if (!m.bursting) {
+        m.radius -= m.speedR * dt;
+        m.angle += (m.speedA + 180 / Math.max(40, m.radius)) * dt;
+        if (m.radius < 46) {
+          m.radius = 180 + Math.random() * 145;
+          m.angle = Math.random() * Math.PI * 2;
+        }
+      } else {
+        m.bx += m.burstVx * dt;
+        m.by += m.burstVy * dt;
+        m.burstVx *= Math.pow(0.28, dt);
+        m.burstVy *= Math.pow(0.28, dt);
       }
     }
 
-    // Update shockwaves
+    // Update expanding quantized pixel shockwaves
     for (let i = intro.shockwaves.length - 1; i >= 0; i--) {
       const sw = intro.shockwaves[i];
       sw.life -= dt;
@@ -764,77 +804,73 @@ function drawMenuScene(dt) {
       if (sw.life <= 0) intro.shockwaves.splice(i, 1);
     }
 
-    // Trigger collapse shockwave right after all 6 heroes get sucked in
-    if (t >= 3.55 && !intro.vortexClosedSounded) {
-      intro.vortexClosedSounded = true;
-      audio.playVortexClose();
-      intro.shockwaves.push({ r: 24, speed: 520, life: 0.55, maxLife: 0.55, color: '#8ef5ff' });
-    }
-
-    // Camera pans smoothly downward from upper night sky (0) to rooftop Main Menu (INTRO_SKY_H)
-    if (t >= INTRO_PAN_START) {
-      const panProg = (t - INTRO_PAN_START) / (INTRO_PAN_END - INTRO_PAN_START);
-      intro.camY = INTRO_SKY_H * easeInOutCubic(panProg);
-    } else {
-      intro.camY = 0;
-    }
-
-    // Reveal Main Menu UI slowly as camera settles onto the rooftop
-    if (t >= INTRO_REVEAL_AT && !intro.revealed) {
-      intro.revealed = true;
+    // MOMENT OF EJECTION: Black Hole spits out "HÀNH TRÌNH GIẢI CỨU ORION" title!
+    if (t >= INTRO_EJECT_AT && !intro.ejected) {
+      intro.ejected = true;
       audio.playMenuReveal();
       const menuEl = document.getElementById('screen-menu');
       if (menuEl) {
         menuEl.classList.remove('intro-playing');
-        menuEl.classList.add('intro-revealing');
+        menuEl.classList.add('intro-ejecting');
       }
+      // Blast orbiting debris cubes radially outward + spawn chunky shockwaves & pixel sparks!
+      for (const m of intro.motes) {
+        m.bursting = true;
+        m.bx = BH_CX + Math.cos(m.angle) * m.radius * 0.6;
+        m.by = BH_CY + Math.sin(m.angle) * m.radius * 0.42;
+        const outAng = Math.atan2(m.by - BH_CY, m.bx - BH_CX) + (Math.random() - 0.5) * 0.4;
+        const spd = 280 + Math.random() * 520;
+        m.burstVx = Math.cos(outAng) * spd;
+        m.burstVy = Math.sin(outAng) * spd;
+      }
+      intro.shockwaves.push(
+        { r: 22, speed: 680, life: 0.52, maxLife: 0.52, color: '#ffffff' },
+        { r: 16, speed: 520, life: 0.62, maxLife: 0.62, color: '#2cf6ff' },
+        { r: 12, speed: 390, life: 0.68, maxLife: 0.68, color: '#ffd54f' }
+      );
+      spawnUiBurst(BH_CX, BH_CY, ['#ffffff', '#2cf6ff', '#ffd54f', '#ff59a8', '#ff8c1a'], 46);
     }
 
-    if (t >= INTRO_PAN_END + 0.9) {
-      intro.active = false;
-      intro.camY = INTRO_SKY_H;
+    // Collapse sound as the black hole shuts behind the title
+    if (t >= INTRO_CLOSE_START && !intro.closedSounded) {
+      intro.closedSounded = true;
+      audio.playVortexClose();
     }
-  } else {
-    intro.camY = INTRO_SKY_H;
+
+    // Reveal "BẮT ĐẦU" button & SFX control once title finishes popping out
+    if (t >= INTRO_REVEAL_AT && !intro.revealed) {
+      intro.revealed = true;
+      const menuEl = document.getElementById('screen-menu');
+      if (menuEl) {
+        menuEl.classList.remove('intro-playing', 'intro-ejecting');
+      }
+      spawnUiBurst(BH_CX, 492, ['#fff59d', '#ffb72b', '#2cf6ff', '#ffffff'], 24);
+    }
+
+    if (t >= INTRO_END_AT) {
+      intro.active = false;
+    }
   }
 
   menuCtx.clearRect(0, 0, VIEW_W, VIEW_H);
-  menuCtx.save();
-  menuCtx.translate(0, -Math.round(intro.camY));
 
-  // 1) Seamless deep-space upper cosmos above the Milky Way galaxy (worldY = 0..INTRO_SKY_H + 20)
-  const skyGrad = menuCtx.createLinearGradient(0, 0, 0, INTRO_SKY_H + 20);
-  skyGrad.addColorStop(0, '#040615');
-  skyGrad.addColorStop(0.55, '#070c24');
-  skyGrad.addColorStop(1, '#090e2b');
-  menuCtx.fillStyle = skyGrad;
-  menuCtx.fillRect(0, 0, VIEW_W, INTRO_SKY_H + 20);
-
-  // 2) Vast Milky Way Galaxy Main Menu background below upper sky (worldY = INTRO_SKY_H..INTRO_SKY_H+756)
+  // 1) Vast Milky Way Galaxy Main Menu background
   if (assets.menuBg) {
-    menuCtx.drawImage(assets.menuBg, 0, INTRO_SKY_H, VIEW_W, VIEW_H);
+    menuCtx.drawImage(assets.menuBg, 0, 0, VIEW_W, VIEW_H);
   } else {
-    menuCtx.fillStyle = '#090e2b';
-    menuCtx.fillRect(0, INTRO_SKY_H, VIEW_W, VIEW_H);
+    menuCtx.fillStyle = '#070b22';
+    menuCtx.fillRect(0, 0, VIEW_W, VIEW_H);
   }
 
-  // Soft seamless cosmic horizon blend across the join at worldY = INTRO_SKY_H
-  const seamGrad = menuCtx.createLinearGradient(0, INTRO_SKY_H - 50, 0, INTRO_SKY_H + 90);
-  seamGrad.addColorStop(0, 'rgba(9, 14, 43, 0.72)');
-  seamGrad.addColorStop(0.45, 'rgba(9, 14, 43, 0.38)');
-  seamGrad.addColorStop(1, 'rgba(9, 14, 43, 0)');
-  menuCtx.fillStyle = seamGrad;
-  menuCtx.fillRect(0, INTRO_SKY_H - 50, VIEW_W, 140);
-
   // Gentle deep-space edge vignette so golden ORION title shines crisply
-  const menuVignette = menuCtx.createLinearGradient(0, INTRO_SKY_H, 0, INTRO_SKY_H + VIEW_H);
+  const menuVignette = menuCtx.createLinearGradient(0, 0, 0, VIEW_H);
   menuVignette.addColorStop(0, 'rgba(6, 7, 22, 0.28)');
   menuVignette.addColorStop(0.5, 'rgba(8, 6, 24, 0.10)');
-  menuVignette.addColorStop(1, 'rgba(5, 4, 18, 0.32)');
+  menuVignette.addColorStop(1, 'rgba(5, 4, 18, 0.34)');
   menuCtx.fillStyle = menuVignette;
-  menuCtx.fillRect(0, INTRO_SKY_H, VIEW_W, VIEW_H);
+  menuCtx.fillRect(0, 0, VIEW_W, VIEW_H);
 
-  // 3) Twinkling pixel stars across both intro cosmos & Milky Way galaxy
+  // 2) Twinkling pixel stars across the vast Milky Way galaxy
   for (const s of state.menuStars) {
     const a = 0.2 + 0.8 * Math.abs(Math.sin(state.time * s.speed + s.phase));
     menuCtx.globalAlpha = a;
@@ -843,12 +879,12 @@ function drawMenuScene(dt) {
   }
   menuCtx.globalAlpha = 1;
 
-  // 4) Periodic crisp pixel shooting stars gliding diagonally across the vast galaxy!
+  // 3) Periodic crisp pixel shooting stars gliding diagonally across the galaxy
   const meteorCycle = state.time % 5.4;
   if (meteorCycle < 0.72) {
     const p = meteorCycle / 0.72;
     const mx = 1080 - p * 460;
-    const my = INTRO_SKY_H + 74 + p * 215;
+    const my = 74 + p * 215;
     const alpha = Math.sin(p * Math.PI);
     menuCtx.save();
     menuCtx.globalAlpha = alpha * 0.9;
@@ -860,12 +896,12 @@ function drawMenuScene(dt) {
     menuCtx.restore();
   }
 
-  // 5) Floating neon fireflies on the rooftop scene
+  // 4) Floating cosmic stardust fireflies
   for (const f of state.menuFireflies) {
     f.x += f.vx * dt;
     f.y += f.vy * dt;
-    if (f.y < 60) {
-      f.y = 700;
+    if (f.y < 40) {
+      f.y = 710;
       f.x = 120 + Math.random() * 1100;
     }
     if (f.x < 0) f.x = VIEW_W;
@@ -873,118 +909,72 @@ function drawMenuScene(dt) {
     const a = 0.28 + 0.62 * Math.abs(Math.sin(state.time * 3 + f.phase));
     menuCtx.globalAlpha = a;
     menuCtx.fillStyle = f.color;
-    menuCtx.fillRect(Math.round(f.x), Math.round(INTRO_SKY_H + f.y), 4, 4);
+    menuCtx.fillRect(Math.round(f.x), Math.round(f.y), 4, 4);
   }
   menuCtx.globalAlpha = 1;
 
-  // 6) BLUE DEEP VORTEX & 6 HEROES GETTING SUCKED IN (visible while intro sky is in view!)
-  if (intro.active && intro.t < 4.5) {
+  // 5) HI-BIT 2D ARCADE BLACK HOLE (opens -> flashes -> spits out Title -> collapses!)
+  if (intro.active && intro.t < INTRO_END_AT) {
     const t = intro.t;
-    let vortexRadius = 0;
-    let vortexAlpha = 1;
+    let bhRadius = 0;
+    let bhAlpha = 1;
+    let flashAmt = 0;
 
-    if (t < 0.95) {
-      vortexRadius = 255 * easeInOutCubic(t / 0.95);
-    } else if (t < 3.55) {
-      vortexRadius = 255 + Math.sin(t * 7) * 10;
-    } else if (t < 4.25) {
-      const closeP = (t - 3.55) / 0.7;
-      vortexRadius = 255 * Math.pow(1 - closeP, 2.2);
-      vortexAlpha = 1 - closeP;
+    if (t < 1.02) {
+      bhRadius = 148 * easeInOutCubic(t / 1.02);
+    } else if (t < INTRO_EJECT_AT) {
+      // Singularity compresses & builds dazzling energy charge right before ejecting the Title!
+      const cp = (t - 1.02) / (INTRO_EJECT_AT - 1.02);
+      bhRadius = lerp(148, 108, cp);
+      flashAmt = cp * 0.95;
+    } else if (t < INTRO_CLOSE_START) {
+      // Recoil rebound right as the Title explodes out of the event horizon!
+      const rp = (t - INTRO_EJECT_AT) / (INTRO_CLOSE_START - INTRO_EJECT_AT);
+      bhRadius = 156 - rp * 22 + Math.sin(t * 16) * 5;
+      flashAmt = Math.max(0, 1 - rp * 2.6);
+    } else {
+      // Collapse cleanly back into deep space!
+      const closeP = clamp((t - INTRO_CLOSE_START) / (INTRO_END_AT - INTRO_CLOSE_START), 0, 1);
+      bhRadius = 134 * Math.pow(1 - closeP, 2.1);
+      bhAlpha = 1 - closeP;
     }
 
-    drawBlueVortex(menuCtx, VORTEX_CX, VORTEX_CY, vortexRadius, t, vortexAlpha);
+    drawHiBitBlackHole(menuCtx, BH_CX, BH_CY, bhRadius, t, bhAlpha, flashAmt);
 
-    // Spiraling blue vortex debris motes
-    if (vortexAlpha > 0.05) {
-      menuCtx.globalAlpha = vortexAlpha * 0.85;
-      for (const m of intro.vortexMotes) {
-        const mx = Math.round(VORTEX_CX + Math.cos(m.angle) * m.radius);
-        const my = Math.round(VORTEX_CY + Math.sin(m.angle) * m.radius * 0.84);
-        menuCtx.fillStyle = m.color;
-        menuCtx.fillRect(mx, my, m.size, m.size);
-      }
-      menuCtx.globalAlpha = 1;
+    // Chunky pixel cosmic debris blocks (orbiting -> bursting outward on ejection!)
+    for (const m of intro.motes) {
+      const mx = m.bursting
+        ? Math.round(m.bx / 4) * 4
+        : Math.round((BH_CX + Math.cos(m.angle) * m.radius * 1.15) / 4) * 4;
+      const my = m.bursting
+        ? Math.round(m.by / 4) * 4
+        : Math.round((BH_CY + Math.sin(m.angle) * m.radius * 0.54) / 4) * 4;
+      const ma = m.bursting ? clamp(1 - (t - INTRO_EJECT_AT) * 1.15, 0, 1) : bhAlpha * 0.9;
+      if (ma <= 0.04) continue;
+      menuCtx.globalAlpha = ma;
+      menuCtx.fillStyle = '#080414';
+      menuCtx.fillRect(mx - 2, my - 2, m.size + 4, m.size + 4);
+      menuCtx.fillStyle = m.color;
+      menuCtx.fillRect(mx, my, m.size, m.size);
     }
+    menuCtx.globalAlpha = 1;
 
-    // Draw the 6 heroes getting pulled & spun deep into the blue vortex!
-    for (const v of intro.victims) {
-      if (v.swallowed) continue;
-      const localT = t - v.delay;
-      if (localT < 0) {
-        // Hovering alarmed near outer rim right before the pull grabs them!
-        const r = v.startRadius;
-        const x = VORTEX_CX + Math.cos(v.startAngle) * r;
-        const y = VORTEX_CY + Math.sin(v.startAngle) * r * 0.62;
-        const wobble = Math.sin(t * 14 + v.id) * 6;
-        drawSpriteFrame(menuCtx, v.id, 'escape1', x, y + 80 + wobble, 170, x < VORTEX_CX ? 1 : -1);
-        continue;
-      }
-
-      const p = clamp(localT / v.duration, 0, 1);
-      if (p >= 1) {
-        v.swallowed = true;
-        audio.playVortexSuck(v.id);
-        intro.shockwaves.push({ r: 10, speed: 320, life: 0.32, maxLife: 0.32, color: '#54f5ff' });
-        continue;
-      }
-
-      // Accelerating inward spiral pull into the deep core!
-      const pullEase = Math.pow(p, 1.55);
-      const radius = v.startRadius * (1 - pullEase);
-      const angle = v.startAngle + p * 6.8 + pullEase * 4.5;
-      const x = VORTEX_CX + Math.cos(angle) * radius;
-      const y = VORTEX_CY + Math.sin(angle) * radius * 0.78;
-      const scale = Math.max(0.06, 1 - Math.pow(p, 1.25) * 0.94);
-      const spinRot = p * 9.5 * (v.id % 2 === 0 ? 1 : -1);
-
-      // Save cyan pixel trail behind hero being pulled in
-      v.trail.push({ x, y, scale });
-      if (v.trail.length > 7) v.trail.shift();
-
-      for (let ti = 0; ti < v.trail.length; ti++) {
-        const tp = v.trail[ti];
-        const ta = ((ti + 1) / v.trail.length) * 0.38;
-        const sz = Math.max(4, Math.round(14 * tp.scale));
-        menuCtx.fillStyle = `rgba(64, 224, 255, ${ta.toFixed(2)})`;
-        menuCtx.fillRect(Math.round(tp.x - sz / 2), Math.round(tp.y - sz / 2), sz, sz);
-      }
-
-      const frameKey = Math.floor(t * 4 + v.id) % 2 === 0 ? 'escape1' : 'hurt_walk0';
-      menuCtx.save();
-      menuCtx.translate(Math.round(x), Math.round(y));
-      menuCtx.rotate(spinRot);
-      menuCtx.globalAlpha = clamp((1 - p) * 2.4, 0, 1);
-      // Slight cyan vortex glow tint as they get deep inside
-      if (p > 0.55) {
-        menuCtx.filter = `brightness(${(1 + (p - 0.55) * 1.6).toFixed(2)}) drop-shadow(0 0 8px #38f6ff)`;
-      }
-      const spriteH = Math.round(176 * scale);
-      drawSpriteFrame(menuCtx, v.id, frameKey, 0, Math.round(spriteH * 0.5), spriteH, 1);
-      menuCtx.filter = 'none';
-      menuCtx.restore();
-
-      // Panicked pixel cry bubble during first half of being pulled in!
-      if (p > 0.05 && p < 0.52) {
-        drawPixelSpeechBubble(menuCtx, x, y - 82 * scale, v.cry, 'escape', VIEW_W);
-      }
-    }
-
-    // Expanding cyan shockwave rings when characters vanish & vortex shuts
+    // Expanding quantized pixel shockwave rings on Title Ejection!
     for (const sw of intro.shockwaves) {
       const a = Math.max(0, sw.life / sw.maxLife);
       menuCtx.save();
       menuCtx.globalAlpha = a;
-      menuCtx.strokeStyle = sw.color;
-      menuCtx.lineWidth = 6;
-      menuCtx.beginPath();
-      menuCtx.ellipse(VORTEX_CX, VORTEX_CY, sw.r, sw.r * 0.84, 0, 0, Math.PI * 2);
-      menuCtx.stroke();
+      menuCtx.fillStyle = sw.color;
+      const pts = 48;
+      for (let i = 0; i < pts; i++) {
+        const ang = (i / pts) * Math.PI * 2;
+        const sx = Math.round((BH_CX + Math.cos(ang) * sw.r) / 6) * 6;
+        const sy = Math.round((BH_CY + Math.sin(ang) * sw.r * 0.72) / 6) * 6;
+        menuCtx.fillRect(sx - 3, sy - 3, 6, 6);
+      }
       menuCtx.restore();
     }
   }
-
-  menuCtx.restore();
 }
 
 function drawSelectScene(dt) {
@@ -3537,29 +3527,8 @@ function wireEvents() {
     });
   });
 
-  const btnSkipIntro = document.getElementById('btn-skip-intro');
-  if (btnSkipIntro) {
-    btnSkipIntro.addEventListener('click', () => {
-      audio.ensureContext();
-      audio.playClick();
-      triggerButtonFX(btnSkipIntro, ['#38f6ff', '#ffffff', '#1d84ff']);
-      finishIntroImmediately();
-    });
-  }
-
-  const btnReplayIntro = document.getElementById('btn-replay-intro');
-  if (btnReplayIntro) {
-    btnReplayIntro.addEventListener('click', () => {
-      audio.ensureContext();
-      audio.playClick();
-      triggerButtonFX(btnReplayIntro, ['#38f6ff', '#1d84ff', '#ffffff']);
-      startIntroSequence();
-    });
-  }
-
   const btnStart = document.getElementById('btn-start');
   const goPlayerSelect = () => {
-    // If the button was clicked, ensure intro completes and NEVER silently drop the click
     if (!state.intro.revealed) finishIntroImmediately();
     audio.ensureContext();
     audio.playStart();
@@ -3624,13 +3593,6 @@ function wireEvents() {
   }
 
   window.addEventListener('keydown', (e) => {
-    if (state.screen === 'menu' && state.intro.active && !state.intro.revealed && (e.key === ' ' || e.key === 'Enter' || e.key === 'Escape')) {
-      e.preventDefault();
-      audio.ensureContext();
-      audio.playClick();
-      finishIntroImmediately();
-      return;
-    }
     if (e.key === 'Enter' && state.screen === 'menu' && state.intro.revealed && !state.wipe.active) {
       goPlayerSelect();
     } else if (e.key === 'Enter' && state.screen === 'select' && !state.wipe.active) {

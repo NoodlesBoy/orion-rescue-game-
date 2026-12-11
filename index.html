@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=14" />
+  <link rel="stylesheet" href="./style.css?v=15" />
 </head>
 <body>
   <div id="arcade-shell">
@@ -20,16 +20,8 @@
         <canvas id="menu-canvas" width="1344" height="756"></canvas>
         <div class="crt-scanlines"></div>
 
-        <!-- Subtle skip button visible only during the opening vortex intro -->
-        <button id="btn-skip-intro" class="skip-intro-btn" type="button">
-          BỎ QUA INTRO ▶▶
-        </button>
-
-        <div class="menu-topbar menu-fade-layer">
+        <div class="menu-topbar menu-ui-reveal">
           <div class="menu-topbar-right">
-            <button id="btn-replay-intro" class="pixel-icon-btn" type="button" title="Xem lại Intro Vortex">
-              <span>↺ INTRO</span>
-            </button>
             <button id="btn-menu-sound" class="pixel-icon-btn sound-toggle-btn" type="button" title="Bật / Tắt âm thanh">
               <span class="sound-icon">🔊</span>
               <span class="sound-label">SFX: BẬT</span>
@@ -37,13 +29,13 @@
           </div>
         </div>
 
-        <div class="menu-hero menu-fade-layer">
+        <div class="menu-hero">
           <h1 class="game-title" aria-label="Hành Trình Giải Cứu Orion">
             <span class="title-line title-top">HÀNH TRÌNH GIẢI CỨU</span>
             <span class="title-line title-main">ORION</span>
           </h1>
 
-          <div class="menu-actions">
+          <div class="menu-actions menu-ui-reveal">
             <button id="btn-start" class="arcade-btn arcade-btn-primary" type="button">
               <span class="btn-arrow">▶</span>
               <span class="btn-text">BẮT ĐẦU</span>
@@ -350,6 +342,6 @@
     </div>
   </div>
 
-  <script type="module" src="./game.js?v=14"></script>
+  <script type="module" src="./game.js?v=15"></script>
 </body>
 </html>

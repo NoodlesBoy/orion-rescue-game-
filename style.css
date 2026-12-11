@@ -247,60 +247,55 @@ html, body {
   gap: 10px;
 }
 
-/* Smooth fade-in of Main Menu UI after the blue vortex intro camera pan */
-.menu-fade-layer {
+/* Black Hole Title Ejection & Main Menu Reveal Choreography */
+.menu-ui-reveal {
   opacity: 1;
-  transform: translateY(0);
-  transition: opacity 1.15s ease-out, transform 1.15s ease-out;
+  transform: translateY(0) scale(1);
+  transition: opacity 0.55s ease-out, transform 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.15);
 }
 
-#screen-menu.screen-active.intro-playing .menu-fade-layer {
+#screen-menu.intro-playing .menu-ui-reveal,
+#screen-menu.intro-ejecting .menu-ui-reveal {
   opacity: 0;
-  transform: translateY(28px);
+  transform: translateY(22px) scale(0.92);
   pointer-events: none;
   transition: none;
 }
 
-#screen-menu.screen-active.intro-revealing .menu-fade-layer {
-  opacity: 1;
-  transform: translateY(0);
-  pointer-events: auto;
-}
-
-.skip-intro-btn {
-  position: absolute;
-  right: 26px;
-  bottom: 22px;
-  z-index: 35;
-  cursor: pointer;
-  background: rgba(8, 16, 44, 0.82);
-  color: #8eeeff;
-  border: 3px solid #38c9ff;
-  padding: 9px 16px;
-  font-family: var(--font-vn-bold);
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  box-shadow: 0 4px 0 #04091a, 0 0 16px rgba(56, 201, 255, 0.35);
-  transition: opacity 0.35s ease, transform 0.1s steps(2), background 0.12s;
+#screen-menu.intro-playing .game-title {
   opacity: 0;
+  transform: translateY(42px) scale(0.04) rotate(-14deg);
+  filter: brightness(3.2) drop-shadow(0 0 28px #2cf6ff);
+  animation: none;
   pointer-events: none;
 }
 
-#screen-menu.screen-active.intro-playing .skip-intro-btn {
+#screen-menu.intro-ejecting .game-title {
   opacity: 1;
-  pointer-events: auto;
+  animation: titleEjectFromHole 0.92s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-.skip-intro-btn:hover {
-  background: rgba(20, 48, 112, 0.95);
-  color: #ffffff;
-  border-color: #ffffff;
-  transform: translateY(-2px);
-}
-
-.skip-intro-btn:active {
-  transform: translateY(2px);
+@keyframes titleEjectFromHole {
+  0% {
+    opacity: 0;
+    transform: translateY(42px) scale(0.04) rotate(-14deg);
+    filter: brightness(3.4) drop-shadow(0 0 36px #5ef4ff);
+  }
+  26% {
+    opacity: 1;
+    transform: translateY(-10px) scale(0.68) rotate(4deg);
+    filter: brightness(2.0) drop-shadow(0 0 30px #ffd54f);
+  }
+  68% {
+    opacity: 1;
+    transform: translateY(-8px) scale(1.11) rotate(-1.5deg);
+    filter: brightness(1.25) drop-shadow(0 0 24px #ff8c1a);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotate(0deg);
+    filter: brightness(1);
+  }
 }
 
 .menu-hero {
