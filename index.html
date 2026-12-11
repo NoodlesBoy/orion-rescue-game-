@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=26" />
+  <link rel="stylesheet" href="./style.css?v=27" />
 </head>
 <body>
   <div id="arcade-shell">
@@ -271,21 +271,15 @@
             </button>
           </div>
 
-          <div id="stage2-timer-box" class="stage2-timer-box">
-            <div class="stage2-timer-label" id="stage2-timer-label">⛵ THUYỀN CỨU HỘ ĐANG TỚI</div>
+          <button id="stage2-timer-box" class="stage2-timer-box" type="button" title="Ấn vào đồng hồ để bắt đầu / tạm dừng đếm ngược">
+            <div class="stage2-timer-label" id="stage2-timer-label">⛵ CÁC TEAM LEAD ĐANG ĐẾN</div>
             <div class="stage2-timer-digits" id="stage2-timer-text">01:30</div>
             <div class="stage2-progress-track">
               <div id="stage2-progress-fill" class="stage2-progress-fill"></div>
             </div>
-          </div>
+          </button>
 
           <div class="stage2-top-right">
-            <button id="btn-s2-toggle" class="mini-arcade-btn stage2-start-btn" type="button">
-              ▶ BẮT ĐẦU
-            </button>
-            <button id="btn-s2-reset" class="mini-arcade-btn" type="button" title="Đặt lại 01:30">
-              ↺ ĐẶT LẠI
-            </button>
             <button id="btn-s2-sound" class="pixel-icon-btn sound-toggle-btn stage2-sound-btn" type="button" title="Bật / Tắt âm thanh">
               <span class="sound-icon">🔊</span>
               <span class="sound-label">SFX: BẬT</span>
@@ -350,6 +344,6 @@
     </div>
   </div>
 
-  <script type="module" src="./game.js?v=26"></script>
+  <script type="module" src="./game.js?v=27"></script>
 </body>
 </html>

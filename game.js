@@ -315,7 +315,10 @@ const state = {
     duration: 90,
     remaining: 90,
     running: false,
-    rescued: false,
+    disembarked: false,
+    arrived: false,
+    freedSlugs: new Set(),
+    hoveredCaptive: null,
     rowPhase: 0,
     lastWholeSec: 90,
     particles: [],
@@ -3370,34 +3373,32 @@ function syncStage2Hud() {
   const timerText = document.getElementById('stage2-timer-text');
   const timerLabel = document.getElementById('stage2-timer-label');
   const progFill = document.getElementById('stage2-progress-fill');
-  const toggleBtn = document.getElementById('btn-s2-toggle');
   const banner = document.getElementById('stage2-rescued-banner');
 
+  const allFreed = s2.freedSlugs.size >= STAGE2_CAPTIVES.length;
   const pct = clamp((1 - s2.remaining / s2.duration) * 100, 0, 100);
   if (timerText) timerText.textContent = formatCountdown(s2.remaining);
   if (progFill) progFill.style.width = `${pct.toFixed(1)}%`;
 
   if (timerBox) {
-    timerBox.classList.toggle('is-urgent', !s2.rescued && s2.running && s2.remaining <= 10);
-    timerBox.classList.toggle('is-rescued', s2.rescued);
+    timerBox.classList.toggle('is-urgent', !s2.arrived && s2.running && s2.remaining <= 10);
+    timerBox.classList.toggle('is-rescued', s2.arrived);
   }
   if (timerLabel) {
-    timerLabel.textContent = s2.rescued
-      ? '★ ĐÃ CẬP BẾN — GIẢI CỨU THÀNH CÔNG! ★'
-      : s2.running
-        ? '⛵ ĐỘI STAGE 1 ĐANG CHÈO THUYỀN ĐẾN CỨU...'
-        : '⏳ SẴN SÀNG ĐẾM NGƯỢC 01:30';
-  }
-  if (toggleBtn) {
-    toggleBtn.classList.toggle('is-running', s2.running && !s2.rescued);
-    toggleBtn.textContent = s2.rescued
-      ? '↺ CHƠI LẠI'
-      : s2.running
-        ? '⏸ TẠM DỪNG'
-        : '▶ BẮT ĐẦU';
+    if (allFreed) {
+      timerLabel.textContent = '★ ĐÃ GIẢI CỨU THÀNH CÔNG CẢ 3 ANH! ★';
+    } else if (s2.arrived) {
+      timerLabel.textContent = '🔓 ẤN VÀO TỪNG NHÂN VẬT ĐỂ THÁO BAO!';
+    } else if (s2.running) {
+      timerLabel.textContent = s2.disembarked
+        ? '🏃 CÁC TEAM LEAD ĐANG CHẠY TỚI!'
+        : '⛵ CÁC TEAM LEAD ĐANG ĐẾN...';
+    } else {
+      timerLabel.textContent = '⛵ CÁC TEAM LEAD ĐANG ĐẾN (ẤN ĐỂ BẮT ĐẦU)';
+    }
   }
   if (banner) {
-    banner.classList.toggle('hidden', !s2.rescued);
+    banner.classList.toggle('hidden', !allFreed);
   }
 }
 
@@ -3405,7 +3406,10 @@ function resetStage2State() {
   const s2 = state.stage2;
   s2.remaining = s2.duration;
   s2.running = false;
-  s2.rescued = false;
+  s2.disembarked = false;
+  s2.arrived = false;
+  s2.freedSlugs.clear();
+  s2.hoveredCaptive = null;
   s2.rowPhase = 0;
   s2.lastWholeSec = s2.duration;
   s2.particles = [];
@@ -3413,6 +3417,7 @@ function resetStage2State() {
   s2.crewRunners = [];
   s2.bubbleTimer = 1.0;
   s2.celebrateTimer = 0;
+  if (stage2Canvas) stage2Canvas.style.cursor = 'default';
   syncStage2Hud();
 }
 
@@ -3421,66 +3426,113 @@ function spawnStage2DisembarkCrew() {
   const crew = getActiveRoster();
   const n = crew.length;
   const boatX = VIEW_W / 2;
-  const boatY = 548;
+  const boatY = 516;
 
-  // Each Stage 1 rescuer hops out of the beached boat and runs across the sandy beach cheering!
+  // At 0:40 remaining, Team Leads hop off the beached boat and run across the beach toward the captives!
   s2.crewRunners = crew.map((hero, idx) => {
     const spreadFrac = n === 1 ? 0.5 : idx / (n - 1);
-    const startX = boatX + (spreadFrac - 0.5) * 140;
-    const startY = boatY + 12 + (idx % 2) * 14;
-    const destX = n === 1 ? 520 : lerp(180, 1164, spreadFrac);
-    const destY = 616 + (idx % 3) * 28;
+    const startX = boatX + (spreadFrac - 0.5) * 145;
+    const startY = boatY + 6 + (idx % 2) * 12;
+    const destX = n === 1 ? 520 : lerp(210, 1134, spreadFrac);
+    const destY = 626 + (idx % 3) * 24;
     return {
       id: hero.id,
       x: startX,
       y: startY,
+      startX,
+      startY,
       targetX: destX,
       targetY: destY,
       facing: destX >= startX ? 1 : -1,
-      speed: 195 + (idx % 3) * 28,
+      speed: 175 + (idx % 3) * 24,
       animTime: idx * 0.35,
-      hopTimer: 0.25 + (idx % 4) * 0.08,
+      hopTimer: 0.28 + (idx % 4) * 0.08,
       roamWait: 0,
     };
   });
 }
 
-function completeStage2Rescue() {
+function onStage2CountdownFinished() {
   const s2 = state.stage2;
-  if (s2.rescued) return;
+  if (s2.arrived) return;
   s2.remaining = 0;
   s2.running = false;
-  s2.rescued = true;
-  s2.celebrateTimer = 0;
-
-  audio.playVictoryFanfare();
+  s2.arrived = true;
+  if (!s2.disembarked) {
+    s2.disembarked = true;
+    spawnStage2DisembarkCrew();
+  }
+  audio.playCardReveal();
   syncStage2Hud();
-  spawnStage2DisembarkCrew();
 
-  // Burst ropes & burlap sacks flying off all 3 rescued heroes + festive fireworks!
-  STAGE2_CAPTIVES.forEach((cap, idx) => {
-    spawnUiBurst(cap.x, cap.y - 165, ['#5cff9a', '#ffe26a', '#2cf6ff', cap.color, '#ffffff'], 34);
-    for (let i = 0; i < 16; i++) {
-      s2.particles.push({
-        x: cap.x + (Math.random() - 0.5) * 60,
-        y: cap.y - 150 + (Math.random() - 0.5) * 60,
-        vx: (Math.random() - 0.5) * 180,
-        vy: -130 - Math.random() * 140,
-        size: 6,
-        color: i % 3 === 0 ? '#c99b66' : i % 3 === 1 ? '#ffe26a' : '#5cff9a',
-        life: 1.15,
-        maxLife: 1.15,
-        gravity: 280,
-      });
-    }
+  // Do NOT remove sacks automatically — wait for player to click each captive!
+  STAGE2_CAPTIVES.forEach((cap) => {
     s2.bubbles.push({
       x: cap.x,
-      y: cap.y - 285,
-      text: STAGE2_CHEER_LINES[idx % STAGE2_CHEER_LINES.length],
-      style: 'happy',
-      timer: 5.0,
+      y: cap.y - (cap.h || 276) - 10,
+      text: 'Tháo bao cho anh với!! 🔓',
+      style: 'rps',
+      timer: 4.5,
     });
   });
+}
+
+function freeStage2Captive(slug) {
+  const s2 = state.stage2;
+  if (!s2.arrived || s2.freedSlugs.has(slug)) return;
+  const cap = STAGE2_CAPTIVES.find((c) => c.slug === slug);
+  if (!cap) return;
+
+  s2.freedSlugs.add(slug);
+  const allFreed = s2.freedSlugs.size >= STAGE2_CAPTIVES.length;
+  if (allFreed) {
+    audio.playVictoryFanfare();
+  } else {
+    audio.playRescueOpen();
+  }
+
+  const burstY = cap.y - (cap.h || 276) * 0.6;
+  spawnUiBurst(cap.x, burstY, ['#5cff9a', '#ffe26a', '#2cf6ff', cap.color, '#ffffff'], 34);
+  for (let i = 0; i < 18; i++) {
+    s2.particles.push({
+      x: cap.x + (Math.random() - 0.5) * 60,
+      y: burstY + (Math.random() - 0.5) * 50,
+      vx: (Math.random() - 0.5) * 190,
+      vy: -135 - Math.random() * 140,
+      size: 6,
+      color: i % 3 === 0 ? '#c99b66' : i % 3 === 1 ? '#ffe26a' : '#5cff9a',
+      life: 1.15,
+      maxLife: 1.15,
+      gravity: 280,
+    });
+  }
+
+  const idx = STAGE2_CAPTIVES.indexOf(cap);
+  s2.bubbles.push({
+    x: cap.x,
+    y: cap.y - (cap.h || 276) - 10,
+    text: STAGE2_CHEER_LINES[idx % STAGE2_CHEER_LINES.length],
+    style: 'happy',
+    timer: 5.0,
+  });
+
+  s2.hoveredCaptive = null;
+  if (stage2Canvas) stage2Canvas.style.cursor = 'default';
+  syncStage2Hud();
+}
+
+function getStage2CaptiveAt(sx, sy) {
+  const s2 = state.stage2;
+  if (!s2.arrived) return null;
+  for (const cap of STAGE2_CAPTIVES) {
+    if (s2.freedSlugs.has(cap.slug)) continue;
+    const h = cap.h || 276;
+    const halfW = 78;
+    if (sx >= cap.x - halfW && sx <= cap.x + halfW && sy >= cap.y - h - 14 && sy <= cap.y + 24) {
+      return cap.slug;
+    }
+  }
+  return null;
 }
 
 function updateStage2(dt) {
@@ -3502,9 +3554,27 @@ function updateStage2(dt) {
     });
   }
 
-  if (s2.running && !s2.rescued) {
+  if (s2.running && !s2.arrived) {
     s2.remaining = Math.max(0, s2.remaining - dt);
-    s2.rowPhase += dt * 5.8;
+    if (!s2.disembarked) {
+      s2.rowPhase += dt * 5.8;
+    }
+
+    // At 0:40 remaining, Team Leads disembark from the boat and run on foot across the beach!
+    if (!s2.disembarked && s2.remaining <= 40) {
+      s2.disembarked = true;
+      spawnStage2DisembarkCrew();
+      audio.playStart();
+      spawnUiBurst(VIEW_W / 2, 516, ['#2cf6ff', '#ffe26a', '#ffffff'], 24);
+      s2.bubbles.push({
+        x: VIEW_W / 2,
+        y: 454,
+        text: 'Xuống thuyền chạy bộ nào!! 🏃',
+        style: 'rps',
+        timer: 2.6,
+      });
+      syncStage2Hud();
+    }
 
     const wholeSec = Math.ceil(s2.remaining);
     if (wholeSec < s2.lastWholeSec) {
@@ -3521,23 +3591,23 @@ function updateStage2(dt) {
       }
     }
 
-    // Periodic muffled shouts from captives & encouraging shouts from the rowing rescue boat!
+    // Periodic muffled shouts from captives & shouts from Team Leads!
     s2.bubbleTimer -= dt;
     if (s2.bubbleTimer <= 0) {
       s2.bubbleTimer = 2.6 + Math.random() * 1.6;
-      const p = clamp(1 - s2.remaining / s2.duration, 0, 1);
       if (Math.random() < 0.65) {
         const cap = pickRandom(STAGE2_CAPTIVES);
         s2.bubbles.push({
           x: cap.x,
-          y: cap.y - 282,
+          y: cap.y - (cap.h || 276) - 6,
           text: pickRandom(STAGE2_MUFFLED_LINES),
           style: 'shock',
           timer: 2.1,
         });
-      } else {
-        const persp = Math.pow(p, 1.35);
-        const by = lerp(332, 534, persp) - lerp(28, 96, persp);
+      } else if (!s2.disembarked) {
+        const boatP = clamp((s2.duration - s2.remaining) / 50, 0, 1);
+        const persp = Math.pow(boatP, 1.35);
+        const by = lerp(332, 516, persp) - lerp(28, 96, persp);
         s2.bubbles.push({
           x: VIEW_W / 2,
           y: by,
@@ -3545,52 +3615,77 @@ function updateStage2(dt) {
           style: 'rps',
           timer: 2.1,
         });
+      } else if (s2.crewRunners.length > 0) {
+        const runner = pickRandom(s2.crewRunners);
+        s2.bubbles.push({
+          x: runner.x,
+          y: runner.y - 180,
+          text: 'Chạy tới nơi rồi!! 🏃',
+          style: 'rps',
+          timer: 2.0,
+        });
       }
     }
 
     if (s2.remaining <= 0) {
-      completeStage2Rescue();
+      onStage2CountdownFinished();
     }
-  } else if (s2.rescued) {
-    // Update disembarked Stage 1 rescue heroes running joyfully across the beach!
+  }
+
+  // Update disembarked Team Leads running on foot (active from 0:40 onward!)
+  if (s2.disembarked && s2.crewRunners.length > 0 && (s2.running || s2.arrived)) {
     for (const r of s2.crewRunners) {
       r.animTime += dt;
-      if (r.hopTimer > 0) {
-        r.hopTimer = Math.max(0, r.hopTimer - dt);
-      }
-      const dx = r.targetX - r.x;
-      const dy = r.targetY - r.y;
-      const dist = Math.hypot(dx, dy);
-      if (dist > 10) {
-        const vx = (dx / dist) * r.speed;
-        const vy = (dy / dist) * r.speed * 0.65;
-        r.x += vx * dt;
-        r.y += vy * dt;
-        r.facing = vx >= 0 ? 1 : -1;
-        if (Math.random() < dt * 4.5) {
+      if (r.hopTimer > 0) r.hopTimer = Math.max(0, r.hopTimer - dt);
+
+      if (!s2.arrived) {
+        // From 0:40 down to 0:00, steadily run from the shoreline toward the 3 tied captives!
+        const runP = clamp((40 - s2.remaining) / 40, 0, 1);
+        const desiredX = lerp(r.startX, r.targetX, runP) + Math.sin(r.animTime * 2.4 + r.id) * 10;
+        const desiredY = lerp(r.startY, r.targetY, runP);
+        const dx = desiredX - r.x;
+        const dy = desiredY - r.y;
+        r.x += dx * Math.min(1, dt * 6);
+        r.y += dy * Math.min(1, dt * 6);
+        if (Math.abs(dx) > 0.4) r.facing = dx >= 0 ? 1 : -1;
+        if (Math.random() < dt * 3.8) {
           s2.particles.push({
-            x: r.x - r.facing * 8,
+            x: r.x - r.facing * 6,
             y: r.y - 3,
-            vx: -r.facing * 26,
-            vy: -18 - Math.random() * 14,
-            size: 5,
+            vx: -r.facing * 22,
+            vy: -16 - Math.random() * 12,
+            size: 4,
             color: '#e6c999',
-            life: 0.3,
-            maxLife: 0.3,
+            life: 0.28,
+            maxLife: 0.28,
             gravity: 30,
           });
         }
       } else {
-        // Keep running lively laps along the beach celebrating!
-        r.roamWait -= dt;
-        if (r.roamWait <= 0) {
-          r.roamWait = 0.45 + Math.random() * 0.7;
-          r.targetX = 160 + Math.random() * 1024;
-          r.targetY = 588 + Math.random() * 106;
+        // After 0:00 arrival, run lively celebratory laps along the beach!
+        const dx = r.targetX - r.x;
+        const dy = r.targetY - r.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist > 10) {
+          const vx = (dx / dist) * r.speed;
+          const vy = (dy / dist) * r.speed * 0.65;
+          r.x += vx * dt;
+          r.y += vy * dt;
+          r.facing = vx >= 0 ? 1 : -1;
+        } else {
+          r.roamWait -= dt;
+          if (r.roamWait <= 0) {
+            r.roamWait = 0.5 + Math.random() * 0.8;
+            r.targetX = 160 + Math.random() * 1024;
+            r.targetY = 588 + Math.random() * 98;
+          }
         }
       }
     }
+  }
 
+  // Festive fireworks once all 3 captives have been clicked & freed!
+  if (s2.freedSlugs.size >= STAGE2_CAPTIVES.length) {
     s2.celebrateTimer += dt;
     if (s2.celebrateTimer > 1.8) {
       s2.celebrateTimer = 0;
@@ -3620,13 +3715,13 @@ function updateStage2(dt) {
 
 function drawStage2RescueBoat(ctx) {
   const s2 = state.stage2;
-  const p = clamp(1 - s2.remaining / s2.duration, 0, 1);
-  // Perspective acceleration so the rescue boat visibly grows as it rows from horizon to beach!
-  const persp = Math.pow(p, 1.35);
-  const scale = lerp(0.18, 1.06, persp);
-  const boatX = VIEW_W / 2 + Math.sin(s2.rowPhase * 0.5) * lerp(3, 14, persp);
-  const bobY = s2.rescued ? Math.sin(state.time * 2.2) * 2 : Math.sin(s2.rowPhase) * lerp(1.5, 5.5, persp);
-  const boatY = lerp(332, 536, persp) + bobY;
+  // Boat completes its rowing journey from 1:30 -> 0:40 (first 50s), then stays beached at shore!
+  const boatP = clamp((s2.duration - s2.remaining) / 50, 0, 1);
+  const persp = Math.pow(boatP, 1.35);
+  const scale = lerp(0.18, 0.96, persp);
+  const boatX = VIEW_W / 2 + (s2.disembarked ? 0 : Math.sin(s2.rowPhase * 0.5) * lerp(3, 14, persp));
+  const bobY = s2.disembarked ? Math.sin(state.time * 2.2) * 2 : Math.sin(s2.rowPhase) * lerp(1.5, 5.5, persp);
+  const boatY = lerp(332, 516, persp) + bobY;
 
   ctx.save();
 
@@ -3638,7 +3733,7 @@ function drawStage2RescueBoat(ctx) {
   ctx.ellipse(boatX, boatY + 12 * scale, wakeW * 0.9, wakeH, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  if (s2.running && !s2.rescued) {
+  if (s2.running && !s2.disembarked) {
     const wavePulse = (state.time * 2.4) % 1;
     ctx.strokeStyle = `rgba(218, 250, 255, ${(0.72 * (1 - wavePulse)).toFixed(2)})`;
     ctx.lineWidth = Math.max(1.5, 3.5 * scale);
@@ -3668,15 +3763,14 @@ function drawStage2RescueBoat(ctx) {
     ctx.drawImage(assets.stage2Boat, bx, by, Math.round(boatW), Math.round(boatH));
   }
 
-  // 3) While rowing (before beaching), seat Stage 1 Squad Characters INSIDE the boat on the 2 wooden benches!
-  if (!s2.rescued) {
+  // 3) While on water (1:30 -> 0:40), seat Team Leads INSIDE the boat on the 2 wooden benches!
+  if (!s2.disembarked) {
     const crew = getActiveRoster();
     const crewCount = crew.length;
     const backCount = crewCount > 4 ? Math.floor(crewCount / 2) : 0;
     const frontCount = crewCount - backCount;
     const rowTilt = s2.running ? Math.sin(s2.rowPhase) * 4.5 * scale : 0;
 
-    // Back bench crew (seated squarely inside the upper bench, clipped cleanly at front bench edge)
     if (backCount > 0) {
       ctx.save();
       ctx.beginPath();
@@ -3695,7 +3789,6 @@ function drawStage2RescueBoat(ctx) {
       ctx.restore();
     }
 
-    // Front bench crew (seated squarely inside the lower bench, clipped right behind the front bow gunwale!)
     ctx.save();
     ctx.beginPath();
     ctx.rect(bx + boatW * 0.22, by - boatH * 0.30, boatW * 0.56, boatH * 0.98);
@@ -3712,7 +3805,6 @@ function drawStage2RescueBoat(ctx) {
     }
     ctx.restore();
 
-    // 4) Layer the front bow rim & brass lantern slice IN FRONT of the front crew so they sit truly INSIDE the hull!
     if (assets.stage2Boat) {
       const srcSplit = Math.round(assets.stage2Boat.naturalHeight * 0.58);
       const srcRemH = assets.stage2Boat.naturalHeight - srcSplit;
@@ -3753,35 +3845,53 @@ function drawStage2Scene(dt) {
     ctx.fillRect(gx, gy, 14 + (i % 3) * 6, 3);
   }
 
-  // LAYER 2: Stage 1 Squad Rowing Closer in the Wooden Rescue Boat
+  // LAYER 2: Team Leads Rowing Closer (1:30 -> 0:40), then empty beached boat!
   drawStage2RescueBoat(ctx);
 
-  // LAYER 2.5: Once boat reaches shore, Stage 1 rescue heroes hop out and run across the beach!
-  if (s2.rescued && s2.crewRunners.length > 0) {
+  // LAYER 2.5: From 0:40 onward, Team Leads run on foot across the sandy beach!
+  if (s2.disembarked && s2.crewRunners.length > 0) {
     const sortedRunners = [...s2.crewRunners].sort((a, b) => a.y - b.y);
     for (const r of sortedRunners) {
       const dist = Math.hypot(r.targetX - r.x, r.targetY - r.y);
-      const isRunning = dist > 10;
+      const isRunning = !s2.arrived ? s2.running : dist > 10;
       const frame = isRunning
-        ? `walk${Math.floor(r.animTime * 7.5) % 4}`
+        ? `walk${Math.floor(r.animTime * 7.2) % 4}`
         : (Math.floor(r.animTime * 2.5) % 2 === 0 ? 'idle_alt' : 'talk');
       const hop = r.hopTimer > 0
-        ? Math.sin((r.hopTimer / 0.25) * Math.PI) * 28
+        ? Math.sin((r.hopTimer / 0.28) * Math.PI) * 28
         : (isRunning ? Math.abs(Math.sin(r.animTime * 11)) * 5 : 0);
+      const runScale = lerp(0.68, 1.0, clamp((r.y - 516) / 140, 0, 1));
 
       ctx.fillStyle = 'rgba(26, 14, 6, 0.42)';
       ctx.beginPath();
-      ctx.ellipse(r.x, r.y - 2, 32, 9, 0, 0, Math.PI * 2);
+      ctx.ellipse(r.x, r.y - 2, 30 * runScale, 8 * runScale, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      drawSpriteFrame(ctx, r.id, frame, r.x, r.y - hop, 196, r.facing);
+      drawSpriteFrame(ctx, r.id, frame, r.x, r.y - hop, 196 * runScale, r.facing);
     }
   }
 
-  // LAYER 3: 3 Foreground Captives (A Thắng - Tennis, A Hưng - Pickleball, A Long - Basketball [shortest!])
+  // LAYER 3: 3 Foreground Captives (Click each one after 00:00 to unmask & free them!)
   STAGE2_CAPTIVES.forEach((cap, idx) => {
+    const isFreed = s2.freedSlugs.has(cap.slug);
+    const isClickable = s2.arrived && !isFreed;
+    const isHovered = isClickable && s2.hoveredCaptive === cap.slug;
     const pair = assets.stage2Captives[cap.slug];
-    const img = pair ? (s2.rescued ? pair.free : pair.tied) : null;
+    const img = pair ? (isFreed ? pair.free : pair.tied) : null;
+
+    // Hover / ready-to-free spotlight ring on the sand
+    if (isClickable) {
+      ctx.save();
+      const pulse = 0.55 + 0.45 * Math.sin(state.time * 6 + idx);
+      ctx.fillStyle = isHovered ? 'rgba(92, 255, 194, 0.42)' : `rgba(255, 213, 79, ${(0.28 * pulse).toFixed(2)})`;
+      ctx.beginPath();
+      ctx.ellipse(cap.x, cap.y + 4, (cap.slug === 'long' ? 62 : 72), 18, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = isHovered ? '#5ef4ff' : '#ffd54f';
+      ctx.lineWidth = isHovered ? 4 : 3;
+      ctx.stroke();
+      ctx.restore();
+    }
 
     // Ground contact shadow on volcanic beach sand
     ctx.fillStyle = 'rgba(26, 14, 6, 0.45)';
@@ -3792,11 +3902,35 @@ function drawStage2Scene(dt) {
     if (img) {
       const targetH = cap.h || 276;
       const targetW = Math.round((img.naturalWidth / img.naturalHeight) * targetH);
-      const wiggleX = s2.rescued ? 0 : Math.sin(state.time * 6.5 + idx * 2.1) * 2.2;
-      const hopY = s2.rescued ? -Math.abs(Math.sin(state.time * 6.8 + idx * 1.5)) * 12 : 0;
+      const wiggleX = isFreed ? 0 : Math.sin(state.time * 6.5 + idx * 2.1) * 2.2;
+      const hopY = isFreed ? -Math.abs(Math.sin(state.time * 6.8 + idx * 1.5)) * 12 : (isHovered ? -5 : 0);
       const dx = Math.round(cap.x - targetW / 2 + wiggleX);
       const dy = Math.round(cap.y - targetH + 8 + hopY);
+      ctx.save();
+      if (isHovered) {
+        ctx.filter = 'brightness(1.16) drop-shadow(0 0 12px rgba(94, 244, 255, 0.85))';
+      }
       ctx.drawImage(img, dx, dy, targetW, targetH);
+      ctx.restore();
+    }
+
+    // Click-to-unmask prompt badge above each still-tied captive once 00:00 hits!
+    if (isClickable) {
+      const bob = Math.sin(state.time * 5 + idx) * 4;
+      const promptTxt = '🔓 ẤN THÁO BAO';
+      ctx.font = 'bold 14px "Chakra Petch", sans-serif';
+      const pw = Math.ceil(ctx.measureText(promptTxt).width) + 18;
+      const ph = 24;
+      const px = Math.round(cap.x - pw / 2);
+      const py = Math.round(cap.y - (cap.h || 276) - 24 + bob);
+      ctx.fillStyle = '#090612';
+      ctx.fillRect(px - 2, py - 2, pw + 4, ph + 4);
+      ctx.fillStyle = isHovered ? '#5ef4ff' : '#ffd54f';
+      ctx.fillRect(px, py, pw, ph);
+      ctx.fillStyle = '#12081a';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(promptTxt, cap.x, py + ph / 2 + 1);
     }
 
     // Crisp Hi-Bit Nameplate under each hero
@@ -3808,7 +3942,7 @@ function drawStage2Scene(dt) {
     const ty = Math.round(cap.y + 12);
     ctx.fillStyle = '#0c0814';
     ctx.fillRect(tx - 2, ty - 2, tw + 4, th + 4);
-    ctx.fillStyle = s2.rescued ? '#5cff9a' : cap.color;
+    ctx.fillStyle = isFreed ? '#5cff9a' : cap.color;
     ctx.fillRect(tx, ty, tw, th);
     ctx.fillStyle = '#120a18';
     ctx.textAlign = 'center';
@@ -4134,30 +4268,46 @@ function wireEvents() {
     });
   }
 
-  const btnS2Toggle = document.getElementById('btn-s2-toggle');
-  if (btnS2Toggle) {
-    btnS2Toggle.addEventListener('click', () => {
+  // Clicking the centered Countdown Timer Box starts/pauses the 1:30 countdown!
+  const s2TimerBox = document.getElementById('stage2-timer-box');
+  if (s2TimerBox) {
+    s2TimerBox.addEventListener('click', () => {
+      if (state.stage2.arrived) return;
       audio.ensureContext();
-      if (state.stage2.rescued) {
-        resetStage2State();
-        state.stage2.running = true;
-        audio.playStart();
-      } else {
-        state.stage2.running = !state.stage2.running;
-        if (state.stage2.running) audio.playStart();
-        else audio.playClick();
-      }
-      triggerButtonFX(btnS2Toggle, ['#5cff9a', '#ffe26a', '#2cf6ff']);
+      state.stage2.running = !state.stage2.running;
+      if (state.stage2.running) audio.playStart();
+      else audio.playClick();
+      triggerButtonFX(s2TimerBox, ['#5cff9a', '#ffe26a', '#2cf6ff']);
       syncStage2Hud();
     });
   }
 
-  const btnS2Reset = document.getElementById('btn-s2-reset');
-  if (btnS2Reset) {
-    btnS2Reset.addEventListener('click', () => {
-      audio.playClick();
-      triggerButtonFX(btnS2Reset, ['#2cf6ff', '#ffffff']);
-      resetStage2State();
+  // Stage 2 canvas hover & click on each captive after 00:00 to unmask & free them individually!
+  if (stage2Canvas) {
+    const getS2Coords = (e) => {
+      const rect = stage2Canvas.getBoundingClientRect();
+      return {
+        sx: ((e.clientX - rect.left) / rect.width) * VIEW_W,
+        sy: ((e.clientY - rect.top) / rect.height) * VIEW_H,
+      };
+    };
+    stage2Canvas.addEventListener('mousemove', (e) => {
+      const { sx, sy } = getS2Coords(e);
+      const hitSlug = getStage2CaptiveAt(sx, sy);
+      if (hitSlug && state.stage2.hoveredCaptive !== hitSlug) audio.playHover();
+      state.stage2.hoveredCaptive = hitSlug;
+      stage2Canvas.style.cursor = hitSlug ? 'pointer' : 'default';
+    });
+    stage2Canvas.addEventListener('mouseleave', () => {
+      state.stage2.hoveredCaptive = null;
+      stage2Canvas.style.cursor = 'default';
+    });
+    stage2Canvas.addEventListener('click', (e) => {
+      const { sx, sy } = getS2Coords(e);
+      const hitSlug = getStage2CaptiveAt(sx, sy);
+      if (hitSlug) {
+        freeStage2Captive(hitSlug);
+      }
     });
   }
 
