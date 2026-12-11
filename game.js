@@ -311,6 +311,18 @@ const state = {
     quizOpen: false,
     questionIdx: 0,
   },
+  stage2: {
+    duration: 90,
+    remaining: 90,
+    running: false,
+    rescued: false,
+    rowPhase: 0,
+    lastWholeSec: 90,
+    particles: [],
+    bubbles: [],
+    bubbleTimer: 1.0,
+    celebrateTimer: 0,
+  },
   screenShake: 0,
   wipe: { active: false, progress: 0, phase: 'in', onMid: null },
   chars: [],
@@ -343,6 +355,9 @@ const assets = {
   menuBg: null,
   stageBg: null,
   tribalThrone: null,
+  stage2Bg: null,
+  stage2Boat: null,
+  stage2Captives: {},
   atlases: {}, // atlases[id] = single HTMLImageElement holding all 12 frames for character id
 };
 
@@ -380,6 +395,17 @@ function loadAllAssets() {
   loadImagePersistent('./assets/menu_bg.jpg?v=11', (img) => { assets.menuBg = img; });
   loadImagePersistent('./assets/stage_island_bg.jpg?v=22', (img) => { assets.stageBg = img; });
   loadImagePersistent('./assets/tribal_throne.png?v=20', (img) => { assets.tribalThrone = img; });
+  loadImagePersistent('./assets/stage2_beach_bg.jpg?v=24', (img) => { assets.stage2Bg = img; });
+  loadImagePersistent('./assets/stage2_boat.png?v=24', (img) => { assets.stage2Boat = img; });
+  for (const slug of ['thang', 'hung', 'long']) {
+    assets.stage2Captives[slug] = { tied: null, free: null };
+    loadImagePersistent(`./assets/stage2_${slug}_tied.png?v=24`, (img) => {
+      assets.stage2Captives[slug].tied = img;
+    });
+    loadImagePersistent(`./assets/stage2_${slug}_free.png?v=24`, (img) => {
+      assets.stage2Captives[slug].free = img;
+    });
+  }
   for (const r of ROSTER) {
     loadImagePersistent(`./assets/anims/${r.slug}_atlas.png?v=8`, (img) => {
       assets.atlases[r.id] = img;
@@ -1331,29 +1357,24 @@ function syncOrionProgressUi() {
     }
   }
 
-  // Dynamically reflect Stage 2 (1/3) and Stage 3 (2/3) unlock & cleared states!
+  // Stage 2: always playable, stamped CLEARED once completed!
   const card2 = document.getElementById('stage-card-2');
   const rib2 = document.getElementById('stage-ribbon-2');
-  const icon2 = document.getElementById('stage-icon-2');
   const cta2 = document.getElementById('stage-cta-2');
   if (card2) {
-    const open2 = lit >= 1;
     const cleared2 = state.clearedStages.has(2);
-    card2.classList.toggle('chapter-unlocked', open2 || cleared2);
-    card2.classList.toggle('chapter-locked', !open2 && !cleared2);
+    card2.classList.add('chapter-unlocked');
+    card2.classList.remove('chapter-locked');
     card2.classList.toggle('chapter-cleared', cleared2);
     if (rib2) {
-      rib2.textContent = cleared2 ? '✔ CLEARED' : open2 ? 'ĐÃ MỞ KHÓA' : 'CẦN 1/3 ORION';
-      rib2.classList.toggle('ribbon-locked', !open2 && !cleared2);
+      rib2.textContent = cleared2 ? '✔ CLEARED' : 'SẴN SÀNG';
+      rib2.classList.remove('ribbon-locked');
     }
-    if (icon2) icon2.textContent = cleared2 ? '🏆' : open2 ? '🚇' : '🔒';
     if (cta2) {
-      cta2.classList.toggle('cta-locked', !open2 && !cleared2);
+      cta2.classList.remove('cta-locked');
       cta2.innerHTML = cleared2
         ? '<span>✔ ĐÃ CLEARED • ↺ CHƠI LẠI</span>'
-        : open2
-          ? '<span class="cta-pulse">▶ XEM STAGE 2</span>'
-          : '<span>★ MỞ KHI ĐẠT 1/3 ORION</span>';
+        : '<span class="cta-pulse">▶ VÀO STAGE 2</span>';
     }
   }
 
@@ -3298,6 +3319,391 @@ function drawFloatingTexts(ctx) {
 }
 
 // ============================================================================
+// STAGE 2 — BEACH RESCUE COUNTDOWN (1:30 ROWING BOAT + 3 CAPTIVES)
+// ============================================================================
+const stage2Canvas = document.getElementById('stage2-canvas');
+const stage2Ctx = stage2Canvas ? stage2Canvas.getContext('2d') : null;
+if (stage2Ctx) stage2Ctx.imageSmoothingEnabled = false;
+
+const STAGE2_CAPTIVES = [
+  { slug: 'thang', name: 'A THẮNG', sport: 'TENNIS', x: 342, y: 706, color: '#5ecbff' },
+  { slug: 'hung',  name: 'A HƯNG',  sport: 'PICKLEBALL', x: 672, y: 716, color: '#ffe26a' },
+  { slug: 'long',  name: 'A LONG',  sport: 'BÓNG RỔ', x: 1002, y: 706, color: '#ff6b8b' },
+];
+
+const STAGE2_MUFFLED_LINES = [
+  'Ưm... ưm!!',
+  'Cứu anh với!!',
+  'Ngộp quá!!',
+  'Chèo nhanh lên!!',
+  'Sắp tới chưa?!',
+  'Tháo bao ra!!',
+];
+
+const STAGE2_BOAT_SHOUTS = [
+  'Cố lên anh em!!',
+  'Chèo mạnh lên!!',
+  'Sắp tới bờ rồi!!',
+  'Đợi tụi em!!',
+];
+
+const STAGE2_CHEER_LINES = [
+  'Thoát rồi! Cảm ơn!! ★',
+  'Tuyệt vời quá anh em!!',
+  'Hít thở được rồi!! ★',
+];
+
+function formatCountdown(sec) {
+  const s = Math.max(0, Math.ceil(sec));
+  const mm = String(Math.floor(s / 60)).padStart(2, '0');
+  const ss = String(s % 60).padStart(2, '0');
+  return `${mm}:${ss}`;
+}
+
+function syncStage2Hud() {
+  const s2 = state.stage2;
+  const timerBox = document.getElementById('stage2-timer-box');
+  const timerText = document.getElementById('stage2-timer-text');
+  const timerLabel = document.getElementById('stage2-timer-label');
+  const progFill = document.getElementById('stage2-progress-fill');
+  const toggleBtn = document.getElementById('btn-s2-toggle');
+  const banner = document.getElementById('stage2-rescued-banner');
+
+  const pct = clamp((1 - s2.remaining / s2.duration) * 100, 0, 100);
+  if (timerText) timerText.textContent = formatCountdown(s2.remaining);
+  if (progFill) progFill.style.width = `${pct.toFixed(1)}%`;
+
+  if (timerBox) {
+    timerBox.classList.toggle('is-urgent', !s2.rescued && s2.running && s2.remaining <= 10);
+    timerBox.classList.toggle('is-rescued', s2.rescued);
+  }
+  if (timerLabel) {
+    timerLabel.textContent = s2.rescued
+      ? '★ ĐÃ CẬP BẾN — GIẢI CỨU THÀNH CÔNG! ★'
+      : s2.running
+        ? '⛵ ĐỘI STAGE 1 ĐANG CHÈO THUYỀN ĐẾN CỨU...'
+        : '⏳ SẴN SÀNG ĐẾM NGƯỢC 01:30';
+  }
+  if (toggleBtn) {
+    toggleBtn.classList.toggle('is-running', s2.running && !s2.rescued);
+    toggleBtn.textContent = s2.rescued
+      ? '↺ CHƠI LẠI'
+      : s2.running
+        ? '⏸ TẠM DỪNG'
+        : '▶ BẮT ĐẦU';
+  }
+  if (banner) {
+    banner.classList.toggle('hidden', !s2.rescued);
+  }
+}
+
+function resetStage2State() {
+  const s2 = state.stage2;
+  s2.remaining = s2.duration;
+  s2.running = false;
+  s2.rescued = false;
+  s2.rowPhase = 0;
+  s2.lastWholeSec = s2.duration;
+  s2.particles = [];
+  s2.bubbles = [];
+  s2.bubbleTimer = 1.0;
+  s2.celebrateTimer = 0;
+  syncStage2Hud();
+}
+
+function completeStage2Rescue() {
+  const s2 = state.stage2;
+  if (s2.rescued) return;
+  s2.remaining = 0;
+  s2.running = false;
+  s2.rescued = true;
+  s2.celebrateTimer = 0;
+
+  audio.playVictoryFanfare();
+  syncStage2Hud();
+
+  // Burst ropes & burlap sacks flying off all 3 rescued heroes + festive fireworks!
+  STAGE2_CAPTIVES.forEach((cap, idx) => {
+    spawnUiBurst(cap.x, cap.y - 165, ['#5cff9a', '#ffe26a', '#2cf6ff', cap.color, '#ffffff'], 34);
+    for (let i = 0; i < 16; i++) {
+      s2.particles.push({
+        x: cap.x + (Math.random() - 0.5) * 60,
+        y: cap.y - 150 + (Math.random() - 0.5) * 60,
+        vx: (Math.random() - 0.5) * 180,
+        vy: -130 - Math.random() * 140,
+        size: 6,
+        color: i % 3 === 0 ? '#c99b66' : i % 3 === 1 ? '#ffe26a' : '#5cff9a',
+        life: 1.15,
+        maxLife: 1.15,
+        gravity: 280,
+      });
+    }
+    s2.bubbles.push({
+      x: cap.x,
+      y: cap.y - 285,
+      text: STAGE2_CHEER_LINES[idx % STAGE2_CHEER_LINES.length],
+      style: 'happy',
+      timer: 5.0,
+    });
+  });
+}
+
+function updateStage2(dt) {
+  const s2 = state.stage2;
+
+  // Ambient tiki embers from far-left and far-right beach edges
+  if (Math.random() < dt * 3.0) {
+    const leftSide = Math.random() < 0.5;
+    s2.particles.push({
+      x: (leftSide ? 92 : 1252) + (Math.random() - 0.5) * 34,
+      y: 420 + (Math.random() - 0.5) * 30,
+      vx: (Math.random() - 0.5) * 20,
+      vy: -32 - Math.random() * 24,
+      size: 4,
+      color: Math.random() < 0.5 ? '#ff9d2e' : '#ffe26a',
+      life: 1.4,
+      maxLife: 1.4,
+      gravity: -8,
+    });
+  }
+
+  if (s2.running && !s2.rescued) {
+    s2.remaining = Math.max(0, s2.remaining - dt);
+    s2.rowPhase += dt * 5.8;
+
+    const wholeSec = Math.ceil(s2.remaining);
+    if (wholeSec < s2.lastWholeSec) {
+      s2.lastWholeSec = wholeSec;
+      if (wholeSec > 0 && wholeSec <= 10) {
+        audio.playRpsBeat();
+      }
+      syncStage2Hud();
+    } else {
+      const progFill = document.getElementById('stage2-progress-fill');
+      if (progFill) {
+        const pct = clamp((1 - s2.remaining / s2.duration) * 100, 0, 100);
+        progFill.style.width = `${pct.toFixed(1)}%`;
+      }
+    }
+
+    // Periodic muffled shouts from captives & encouraging shouts from the rowing rescue boat!
+    s2.bubbleTimer -= dt;
+    if (s2.bubbleTimer <= 0) {
+      s2.bubbleTimer = 2.6 + Math.random() * 1.6;
+      const p = clamp(1 - s2.remaining / s2.duration, 0, 1);
+      if (Math.random() < 0.65) {
+        const cap = pickRandom(STAGE2_CAPTIVES);
+        s2.bubbles.push({
+          x: cap.x,
+          y: cap.y - 282,
+          text: pickRandom(STAGE2_MUFFLED_LINES),
+          style: 'shock',
+          timer: 2.1,
+        });
+      } else {
+        const persp = Math.pow(p, 1.35);
+        const by = lerp(332, 534, persp) - lerp(28, 96, persp);
+        s2.bubbles.push({
+          x: VIEW_W / 2,
+          y: by,
+          text: pickRandom(STAGE2_BOAT_SHOUTS),
+          style: 'rps',
+          timer: 2.1,
+        });
+      }
+    }
+
+    if (s2.remaining <= 0) {
+      completeStage2Rescue();
+    }
+  } else if (s2.rescued) {
+    s2.celebrateTimer += dt;
+    if (s2.celebrateTimer > 1.8) {
+      s2.celebrateTimer = 0;
+      const fx = 260 + Math.random() * 820;
+      const fy = 160 + Math.random() * 170;
+      spawnUiBurst(fx, fy, ['#5cff9a', '#ffe26a', '#2cf6ff', '#ff5978', '#ffffff'], 20);
+    }
+  }
+
+  for (let i = s2.particles.length - 1; i >= 0; i--) {
+    const p = s2.particles[i];
+    p.life -= dt;
+    if (p.life <= 0) {
+      s2.particles.splice(i, 1);
+      continue;
+    }
+    p.vy += p.gravity * dt;
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+  }
+
+  for (let i = s2.bubbles.length - 1; i >= 0; i--) {
+    s2.bubbles[i].timer -= dt;
+    if (s2.bubbles[i].timer <= 0) s2.bubbles.splice(i, 1);
+  }
+}
+
+function drawStage2RescueBoat(ctx) {
+  const s2 = state.stage2;
+  const p = clamp(1 - s2.remaining / s2.duration, 0, 1);
+  // Perspective acceleration so the rescue boat visibly grows as it rows from horizon to beach!
+  const persp = Math.pow(p, 1.35);
+  const scale = lerp(0.18, 1.06, persp);
+  const boatX = VIEW_W / 2 + Math.sin(s2.rowPhase * 0.5) * lerp(3, 14, persp);
+  const bobY = s2.rescued ? Math.sin(state.time * 2.2) * 2 : Math.sin(s2.rowPhase) * lerp(1.5, 5.5, persp);
+  const boatY = lerp(332, 536, persp) + bobY;
+
+  ctx.save();
+
+  // 1) Animated V-wake & ocean ripples behind the approaching boat
+  const wakeW = 148 * scale;
+  const wakeH = 26 * scale;
+  ctx.fillStyle = 'rgba(20, 42, 62, 0.36)';
+  ctx.beginPath();
+  ctx.ellipse(boatX, boatY + 12 * scale, wakeW * 0.9, wakeH, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  if (s2.running && !s2.rescued) {
+    const wavePulse = (state.time * 2.4) % 1;
+    ctx.strokeStyle = `rgba(218, 250, 255, ${(0.72 * (1 - wavePulse)).toFixed(2)})`;
+    ctx.lineWidth = Math.max(1.5, 3.5 * scale);
+    ctx.beginPath();
+    ctx.ellipse(boatX, boatY + 6 * scale, wakeW * (0.7 + wavePulse * 0.55), wakeH * (0.65 + wavePulse * 0.6), 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Oar splash foam puffs on left & right sides synced to rowing stroke!
+    const splashAmt = Math.max(0, Math.sin(s2.rowPhase));
+    if (splashAmt > 0.25) {
+      ctx.fillStyle = `rgba(235, 252, 255, ${(splashAmt * 0.85).toFixed(2)})`;
+      const spR = Math.max(2, 9 * scale * splashAmt);
+      ctx.fillRect(Math.round(boatX - 132 * scale - spR), Math.round(boatY - 2 * scale), Math.round(spR * 2), Math.round(spR));
+      ctx.fillRect(Math.round(boatX + 132 * scale - spR), Math.round(boatY - 2 * scale), Math.round(spR * 2), Math.round(spR));
+    }
+  }
+
+  // 2) Draw Stage 1 Squad Characters seated INSIDE the rescue boat rowing hard!
+  const crew = getActiveRoster();
+  const boatH = 210 * scale;
+  const boatW = assets.stage2Boat
+    ? (assets.stage2Boat.naturalWidth / assets.stage2Boat.naturalHeight) * boatH
+    : 286 * scale;
+
+  // Clip characters slightly above the boat hull rim so they sit naturally inside the boat
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(boatX - boatW * 0.42, boatY - boatH * 1.15, boatW * 0.84, boatH * 0.96);
+  ctx.clip();
+
+  const crewCount = crew.length;
+  const rowTilt = s2.running && !s2.rescued ? Math.sin(s2.rowPhase) * 5 * scale : 0;
+  crew.forEach((hero, idx) => {
+    const backRow = crewCount > 4 && idx < Math.floor(crewCount / 2);
+    const rowArrCount = backRow ? Math.floor(crewCount / 2) : crewCount - (crewCount > 4 ? Math.floor(crewCount / 2) : 0);
+    const rowIdx = backRow ? idx : idx - (crewCount > 4 ? Math.floor(crewCount / 2) : 0);
+    const frac = rowArrCount === 1 ? 0.5 : rowIdx / (rowArrCount - 1);
+    const spread = Math.min(boatW * 0.46, rowArrCount * 28 * scale);
+    const hx = boatX + (frac - 0.5) * spread + (backRow ? -rowTilt * 0.6 : rowTilt);
+    const hy = boatY + (backRow ? -16 * scale : 4 * scale) + Math.abs(rowTilt) * 0.4;
+    const hTarget = (backRow ? 104 : 118) * scale;
+    const frameKey = s2.rescued ? 'idle_alt' : (Math.floor(s2.rowPhase) % 2 === 0 ? 'escape1' : 'escape2');
+    drawSpriteFrame(ctx, hero.id, frameKey, hx, hy, hTarget, frac < 0.5 ? 1 : -1);
+  });
+  ctx.restore();
+
+  // 3) Draw Hi-Bit 2D Pixel Arcade Wooden Rescue Longboat Sprite
+  if (assets.stage2Boat) {
+    const bx = Math.round(boatX - boatW / 2);
+    const by = Math.round(boatY - boatH * 0.66);
+    ctx.drawImage(assets.stage2Boat, bx, by, Math.round(boatW), Math.round(boatH));
+  }
+
+  ctx.restore();
+}
+
+function drawStage2Scene(dt) {
+  if (!stage2Ctx) return;
+  const ctx = stage2Ctx;
+  const s2 = state.stage2;
+
+  ctx.clearRect(0, 0, VIEW_W, VIEW_H);
+
+  // LAYER 1: Stage 2 Cannibal Island Shoreline Background (1344x756)
+  if (assets.stage2Bg) {
+    ctx.drawImage(assets.stage2Bg, 0, 0, VIEW_W, VIEW_H);
+  } else {
+    ctx.fillStyle = '#1d2d3d';
+    ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+  }
+
+  // Animated shimmering pixel sunlight glints across the ocean bay
+  for (let i = 0; i < 16; i++) {
+    const gx = 280 + ((i * 53 + Math.floor(state.time * 14)) % 780);
+    const gy = 328 + (i % 6) * 28;
+    const ga = 0.22 + 0.35 * Math.abs(Math.sin(state.time * 3.1 + i * 1.4));
+    ctx.fillStyle = `rgba(255, 224, 152, ${ga.toFixed(2)})`;
+    ctx.fillRect(gx, gy, 14 + (i % 3) * 6, 3);
+  }
+
+  // LAYER 2: Stage 1 Squad Rowing Closer in the Wooden Rescue Boat
+  drawStage2RescueBoat(ctx);
+
+  // LAYER 3: 3 Foreground Captives (A Thắng - Tennis, A Hưng - Pickleball, A Long - Basketball)
+  STAGE2_CAPTIVES.forEach((cap, idx) => {
+    const pair = assets.stage2Captives[cap.slug];
+    const img = pair ? (s2.rescued ? pair.free : pair.tied) : null;
+
+    // Ground contact shadow on volcanic beach sand
+    ctx.fillStyle = 'rgba(26, 14, 6, 0.45)';
+    ctx.beginPath();
+    ctx.ellipse(cap.x, cap.y + 4, 62, 15, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (img) {
+      const targetH = 276;
+      const targetW = Math.round((img.naturalWidth / img.naturalHeight) * targetH);
+      const wiggleX = s2.rescued ? 0 : Math.sin(state.time * 6.5 + idx * 2.1) * 2.2;
+      const hopY = s2.rescued ? -Math.abs(Math.sin(state.time * 6.8 + idx * 1.5)) * 12 : 0;
+      const dx = Math.round(cap.x - targetW / 2 + wiggleX);
+      const dy = Math.round(cap.y - targetH + 8 + hopY);
+      ctx.drawImage(img, dx, dy, targetW, targetH);
+    }
+
+    // Crisp Hi-Bit Nameplate under each hero
+    const tag = `${cap.name} • ${cap.sport}`;
+    ctx.font = 'bold 15px "Chakra Petch", sans-serif';
+    const tw = Math.ceil(ctx.measureText(tag).width) + 20;
+    const th = 24;
+    const tx = Math.round(cap.x - tw / 2);
+    const ty = Math.round(cap.y + 12);
+    ctx.fillStyle = '#0c0814';
+    ctx.fillRect(tx - 2, ty - 2, tw + 4, th + 4);
+    ctx.fillStyle = s2.rescued ? '#5cff9a' : cap.color;
+    ctx.fillRect(tx, ty, tw, th);
+    ctx.fillStyle = '#120a18';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(tag, cap.x, ty + th / 2 + 1);
+  });
+
+  // LAYER 4: Stage 2 Embers, Flying Ropes & Rescue Confetti
+  for (const p of s2.particles) {
+    const a = Math.max(0, Math.min(1, p.life / (p.maxLife * 0.65)));
+    ctx.globalAlpha = a;
+    ctx.fillStyle = '#120b16';
+    ctx.fillRect(Math.round(p.x - 1), Math.round(p.y - 1), p.size + 2, p.size + 2);
+    ctx.fillStyle = p.color;
+    ctx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
+  }
+  ctx.globalAlpha = 1;
+
+  // LAYER 5: Muffled Captive / Rowing Boat / Rescue Cheer Speech Bubbles
+  for (const b of s2.bubbles) {
+    drawPixelSpeechBubble(ctx, b.x, b.y, b.text, b.style, VIEW_W);
+  }
+}
+
+// ============================================================================
 // UI EVENT WIRING
 // ============================================================================
 function syncSoundButtons() {
@@ -3464,8 +3870,17 @@ function wireEvents() {
             audio.startBgm('chapter1');
           });
         }, 180);
+      } else if (chNum === 2) {
+        audio.playChapterEnter();
+        triggerButtonFX(card, ['#2cf6ff', '#ffe26a', '#5cff9a', '#ffffff']);
+        setTimeout(() => {
+          switchScreenWithWipe('stage2', () => {
+            resetStage2State();
+            audio.startBgm('chapter1');
+          });
+        }, 180);
       } else {
-        const isUnlocked = (chNum === 2 && state.orion.lit >= 1) || (chNum === 3 && state.orion.lit >= 2);
+        const isUnlocked = chNum === 3 && state.orion.lit >= 2;
         if (isUnlocked) {
           audio.playClick();
         } else {
@@ -3559,6 +3974,53 @@ function wireEvents() {
     });
   }
 
+  // Stage 2 Rescue Countdown buttons (Back -> auto-complete Stage 2, Start/Pause, Reset)
+  const btnS2Back = document.getElementById('btn-s2-back');
+  if (btnS2Back) {
+    btnS2Back.addEventListener('click', () => {
+      state.stage2.running = false;
+      state.pendingClearedStages.add(2);
+      if (state.orion.lit + state.orion.pending < 3) {
+        state.orion.pending += 1;
+      }
+      audio.playStart();
+      triggerButtonFX(btnS2Back, ['#5cff9a', '#ffe37d', '#ffffff']);
+      setTimeout(() => {
+        switchScreenWithWipe('chapters', () => {
+          audio.startBgm('menu');
+          enterStageSelect();
+        });
+      }, 140);
+    });
+  }
+
+  const btnS2Toggle = document.getElementById('btn-s2-toggle');
+  if (btnS2Toggle) {
+    btnS2Toggle.addEventListener('click', () => {
+      audio.ensureContext();
+      if (state.stage2.rescued) {
+        resetStage2State();
+        state.stage2.running = true;
+        audio.playStart();
+      } else {
+        state.stage2.running = !state.stage2.running;
+        if (state.stage2.running) audio.playStart();
+        else audio.playClick();
+      }
+      triggerButtonFX(btnS2Toggle, ['#5cff9a', '#ffe26a', '#2cf6ff']);
+      syncStage2Hud();
+    });
+  }
+
+  const btnS2Reset = document.getElementById('btn-s2-reset');
+  if (btnS2Reset) {
+    btnS2Reset.addEventListener('click', () => {
+      audio.playClick();
+      triggerButtonFX(btnS2Reset, ['#2cf6ff', '#ffffff']);
+      resetStage2State();
+    });
+  }
+
   // Stage canvas hover cursor & click on the character seated in the Hot Seat ("Ghế Nóng")!
   const getStageCoords = (e) => {
     const rect = stageCanvas.getBoundingClientRect();
@@ -3609,6 +4071,9 @@ function gameLoop(ts) {
     } else if (state.screen === 'chapter1') {
       updateChapter1(dt);
       drawChapter1Stage();
+    } else if (state.screen === 'stage2') {
+      updateStage2(dt);
+      drawStage2Scene(dt);
     }
     updateAndDrawFx(dt);
   } catch (err) {

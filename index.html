@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=23" />
+  <link rel="stylesheet" href="./style.css?v=24" />
 </head>
 <body>
   <div id="arcade-shell">
@@ -147,24 +147,22 @@
           </button>
 
           <!-- STAGE 2 -->
-          <button id="stage-card-2" class="chapter-card chapter-locked" data-chapter="2" type="button">
-            <div id="stage-ribbon-2" class="chapter-ribbon ribbon-locked">CẦN 1/3 ORION</div>
+          <button id="stage-card-2" class="chapter-card chapter-unlocked" data-chapter="2" type="button">
+            <div id="stage-ribbon-2" class="chapter-ribbon">SẴN SÀNG</div>
             <div class="chapter-card-top">
               <div class="chapter-thumb chapter-thumb-2">
-                <div class="locked-art">
-                  <div id="stage-icon-2" class="pixel-lock-icon">🔒</div>
-                  <div class="locked-wave">STAGE 2-A</div>
-                </div>
+                <img src="./assets/stage2_beach_bg.jpg?v=24" alt="Stage 2 preview" />
+                <div class="chapter-stage-tag">RESCUE 2-A</div>
                 <div class="stage-cleared-stamp">CLEARED</div>
               </div>
               <div class="chapter-info">
                 <div class="chapter-label">STAGE 2</div>
-                <div class="chapter-name">ĐƯỜNG HẦM CỐNG NGẦM</div>
-                <div class="chapter-desc">Vượt qua đội tuần tra và tìm chìa khóa mở cổng khu vực B.</div>
+                <div class="chapter-name">GIẢI CỨU BỜ BIỂN</div>
+                <div class="chapter-desc">Chèo thuyền vượt sóng trong 1:30 giải cứu A Thắng, A Hưng & A Long!</div>
               </div>
             </div>
-            <div id="stage-cta-2" class="chapter-cta cta-locked">
-              <span>★ MỞ KHI ĐẠT 1/3 ORION</span>
+            <div id="stage-cta-2" class="chapter-cta">
+              <span class="cta-pulse">▶ VÀO STAGE 2</span>
             </div>
           </button>
 
@@ -261,6 +259,45 @@
           </aside>
         </div>
       </section>
+      <!-- ================= STAGE 2 RESCUE COUNTDOWN SCREEN ================= -->
+      <section id="screen-stage2" class="screen" aria-label="Stage 2 Rescue Countdown">
+        <canvas id="stage2-canvas" width="1344" height="756"></canvas>
+        <div class="crt-scanlines crt-subtle"></div>
+
+        <div class="stage2-topbar">
+          <div class="stage2-top-left">
+            <button id="btn-s2-back" class="mini-arcade-btn" type="button" title="Trở lại Stage Select (mặc định hoàn thành Stage 2)">
+              ◀ TRỞ LẠI
+            </button>
+          </div>
+
+          <div id="stage2-timer-box" class="stage2-timer-box">
+            <div class="stage2-timer-label" id="stage2-timer-label">⛵ THUYỀN CỨU HỘ ĐANG TỚI</div>
+            <div class="stage2-timer-digits" id="stage2-timer-text">01:30</div>
+            <div class="stage2-progress-track">
+              <div id="stage2-progress-fill" class="stage2-progress-fill"></div>
+            </div>
+          </div>
+
+          <div class="stage2-top-right">
+            <button id="btn-s2-toggle" class="mini-arcade-btn stage2-start-btn" type="button">
+              ▶ BẮT ĐẦU
+            </button>
+            <button id="btn-s2-reset" class="mini-arcade-btn" type="button" title="Đặt lại 01:30">
+              ↺ ĐẶT LẠI
+            </button>
+            <button id="btn-s2-sound" class="pixel-icon-btn sound-toggle-btn stage2-sound-btn" type="button" title="Bật / Tắt âm thanh">
+              <span class="sound-icon">🔊</span>
+              <span class="sound-label">SFX: BẬT</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="stage2-rescued-banner" class="stage2-rescued-banner hidden">
+          ★ THUYỀN CỨU HỘ ĐÃ CẬP BẾN! A THẮNG, A HƯNG & A LONG ĐÃ ĐƯỢC GIẢI CỨU! ★
+        </div>
+      </section>
+
       <!-- ================= HOT SEAT S26 QUESTION BOARD OVERLAY ================= -->
       <div id="quiz-overlay" class="quiz-overlay hidden" role="dialog" aria-modal="true" aria-label="Bảng câu hỏi Ghế Nóng">
         <div class="quiz-board">
@@ -313,6 +350,6 @@
     </div>
   </div>
 
-  <script type="module" src="./game.js?v=23"></script>
+  <script type="module" src="./game.js?v=24"></script>
 </body>
 </html>
