@@ -378,7 +378,7 @@ function loadImagePersistent(src, onSuccess, attempt = 0) {
 function loadAllAssets() {
   // Independent parallel image loads — ZERO blocking, ZERO waterfall, ZERO meta fetch!
   loadImagePersistent('./assets/menu_bg.jpg?v=11', (img) => { assets.menuBg = img; });
-  loadImagePersistent('./assets/stage_island_bg.jpg?v=20', (img) => { assets.stageBg = img; });
+  loadImagePersistent('./assets/stage_island_bg.jpg?v=22', (img) => { assets.stageBg = img; });
   loadImagePersistent('./assets/tribal_throne.png?v=20', (img) => { assets.tribalThrone = img; });
   for (const r of ROSTER) {
     loadImagePersistent(`./assets/anims/${r.slug}_atlas.png?v=8`, (img) => {
@@ -2460,44 +2460,46 @@ function updateChapter1(dt) {
     state.screenShake = Math.max(0, state.screenShake - dt * 32);
   }
 
-  // Ambient Tropical Island Tiki Torch Embers & Sunset Fireflies
-  if (Math.random() < dt * 3.4) {
+  // Ambient Cannibal Island Volcano Embers, Blazing Tiki Torches & Bubbling Cauldron Steam
+  if (Math.random() < dt * 4.4) {
     const pick = Math.random();
-    if (pick < 0.36) {
-      // Left tiki torch ember rising
+    if (pick < 0.28) {
+      // Bubbling tribal cauldron green-gold steam rising on the left edge
       state.steamPuffs.push({
-        x: 205 + (Math.random() - 0.5) * 24,
-        y: 350 + (Math.random() - 0.5) * 16,
-        vx: (Math.random() - 0.5) * 18,
-        vy: -28 - Math.random() * 24,
-        r: 2 + Math.random() * 2.5,
-        tint: 'rgba(255, 198, 72,',
-        life: 1.5,
-        maxLife: 1.5,
+        x: 126 + (Math.random() - 0.5) * 44,
+        y: 416 + (Math.random() - 0.5) * 14,
+        vx: (Math.random() - 0.5) * 14,
+        vy: -26 - Math.random() * 20,
+        r: 4 + Math.random() * 4,
+        tint: 'rgba(182, 235, 112,',
+        life: 1.7,
+        maxLife: 1.7,
       });
     } else if (pick < 0.72) {
-      // Right tiki torch ember rising
+      // Blazing torch & cauldron fire embers
+      const torchX = pick < 0.44 ? 50 : pick < 0.58 ? 304 : 942;
+      const torchY = pick < 0.44 ? 320 : pick < 0.58 ? 336 : 334;
       state.steamPuffs.push({
-        x: 798 + (Math.random() - 0.5) * 24,
-        y: 365 + (Math.random() - 0.5) * 16,
-        vx: (Math.random() - 0.5) * 18,
-        vy: -28 - Math.random() * 24,
-        r: 2 + Math.random() * 2.5,
-        tint: 'rgba(255, 178, 64,',
-        life: 1.5,
-        maxLife: 1.5,
+        x: torchX + (Math.random() - 0.5) * 22,
+        y: torchY + (Math.random() - 0.5) * 16,
+        vx: (Math.random() - 0.5) * 22,
+        vy: -34 - Math.random() * 28,
+        r: 2.5 + Math.random() * 2.5,
+        tint: 'rgba(255, 142, 42,',
+        life: 1.4,
+        maxLife: 1.4,
       });
     } else {
-      // Golden tropical sunset firefly drifting across beach
+      // Drifting hot volcanic ash embers across the ominous sky
       state.steamPuffs.push({
-        x: 100 + Math.random() * 800,
-        y: 310 + Math.random() * 220,
-        vx: (Math.random() - 0.5) * 22,
-        vy: -8 - Math.random() * 14,
-        r: 2.5 + Math.random() * 2,
-        tint: 'rgba(255, 244, 156,',
-        life: 2.4,
-        maxLife: 2.4,
+        x: 240 + Math.random() * 640,
+        y: 80 + Math.random() * 260,
+        vx: -18 - Math.random() * 24,
+        vy: 10 + Math.random() * 14,
+        r: 2 + Math.random() * 2,
+        tint: 'rgba(255, 110, 48,',
+        life: 2.2,
+        maxLife: 2.2,
       });
     }
   }
