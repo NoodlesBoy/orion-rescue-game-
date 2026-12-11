@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=6" />
+  <link rel="stylesheet" href="./style.css?v=8" />
 </head>
 <body>
   <div id="arcade-shell">
@@ -81,21 +81,24 @@
           <button class="chapter-card chapter-unlocked" data-chapter="1" type="button">
             <div class="chapter-ribbon">SẴN SÀNG</div>
             <div class="chapter-thumb chapter-thumb-1">
-              <img src="./assets/stage_empty_bg.jpg" alt="Chapter 1 preview" />
+              <img src="./assets/stage_jail_bg.jpg?v=8" alt="Chapter 1 preview" />
               <div class="chapter-mini-cast">
-                <img src="./assets/p1_portrait.png" alt="P1" />
-                <img src="./assets/p2_portrait.png" alt="P2" />
-                <img src="./assets/p3_portrait.png" alt="P3" />
-                <img src="./assets/p4_portrait.png" alt="P4" />
-                <img src="./assets/p5_portrait.png" alt="P5" />
-                <img src="./assets/p6_portrait.png" alt="P6" />
+                <img src="./assets/quoc_portrait.png?v=8" alt="Quốc" />
+                <img src="./assets/tu_portrait.png?v=8" alt="Tú" />
+                <img src="./assets/tan_portrait.png?v=8" alt="Tân" />
+                <img src="./assets/tung_portrait.png?v=8" alt="Tùng" />
+                <img src="./assets/chung_portrait.png?v=8" alt="Chung" />
+                <img src="./assets/hieu_portrait.png?v=8" alt="Hiếu" />
+                <img src="./assets/hoa_portrait.png?v=8" alt="Hoà" />
+                <img src="./assets/tuan_portrait.png?v=8" alt="Tuấn" />
+                <img src="./assets/hoan_portrait.png?v=8" alt="Hoàn" />
               </div>
-              <div class="chapter-stage-tag">STAGE 1-B</div>
+              <div class="chapter-stage-tag">CELL 1-B</div>
             </div>
             <div class="chapter-info">
               <div class="chapter-label">CHAPTER 1</div>
-              <div class="chapter-name">CŨI SẮT NGẦM</div>
-              <div class="chapter-desc">6 thành viên đang mắc kẹt trong cũi sắt. Quan sát họ tìm cách thoát, trò chuyện &amp; tương tác!</div>
+              <div class="chapter-name">BUỒNG TẠM GIAM</div>
+              <div class="chapter-desc">9 thành viên đang bị nhốt trong buồng tạm giam kiểu Mỹ. Quan sát họ tìm cách thoát, trò chuyện &amp; tương tác!</div>
             </div>
             <div class="chapter-cta">
               <span class="cta-pulse">▶ VÀO MÀN CHƠI</span>
@@ -182,19 +185,19 @@
             <div id="team-ko-banner" class="ko-banner hidden">
               <div class="ko-banner-inner">
                 <div class="ko-title">TOÀN ĐỘI ĐÃ GỤC!</div>
-                <div class="ko-sub">Các tù nhân trong cũi đã hết máu — hồi phục để tiếp tục giải cứu!</div>
+                <div class="ko-sub">Các thành viên trong buồng tạm giam đã hết máu — hồi phục để tiếp tục giải cứu!</div>
                 <button id="btn-ko-revive" class="arcade-btn arcade-btn-primary arcade-btn-compact" type="button">
                   ♥ HỒI PHỤC TẤT CẢ (3/3)
                 </button>
               </div>
             </div>
 
-            <!-- Team Rescue Victory Banner (when all 6/6 teammates are freed!) -->
+            <!-- Team Rescue Victory Banner (when all 9/9 teammates are freed!) -->
             <div id="team-win-banner" class="ko-banner win-banner hidden">
               <div class="ko-banner-inner win-banner-inner">
                 <div class="win-badge">★ STAGE CLEAR • GIẢI CỨU THÀNH CÔNG ★</div>
                 <div class="win-title">TOÀN ĐỘI ORION ĐÃ TỰ DO!</div>
-                <div class="ko-sub">Cả 6/6 thành viên đã thoát khỏi cũi sắt thành công!</div>
+                <div class="ko-sub">Cả 9/9 thành viên đã thoát khỏi buồng tạm giam thành công!</div>
                 <button id="btn-win-replay" class="arcade-btn arcade-btn-primary arcade-btn-compact" type="button">
                   ↺ CHƠI LẠI CHAPTER 1
                 </button>
@@ -206,7 +209,7 @@
           <aside class="hud-pane" aria-label="Bảng trạng thái tù nhân">
             <header class="hud-header">
               <div class="hud-title-main">PRISONERS</div>
-              <div class="hud-stage-sub">STAGE 1-B</div>
+              <div class="hud-stage-sub">CELL 1-B</div>
               <div class="hud-rescue-sub">RESCUE THEM!</div>
             </header>
 
@@ -214,11 +217,11 @@
               ⚡ Ấn vào mặt nhân vật để trừ máu!
             </div>
 
-            <!-- 6 Character Portrait + 3-Heart Rows (populated cleanly by game.js) -->
+            <!-- 9 Character Portrait + 3-Heart Rows (populated cleanly by game.js) -->
             <div id="prisoner-list" class="prisoner-list"></div>
 
             <footer class="hud-footer">
-              <button id="btn-heal-all" class="hud-util-btn hud-heal-btn" type="button" title="Hồi đầy 3/3 máu cho cả 6 người">
+              <button id="btn-heal-all" class="hud-util-btn hud-heal-btn" type="button" title="Hồi đầy 3/3 máu cho cả 9 người">
                 ♥ HỒI MÁU
               </button>
               <button id="btn-ch1-sound" class="hud-util-btn sound-toggle-btn" type="button" title="Bật / Tắt âm thanh">
@@ -255,6 +258,6 @@
     </div>
   </div>
 
-  <script type="module" src="./game.js?v=6"></script>
+  <script type="module" src="./game.js?v=8"></script>
 </body>
 </html>

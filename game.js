@@ -1,38 +1,42 @@
-import { audio } from './audio.js?v=6';
+import { audio } from './audio.js?v=8';
 
 // ============================================================================
-// CONSTANTS & CHARACTER ROSTER (exact match to reference P1-P6 layout)
+// CONSTANTS & CHARACTER ROSTER (9 Orion heroes in matching black polo uniform)
 // ============================================================================
 const VIEW_W = 1344;
 const VIEW_H = 756;
 const STAGE_W = 1008;
 const STAGE_H = 756;
 
-// Measured directly from stage_empty_bg.jpg (1344x756)
+// Full-screen American Precinct Holding Cell geometry (1008x756 stage_jail_bg.jpg)
 const CAGE = {
-  innerLeft: 225,
-  innerRight: 776,
-  topBeamY: 242,
-  botBeamY: 624,
-  barXs: [278, 349, 420, 491, 562, 633, 704],
-  padlockX: 776,
-  padlockY: 454,
-  // 2.5D Walkable floor trapezoid inside the iron cage
-  floorBackY: 540,
-  floorFrontY: 616,
-  backMinX: 312,
-  backMaxX: 692,
-  frontMinX: 266,
-  frontMaxX: 738,
-  // Right-side swinging cage door (bars 5 & 6 hinged on right front post x=776)
-  doorLeftX: 598,
-  doorHingeX: 776,
+  innerLeft: 48,
+  innerRight: 960,
+  topBeamY: 50,
+  botBeamY: 660,
+  // 11 evenly-spaced parallel full-screen vertical steel jail bars across all 1008px!
+  barXs: [84, 168, 252, 336, 420, 504, 588, 672, 756, 840, 924],
+  // Heavy American precinct sliding cell door mechanical lock box on left door jamb
+  padlockX: 630,
+  padlockY: 422,
+  // 2.5D Walkable concrete holding cell floor (in front of bench/toilet, behind full-screen bars)
+  floorBackY: 530,
+  floorFrontY: 648,
+  backMinX: 110,
+  backMaxX: 856,
+  frontMinX: 68,
+  frontMaxX: 938,
+  // American sliding barred cell gate (carries bars 7, 8, 9 & slides smoothly left along overhead track!)
+  doorLeftX: 630,
+  doorRightX: 882,
+  doorSlideDist: 238,
+  doorBarIndices: [7, 8, 9],
 };
 
-// Bottom-right foreground wooden crate deck (measured x=887..1007, y=634..755)
+// Bottom-right foreground precinct corridor wooden evidence crate + 5-card challenge deck
 const CRATE_DECK = {
-  x: 948,
-  y: 646,
+  x: 942,
+  y: 650,
   hitX0: 874,
   hitY0: 590,
   hitX1: 1008,
@@ -56,69 +60,111 @@ const ANIM_FRAME_KEYS = [
 const ROSTER = [
   {
     id: 0,
-    tag: 'P1',
+    slug: 'quoc',
+    tag: 'Quốc',
     color: '#5ecbff',
-    skin: '#f2c1a0',
-    startX: 306,
-    startY: 610,
-    baseH: 240,
-    portraitSrc: './assets/p1_portrait.png',
-    portraitInjuredSrc: './assets/p1_portrait_injured.png',
+    skin: '#e7b690',
+    startX: 136,
+    startY: 626,
+    baseH: 228,
+    portraitSrc: './assets/quoc_portrait.png?v=8',
+    portraitInjuredSrc: './assets/quoc_portrait_injured.png?v=8',
   },
   {
     id: 1,
-    tag: 'P2',
-    color: '#ff5d6c',
-    skin: '#e8b38f',
-    startX: 386,
-    startY: 552,
-    baseH: 264,
-    portraitSrc: './assets/p2_portrait.png',
-    portraitInjuredSrc: './assets/p2_portrait_injured.png',
+    slug: 'tu',
+    tag: 'Tú',
+    color: '#ff6b8b',
+    skin: '#f1c2a0',
+    startX: 224,
+    startY: 548,
+    baseH: 228,
+    portraitSrc: './assets/tu_portrait.png?v=8',
+    portraitInjuredSrc: './assets/tu_portrait_injured.png?v=8',
   },
   {
     id: 2,
-    tag: 'P3',
+    slug: 'tan',
+    tag: 'Tân',
     color: '#ffd94a',
-    skin: '#e2a87b',
-    startX: 448,
-    startY: 608,
-    baseH: 254,
-    portraitSrc: './assets/p3_portrait.png',
-    portraitInjuredSrc: './assets/p3_portrait_injured.png',
+    skin: '#ebb893',
+    startX: 318,
+    startY: 632,
+    baseH: 226,
+    portraitSrc: './assets/tan_portrait.png?v=8',
+    portraitInjuredSrc: './assets/tan_portrait_injured.png?v=8',
   },
   {
     id: 3,
-    tag: 'P4',
+    slug: 'tung',
+    tag: 'Tùng',
     color: '#4de37e',
-    skin: '#f0bfa0',
-    startX: 554,
-    startY: 606,
-    baseH: 248,
-    portraitSrc: './assets/p4_portrait.png',
-    portraitInjuredSrc: './assets/p4_portrait_injured.png',
+    skin: '#e8b38c',
+    startX: 416,
+    startY: 544,
+    baseH: 228,
+    portraitSrc: './assets/tung_portrait.png?v=8',
+    portraitInjuredSrc: './assets/tung_portrait_injured.png?v=8',
   },
   {
     id: 4,
-    tag: 'P5',
-    color: '#b87cff',
-    skin: '#ebb591',
-    startX: 606,
-    startY: 550,
-    baseH: 262,
-    portraitSrc: './assets/p5_portrait.png',
-    portraitInjuredSrc: './assets/p5_portrait_injured.png',
+    slug: 'chung',
+    tag: 'Chung',
+    color: '#c084ff',
+    skin: '#ecc09e',
+    startX: 506,
+    startY: 626,
+    baseH: 230,
+    portraitSrc: './assets/chung_portrait.png?v=8',
+    portraitInjuredSrc: './assets/chung_portrait_injured.png?v=8',
   },
   {
     id: 5,
-    tag: 'P6',
+    slug: 'hieu',
+    tag: 'Hiếu',
     color: '#4de8ff',
-    skin: '#e3ad87',
-    startX: 682,
-    startY: 610,
-    baseH: 260,
-    portraitSrc: './assets/p6_portrait.png',
-    portraitInjuredSrc: './assets/p6_portrait_injured.png',
+    skin: '#efbda0',
+    startX: 604,
+    startY: 548,
+    baseH: 224,
+    portraitSrc: './assets/hieu_portrait.png?v=8',
+    portraitInjuredSrc: './assets/hieu_portrait_injured.png?v=8',
+  },
+  {
+    id: 6,
+    slug: 'hoa',
+    tag: 'Hoà',
+    color: '#ff9654',
+    skin: '#e6b18b',
+    startX: 696,
+    startY: 632,
+    baseH: 230,
+    portraitSrc: './assets/hoa_portrait.png?v=8',
+    portraitInjuredSrc: './assets/hoa_portrait_injured.png?v=8',
+  },
+  {
+    id: 7,
+    slug: 'tuan',
+    tag: 'Tuấn',
+    color: '#7daeff',
+    skin: '#e9b796',
+    startX: 794,
+    startY: 552,
+    baseH: 226,
+    portraitSrc: './assets/tuan_portrait.png?v=8',
+    portraitInjuredSrc: './assets/tuan_portrait_injured.png?v=8',
+  },
+  {
+    id: 8,
+    slug: 'hoan',
+    tag: 'Hoàn',
+    color: '#ff85d8',
+    skin: '#f0c09f',
+    startX: 876,
+    startY: 626,
+    baseH: 226,
+    portraitSrc: './assets/hoan_portrait.png?v=8',
+    portraitInjuredSrc: './assets/hoan_portrait_injured.png?v=8',
   },
 ];
 
@@ -236,8 +282,8 @@ const state = {
   escapeCooldown: 0.6,
 };
 
-// Pre-packed 6-character sprite atlas metadata (embedded inline = zero extra fetch round-trip!)
-const ATLAS_META = {"0":{"standH":234,"frames":{"walk0":{"x":0,"y":0,"w":137,"h":225,"anchorX":0.478},"walk1":{"x":139,"y":0,"w":104,"h":234,"anchorX":0.545},"walk2":{"x":245,"y":0,"w":133,"h":225,"anchorX":0.479},"walk3":{"x":380,"y":0,"w":105,"h":234,"anchorX":0.537},"idle_alt":{"x":487,"y":0,"w":126,"h":234,"anchorX":0.461},"talk":{"x":615,"y":0,"w":141,"h":234,"anchorX":0.419},"escape1":{"x":758,"y":0,"w":138,"h":231,"anchorX":0.504},"escape2":{"x":898,"y":0,"w":134,"h":212,"anchorX":0.509},"rps":{"x":1034,"y":0,"w":137,"h":226,"anchorX":0.439},"hurt_walk0":{"x":1173,"y":0,"w":103,"h":239,"anchorX":0.541},"hurt_walk1":{"x":1278,"y":0,"w":110,"h":223,"anchorX":0.501},"ko":{"x":1390,"y":0,"w":172,"h":177,"anchorX":0.42}}},"1":{"standH":237,"frames":{"walk0":{"x":0,"y":0,"w":121,"h":236,"anchorX":0.483},"walk1":{"x":123,"y":0,"w":79,"h":237,"anchorX":0.522},"walk2":{"x":204,"y":0,"w":137,"h":235,"anchorX":0.488},"walk3":{"x":343,"y":0,"w":82,"h":236,"anchorX":0.515},"idle_alt":{"x":427,"y":0,"w":112,"h":235,"anchorX":0.454},"talk":{"x":541,"y":0,"w":139,"h":235,"anchorX":0.4},"escape1":{"x":682,"y":0,"w":140,"h":224,"anchorX":0.503},"escape2":{"x":824,"y":0,"w":131,"h":215,"anchorX":0.396},"rps":{"x":957,"y":0,"w":147,"h":229,"anchorX":0.441},"hurt_walk0":{"x":1106,"y":0,"w":101,"h":230,"anchorX":0.548},"hurt_walk1":{"x":1209,"y":0,"w":105,"h":227,"anchorX":0.514},"ko":{"x":1316,"y":0,"w":172,"h":175,"anchorX":0.467}}},"2":{"standH":233,"frames":{"walk0":{"x":0,"y":0,"w":122,"h":229,"anchorX":0.496},"walk1":{"x":124,"y":0,"w":84,"h":233,"anchorX":0.469},"walk2":{"x":210,"y":0,"w":119,"h":228,"anchorX":0.49},"walk3":{"x":331,"y":0,"w":86,"h":233,"anchorX":0.465},"idle_alt":{"x":419,"y":0,"w":105,"h":230,"anchorX":0.518},"talk":{"x":526,"y":0,"w":128,"h":230,"anchorX":0.382},"escape1":{"x":656,"y":0,"w":138,"h":229,"anchorX":0.503},"escape2":{"x":796,"y":0,"w":149,"h":210,"anchorX":0.498},"rps":{"x":947,"y":0,"w":166,"h":224,"anchorX":0.477},"hurt_walk0":{"x":1115,"y":0,"w":93,"h":233,"anchorX":0.515},"hurt_walk1":{"x":1210,"y":0,"w":112,"h":228,"anchorX":0.504},"ko":{"x":1324,"y":0,"w":180,"h":188,"anchorX":0.566}}},"3":{"standH":231,"frames":{"walk0":{"x":0,"y":0,"w":110,"h":223,"anchorX":0.48},"walk1":{"x":112,"y":0,"w":81,"h":231,"anchorX":0.51},"walk2":{"x":195,"y":0,"w":128,"h":223,"anchorX":0.492},"walk3":{"x":325,"y":0,"w":91,"h":231,"anchorX":0.463},"idle_alt":{"x":418,"y":0,"w":87,"h":227,"anchorX":0.503},"talk":{"x":507,"y":0,"w":116,"h":228,"anchorX":0.391},"escape1":{"x":625,"y":0,"w":104,"h":223,"anchorX":0.504},"escape2":{"x":731,"y":0,"w":112,"h":212,"anchorX":0.51},"rps":{"x":845,"y":0,"w":128,"h":222,"anchorX":0.466},"hurt_walk0":{"x":975,"y":0,"w":101,"h":225,"anchorX":0.461},"hurt_walk1":{"x":1078,"y":0,"w":102,"h":222,"anchorX":0.458},"ko":{"x":1182,"y":0,"w":165,"h":171,"anchorX":0.417}}},"4":{"standH":238,"frames":{"walk0":{"x":0,"y":0,"w":138,"h":235,"anchorX":0.488},"walk1":{"x":140,"y":0,"w":96,"h":238,"anchorX":0.522},"walk2":{"x":238,"y":0,"w":139,"h":233,"anchorX":0.506},"walk3":{"x":379,"y":0,"w":99,"h":238,"anchorX":0.503},"idle_alt":{"x":480,"y":0,"w":95,"h":236,"anchorX":0.48},"talk":{"x":577,"y":0,"w":145,"h":237,"anchorX":0.394},"escape1":{"x":724,"y":0,"w":160,"h":237,"anchorX":0.502},"escape2":{"x":886,"y":0,"w":165,"h":206,"anchorX":0.497},"rps":{"x":1053,"y":0,"w":167,"h":231,"anchorX":0.417},"hurt_walk0":{"x":1222,"y":0,"w":93,"h":236,"anchorX":0.495},"hurt_walk1":{"x":1317,"y":0,"w":101,"h":231,"anchorX":0.541},"ko":{"x":1420,"y":0,"w":196,"h":173,"anchorX":0.424}}},"5":{"standH":235,"frames":{"walk0":{"x":0,"y":0,"w":119,"h":232,"anchorX":0.495},"walk1":{"x":121,"y":0,"w":80,"h":235,"anchorX":0.505},"walk2":{"x":203,"y":0,"w":146,"h":227,"anchorX":0.494},"walk3":{"x":351,"y":0,"w":91,"h":235,"anchorX":0.501},"idle_alt":{"x":444,"y":0,"w":123,"h":229,"anchorX":0.489},"talk":{"x":569,"y":0,"w":128,"h":234,"anchorX":0.388},"escape1":{"x":699,"y":0,"w":137,"h":224,"anchorX":0.503},"escape2":{"x":838,"y":0,"w":149,"h":205,"anchorX":0.497},"rps":{"x":989,"y":0,"w":162,"h":224,"anchorX":0.443},"hurt_walk0":{"x":1153,"y":0,"w":88,"h":236,"anchorX":0.485},"hurt_walk1":{"x":1243,"y":0,"w":92,"h":230,"anchorX":0.475},"ko":{"x":1337,"y":0,"w":184,"h":178,"anchorX":0.453}}}};
+// Pre-packed 9-character sprite atlas metadata (embedded inline = zero extra fetch round-trip!)
+const ATLAS_META = {"0":{"standH":229,"frames":{"walk0":{"x":0,"y":0,"w":119,"h":229,"anchorX":0.493},"walk1":{"x":121,"y":0,"w":79,"h":232,"anchorX":0.509},"walk2":{"x":202,"y":0,"w":147,"h":224,"anchorX":0.497},"walk3":{"x":351,"y":0,"w":91,"h":232,"anchorX":0.498},"idle_alt":{"x":444,"y":0,"w":124,"h":226,"anchorX":0.491},"talk":{"x":570,"y":0,"w":128,"h":232,"anchorX":0.387},"escape1":{"x":700,"y":0,"w":138,"h":220,"anchorX":0.507},"escape2":{"x":840,"y":0,"w":149,"h":202,"anchorX":0.497},"rps":{"x":991,"y":0,"w":162,"h":221,"anchorX":0.443},"hurt_walk0":{"x":1155,"y":0,"w":90,"h":229,"anchorX":0.480},"hurt_walk1":{"x":1247,"y":0,"w":88,"h":234,"anchorX":0.481},"ko":{"x":1337,"y":0,"w":185,"h":175,"anchorX":0.455}}},"1":{"standH":232,"frames":{"walk0":{"x":0,"y":0,"w":119,"h":235,"anchorX":0.494},"walk1":{"x":121,"y":0,"w":80,"h":239,"anchorX":0.506},"walk2":{"x":203,"y":0,"w":147,"h":231,"anchorX":0.497},"walk3":{"x":352,"y":0,"w":91,"h":238,"anchorX":0.499},"idle_alt":{"x":445,"y":0,"w":95,"h":232,"anchorX":0.539},"talk":{"x":542,"y":0,"w":128,"h":238,"anchorX":0.384},"escape1":{"x":672,"y":0,"w":146,"h":226,"anchorX":0.505},"escape2":{"x":820,"y":0,"w":147,"h":207,"anchorX":0.495},"rps":{"x":969,"y":0,"w":162,"h":228,"anchorX":0.445},"hurt_walk0":{"x":1133,"y":0,"w":114,"h":227,"anchorX":0.546},"hurt_walk1":{"x":1249,"y":0,"w":89,"h":237,"anchorX":0.511},"ko":{"x":1340,"y":0,"w":185,"h":180,"anchorX":0.456}}},"2":{"standH":229,"frames":{"walk0":{"x":0,"y":0,"w":119,"h":229,"anchorX":0.493},"walk1":{"x":121,"y":0,"w":78,"h":232,"anchorX":0.514},"walk2":{"x":201,"y":0,"w":147,"h":225,"anchorX":0.496},"walk3":{"x":350,"y":0,"w":91,"h":232,"anchorX":0.497},"idle_alt":{"x":443,"y":0,"w":89,"h":231,"anchorX":0.503},"talk":{"x":534,"y":0,"w":128,"h":231,"anchorX":0.387},"escape1":{"x":664,"y":0,"w":138,"h":220,"anchorX":0.507},"escape2":{"x":804,"y":0,"w":149,"h":200,"anchorX":0.497},"rps":{"x":955,"y":0,"w":163,"h":220,"anchorX":0.446},"hurt_walk0":{"x":1120,"y":0,"w":116,"h":223,"anchorX":0.523},"hurt_walk1":{"x":1238,"y":0,"w":88,"h":234,"anchorX":0.487},"ko":{"x":1328,"y":0,"w":185,"h":174,"anchorX":0.455}}},"3":{"standH":229,"frames":{"walk0":{"x":0,"y":0,"w":119,"h":232,"anchorX":0.494},"walk1":{"x":121,"y":0,"w":78,"h":235,"anchorX":0.517},"walk2":{"x":201,"y":0,"w":147,"h":228,"anchorX":0.497},"walk3":{"x":350,"y":0,"w":91,"h":235,"anchorX":0.499},"idle_alt":{"x":443,"y":0,"w":124,"h":229,"anchorX":0.492},"talk":{"x":569,"y":0,"w":128,"h":234,"anchorX":0.387},"escape1":{"x":699,"y":0,"w":138,"h":224,"anchorX":0.506},"escape2":{"x":839,"y":0,"w":149,"h":205,"anchorX":0.496},"rps":{"x":990,"y":0,"w":163,"h":224,"anchorX":0.447},"hurt_walk0":{"x":1155,"y":0,"w":124,"h":219,"anchorX":0.536},"hurt_walk1":{"x":1281,"y":0,"w":88,"h":237,"anchorX":0.487},"ko":{"x":1371,"y":0,"w":185,"h":178,"anchorX":0.456}}},"4":{"standH":229,"frames":{"walk0":{"x":0,"y":0,"w":119,"h":232,"anchorX":0.493},"walk1":{"x":121,"y":0,"w":79,"h":235,"anchorX":0.510},"walk2":{"x":202,"y":0,"w":147,"h":229,"anchorX":0.497},"walk3":{"x":351,"y":0,"w":91,"h":235,"anchorX":0.499},"idle_alt":{"x":444,"y":0,"w":91,"h":229,"anchorX":0.510},"talk":{"x":537,"y":0,"w":128,"h":234,"anchorX":0.387},"escape1":{"x":667,"y":0,"w":138,"h":224,"anchorX":0.506},"escape2":{"x":807,"y":0,"w":149,"h":205,"anchorX":0.496},"rps":{"x":958,"y":0,"w":171,"h":224,"anchorX":0.430},"hurt_walk0":{"x":1131,"y":0,"w":120,"h":225,"anchorX":0.566},"hurt_walk1":{"x":1253,"y":0,"w":94,"h":231,"anchorX":0.474},"ko":{"x":1349,"y":0,"w":185,"h":177,"anchorX":0.455}}},"5":{"standH":231,"frames":{"walk0":{"x":0,"y":0,"w":119,"h":234,"anchorX":0.495},"walk1":{"x":121,"y":0,"w":80,"h":237,"anchorX":0.505},"walk2":{"x":203,"y":0,"w":147,"h":230,"anchorX":0.498},"walk3":{"x":352,"y":0,"w":91,"h":237,"anchorX":0.499},"idle_alt":{"x":445,"y":0,"w":124,"h":231,"anchorX":0.493},"talk":{"x":571,"y":0,"w":128,"h":237,"anchorX":0.387},"escape1":{"x":701,"y":0,"w":138,"h":225,"anchorX":0.506},"escape2":{"x":841,"y":0,"w":149,"h":206,"anchorX":0.496},"rps":{"x":992,"y":0,"w":162,"h":226,"anchorX":0.445},"hurt_walk0":{"x":1156,"y":0,"w":121,"h":230,"anchorX":0.550},"hurt_walk1":{"x":1279,"y":0,"w":95,"h":233,"anchorX":0.462},"ko":{"x":1376,"y":0,"w":185,"h":179,"anchorX":0.456}}},"6":{"standH":230,"frames":{"walk0":{"x":0,"y":0,"w":119,"h":232,"anchorX":0.494},"walk1":{"x":121,"y":0,"w":80,"h":235,"anchorX":0.502},"walk2":{"x":203,"y":0,"w":147,"h":228,"anchorX":0.496},"walk3":{"x":352,"y":0,"w":91,"h":235,"anchorX":0.498},"idle_alt":{"x":445,"y":0,"w":124,"h":230,"anchorX":0.490},"talk":{"x":571,"y":0,"w":128,"h":235,"anchorX":0.385},"escape1":{"x":701,"y":0,"w":138,"h":225,"anchorX":0.506},"escape2":{"x":841,"y":0,"w":149,"h":205,"anchorX":0.497},"rps":{"x":992,"y":0,"w":167,"h":224,"anchorX":0.442},"hurt_walk0":{"x":1161,"y":0,"w":121,"h":222,"anchorX":0.522},"hurt_walk1":{"x":1284,"y":0,"w":85,"h":235,"anchorX":0.479},"ko":{"x":1371,"y":0,"w":185,"h":177,"anchorX":0.456}}},"7":{"standH":228,"frames":{"walk0":{"x":0,"y":0,"w":119,"h":232,"anchorX":0.493},"walk1":{"x":121,"y":0,"w":79,"h":235,"anchorX":0.510},"walk2":{"x":202,"y":0,"w":147,"h":227,"anchorX":0.496},"walk3":{"x":351,"y":0,"w":91,"h":235,"anchorX":0.498},"idle_alt":{"x":444,"y":0,"w":94,"h":228,"anchorX":0.504},"talk":{"x":540,"y":0,"w":128,"h":234,"anchorX":0.385},"escape1":{"x":670,"y":0,"w":138,"h":224,"anchorX":0.507},"escape2":{"x":810,"y":0,"w":150,"h":204,"anchorX":0.501},"rps":{"x":962,"y":0,"w":163,"h":224,"anchorX":0.448},"hurt_walk0":{"x":1127,"y":0,"w":116,"h":225,"anchorX":0.541},"hurt_walk1":{"x":1245,"y":0,"w":87,"h":234,"anchorX":0.477},"ko":{"x":1334,"y":0,"w":185,"h":177,"anchorX":0.454}}},"8":{"standH":231,"frames":{"walk0":{"x":0,"y":0,"w":119,"h":232,"anchorX":0.495},"walk1":{"x":121,"y":0,"w":80,"h":235,"anchorX":0.505},"walk2":{"x":203,"y":0,"w":147,"h":228,"anchorX":0.497},"walk3":{"x":352,"y":0,"w":91,"h":235,"anchorX":0.500},"idle_alt":{"x":445,"y":0,"w":90,"h":228,"anchorX":0.509},"talk":{"x":537,"y":0,"w":128,"h":233,"anchorX":0.388},"escape1":{"x":667,"y":0,"w":138,"h":224,"anchorX":0.506},"escape2":{"x":807,"y":0,"w":149,"h":204,"anchorX":0.496},"rps":{"x":958,"y":0,"w":162,"h":224,"anchorX":0.444},"hurt_walk0":{"x":1122,"y":0,"w":93,"h":231,"anchorX":0.476},"hurt_walk1":{"x":1217,"y":0,"w":87,"h":237,"anchorX":0.489},"ko":{"x":1306,"y":0,"w":185,"h":177,"anchorX":0.456}}}};
 
 const assets = {
   menuBg: null,
@@ -275,11 +321,11 @@ function loadImagePersistent(src, onSuccess, attempt = 0) {
 }
 
 function loadAllAssets() {
-  // ONLY 8 total independent parallel image loads — ZERO blocking, ZERO waterfall, ZERO meta fetch!
+  // ONLY 11 total independent parallel image loads — ZERO blocking, ZERO waterfall, ZERO meta fetch!
   loadImagePersistent('./assets/menu_bg.jpg', (img) => { assets.menuBg = img; });
-  loadImagePersistent('./assets/stage_empty_bg.jpg', (img) => { assets.stageBg = img; });
+  loadImagePersistent('./assets/stage_jail_bg.jpg?v=8', (img) => { assets.stageBg = img; });
   for (const r of ROSTER) {
-    loadImagePersistent(`./assets/anims/p${r.id + 1}_atlas.png`, (img) => {
+    loadImagePersistent(`./assets/anims/${r.slug}_atlas.png?v=8`, (img) => {
       assets.atlases[r.id] = img;
     });
   }
@@ -464,7 +510,7 @@ const VORTEX_CY = 355;
 const INTRO_PAN_START = 3.95;
 const INTRO_PAN_END = 5.55;
 const INTRO_REVEAL_AT = 5.05;
-const INTRO_CRY_LINES = ['Áaaa!', 'Xoáy gì vậy?!', 'Cứu với!', 'Khônggg!', 'Cuốn vào rồi!', 'Orionnn!'];
+const INTRO_CRY_LINES = ['Áaaa!', 'Xoáy gì vậy?!', 'Cứu với!', 'Khônggg!', 'Cuốn vào rồi!', 'Orionnn!', 'Giữ tui lại!', 'Rơi kính mất!', 'Áaa cứu team!'];
 
 function easeInOutCubic(t) {
   const x = clamp(t, 0, 1);
@@ -504,15 +550,15 @@ function startIntroSequence() {
     menuEl.classList.remove('intro-revealing');
   }
 
-  // 6 Orion heroes starting in a dramatic ring around the giant blue vortex, pulled inward one by one!
+  // 9 Orion heroes starting in a dramatic ring around the giant blue vortex, pulled inward one by one!
   const victims = ROSTER.map((r, i) => ({
     id: r.id,
     tag: r.tag,
-    cry: INTRO_CRY_LINES[i],
-    delay: 0.45 + i * 0.24,
-    duration: 2.05,
-    startAngle: -Math.PI * 0.85 + (i * Math.PI * 2) / 6,
-    startRadius: 495 + (i % 2) * 55,
+    cry: INTRO_CRY_LINES[i % INTRO_CRY_LINES.length],
+    delay: 0.32 + i * 0.16,
+    duration: 1.92,
+    startAngle: -Math.PI * 0.88 + (i * Math.PI * 2) / ROSTER.length,
+    startRadius: 485 + (i % 2) * 58,
     swallowed: false,
     trail: [],
   }));
@@ -970,7 +1016,7 @@ function resetChapter1State() {
     targetY: r.startY,
     vx: 0,
     vy: 0,
-    facing: idx < 3 ? 1 : -1,
+    facing: idx < 5 ? 1 : -1,
     // Actions:
     // 'walk_roam' | 'idle_pose' | 'walk_to_escape' | 'escape_rattle' | 'escape_saw' | 'escape_lockpick'
     // 'walk_to_talk' | 'talk' | 'walk_to_rps' | 'rps' | 'hit' | 'ko'
@@ -995,9 +1041,11 @@ function resetChapter1State() {
   }));
 
   // Immediately kick off lively movement + actions so the cage is buzzing right away!
-  assignRoamTarget(state.chars[1]); // P2 starts walking across the cage right away
-  assignRoamTarget(state.chars[4]); // P5 starts pacing around the cage
-  assignEscapeMission(state.chars[5], 'lockpick'); // P6 walks over to pick the padlock!
+  assignRoamTarget(state.chars[1]); // Tú starts walking across the cage
+  assignRoamTarget(state.chars[4]); // Chung paces around the cage
+  assignRoamTarget(state.chars[7]); // Tuấn explores the cage
+  assignEscapeMission(state.chars[2], 'rattle'); // Tân rattles the front bars
+  assignEscapeMission(state.chars[8], 'lockpick'); // Hoàn picks the padlock!
 
   state.rpsCooldown = 0.6;
   state.talkCooldown = 2.6;
@@ -1105,7 +1153,7 @@ function refreshHudRow(id, popLostHeart = false) {
   btn.title = isFreed
     ? `${ch.tag} đã được giải thoát!`
     : state.rescueMode
-      ? `Ấn để mở cửa lồng giải thoát ${ch.tag}!`
+      ? `Ấn để mở cửa buồng giam giải thoát ${ch.tag}!`
       : `Ấn vào mặt ${ch.tag} để trừ 1 máu!`;
 
   if (isFreed) {
@@ -1217,7 +1265,7 @@ function openChallengeDeck() {
   const hasTrapped = state.chars.some((c) => !c.rescued);
   if (!hasTrapped) {
     audio.playClick();
-    setActivityPill('TẤT CẢ 6 THÀNH VIÊN ĐÃ ĐƯỢC GIẢI CỨU!');
+    setActivityPill(`TẤT CẢ ${ROSTER.length} THÀNH VIÊN ĐÃ ĐƯỢC GIẢI CỨU!`);
     return;
   }
   if (state.rescueMode) {
@@ -1449,7 +1497,7 @@ function rescuePrisoner(id, portraitBtnEl = null) {
 
   if (ch.rescued) {
     audio.playClick();
-    setActivityPill(`${ch.tag} ĐÃ ĐƯỢC GIẢI THOÁT RỒI — HÃY CHỌN NGƯỜI KHÁC TRONG CŨI!`);
+    setActivityPill(`${ch.tag} ĐÃ ĐƯỢC GIẢI THOÁT RỒI — HÃY CHỌN NGƯỜI KHÁC TRONG BUỒNG GIAM!`);
     return;
   }
 
@@ -1464,16 +1512,16 @@ function rescuePrisoner(id, portraitBtnEl = null) {
   ch.hitShake = 0;
   ch.knockVx = 0;
   ch.action = 'rescue_to_door';
-  ch.targetX = 684;
-  ch.targetY = 614;
+  ch.targetX = 756;
+  ch.targetY = 644;
   ch.actionTimer = 8.0;
   ch.bubble = { text: 'Được giải thoát rồi! ★', timer: 2.6, style: 'happy' };
 
-  // Open the iron cage door & pop padlock sparks!
+  // Slide open the American holding cell barred door & pop mechanical bolt sparks!
   state.door.state = 'opening';
   state.door.padlockPop = 1.0;
   audio.playRescueOpen();
-  spawnMetalSparks(CAGE.padlockX + 12, CAGE.padlockY + 18, 16);
+  spawnMetalSparks(CAGE.padlockX + 10, CAGE.padlockY + 18, 16);
 
   if (portraitBtnEl) {
     const pos = getElementViewportCenter(portraitBtnEl);
@@ -1506,7 +1554,7 @@ function rescuePrisoner(id, portraitBtnEl = null) {
 
   syncRescueModeUi();
   updateTeamBanners();
-  setActivityPill(`🔓 CỬA LỒNG ĐANG MỞ — ${ch.tag} ĐANG CHẠY THOÁT RA NGOÀI!`);
+  setActivityPill(`🔓 CỬA BUỒNG GIAM ĐANG MỞ — ${ch.tag} ĐANG CHẠY THOÁT RA NGOÀI!`);
 }
 
 // ============================================================================
@@ -1646,7 +1694,7 @@ function healAllPrisoners(triggerBtnEl = null) {
   });
   setActivityPill(
     healedCount > 0
-      ? `ĐÃ HỒI ĐẦY 3/3 MÁU CHO ${healedCount} THÀNH VIÊN TRONG CŨI!`
+      ? `ĐÃ HỒI ĐẦY 3/3 MÁU CHO ${healedCount} THÀNH VIÊN TRONG BUỒNG GIAM!`
       : 'TẤT CẢ THÀNH VIÊN ĐÃ ĐƯỢC GIẢI THOÁT!'
   );
   updateTeamBanners();
@@ -1766,9 +1814,9 @@ function assignEscapeMission(ch, forceType = null) {
   ch.pendingEscapeType = type;
 
   if (type === 'lockpick' && !doorOpen) {
-    ch.activeBar = CAGE.barXs.length - 1;
-    ch.targetX = 696;
-    ch.targetY = 608;
+    ch.activeBar = 6;
+    ch.targetX = 606;
+    ch.targetY = 644;
   } else {
     if (type === 'lockpick') ch.pendingEscapeType = 'rattle';
     // Pick a front bar not currently occupied by another escaping character
@@ -1777,7 +1825,7 @@ function assignEscapeMission(ch, forceType = null) {
         .filter((o) => o.id !== ch.id && !o.rescued && (o.action.startsWith('escape_') || o.action === 'walk_to_escape'))
         .map((o) => o.activeBar)
     );
-    const barPool = doorOpen ? [0, 1, 2, 3, 4] : [0, 1, 2, 3, 4, 5, 6];
+    const barPool = doorOpen ? [0, 1, 2, 3, 4, 5, 6, 10] : [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
     const candidates = barPool.filter((i) => !usedBars.has(i));
     const barIdx = candidates.length > 0 ? pickRandom(candidates) : pickRandom(barPool);
     ch.activeBar = barIdx;
@@ -1904,7 +1952,7 @@ function moveTowardsTarget(ch, dt) {
       const ox = ch.x - o.x;
       const oy = (ch.y - o.y) * 2.1;
       const od = Math.hypot(ox, oy);
-      const minSep = o.hp === 0 ? 78 : 70;
+      const minSep = o.hp === 0 ? 64 : 56;
       if (od > 0.1 && od < minSep) {
         const push = ((minSep - od) / minSep) * 86 * sepWeight;
         vx += (ox / od) * push;
@@ -1948,7 +1996,7 @@ function updateChapter1(dt) {
   state.padlockSwing += state.padlockVel * dt;
 
   const anyPassingDoor = state.chars.some(
-    (c) => c.action === 'rescue_to_door' || (c.action === 'rescue_exit_door' && c.y < 658)
+    (c) => c.action === 'rescue_to_door' || (c.action === 'rescue_exit_door' && c.y < 688)
   );
   if (anyPassingDoor) {
     state.door.state = 'opening';
@@ -1971,16 +2019,18 @@ function updateChapter1(dt) {
     state.door.padlockPop = Math.max(0, state.door.padlockPop - dt * 2.8);
   }
 
-  // Ambient Steam Puffs
-  if (Math.random() < dt * 3.8) {
+  // Ambient Holding Cell Dust Motes drifting in moonlight & overhead lamp beams
+  if (Math.random() < dt * 2.6) {
+    const inMoon = Math.random() < 0.6;
     state.steamPuffs.push({
-      x: 892 + (Math.random() - 0.5) * 16,
-      y: 122,
-      vx: (Math.random() - 0.5) * 18,
-      vy: -26 - Math.random() * 18,
-      r: 8 + Math.random() * 10,
-      life: 1.5,
-      maxLife: 1.5,
+      x: inMoon ? 170 + Math.random() * 240 : 430 + Math.random() * 150,
+      y: inMoon ? 110 + Math.random() * 220 : 95 + Math.random() * 140,
+      vx: inMoon ? 8 + Math.random() * 10 : (Math.random() - 0.5) * 12,
+      vy: 6 + Math.random() * 8,
+      r: 2 + Math.random() * 2,
+      tint: inMoon ? 'rgba(175, 224, 255,' : 'rgba(255, 232, 168,',
+      life: 2.2,
+      maxLife: 2.2,
     });
   }
   for (let i = state.steamPuffs.length - 1; i >= 0; i--) {
@@ -1992,26 +2042,25 @@ function updateChapter1(dt) {
     }
     s.x += s.vx * dt;
     s.y += s.vy * dt;
-    s.r += dt * 7;
   }
 
-  // Ambient Faucet Water Drip
-  if (Math.random() < dt * 1.1) {
-    state.waterDrops.push({ x: 138, y: 432, vy: 50, landed: false, ripple: 0 });
+  // Ambient Holding Cell Stainless Sink Faucet Drip (back-right corner)
+  if (Math.random() < dt * 0.85) {
+    state.waterDrops.push({ x: 862, y: 382, vy: 45, landed: false, ripple: 0 });
   }
   for (let i = state.waterDrops.length - 1; i >= 0; i--) {
     const d = state.waterDrops[i];
     if (!d.landed) {
-      d.vy += 420 * dt;
+      d.vy += 380 * dt;
       d.y += d.vy * dt;
-      if (d.y >= 510) {
-        d.y = 510;
+      if (d.y >= 412) {
+        d.y = 412;
         d.landed = true;
         d.ripple = 1;
       }
     } else {
-      d.ripple += dt * 42;
-      if (d.ripple > 22) state.waterDrops.splice(i, 1);
+      d.ripple += dt * 34;
+      if (d.ripple > 14) state.waterDrops.splice(i, 1);
     }
   }
 
@@ -2042,7 +2091,7 @@ function updateChapter1(dt) {
     }
   }
 
-  if (escapeCount < 2 && state.escapeCooldown <= 0) {
+  if (escapeCount < 3 && state.escapeCooldown <= 0) {
     const candidates = state.chars.filter((c) => isAvailableForSocial(c, 1));
     if (candidates.length > 0) {
       assignEscapeMission(pickRandom(candidates));
@@ -2098,17 +2147,17 @@ function updateChapter1(dt) {
       continue;
     }
     if (ch.action === 'rescue_exit_door') {
-      // Step cleanly OUT past the bottom front beam onto the alley floor!
-      ch.y += 115 * dt;
-      ch.x += (708 - ch.x) * Math.min(1, dt * 4);
+      // Step cleanly OUT past the steel cell threshold onto the precinct corridor floor!
+      ch.y += 120 * dt;
+      ch.x += (756 - ch.x) * Math.min(1, dt * 4);
       ch.facing = 1;
       ch.dustTimer -= dt;
       if (ch.dustTimer <= 0) {
         ch.dustTimer = 0.22;
         spawnFootDust(ch.x, ch.y, 1);
       }
-      if (ch.y >= 676) {
-        ch.y = 676;
+      if (ch.y >= 704) {
+        ch.y = 704;
         ch.action = 'rescue_cheer';
         ch.actionTimer = 0.72;
         ch.bubble = { text: 'Tự do rồi! Cảm ơn!! ★', timer: 2.0, style: 'happy' };
@@ -2125,8 +2174,8 @@ function updateChapter1(dt) {
       continue;
     }
     if (ch.action === 'rescue_run_free') {
-      ch.x += 195 * dt;
-      ch.y = Math.min(706, ch.y + 18 * dt);
+      ch.x += 205 * dt;
+      ch.y = Math.min(726, ch.y + 14 * dt);
       ch.facing = 1;
       ch.dustTimer -= dt;
       if (ch.dustTimer <= 0) {
@@ -2140,7 +2189,7 @@ function updateChapter1(dt) {
         setActivityPill(
           leftCount > 0
             ? `${ch.tag} ĐÃ THOÁT AN TOÀN! CÒN ${leftCount} ĐỒNG ĐỘI — ẤN BỘ BÀI ĐỂ CỨU TIẾP!`
-            : '🏆 TẤT CẢ 6/6 THÀNH VIÊN ĐÃ ĐƯỢC GIẢI THOÁT!'
+            : `🏆 TẤT CẢ ${ROSTER.length}/${ROSTER.length} THÀNH VIÊN ĐÃ ĐƯỢC GIẢI THOÁT!`
         );
         updateTeamBanners();
       }
@@ -2445,30 +2494,30 @@ function drawChapter1Stage() {
     ctx.translate(sx, sy);
   }
 
-  // LAYER 1: Empty Stage & Open-Front Cage Background
+  // LAYER 1: American Police Precinct Holding Cell Background (1008x756)
   if (assets.stageBg) {
-    ctx.drawImage(assets.stageBg, 0, 0, STAGE_W, STAGE_H, 0, 0, STAGE_W, STAGE_H);
+    ctx.drawImage(assets.stageBg, 0, 0, STAGE_W, STAGE_H);
   } else {
-    ctx.fillStyle = '#261a18';
+    ctx.fillStyle = '#1b222c';
     ctx.fillRect(0, 0, STAGE_W, STAGE_H);
   }
 
-  // Ambient Steam Puffs
+  // Ambient Holding Cell Dust Motes in Moonlight & Overhead Lamp
   for (const s of state.steamPuffs) {
-    const a = (s.life / s.maxLife) * 0.34;
-    ctx.fillStyle = `rgba(225, 222, 232, ${a.toFixed(2)})`;
-    const r = Math.round(s.r);
-    ctx.fillRect(Math.round(s.x - r), Math.round(s.y - r * 0.7), r * 2, Math.round(r * 1.4));
+    const a = Math.sin((s.life / s.maxLife) * Math.PI) * 0.48;
+    ctx.fillStyle = `${s.tint || 'rgba(215, 232, 255,'} ${a.toFixed(2)})`;
+    const r = Math.max(2, Math.round(s.r));
+    ctx.fillRect(Math.round(s.x), Math.round(s.y), r, r);
   }
 
-  // Ambient Water Drip
+  // Ambient Stainless Sink Water Drip
   for (const d of state.waterDrops) {
     if (!d.landed) {
-      ctx.fillStyle = '#89d4e8';
-      ctx.fillRect(Math.round(d.x - 2), Math.round(d.y - 4), 4, 8);
+      ctx.fillStyle = '#9ce6ff';
+      ctx.fillRect(Math.round(d.x - 1), Math.round(d.y - 3), 3, 6);
     } else {
-      const a = Math.max(0, 1 - d.ripple / 22) * 0.55;
-      ctx.strokeStyle = `rgba(175, 215, 230, ${a.toFixed(2)})`;
+      const a = Math.max(0, 1 - d.ripple / 14) * 0.55;
+      ctx.strokeStyle = `rgba(175, 225, 245, ${a.toFixed(2)})`;
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.ellipse(d.x, d.y, d.ripple, d.ripple * 0.32, 0, 0, Math.PI * 2);
@@ -2476,15 +2525,15 @@ function drawChapter1Stage() {
     }
   }
 
-  // LAYER 2: Y-Sorted Prisoners STILL INSIDE the cage (behind foreground iron bars!)
+  // LAYER 2: Y-Sorted Prisoners STILL INSIDE the holding cell (behind full-screen parallel bars!)
   const insideChars = state.chars
-    .filter((c) => c.action !== 'freed' && c.y <= 622)
+    .filter((c) => c.action !== 'freed' && c.y <= 652)
     .sort((a, b) => a.y - b.y);
   for (const ch of insideChars) {
     drawPrisoner(ctx, ch);
   }
 
-  // LAYER 3: Animated Foreground Vertical Iron Bars + Swinging Cage Door + Padlock
+  // LAYER 3: Full-Screen Parallel American Holding Cell Steel Bars + Sliding Cell Door + Lock Box
   drawForegroundCageBars(ctx);
 
   // LAYER 4: Gripping Hands & Escape Tools IN FRONT of bars
@@ -2492,16 +2541,16 @@ function drawChapter1Stage() {
     drawForegroundEscapeTools(ctx, ch);
   }
 
-  // LAYER 4B: Rescued Prisoners who have STEPPED OUTSIDE the cage door (in front of bars!)
+  // LAYER 4B: Foreground Wooden Evidence Crate + 5-Card Challenge Deck (outside bars in corridor!)
+  drawCrateCardDeck(ctx);
+
+  // LAYER 4C: Rescued Prisoners who have STEPPED OUTSIDE the sliding cell door (in front of bars!)
   const outsideChars = state.chars
-    .filter((c) => c.action !== 'freed' && c.y > 622)
+    .filter((c) => c.action !== 'freed' && c.y > 652)
     .sort((a, b) => a.y - b.y);
   for (const ch of outsideChars) {
     drawPrisoner(ctx, ch);
   }
-
-  // LAYER 4C: Interactive Pixel-Art Challenge Card Deck resting on the foreground wooden crate!
-  drawCrateCardDeck(ctx);
 
   // LAYER 5: Stage Particles
   for (const p of state.stageParticles) {
@@ -2591,26 +2640,27 @@ function drawSingleIronBar(ctx, xCenter, topY, botY, barW, vib, rustSeed) {
     const by = Math.round(topY + s * segH);
     const bh = Math.ceil(segH) + 1;
 
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.30)';
     ctx.fillRect(bx + barW, by, 4, bh);
 
-    ctx.fillStyle = '#18141c';
+    ctx.fillStyle = '#10141f';
     ctx.fillRect(bx, by, barW, bh);
 
-    ctx.fillStyle = '#535866';
+    ctx.fillStyle = '#4c566b';
     ctx.fillRect(bx + 2, by, barW - 4, bh);
 
-    ctx.fillStyle = '#8b93a6';
+    ctx.fillStyle = '#8b99b5';
     ctx.fillRect(bx + 3, by, 3, bh);
 
-    ctx.fillStyle = '#363a47';
+    ctx.fillStyle = '#2d3442';
     ctx.fillRect(bx + barW - 4, by, 2, bh);
 
-    if ((rustSeed + s) % 4 === 1) {
-      ctx.fillStyle = '#7d442b';
-      ctx.fillRect(bx + 4, by + 6, 6, 8);
-      ctx.fillStyle = '#9c5a37';
-      ctx.fillRect(bx + 5, by + 7, 3, 4);
+    if ((rustSeed + s) % 5 === 1) {
+      // Crisp metallic specular glint / brushed steel scuff
+      ctx.fillStyle = '#b9c6de';
+      ctx.fillRect(bx + 3, by + 8, 3, 10);
+      ctx.fillStyle = '#384152';
+      ctx.fillRect(bx + 6, by + 16, 4, 4);
     }
   }
 
@@ -2626,120 +2676,179 @@ function drawSingleIronBar(ctx, xCenter, topY, botY, barW, vib, rustSeed) {
   ctx.fillRect(capX + 2, botY - 4, barW, 4);
 }
 
+function drawHorizontalJailCrossbar(ctx, x0, x1, yCenter, h = 16) {
+  const rx = Math.round(x0);
+  const rw = Math.round(x1 - x0);
+  const ry = Math.round(yCenter - h / 2);
+  if (rw <= 2) return;
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.32)';
+  ctx.fillRect(rx, ry + h, rw, 5);
+  ctx.fillStyle = '#12151f';
+  ctx.fillRect(rx, ry, rw, h);
+  ctx.fillStyle = '#474f61';
+  ctx.fillRect(rx + 2, ry + 2, rw - 4, h - 4);
+  ctx.fillStyle = '#7e89a1';
+  ctx.fillRect(rx + 2, ry + 2, rw - 4, 3);
+  ctx.fillStyle = '#2d3340';
+  ctx.fillRect(rx + 2, ry + h - 5, rw - 4, 3);
+}
+
 function drawForegroundCageBars(ctx) {
   const topY = CAGE.topBeamY;
   const botY = CAGE.botBeamY;
   const barW = 14;
   const openAmt = easeInOutCubic(state.door.openAmt);
+  const slideX = -openAmt * CAGE.doorSlideDist;
 
-  // Fixed bars 0..4 (left and center of cage)
-  for (let i = 0; i < 5; i++) {
+  // 1) Emerald-gold exit doorway illumination when American sliding cell gate opens!
+  if (openAmt > 0.05) {
+    ctx.save();
+    const openW = Math.round(openAmt * CAGE.doorSlideDist);
+    const doorRight = CAGE.doorRightX;
+    const grad = ctx.createLinearGradient(0, topY, 0, botY);
+    grad.addColorStop(0, `rgba(92, 255, 154, ${(openAmt * 0.08).toFixed(2)})`);
+    grad.addColorStop(0.55, `rgba(92, 255, 154, ${(openAmt * 0.16).toFixed(2)})`);
+    grad.addColorStop(1, `rgba(92, 255, 154, ${(openAmt * 0.24).toFixed(2)})`);
+    ctx.fillStyle = grad;
+    ctx.fillRect(doorRight - openW, topY, openW, botY - topY);
+    ctx.restore();
+  }
+
+  // 2) Full-Width American Precinct Sliding Cell Gate (bars 7, 8, 9 + riveted gate frame, slides behind fixed left wall!)
+  const gateL = CAGE.doorLeftX + slideX;
+  const gateR = CAGE.doorRightX + slideX;
+
+  // Sliding gate horizontal crossbars (upper & lower American jail locking flat-bars)
+  drawHorizontalJailCrossbar(ctx, gateL, gateR, 214, 15);
+  drawHorizontalJailCrossbar(ctx, gateL, gateR, 486, 15);
+
+  // Sliding gate inner parallel vertical steel bars (bars 7, 8, 9)
+  for (const idx of CAGE.doorBarIndices) {
+    const b = state.bars[idx];
+    const vib = openAmt < 0.05 && b.shake > 0.05 ? Math.sin(b.phase) * b.shake : 0;
+    drawSingleIronBar(ctx, b.x + slideX, topY, botY, barW, vib, idx);
+  }
+  // Sliding gate heavy steel side stiles
+  drawSingleIronBar(ctx, gateL, topY - 4, botY + 2, 16, 0, 12);
+  drawSingleIronBar(ctx, gateR, topY - 4, botY + 2, 16, 0, 13);
+
+  // 3) Fixed Full-Screen Parallel Jail Bars (bars 0..6 on left + bar 10 on far right)
+  drawHorizontalJailCrossbar(ctx, 0, CAGE.doorLeftX - 4, 214, 16);
+  drawHorizontalJailCrossbar(ctx, 0, CAGE.doorLeftX - 4, 486, 16);
+  drawHorizontalJailCrossbar(ctx, CAGE.doorRightX + 4, STAGE_W, 214, 16);
+  drawHorizontalJailCrossbar(ctx, CAGE.doorRightX + 4, STAGE_W, 486, 16);
+
+  for (let i = 0; i < state.bars.length; i++) {
+    if (CAGE.doorBarIndices.includes(i)) continue;
     const b = state.bars[i];
     const vib = b.shake > 0.05 ? Math.sin(b.phase) * b.shake : 0;
     drawSingleIronBar(ctx, b.x, topY, botY, barW, vib, i);
   }
 
-  // Right-side swinging gate (hinged at x=776, carrying bars 5 & 6 and its iron gate frame!)
-  const hingeX = CAGE.doorHingeX;
-  const gateAngle = openAmt * 1.95; // Swings wide open outward past 110 degrees!
-  const cosA = Math.cos(gateAngle);
-  const sinA = Math.sin(gateAngle);
+  // Solid outer cell jamb pillars framing far-left and far-right edges
+  drawSingleIronBar(ctx, 7, 0, botY + 12, 16, 0, 14);
+  drawSingleIronBar(ctx, STAGE_W - 7, 0, botY + 12, 16, 0, 15);
+  // Fixed door-frame jamb posts at doorLeftX & doorRightX
+  ctx.fillStyle = '#12151f';
+  ctx.fillRect(CAGE.doorLeftX - 10, topY, 6, botY - topY);
+  ctx.fillRect(CAGE.doorRightX + 4, topY, 6, botY - topY);
 
-  // Subtle green-gold doorway highlight glow when door is open!
-  if (openAmt > 0.08) {
-    ctx.save();
-    ctx.fillStyle = `rgba(92, 255, 154, ${(openAmt * 0.14).toFixed(2)})`;
-    ctx.fillRect(CAGE.doorLeftX, topY, hingeX - CAGE.doorLeftX, botY - topY);
-    ctx.restore();
+  // 4) Full-Width Overhead Steel Sliding-Track Header Beam (y = 0..54)
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.36)';
+  ctx.fillRect(0, topY + 2, STAGE_W, 8);
+  ctx.fillStyle = '#10131c';
+  ctx.fillRect(0, 0, STAGE_W, topY + 2);
+  ctx.fillStyle = '#363d4d';
+  ctx.fillRect(0, 0, STAGE_W, topY - 4);
+  ctx.fillStyle = '#535d73';
+  ctx.fillRect(0, 0, STAGE_W, 8);
+  // Recessed sliding rail channel across the header
+  ctx.fillStyle = '#181c26';
+  ctx.fillRect(0, topY - 22, STAGE_W, 12);
+  ctx.fillStyle = '#6c7791';
+  ctx.fillRect(0, topY - 8, STAGE_W, 4);
+  // Industrial rivets every 42px along overhead beam
+  for (let rx = 24; rx < STAGE_W; rx += 42) {
+    ctx.fillStyle = '#141824';
+    ctx.fillRect(rx - 3, topY - 34, 6, 6);
+    ctx.fillStyle = '#8b96ad';
+    ctx.fillRect(rx - 2, topY - 33, 3, 3);
+  }
+  // Twin overhead steel sliding track rollers riding visibly inside the recessed track channel!
+  for (const rx of [gateL + 36, gateR - 36]) {
+    ctx.fillStyle = '#10131c';
+    ctx.fillRect(Math.round(rx - 14), topY - 24, 28, 18);
+    ctx.fillStyle = '#7c879e';
+    ctx.fillRect(Math.round(rx - 11), topY - 21, 22, 12);
+    ctx.fillStyle = '#cdd6e8';
+    ctx.fillRect(Math.round(rx - 5), topY - 18, 10, 6);
   }
 
-  // Project any point along the closed gate [doorLeftX..hingeX] onto the swinging gate plane
-  const projGate = (closedX) => {
-    const distFromHinge = hingeX - closedX;
-    const gx = hingeX - distFromHinge * cosA;
-    const gyShift = distFromHinge * sinA * 0.14; // 2.5D forward outward swing perspective!
-    return { x: gx, yShift: gyShift };
-  };
-
-  // Top & bottom iron door rails when door swings open (clearly reads as a real hinged gate!)
-  if (openAmt > 0.02) {
-    const pEdge = projGate(CAGE.doorLeftX);
-    ctx.save();
-    ctx.strokeStyle = '#18141c';
-    ctx.lineWidth = 14;
-    ctx.beginPath();
-    ctx.moveTo(hingeX, topY + 4);
-    ctx.lineTo(pEdge.x, topY + 4 + pEdge.yShift);
-    ctx.moveTo(hingeX, botY - 4);
-    ctx.lineTo(pEdge.x, botY - 4 + pEdge.yShift);
-    ctx.stroke();
-
-    ctx.strokeStyle = '#6f778a';
-    ctx.lineWidth = 8;
-    ctx.beginPath();
-    ctx.moveTo(hingeX, topY + 4);
-    ctx.lineTo(pEdge.x, topY + 4 + pEdge.yShift);
-    ctx.moveTo(hingeX, botY - 4);
-    ctx.lineTo(pEdge.x, botY - 4 + pEdge.yShift);
-    ctx.stroke();
-    ctx.restore();
+  // 5) Full-Width Bottom Steel Floor Threshold Rail (y = 656..674)
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
+  ctx.fillRect(0, botY + 12, STAGE_W, 6);
+  ctx.fillStyle = '#10131c';
+  ctx.fillRect(0, botY - 4, STAGE_W, 18);
+  ctx.fillStyle = '#404859';
+  ctx.fillRect(0, botY - 1, STAGE_W, 12);
+  ctx.fillStyle = '#737f96';
+  ctx.fillRect(0, botY - 1, STAGE_W, 3);
+  // Dark recessed floor guide track for the sliding cell gate
+  ctx.fillStyle = '#161a24';
+  ctx.fillRect(CAGE.doorLeftX - CAGE.doorSlideDist, botY + 3, CAGE.doorRightX - (CAGE.doorLeftX - CAGE.doorSlideDist), 4);
+  for (let rx = 24; rx < STAGE_W; rx += 42) {
+    ctx.fillStyle = '#141824';
+    ctx.fillRect(rx - 2, botY + 5, 5, 4);
   }
 
-  // Gate vertical bars (bars 5 & 6 + outer gate stile when open)
-  for (let i = 5; i < state.bars.length; i++) {
-    const b = state.bars[i];
-    const vib = openAmt < 0.05 && b.shake > 0.05 ? Math.sin(b.phase) * b.shake : 0;
-    const p = projGate(b.x);
-    drawSingleIronBar(ctx, p.x, topY + p.yShift, botY + p.yShift, barW, vib, i);
-  }
-  if (openAmt > 0.02) {
-    const pEdge = projGate(CAGE.doorLeftX);
-    drawSingleIronBar(ctx, pEdge.x, topY + pEdge.yShift, botY + pEdge.yShift, 12, 0, 9);
-  }
-
-  // Heavy Pixel Iron Latch & Swinging Padlock on right front post
-  const lx = CAGE.padlockX;
+  // 6) Heavy American Precinct Mechanical Lock Box & Sliding Steel Deadbolt (at left door jamb)
+  const lx = Math.round(CAGE.padlockX + slideX);
   const ly = CAGE.padlockY;
+  const jitter = Math.round(state.padlockSwing * 8);
 
-  ctx.fillStyle = '#18141c';
-  ctx.fillRect(lx - 14, ly - 16, 42, 34);
-  ctx.fillStyle = '#735847';
-  ctx.fillRect(lx - 11, ly - 13, 36, 28);
-  ctx.fillStyle = '#99775e';
-  ctx.fillRect(lx - 9, ly - 11, 32, 6);
-  ctx.fillStyle = '#241c24';
-  ctx.fillRect(lx - 7, ly - 7, 4, 4);
-  ctx.fillRect(lx - 7, ly + 4, 4, 4);
-
-  // When door is closed, draw locked padlock; when open, hide or animate unlocked shackle popping!
-  if (openAmt < 0.25) {
-    ctx.save();
-    ctx.globalAlpha = 1 - openAmt * 4;
-    ctx.translate(lx + 18, ly + 4 - state.door.padlockPop * 14);
-    ctx.rotate(state.padlockSwing);
-
-    ctx.fillStyle = '#18141c';
-    ctx.fillRect(-13, -18, 26, 24);
-    ctx.fillStyle = '#9ea6b8';
-    ctx.fillRect(-10, -15, 20, 20);
-    ctx.fillStyle = '#18141c';
-    ctx.fillRect(-6, -10, 12, 14);
-
-    ctx.fillStyle = '#18141c';
-    ctx.fillRect(-20, 4, 40, 42);
-    ctx.fillStyle = '#7c8496';
-    ctx.fillRect(-17, 7, 34, 36);
-    ctx.fillStyle = '#aeb6c9';
-    ctx.fillRect(-15, 9, 10, 32);
-    ctx.fillStyle = '#525866';
-    ctx.fillRect(9, 9, 8, 32);
-
-    ctx.fillStyle = '#14101a';
-    ctx.fillRect(-4, 17, 8, 8);
-    ctx.fillRect(-3, 24, 6, 10);
-
-    ctx.restore();
+  // Deadbolt steel tongue bridging into the fixed frame when closed
+  if (openAmt < 0.18) {
+    ctx.fillStyle = '#10131c';
+    ctx.fillRect(lx - 26, ly + 10, 22, 16);
+    ctx.fillStyle = '#9aa5ba';
+    ctx.fillRect(lx - 24, ly + 13, 18, 10);
   }
+
+  // Lock housing plate on sliding gate stile
+  ctx.save();
+  ctx.translate(lx + jitter * 0.25, ly - Math.round(state.door.padlockPop * 8));
+  ctx.fillStyle = '#10131c';
+  ctx.fillRect(-14, -18, 42, 68);
+  ctx.fillStyle = '#4f586b';
+  ctx.fillRect(-11, -15, 36, 62);
+  ctx.fillStyle = '#7c879e';
+  ctx.fillRect(-9, -13, 32, 8);
+  ctx.fillStyle = '#2d3340';
+  ctx.fillRect(15, -13, 8, 58);
+
+  // 4 corner bolts
+  ctx.fillStyle = '#141824';
+  ctx.fillRect(-8, -11, 4, 4);
+  ctx.fillRect(17, -11, 4, 4);
+  ctx.fillRect(-8, 39, 4, 4);
+  ctx.fillRect(17, 39, 4, 4);
+
+  // American precinct lock status LED (RED locked -> GREEN unlocked!)
+  const unlocked = openAmt > 0.05 || state.rescueMode;
+  ctx.fillStyle = '#10131c';
+  ctx.fillRect(-2, -4, 14, 10);
+  ctx.fillStyle = unlocked ? '#5cff9a' : '#ff3859';
+  ctx.fillRect(0, -2, 10, 6);
+  if (unlocked) {
+    ctx.fillStyle = 'rgba(92, 255, 154, 0.35)';
+    ctx.fillRect(-4, -6, 18, 14);
+  }
+
+  // Classic prison skeleton keyhole slot
+  ctx.fillStyle = '#10131c';
+  ctx.fillRect(2, 14, 10, 10);
+  ctx.fillRect(4, 22, 6, 13);
+  ctx.restore();
 }
 
 function drawCrateCardDeck(ctx) {
@@ -2751,8 +2860,47 @@ function drawCrateCardDeck(ctx) {
 
   ctx.save();
 
-  // Golden beacon halo on the wooden crate lid so players easily spot the interactive card deck!
-  const glowA = state.hoveringDeck ? 0.55 : 0.24 + 0.16 * Math.abs(Math.sin(state.time * 3.4));
+  // 1) Crisp Pixel-Art Wooden Evidence Crate sitting in the bottom-right corridor (OUTSIDE the bars!)
+  const bx = 882;
+  const by = 656;
+  const bw = 122;
+  const bh = 100;
+  // Drop shadow onto corridor floor
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+  ctx.fillRect(bx - 10, by + 16, bw + 12, bh);
+  // Outer pixel black border
+  ctx.fillStyle = '#160e12';
+  ctx.fillRect(bx - 3, by - 3, bw + 6, bh + 6);
+  // Top crate lid perspective rim (bright warm wood)
+  ctx.fillStyle = '#c4864b';
+  ctx.fillRect(bx, by, bw, 22);
+  ctx.fillStyle = '#db9d5c';
+  ctx.fillRect(bx + 4, by + 3, bw - 8, 14);
+  ctx.fillStyle = '#825027';
+  ctx.fillRect(bx, by + 20, bw, 4);
+  // Front wooden crate face
+  ctx.fillStyle = '#9e6635';
+  ctx.fillRect(bx, by + 24, bw, bh - 24);
+  // Inner recessed wood planks
+  ctx.fillStyle = '#7a4b25';
+  ctx.fillRect(bx + 12, by + 34, bw - 24, bh - 44);
+  ctx.fillStyle = '#8d582c';
+  ctx.fillRect(bx + 14, by + 36, bw - 28, 18);
+  ctx.fillRect(bx + 14, by + 58, bw - 28, 18);
+  ctx.fillRect(bx + 14, by + 80, bw - 28, 14);
+  // Crisp outer wood frame & diagonal brace + dark pixel nails
+  ctx.fillStyle = '#b57840';
+  ctx.fillRect(bx + 3, by + 26, 9, bh - 28);
+  ctx.fillRect(bx + bw - 12, by + 26, 9, bh - 28);
+  ctx.fillRect(bx + 3, by + 26, bw - 6, 8);
+  ctx.fillStyle = '#291712';
+  ctx.fillRect(bx + 6, by + 28, 3, 3);
+  ctx.fillRect(bx + bw - 9, by + 28, 3, 3);
+  ctx.fillRect(bx + 6, by + bh - 12, 3, 3);
+  ctx.fillRect(bx + bw - 9, by + bh - 12, 3, 3);
+
+  // 2) Golden beacon halo on the wooden crate lid so players easily spot the interactive card deck!
+  const glowA = state.hoveringDeck ? 0.58 : 0.26 + 0.16 * Math.abs(Math.sin(state.time * 3.4));
   const glowGrad = ctx.createRadialGradient(cx, cy + 4, 6, cx, cy + 4, 58);
   glowGrad.addColorStop(0, state.rescueMode ? `rgba(92, 255, 154, ${glowA})` : `rgba(255, 222, 92, ${glowA})`);
   glowGrad.addColorStop(1, 'rgba(255, 222, 92, 0)');
@@ -2769,21 +2917,17 @@ function drawCrateCardDeck(ctx) {
   for (let layer = 4; layer >= 0; layer--) {
     const ox = Math.round(cx - w / 2 + (layer % 2 === 0 ? -1 : 1));
     const oy = Math.round(cy - h / 2 + layer * 3);
-    // Dark outline
     ctx.fillStyle = '#140c1f';
     ctx.fillRect(ox - 2, oy - 2, w + 4, h + 4);
-    // Cream card side edge
     ctx.fillStyle = layer === 0 ? '#ffd54f' : '#efe3c2';
     ctx.fillRect(ox, oy, w, h);
     if (layer === 0) {
-      // Top card ornate royal-blue & gold pixel card back!
       ctx.fillStyle = '#1b2b6b';
       ctx.fillRect(ox + 3, oy + 3, w - 6, h - 6);
       ctx.fillStyle = '#38c9ff';
       ctx.fillRect(ox + 6, oy + 6, w - 12, h - 12);
       ctx.fillStyle = '#141d4a';
       ctx.fillRect(ox + 8, oy + 8, w - 16, h - 16);
-      // Golden center star/diamond emblem
       ctx.fillStyle = '#ffe26a';
       ctx.fillRect(ox + 19, oy + 10, 6, 10);
       ctx.fillRect(ox + 16, oy + 13, 12, 4);
@@ -2818,7 +2962,7 @@ function drawCrateCardDeck(ctx) {
 function drawForegroundEscapeTools(ctx, ch) {
   if (ch.hp <= 0 || ch.rescued) return;
   const doorOpen = state.door.openAmt > 0.05;
-  if (doorOpen && (ch.action === 'escape_lockpick' || ch.activeBar >= 5)) return;
+  if (doorOpen && (ch.action === 'escape_lockpick' || CAGE.doorBarIndices.includes(ch.activeBar))) return;
 
   const drawGripHand = (barIdx, yPos, offsetX = 0) => {
     const bar = state.bars[barIdx];
@@ -2840,10 +2984,10 @@ function drawForegroundEscapeTools(ctx, ch) {
 
   const handY = ch.y - ch.baseH * 0.44;
 
-  if (ch.action === 'escape_rattle' && ch.y >= 596) {
+  if (ch.action === 'escape_rattle' && ch.y >= 624) {
     const jitterY = Math.sin(state.time * 32) * 3;
     drawGripHand(ch.activeBar, handY + jitterY);
-  } else if (ch.action === 'escape_saw' && ch.y >= 596) {
+  } else if (ch.action === 'escape_saw' && ch.y >= 624) {
     const bar = state.bars[ch.activeBar];
     if (bar) {
       const sawX = bar.x + Math.sin(state.time * 28) * 14;
@@ -2858,8 +3002,8 @@ function drawForegroundEscapeTools(ctx, ch) {
     }
   } else if (ch.action === 'escape_lockpick') {
     const poke = Math.sin(state.time * 22) * 5;
-    const px = CAGE.padlockX - 8 + poke;
-    const py = CAGE.padlockY + 24;
+    const px = CAGE.padlockX + 4 + poke;
+    const py = CAGE.padlockY + 22;
     ctx.fillStyle = '#18141c';
     ctx.fillRect(Math.round(px - 28), Math.round(py - 3), 40, 6);
     ctx.fillStyle = '#e6f0ff';
@@ -3114,7 +3258,7 @@ function openChapterModal(chapterNum) {
   } else {
     badge.textContent = 'CHAPTER 3 • TRÙM CUỐI';
     title.textContent = 'PHÁO ĐÀI ORION';
-    body.textContent = 'Trận quyết chiến trên sân thượng neon đang được chuẩn bị. Hãy quay lại Chapter 1 để tương tác với 6 đồng đội nhé!';
+    body.textContent = `Trận quyết chiến trên sân thượng neon đang được chuẩn bị. Hãy quay lại Chapter 1 để tương tác với ${ROSTER.length} đồng đội nhé!`;
   }
   modal.classList.remove('hidden');
 }
@@ -3312,7 +3456,7 @@ function wireEvents() {
       sx <= CRATE_DECK.hitX1 &&
       sy >= CRATE_DECK.hitY0 &&
       sy <= CRATE_DECK.hitY1;
-    const overLock = Math.hypot(sx - (CAGE.padlockX + 18), sy - (CAGE.padlockY + 24)) < 44;
+    const overLock = Math.hypot(sx - (CAGE.padlockX + 7), sy - (CAGE.padlockY + 16)) < 44;
     if (overDeck && !state.hoveringDeck) audio.playHover();
     state.hoveringDeck = overDeck;
     stageCanvas.style.cursor = overDeck || overLock ? 'pointer' : 'default';
@@ -3335,11 +3479,11 @@ function wireEvents() {
       openChallengeDeck();
       return;
     }
-    // 2) Click on the padlock -> jiggle padlock!
-    if (Math.hypot(sx - (CAGE.padlockX + 18), sy - (CAGE.padlockY + 24)) < 44) {
+    // 2) Click on the precinct door lock box -> jiggle steel bolt!
+    if (Math.hypot(sx - (CAGE.padlockX + 7), sy - (CAGE.padlockY + 16)) < 44) {
       state.padlockVel += (Math.random() < 0.5 ? -1 : 1) * 7;
       audio.playBarRattle();
-      spawnMetalSparks(CAGE.padlockX + 18, CAGE.padlockY + 24, 7);
+      spawnMetalSparks(CAGE.padlockX + 7, CAGE.padlockY + 16, 7);
     }
   });
 }
