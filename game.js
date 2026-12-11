@@ -333,7 +333,7 @@ function loadImagePersistent(src, onSuccess, attempt = 0) {
 
 function loadAllAssets() {
   // ONLY 11 total independent parallel image loads — ZERO blocking, ZERO waterfall, ZERO meta fetch!
-  loadImagePersistent('./assets/menu_bg.jpg', (img) => { assets.menuBg = img; });
+  loadImagePersistent('./assets/menu_bg.jpg?v=11', (img) => { assets.menuBg = img; });
   loadImagePersistent('./assets/stage_jail_bg.jpg?v=8', (img) => { assets.stageBg = img; });
   for (const r of ROSTER) {
     loadImagePersistent(`./assets/anims/${r.slug}_atlas.png?v=8`, (img) => {
@@ -546,16 +546,16 @@ function easeInOutCubic(t) {
 }
 
 function initMenuAmbience() {
-  // Stars spanning BOTH the upper intro cosmos (y=0..560) and the rooftop sky (y=560..840)
+  // Stars spanning BOTH the upper intro cosmos (y=0..560) and the vast Milky Way Main Menu!
   state.menuStars = [];
-  for (let i = 0; i < 110; i++) {
+  for (let i = 0; i < 165; i++) {
     state.menuStars.push({
-      x: 24 + Math.random() * (VIEW_W - 48),
-      y: 16 + Math.random() * (INTRO_SKY_H + 260),
+      x: 16 + Math.random() * (VIEW_W - 32),
+      y: 12 + Math.random() * (INTRO_SKY_H + VIEW_H - 24),
       phase: Math.random() * Math.PI * 2,
-      speed: 1.6 + Math.random() * 2.8,
-      size: Math.random() < 0.25 ? 4 : 2,
-      tint: Math.random() < 0.35 ? '#9eeeff' : '#fff8d6',
+      speed: 1.5 + Math.random() * 2.8,
+      size: Math.random() < 0.22 ? 4 : 2,
+      tint: Math.random() < 0.35 ? '#9eeeff' : Math.random() < 0.5 ? '#ffe6f7' : '#fff8d6',
     });
   }
   state.menuFireflies = [];
@@ -812,57 +812,63 @@ function drawMenuScene(dt) {
   menuCtx.save();
   menuCtx.translate(0, -Math.round(intro.camY));
 
-  // 1) Seamless upper cosmic night sky above menu_bg.jpg (worldY = 0..INTRO_SKY_H + 10)
+  // 1) Seamless deep-space upper cosmos above the Milky Way galaxy (worldY = 0..INTRO_SKY_H + 20)
   const skyGrad = menuCtx.createLinearGradient(0, 0, 0, INTRO_SKY_H + 20);
-  skyGrad.addColorStop(0, '#070a1f');
-  skyGrad.addColorStop(0.55, '#0d1333');
-  skyGrad.addColorStop(1, '#141738');
+  skyGrad.addColorStop(0, '#040615');
+  skyGrad.addColorStop(0.55, '#070c24');
+  skyGrad.addColorStop(1, '#090e2b');
   menuCtx.fillStyle = skyGrad;
   menuCtx.fillRect(0, 0, VIEW_W, INTRO_SKY_H + 20);
 
-  // 2) Rooftop Main Menu background below upper sky (worldY = INTRO_SKY_H..INTRO_SKY_H+756)
+  // 2) Vast Milky Way Galaxy Main Menu background below upper sky (worldY = INTRO_SKY_H..INTRO_SKY_H+756)
   if (assets.menuBg) {
     menuCtx.drawImage(assets.menuBg, 0, INTRO_SKY_H, VIEW_W, VIEW_H);
   } else {
-    menuCtx.fillStyle = '#140f26';
+    menuCtx.fillStyle = '#090e2b';
     menuCtx.fillRect(0, INTRO_SKY_H, VIEW_W, VIEW_H);
   }
 
-  // Soft seamless horizon blend across the join at worldY = INTRO_SKY_H
-  const seamGrad = menuCtx.createLinearGradient(0, INTRO_SKY_H - 40, 0, INTRO_SKY_H + 80);
-  seamGrad.addColorStop(0, 'rgba(20, 23, 56, 0.55)');
-  seamGrad.addColorStop(0.45, 'rgba(20, 23, 56, 0.35)');
-  seamGrad.addColorStop(1, 'rgba(20, 23, 56, 0)');
+  // Soft seamless cosmic horizon blend across the join at worldY = INTRO_SKY_H
+  const seamGrad = menuCtx.createLinearGradient(0, INTRO_SKY_H - 50, 0, INTRO_SKY_H + 90);
+  seamGrad.addColorStop(0, 'rgba(9, 14, 43, 0.72)');
+  seamGrad.addColorStop(0.45, 'rgba(9, 14, 43, 0.38)');
+  seamGrad.addColorStop(1, 'rgba(9, 14, 43, 0)');
   menuCtx.fillStyle = seamGrad;
-  menuCtx.fillRect(0, INTRO_SKY_H - 40, VIEW_W, 120);
+  menuCtx.fillRect(0, INTRO_SKY_H - 50, VIEW_W, 140);
 
-  // Rooftop contrast vignette so Main Menu title pops crisply
+  // Gentle deep-space edge vignette so golden ORION title shines crisply
   const menuVignette = menuCtx.createLinearGradient(0, INTRO_SKY_H, 0, INTRO_SKY_H + VIEW_H);
-  menuVignette.addColorStop(0, 'rgba(9, 6, 22, 0.36)');
-  menuVignette.addColorStop(0.55, 'rgba(12, 8, 28, 0.14)');
-  menuVignette.addColorStop(1, 'rgba(8, 5, 16, 0.44)');
+  menuVignette.addColorStop(0, 'rgba(6, 7, 22, 0.28)');
+  menuVignette.addColorStop(0.5, 'rgba(8, 6, 24, 0.10)');
+  menuVignette.addColorStop(1, 'rgba(5, 4, 18, 0.32)');
   menuCtx.fillStyle = menuVignette;
   menuCtx.fillRect(0, INTRO_SKY_H, VIEW_W, VIEW_H);
 
-  // 3) Twinkling pixel stars across both sky & rooftop night sky
+  // 3) Twinkling pixel stars across both intro cosmos & Milky Way galaxy
   for (const s of state.menuStars) {
-    const a = 0.22 + 0.78 * Math.abs(Math.sin(state.time * s.speed + s.phase));
+    const a = 0.2 + 0.8 * Math.abs(Math.sin(state.time * s.speed + s.phase));
     menuCtx.globalAlpha = a;
     menuCtx.fillStyle = s.tint;
     menuCtx.fillRect(Math.round(s.x), Math.round(s.y), s.size, s.size);
   }
   menuCtx.globalAlpha = 1;
 
-  // 4) Spinning AC fan shadow blades on right rooftop brick wall (NO characters on Main Menu!)
-  menuCtx.save();
-  menuCtx.translate(1268, INTRO_SKY_H + 318);
-  menuCtx.rotate(state.time * 4.5);
-  menuCtx.fillStyle = 'rgba(20, 18, 32, 0.55)';
-  for (let b = 0; b < 4; b++) {
-    menuCtx.rotate(Math.PI / 2);
-    menuCtx.fillRect(-5, 4, 10, 34);
+  // 4) Periodic crisp pixel shooting stars gliding diagonally across the vast galaxy!
+  const meteorCycle = state.time % 5.4;
+  if (meteorCycle < 0.72) {
+    const p = meteorCycle / 0.72;
+    const mx = 1080 - p * 460;
+    const my = INTRO_SKY_H + 74 + p * 215;
+    const alpha = Math.sin(p * Math.PI);
+    menuCtx.save();
+    menuCtx.globalAlpha = alpha * 0.9;
+    for (let k = 0; k < 8; k++) {
+      menuCtx.fillStyle = k < 2 ? '#ffffff' : k < 5 ? '#7cf2ff' : '#5e7bff';
+      const sz = Math.max(2, 6 - Math.floor(k * 0.6));
+      menuCtx.fillRect(Math.round(mx + k * 11), Math.round(my - k * 5), sz, sz);
+    }
+    menuCtx.restore();
   }
-  menuCtx.restore();
 
   // 5) Floating neon fireflies on the rooftop scene
   for (const f of state.menuFireflies) {

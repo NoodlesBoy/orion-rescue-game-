@@ -236,7 +236,7 @@ html, body {
   position: relative;
   z-index: 20;
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: center;
   padding: 20px 28px;
 }
@@ -321,8 +321,8 @@ html, body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-start;
-  padding-top: 22px;
+  justify-content: center;
+  padding-bottom: 34px;
   text-align: center;
 }
 
@@ -397,7 +397,7 @@ html, body {
 }
 
 .menu-actions {
-  margin-top: 96px;
+  margin-top: 66px;
 }
 
 .press-hint {
