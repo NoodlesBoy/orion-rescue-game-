@@ -247,6 +247,32 @@ html, body {
   gap: 10px;
 }
 
+/* Click-to-start Intro Gate (clean vast galaxy waiting for 1 click before Black Hole opens!) */
+.intro-click-gate {
+  position: absolute;
+  inset: 0;
+  z-index: 45;
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 58px;
+  cursor: pointer;
+}
+
+#screen-menu.intro-waiting .intro-click-gate {
+  display: flex;
+}
+
+.intro-click-cue {
+  font-family: var(--font-vn-pixel);
+  font-size: 28px;
+  letter-spacing: 0.14em;
+  color: #9ef6ff;
+  text-shadow: 2px 2px 0 #040718, 0 0 16px rgba(44, 246, 255, 0.7);
+  animation: blinkText 1.2s ease-in-out infinite;
+  user-select: none;
+}
+
 /* Black Hole Title Ejection & Main Menu Reveal Choreography */
 .menu-ui-reveal {
   opacity: 1;
@@ -254,6 +280,7 @@ html, body {
   transition: opacity 0.55s ease-out, transform 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.15);
 }
 
+#screen-menu.intro-waiting .menu-ui-reveal,
 #screen-menu.intro-playing .menu-ui-reveal,
 #screen-menu.intro-ejecting .menu-ui-reveal {
   opacity: 0;
@@ -262,6 +289,7 @@ html, body {
   transition: none;
 }
 
+#screen-menu.intro-waiting .game-title,
 #screen-menu.intro-playing .game-title {
   opacity: 0;
   transform: translateY(42px) scale(0.04) rotate(-14deg);

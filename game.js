@@ -1,4 +1,4 @@
-import { audio } from './audio.js?v=12';
+import { audio } from './audio.js?v=16';
 
 // ============================================================================
 // CONSTANTS & CHARACTER ROSTER (9 Orion heroes in matching black polo uniform)
@@ -262,7 +262,8 @@ const state = {
   wipe: { active: false, progress: 0, phase: 'in', onMid: null },
   chars: [],
   intro: {
-    active: true,
+    waitingClick: true,
+    active: false,
     t: 0,
     ejected: false,
     revealed: false,
@@ -560,12 +561,32 @@ function initMenuAmbience() {
   }
 }
 
+function prepareIntroWaitClick() {
+  const menuEl = document.getElementById('screen-menu');
+  if (menuEl) {
+    menuEl.classList.add('intro-waiting');
+    menuEl.classList.remove('intro-playing', 'intro-ejecting');
+  }
+  state.intro = {
+    waitingClick: true,
+    active: false,
+    t: 0,
+    ejected: false,
+    revealed: false,
+    closedSounded: false,
+    motes: [],
+    shockwaves: [],
+  };
+}
+
 function startIntroSequence() {
   const menuEl = document.getElementById('screen-menu');
   if (menuEl) {
+    menuEl.classList.remove('intro-waiting', 'intro-ejecting');
     menuEl.classList.add('intro-playing');
-    menuEl.classList.remove('intro-ejecting');
   }
+  audio.ensureContext();
+  audio.playBlackHoleOpen();
 
   // Chunky Hi-Bit pixel cosmic debris & plasma blocks orbiting the accretion disk!
   const motes = [];
@@ -587,6 +608,7 @@ function startIntroSequence() {
   }
 
   state.intro = {
+    waitingClick: false,
     active: true,
     t: 0,
     ejected: false,
@@ -598,13 +620,14 @@ function startIntroSequence() {
 }
 
 function finishIntroImmediately() {
+  state.intro.waitingClick = false;
   state.intro.active = false;
   state.intro.t = INTRO_END_AT + 1;
   state.intro.ejected = true;
   state.intro.revealed = true;
   const menuEl = document.getElementById('screen-menu');
   if (menuEl) {
-    menuEl.classList.remove('intro-playing', 'intro-ejecting');
+    menuEl.classList.remove('intro-waiting', 'intro-playing', 'intro-ejecting');
   }
 }
 
@@ -3527,6 +3550,16 @@ function wireEvents() {
     });
   });
 
+  // Wait for 1 mouse click/tap on the galaxy screen before launching the Black Hole intro!
+  const introClickGate = document.getElementById('intro-click-gate');
+  if (introClickGate) {
+    introClickGate.addEventListener('click', (e) => {
+      if (!state.intro.waitingClick) return;
+      e.stopPropagation();
+      startIntroSequence();
+    });
+  }
+
   const btnStart = document.getElementById('btn-start');
   const goPlayerSelect = () => {
     if (!state.intro.revealed) finishIntroImmediately();
@@ -3838,7 +3871,7 @@ function init() {
   wireEvents();
   syncSoundButtons();
   resetChapter1State();
-  startIntroSequence();
+  prepareIntroWaitClick();
   requestAnimationFrame(gameLoop);
   // Load all images in prioritized batches in the background without blocking UI or intro
   loadAllAssets();

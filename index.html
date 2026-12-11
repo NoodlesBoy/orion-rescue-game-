@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=15" />
+  <link rel="stylesheet" href="./style.css?v=16" />
 </head>
 <body>
   <div id="arcade-shell">
@@ -16,9 +16,13 @@
       <canvas id="fx-canvas" width="1344" height="756"></canvas>
 
       <!-- ================= MAIN MENU & INTRO SCREEN ================= -->
-      <section id="screen-menu" class="screen screen-active intro-playing" aria-label="Main Menu">
+      <section id="screen-menu" class="screen screen-active intro-waiting" aria-label="Main Menu">
         <canvas id="menu-canvas" width="1344" height="756"></canvas>
         <div class="crt-scanlines"></div>
+
+        <div id="intro-click-gate" class="intro-click-gate" aria-label="Nhấn chuột để bắt đầu Intro">
+          <div class="intro-click-cue">✦ NHẤN CHUỘT ĐỂ MỞ HỐ ĐEN ✦</div>
+        </div>
 
         <div class="menu-topbar menu-ui-reveal">
           <div class="menu-topbar-right">
@@ -342,6 +346,6 @@
     </div>
   </div>
 
-  <script type="module" src="./game.js?v=15"></script>
+  <script type="module" src="./game.js?v=16"></script>
 </body>
 </html>

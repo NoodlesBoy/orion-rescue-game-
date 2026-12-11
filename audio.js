@@ -156,6 +156,14 @@ class ArcadeAudio {
     this.tone(base * 1.5, 0.18, 'triangle', 0.035, 0.03, 210);
   }
 
+  playBlackHoleOpen() {
+    this.ensureContext();
+    this.noise(0.32, 0.08, 0, 320);
+    this.tone(95, 0.55, 'sawtooth', 0.075, 0, 210);
+    this.tone(180, 0.45, 'triangle', 0.065, 0.08, 420);
+    this.tone(360, 0.3, 'sine', 0.04, 0.18, 680);
+  }
+
   playVortexClose() {
     if (!this.ctx || this.ctx.state !== 'running') return;
     this.noise(0.16, 0.07, 0, 900);
