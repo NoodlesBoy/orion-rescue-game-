@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=24" />
+  <link rel="stylesheet" href="./style.css?v=25" />
 </head>
 <body>
   <div id="arcade-shell">
@@ -113,7 +113,6 @@
             <span>◀ CHỌN NGƯỜI</span>
           </button>
           <div class="chapters-title-wrap">
-            <div class="chapters-eyebrow">HÀNH TRÌNH GIẢI CỨU ORION</div>
             <h2 class="chapters-title">STAGE SELECT</h2>
           </div>
           <button id="btn-chapters-sound" class="pixel-icon-btn sound-toggle-btn" type="button" title="Bật / Tắt âm thanh">
@@ -138,7 +137,7 @@
               </div>
               <div class="chapter-info">
                 <div class="chapter-label">STAGE 1</div>
-                <div class="chapter-name">THOÁT KHỎI ĐẢO HOANG</div>
+                <div class="chapter-name">THOÁT KHỎI<br />ĐẢO HOANG</div>
               </div>
             </div>
             <div id="stage-cta-1" class="chapter-cta">
@@ -147,44 +146,46 @@
           </button>
 
           <!-- STAGE 2 -->
-          <button id="stage-card-2" class="chapter-card chapter-unlocked" data-chapter="2" type="button">
-            <div id="stage-ribbon-2" class="chapter-ribbon">SẴN SÀNG</div>
+          <button id="stage-card-2" class="chapter-card chapter-locked" data-chapter="2" type="button">
+            <div id="stage-ribbon-2" class="chapter-ribbon ribbon-locked">CHƯA MỞ KHÓA</div>
             <div class="chapter-card-top">
               <div class="chapter-thumb chapter-thumb-2">
-                <img src="./assets/stage2_beach_bg.jpg?v=24" alt="Stage 2 preview" />
-                <div class="chapter-stage-tag">RESCUE 2-A</div>
+                <img class="stage-unlocked-media" src="./assets/stage2_beach_bg.jpg?v=24" alt="Stage 2 preview" />
+                <div class="chapter-stage-tag stage-unlocked-media">RESCUE 2-A</div>
+                <div class="locked-art stage-locked-media">
+                  <div class="pixel-lock-icon">🔒</div>
+                </div>
                 <div class="stage-cleared-stamp">CLEARED</div>
               </div>
               <div class="chapter-info">
                 <div class="chapter-label">STAGE 2</div>
-                <div class="chapter-name">GIẢI CỨU BỜ BIỂN</div>
-                <div class="chapter-desc">Chèo thuyền vượt sóng trong 1:30 giải cứu A Thắng, A Hưng & A Long!</div>
+                <div id="stage-name-2" class="chapter-name stage-unlocked-text">GIẢI CỨU RFM</div>
+                <div class="chapter-locked-badge stage-locked-text" aria-label="Chưa mở khóa">🔒</div>
               </div>
             </div>
-            <div id="stage-cta-2" class="chapter-cta">
-              <span class="cta-pulse">▶ VÀO STAGE 2</span>
+            <div id="stage-cta-2" class="chapter-cta cta-locked">
+              <span>🔒 CHƯA MỞ KHÓA</span>
             </div>
           </button>
 
           <!-- STAGE 3 -->
           <button id="stage-card-3" class="chapter-card chapter-locked chapter-boss" data-chapter="3" type="button">
-            <div id="stage-ribbon-3" class="chapter-ribbon ribbon-boss">CẦN 2/3 ORION</div>
+            <div id="stage-ribbon-3" class="chapter-ribbon ribbon-boss">CHƯA MỞ KHÓA</div>
             <div class="chapter-card-top">
               <div class="chapter-thumb chapter-thumb-3">
                 <div class="locked-art locked-art-boss">
-                  <div id="stage-icon-3" class="pixel-lock-icon">💀</div>
-                  <div class="locked-wave">STAGE 3-X</div>
+                  <div id="stage-icon-3" class="pixel-lock-icon">🔒</div>
                 </div>
                 <div class="stage-cleared-stamp">CLEARED</div>
               </div>
               <div class="chapter-info">
                 <div class="chapter-label">STAGE 3</div>
-                <div class="chapter-name">PHÁO ĐÀI ORION</div>
-                <div class="chapter-desc">Đối đầu trùm cuối trên sân thượng neon để giải cứu toàn đội!</div>
+                <div id="stage-name-3" class="chapter-name stage-unlocked-text">PHÁO ĐÀI ORION</div>
+                <div class="chapter-locked-badge stage-locked-text" aria-label="Chưa mở khóa">🔒</div>
               </div>
             </div>
             <div id="stage-cta-3" class="chapter-cta cta-locked">
-              <span>★ MỞ KHI ĐẠT 2/3 ORION</span>
+              <span>🔒 CHƯA MỞ KHÓA</span>
             </div>
           </button>
         </div>
@@ -350,6 +351,6 @@
     </div>
   </div>
 
-  <script type="module" src="./game.js?v=24"></script>
+  <script type="module" src="./game.js?v=25"></script>
 </body>
 </html>

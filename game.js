@@ -1357,24 +1357,27 @@ function syncOrionProgressUi() {
     }
   }
 
-  // Stage 2: always playable, stamped CLEARED once completed!
+  // Stage 2: locked (shows 🔒, hides title) until 1/3 Orion; unlocked reveals "GIẢI CỨU RFM"!
   const card2 = document.getElementById('stage-card-2');
   const rib2 = document.getElementById('stage-ribbon-2');
   const cta2 = document.getElementById('stage-cta-2');
   if (card2) {
+    const open2 = lit >= 1;
     const cleared2 = state.clearedStages.has(2);
-    card2.classList.add('chapter-unlocked');
-    card2.classList.remove('chapter-locked');
+    card2.classList.toggle('chapter-unlocked', open2 || cleared2);
+    card2.classList.toggle('chapter-locked', !open2 && !cleared2);
     card2.classList.toggle('chapter-cleared', cleared2);
     if (rib2) {
-      rib2.textContent = cleared2 ? '✔ CLEARED' : 'SẴN SÀNG';
-      rib2.classList.remove('ribbon-locked');
+      rib2.textContent = cleared2 ? '✔ CLEARED' : open2 ? 'ĐÃ MỞ KHÓA' : 'CHƯA MỞ KHÓA';
+      rib2.classList.toggle('ribbon-locked', !open2 && !cleared2);
     }
     if (cta2) {
-      cta2.classList.remove('cta-locked');
+      cta2.classList.toggle('cta-locked', !open2 && !cleared2);
       cta2.innerHTML = cleared2
         ? '<span>✔ ĐÃ CLEARED • ↺ CHƠI LẠI</span>'
-        : '<span class="cta-pulse">▶ VÀO STAGE 2</span>';
+        : open2
+          ? '<span class="cta-pulse">▶ VÀO STAGE 2</span>'
+          : '<span>🔒 CHƯA MỞ KHÓA</span>';
     }
   }
 
@@ -1389,16 +1392,16 @@ function syncOrionProgressUi() {
     card3.classList.toggle('chapter-locked', !open3 && !cleared3);
     card3.classList.toggle('chapter-cleared', cleared3);
     if (rib3) {
-      rib3.textContent = cleared3 ? '✔ CLEARED' : open3 ? 'BOSS MỞ KHÓA' : 'CẦN 2/3 ORION';
+      rib3.textContent = cleared3 ? '✔ CLEARED' : open3 ? 'BOSS MỞ KHÓA' : 'CHƯA MỞ KHÓA';
     }
-    if (icon3) icon3.textContent = cleared3 ? '👑' : open3 ? '⚡' : '💀';
+    if (icon3) icon3.textContent = cleared3 ? '👑' : open3 ? '⚡' : '🔒';
     if (cta3) {
       cta3.classList.toggle('cta-locked', !open3 && !cleared3);
       cta3.innerHTML = cleared3
         ? '<span>✔ ĐÃ CLEARED • ↺ CHƠI LẠI</span>'
         : open3
           ? '<span class="cta-pulse">▶ XEM STAGE 3</span>'
-          : '<span>★ MỞ KHI ĐẠT 2/3 ORION</span>';
+          : '<span>🔒 CHƯA MỞ KHÓA</span>';
     }
   }
 }
@@ -3727,18 +3730,18 @@ function openChapterModal(chapterNum) {
 
   if (chapterNum === 2) {
     const unlocked = state.orion.lit >= 1;
-    badge.textContent = unlocked ? 'STAGE 2 • ĐÃ MỞ KHÓA' : 'STAGE 2 • CẦN 1/3 ORION';
-    title.textContent = 'ĐƯỜNG HẦM CỐNG NGẦM';
+    badge.textContent = unlocked ? 'STAGE 2 • ĐÃ MỞ KHÓA' : 'STAGE 2 • CHƯA MỞ KHÓA';
+    title.textContent = unlocked ? 'GIẢI CỨU RFM' : '🔒 ???';
     body.textContent = unlocked
-      ? 'Chòm sao Orion đã sáng 1/3 và mở cổng Stage 2! Nội dung màn chơi Đường Hầm Cống Ngầm đang được hoàn thiện — bạn có thể quay lại Stage 1 làm thêm thử thách để thắp sáng tiếp 2/3 & 3/3 Orion!'
-      : 'Hoàn thành 1 thử thách trong Stage 1 rồi quay lại Stage Select để thắp sáng 1/3 chòm sao Orion và mở khóa Stage 2!';
+      ? 'Stage 2 — Giải Cứu RFM đã mở khóa! Sẵn sàng chèo thuyền giải cứu A Thắng, A Hưng & A Long!'
+      : 'Hoàn thành Stage 1 rồi quay lại Stage Select để mở khóa Stage 2!';
   } else {
     const unlocked = state.orion.lit >= 2;
-    badge.textContent = unlocked ? 'FINAL BOSS • ĐÃ MỞ KHÓA' : 'FINAL BOSS • CẦN 2/3 ORION';
-    title.textContent = 'PHÁO ĐÀI ORION';
+    badge.textContent = unlocked ? 'STAGE 3 • ĐÃ MỞ KHÓA' : 'STAGE 3 • CHƯA MỞ KHÓA';
+    title.textContent = unlocked ? 'PHÁO ĐÀI ORION' : '🔒 ???';
     body.textContent = unlocked
-      ? `Chòm sao Orion đã sáng ${state.orion.lit}/3 và mở cổng Pháo Đài Orion! Trận quyết chiến trùm cuối đang được chuẩn bị cho ${getActiveRoster().length} đồng đội!`
-      : 'Hoàn thành 2 thử thách và thắp sáng 2/3 chòm sao Orion để mở cổng tiến vào Pháo Đài Orion!';
+      ? `Stage 3 đã mở khóa! Trận quyết chiến cuối cùng đang được chuẩn bị cho ${getActiveRoster().length} đồng đội!`
+      : 'Hoàn thành Stage 2 để mở khóa Stage 3!';
   }
   modal.classList.remove('hidden');
 }
@@ -3871,14 +3874,24 @@ function wireEvents() {
           });
         }, 180);
       } else if (chNum === 2) {
-        audio.playChapterEnter();
-        triggerButtonFX(card, ['#2cf6ff', '#ffe26a', '#5cff9a', '#ffffff']);
-        setTimeout(() => {
-          switchScreenWithWipe('stage2', () => {
-            resetStage2State();
-            audio.startBgm('chapter1');
-          });
-        }, 180);
+        const isOpen2 = state.orion.lit >= 1 || state.clearedStages.has(2);
+        if (isOpen2) {
+          audio.playChapterEnter();
+          triggerButtonFX(card, ['#2cf6ff', '#ffe26a', '#5cff9a', '#ffffff']);
+          setTimeout(() => {
+            switchScreenWithWipe('stage2', () => {
+              resetStage2State();
+              audio.startBgm('chapter1');
+            });
+          }, 180);
+        } else {
+          audio.playLocked();
+          card.classList.remove('card-shake');
+          void card.offsetWidth;
+          card.classList.add('card-shake');
+          triggerButtonFX(card, ['#9c8ce6', '#2cf6ff', '#ffffff']);
+          setTimeout(() => openChapterModal(2), 210);
+        }
       } else {
         const isUnlocked = chNum === 3 && state.orion.lit >= 2;
         if (isUnlocked) {
