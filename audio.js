@@ -216,15 +216,16 @@ class ArcadeAudio {
   }
 
   playConstellationIgnite(stageLevel = 1) {
-    // Shimmering cosmic arpeggio (grows brighter from 1/3 -> 2/3 -> 3/3 Orion restored!)
+    // Slow, lush cosmic arpeggio matching the 6x-longer (~5.2s) Orion starlight awakening!
     const base = stageLevel >= 3
-      ? [523.25, 659.25, 783.99, 987.77, 1046.5, 1318.51, 1567.98]
+      ? [392, 493.88, 523.25, 659.25, 783.99, 987.77, 1046.5, 1318.51, 1567.98]
       : stageLevel === 2
-        ? [440, 554.37, 659.25, 880, 1108.73, 1318.51]
-        : [392, 493.88, 587.33, 783.99, 987.77];
+        ? [329.63, 440, 554.37, 659.25, 880, 1108.73, 1318.51]
+        : [293.66, 392, 493.88, 587.33, 783.99, 987.77];
     base.forEach((f, i) => {
-      this.tone(f, 0.24, 'triangle', 0.085, i * 0.075);
-      this.tone(f * 2, 0.14, 'sine', 0.036, i * 0.075 + 0.02);
+      const t0 = i * 0.36;
+      this.tone(f, 0.85, 'triangle', 0.075, t0);
+      this.tone(f * 2, 0.55, 'sine', 0.032, t0 + 0.06);
     });
   }
 
