@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=8" />
+  <link rel="stylesheet" href="./style.css?v=9" />
 </head>
 <body>
   <div id="arcade-shell">
@@ -57,6 +57,61 @@
         </div>
       </section>
 
+      <!-- ================= PLAYER SELECT SCREEN ================= -->
+      <section id="screen-select" class="screen" aria-label="Chọn Người Chơi">
+        <canvas id="select-canvas" width="1344" height="756"></canvas>
+        <div class="crt-scanlines"></div>
+
+        <div class="select-header">
+          <button id="btn-select-back" class="arcade-btn arcade-btn-small" type="button">
+            <span>◀ MENU</span>
+          </button>
+          <div class="chapters-title-wrap">
+            <div class="chapters-eyebrow">HÀNH TRÌNH GIẢI CỨU ORION</div>
+            <h2 class="chapters-title select-title">CHỌN NGƯỜI CHƠI</h2>
+          </div>
+          <button id="btn-select-sound" class="pixel-icon-btn sound-toggle-btn" type="button" title="Bật / Tắt âm thanh">
+            <span class="sound-icon">🔊</span>
+            <span class="sound-label">SFX: BẬT</span>
+          </button>
+        </div>
+
+        <div class="select-body">
+          <div id="player-select-grid" class="player-select-grid" aria-label="Danh sách 9 thành viên"></div>
+
+          <aside class="select-showcase" aria-label="Xem trước nhân vật">
+            <div class="showcase-eyebrow">★ XEM TRƯỚC NHÂN VẬT ★</div>
+            <div class="showcase-canvas-frame">
+              <canvas id="select-preview-canvas" width="316" height="260"></canvas>
+            </div>
+            <div class="showcase-info">
+              <div id="select-preview-name" class="showcase-name">QUỐC</div>
+              <div id="select-preview-role" class="showcase-role">KÍNH RÂM BẤT BẠI</div>
+              <div id="select-preview-status" class="showcase-status is-in">✓ ĐANG THAM GIA</div>
+            </div>
+            <div class="showcase-summary">
+              <div id="select-count-pill" class="select-count-pill">ĐÃ CHỌN: 9 / 9 THÀNH VIÊN</div>
+              <div id="select-warning" class="select-warning hidden">⚠ Chọn ít nhất 1 người để vào màn chơi!</div>
+            </div>
+          </aside>
+        </div>
+
+        <div class="select-footer">
+          <div class="select-quick-btns">
+            <button id="btn-select-all" class="arcade-btn arcade-btn-small select-util-btn" type="button">
+              ☑ CHỌN TẤT CẢ
+            </button>
+            <button id="btn-select-none" class="arcade-btn arcade-btn-small select-util-btn select-util-clear" type="button">
+              ☐ BỎ CHỌN HẾT
+            </button>
+          </div>
+          <div class="select-hint">ẤN VÀO TỪNG THÀNH VIÊN ĐỂ BẬT / TẮT VÀO BUỒNG GIAM</div>
+          <button id="btn-select-confirm" class="arcade-btn arcade-btn-primary select-confirm-btn" type="button">
+            <span>TIẾP TỤC • CHỌN CHAPTER ▶</span>
+          </button>
+        </div>
+      </section>
+
       <!-- ================= CHAPTER SELECT SCREEN ================= -->
       <section id="screen-chapters" class="screen" aria-label="Chọn Chapter">
         <canvas id="chapters-canvas" width="1344" height="756"></canvas>
@@ -64,7 +119,7 @@
 
         <div class="chapters-header">
           <button id="btn-back-menu" class="arcade-btn arcade-btn-small" type="button">
-            <span>◀ QUAY LẠI</span>
+            <span>◀ CHỌN NGƯỜI</span>
           </button>
           <div class="chapters-title-wrap">
             <div class="chapters-eyebrow">HÀNH TRÌNH GIẢI CỨU ORION</div>
@@ -82,23 +137,23 @@
             <div class="chapter-ribbon">SẴN SÀNG</div>
             <div class="chapter-thumb chapter-thumb-1">
               <img src="./assets/stage_jail_bg.jpg?v=8" alt="Chapter 1 preview" />
-              <div class="chapter-mini-cast">
-                <img src="./assets/quoc_portrait.png?v=8" alt="Quốc" />
-                <img src="./assets/tu_portrait.png?v=8" alt="Tú" />
-                <img src="./assets/tan_portrait.png?v=8" alt="Tân" />
-                <img src="./assets/tung_portrait.png?v=8" alt="Tùng" />
-                <img src="./assets/chung_portrait.png?v=8" alt="Chung" />
-                <img src="./assets/hieu_portrait.png?v=8" alt="Hiếu" />
-                <img src="./assets/hoa_portrait.png?v=8" alt="Hoà" />
-                <img src="./assets/tuan_portrait.png?v=8" alt="Tuấn" />
-                <img src="./assets/hoan_portrait.png?v=8" alt="Hoàn" />
+              <div id="chapter1-mini-cast" class="chapter-mini-cast">
+                <img src="./assets/quoc_portrait.png?v=9" alt="Quốc" />
+                <img src="./assets/tu_portrait.png?v=9" alt="Tú" />
+                <img src="./assets/tan_portrait.png?v=9" alt="Tân" />
+                <img src="./assets/tung_portrait.png?v=9" alt="Tùng" />
+                <img src="./assets/chung_portrait.png?v=9" alt="Chung" />
+                <img src="./assets/hieu_portrait.png?v=9" alt="Hiếu" />
+                <img src="./assets/hoa_portrait.png?v=9" alt="Hoà" />
+                <img src="./assets/tuan_portrait.png?v=9" alt="Tuấn" />
+                <img src="./assets/hoan_portrait.png?v=9" alt="Hoàn" />
               </div>
               <div class="chapter-stage-tag">CELL 1-B</div>
             </div>
             <div class="chapter-info">
               <div class="chapter-label">CHAPTER 1</div>
               <div class="chapter-name">BUỒNG TẠM GIAM</div>
-              <div class="chapter-desc">9 thành viên đang bị nhốt trong buồng tạm giam kiểu Mỹ. Quan sát họ tìm cách thoát, trò chuyện &amp; tương tác!</div>
+              <div id="chapter1-desc" class="chapter-desc">9 thành viên đang bị nhốt trong buồng tạm giam kiểu Mỹ. Quan sát họ tìm cách thoát, trò chuyện &amp; tương tác!</div>
             </div>
             <div class="chapter-cta">
               <span class="cta-pulse">▶ VÀO MÀN CHƠI</span>
@@ -197,7 +252,7 @@
               <div class="ko-banner-inner win-banner-inner">
                 <div class="win-badge">★ STAGE CLEAR • GIẢI CỨU THÀNH CÔNG ★</div>
                 <div class="win-title">TOÀN ĐỘI ORION ĐÃ TỰ DO!</div>
-                <div class="ko-sub">Cả 9/9 thành viên đã thoát khỏi buồng tạm giam thành công!</div>
+                <div id="team-win-sub" class="ko-sub">Cả 9/9 thành viên đã thoát khỏi buồng tạm giam thành công!</div>
                 <button id="btn-win-replay" class="arcade-btn arcade-btn-primary arcade-btn-compact" type="button">
                   ↺ CHƠI LẠI CHAPTER 1
                 </button>
@@ -258,6 +313,6 @@
     </div>
   </div>
 
-  <script type="module" src="./game.js?v=8"></script>
+  <script type="module" src="./game.js?v=9"></script>
 </body>
 </html>

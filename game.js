@@ -1,4 +1,4 @@
-import { audio } from './audio.js?v=8';
+import { audio } from './audio.js?v=9';
 
 // ============================================================================
 // CONSTANTS & CHARACTER ROSTER (9 Orion heroes in matching black polo uniform)
@@ -62,6 +62,7 @@ const ROSTER = [
     id: 0,
     slug: 'quoc',
     tag: 'Quốc',
+    role: 'KÍNH RÂM BẤT BẠI',
     color: '#5ecbff',
     skin: '#e7b690',
     startX: 136,
@@ -74,6 +75,7 @@ const ROSTER = [
     id: 1,
     slug: 'tu',
     tag: 'Tú',
+    role: 'GỌNG KÍNH CẤP S',
     color: '#ff6b8b',
     skin: '#f1c2a0',
     startX: 224,
@@ -86,6 +88,7 @@ const ROSTER = [
     id: 2,
     slug: 'tan',
     tag: 'Tân',
+    role: 'ÁNH SÁNG R1',
     color: '#ffd94a',
     skin: '#ebb893',
     startX: 318,
@@ -98,6 +101,7 @@ const ROSTER = [
     id: 3,
     slug: 'tung',
     tag: 'Tùng',
+    role: 'CHIẾN BINH POLO',
     color: '#4de37e',
     skin: '#e8b38c',
     startX: 416,
@@ -110,6 +114,7 @@ const ROSTER = [
     id: 4,
     slug: 'chung',
     tag: 'Chung',
+    role: 'BÌNH TĨNH CẤP S',
     color: '#c084ff',
     skin: '#ecc09e',
     startX: 506,
@@ -122,6 +127,7 @@ const ROSTER = [
     id: 5,
     slug: 'hieu',
     tag: 'Hiếu',
+    role: 'TỐC ĐỘ R1',
     color: '#4de8ff',
     skin: '#efbda0',
     startX: 604,
@@ -134,6 +140,7 @@ const ROSTER = [
     id: 6,
     slug: 'hoa',
     tag: 'Hoà',
+    role: 'NỤ CƯỜI SẮT ĐÁ',
     color: '#ff9654',
     skin: '#e6b18b',
     startX: 696,
@@ -146,6 +153,7 @@ const ROSTER = [
     id: 7,
     slug: 'tuan',
     tag: 'Tuấn',
+    role: 'HẬU PHƯƠNG VỮNG',
     color: '#7daeff',
     skin: '#e9b796',
     startX: 794,
@@ -158,6 +166,7 @@ const ROSTER = [
     id: 8,
     slug: 'hoan',
     tag: 'Hoàn',
+    role: 'CHIẾN LƯỢC GIA',
     color: '#ff85d8',
     skin: '#f0c09f',
     startX: 876,
@@ -247,8 +256,10 @@ function getDepthScale(y) {
 // GLOBAL STATE & ASSETS
 // ============================================================================
 const state = {
-  screen: 'menu', // 'menu' | 'chapters' | 'chapter1'
+  screen: 'menu', // 'menu' | 'select' | 'chapters' | 'chapter1'
   time: 0,
+  selectedIds: new Set(ROSTER.map((r) => r.id)),
+  selectPreviewId: 0,
   hoveredCharId: -1,
   hoveringDeck: false,
   rescueMode: false,
@@ -503,6 +514,23 @@ menuCtx.imageSmoothingEnabled = false;
 const chaptersCanvas = document.getElementById('chapters-canvas');
 const chaptersCtx = chaptersCanvas.getContext('2d');
 chaptersCtx.imageSmoothingEnabled = false;
+
+const selectCanvas = document.getElementById('select-canvas');
+const selectCtx = selectCanvas ? selectCanvas.getContext('2d') : null;
+if (selectCtx) selectCtx.imageSmoothingEnabled = false;
+
+const selectPreviewCanvas = document.getElementById('select-preview-canvas');
+const selectPreviewCtx = selectPreviewCanvas ? selectPreviewCanvas.getContext('2d') : null;
+if (selectPreviewCtx) selectPreviewCtx.imageSmoothingEnabled = false;
+
+function getActiveRoster() {
+  const chosen = ROSTER.filter((r) => state.selectedIds.has(r.id));
+  return chosen.length > 0 ? chosen : [ROSTER[0]];
+}
+
+function getCharById(id) {
+  return state.chars.find((c) => c.id === id);
+}
 
 const INTRO_SKY_H = 560; // Seamless high night sky above menu_bg.jpg (camY: 0 -> 560)
 const VORTEX_CX = VIEW_W / 2;
@@ -963,6 +991,221 @@ function drawMenuScene(dt) {
   menuCtx.restore();
 }
 
+function drawSelectScene(dt) {
+  if (selectCtx) {
+    selectCtx.clearRect(0, 0, VIEW_W, VIEW_H);
+    if (assets.menuBg) {
+      selectCtx.drawImage(assets.menuBg, 0, 0, VIEW_W, VIEW_H);
+    }
+    selectCtx.fillStyle = 'rgba(10, 7, 24, 0.80)';
+    selectCtx.fillRect(0, 0, VIEW_W, VIEW_H);
+
+    // Subtle moving retro cyber grid lines in background
+    selectCtx.strokeStyle = 'rgba(44, 246, 255, 0.08)';
+    selectCtx.lineWidth = 2;
+    const shift = (state.time * 24) % 48;
+    for (let x = -48; x < VIEW_W + 48; x += 48) {
+      selectCtx.beginPath();
+      selectCtx.moveTo(x + shift, 0);
+      selectCtx.lineTo(x + shift, VIEW_H);
+      selectCtx.stroke();
+    }
+    for (let y = 0; y < VIEW_H; y += 48) {
+      selectCtx.beginPath();
+      selectCtx.moveTo(0, y);
+      selectCtx.lineTo(VIEW_W, y);
+      selectCtx.stroke();
+    }
+
+    for (const f of state.menuFireflies) {
+      f.y -= 12 * dt;
+      if (f.y < 0) f.y = VIEW_H;
+      selectCtx.fillStyle = f.color;
+      selectCtx.globalAlpha = 0.5;
+      selectCtx.fillRect(Math.round(f.x), Math.round(f.y), 4, 4);
+    }
+    selectCtx.globalAlpha = 1;
+  }
+
+  // Live animated pixel character turntable preview on the right showcase panel!
+  if (selectPreviewCtx) {
+    const pw = selectPreviewCanvas.width;
+    const ph = selectPreviewCanvas.height;
+    const hero = ROSTER[state.selectPreviewId] || ROSTER[0];
+    const isIn = state.selectedIds.has(hero.id);
+
+    selectPreviewCtx.clearRect(0, 0, pw, ph);
+
+    // Neon spotlight cone from top
+    const spot = selectPreviewCtx.createLinearGradient(0, 0, 0, ph);
+    spot.addColorStop(0, isIn ? 'rgba(94, 203, 255, 0.24)' : 'rgba(130, 120, 165, 0.10)');
+    spot.addColorStop(1, 'rgba(12, 9, 26, 0)');
+    selectPreviewCtx.fillStyle = spot;
+    selectPreviewCtx.beginPath();
+    selectPreviewCtx.moveTo(pw * 0.28, 0);
+    selectPreviewCtx.lineTo(pw * 0.72, 0);
+    selectPreviewCtx.lineTo(pw * 0.96, ph);
+    selectPreviewCtx.lineTo(pw * 0.04, ph);
+    selectPreviewCtx.closePath();
+    selectPreviewCtx.fill();
+
+    // Glowing 2.5D arcade pedestal ring under feet
+    const pedY = 232;
+    selectPreviewCtx.save();
+    selectPreviewCtx.fillStyle = 'rgba(0, 0, 0, 0.55)';
+    selectPreviewCtx.beginPath();
+    selectPreviewCtx.ellipse(pw / 2, pedY + 2, 74, 18, 0, 0, Math.PI * 2);
+    selectPreviewCtx.fill();
+
+    selectPreviewCtx.strokeStyle = isIn ? hero.color : '#59527a';
+    selectPreviewCtx.lineWidth = 4;
+    selectPreviewCtx.beginPath();
+    selectPreviewCtx.ellipse(pw / 2, pedY, 70, 16, 0, 0, Math.PI * 2);
+    selectPreviewCtx.stroke();
+
+    selectPreviewCtx.strokeStyle = isIn ? '#fff6a8' : '#7b739c';
+    selectPreviewCtx.lineWidth = 2;
+    selectPreviewCtx.setLineDash([10, 8]);
+    selectPreviewCtx.lineDashOffset = -state.time * 42;
+    selectPreviewCtx.beginPath();
+    selectPreviewCtx.ellipse(pw / 2, pedY, 86, 20, 0, 0, Math.PI * 2);
+    selectPreviewCtx.stroke();
+    selectPreviewCtx.restore();
+
+    // Cycle smoothly between cheerful idle & brisk arcade walk stride!
+    const cycle = state.time % 4.6;
+    let frameKey = 'idle_alt';
+    let bobY = 0;
+    if (cycle < 1.6) {
+      frameKey = 'idle_alt';
+      bobY = Math.sin(state.time * 5) * 2;
+    } else if (cycle < 3.6) {
+      const idx = Math.floor(state.time * 4.75) % 4;
+      frameKey = `walk${idx}`;
+      bobY = idx % 2 === 1 ? -3 : 0;
+    } else {
+      frameKey = Math.floor(state.time * 3.2) % 2 === 0 ? 'rps' : 'talk';
+      bobY = -Math.abs(Math.sin(state.time * 7)) * 6;
+    }
+
+    selectPreviewCtx.save();
+    if (!isIn) selectPreviewCtx.filter = 'grayscale(0.75) brightness(0.72)';
+    drawSpriteFrame(selectPreviewCtx, hero.id, frameKey, pw / 2, pedY - 2 + bobY, 188, 1);
+    selectPreviewCtx.filter = 'none';
+    selectPreviewCtx.restore();
+  }
+}
+
+function buildPlayerSelectGrid() {
+  const grid = document.getElementById('player-select-grid');
+  if (!grid) return;
+  grid.innerHTML = '';
+
+  ROSTER.forEach((hero) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'select-hero-card';
+    btn.id = `select-card-${hero.id}`;
+    btn.style.setProperty('--hero-color', hero.color);
+    btn.innerHTML = `
+      <div class="select-hero-portrait">
+        <img src="${hero.portraitSrc}" alt="${hero.tag}" />
+        <span class="select-check-seal" id="select-seal-${hero.id}">✓</span>
+      </div>
+      <div class="select-hero-info">
+        <div class="select-hero-name">${hero.tag}</div>
+        <div class="select-hero-role">${hero.role}</div>
+        <div class="select-hero-badge" id="select-badge-${hero.id}">✓ THAM GIA</div>
+      </div>
+    `;
+
+    btn.addEventListener('mouseenter', () => {
+      state.selectPreviewId = hero.id;
+      audio.playHover();
+      refreshPlayerSelectUi();
+    });
+
+    btn.addEventListener('click', () => {
+      state.selectPreviewId = hero.id;
+      if (state.selectedIds.has(hero.id)) {
+        state.selectedIds.delete(hero.id);
+        audio.playSelectToggle(false);
+        triggerButtonFX(btn, ['#7f76a8', '#ffffff']);
+      } else {
+        state.selectedIds.add(hero.id);
+        audio.playSelectToggle(true);
+        triggerButtonFX(btn, [hero.color, '#5cff9a', '#fff59d', '#ffffff']);
+      }
+      refreshPlayerSelectUi();
+      syncChapter1Preview();
+    });
+
+    grid.appendChild(btn);
+  });
+
+  refreshPlayerSelectUi();
+}
+
+function refreshPlayerSelectUi() {
+  ROSTER.forEach((hero) => {
+    const card = document.getElementById(`select-card-${hero.id}`);
+    const seal = document.getElementById(`select-seal-${hero.id}`);
+    const badge = document.getElementById(`select-badge-${hero.id}`);
+    const isIn = state.selectedIds.has(hero.id);
+    if (card) {
+      card.classList.toggle('is-unselected', !isIn);
+      card.classList.toggle('is-focused', state.selectPreviewId === hero.id);
+    }
+    if (seal) seal.textContent = isIn ? '✓' : '✕';
+    if (badge) badge.textContent = isIn ? '✓ THAM GIA' : '✕ KHÔNG CHỌN';
+  });
+
+  const focused = ROSTER[state.selectPreviewId] || ROSTER[0];
+  const focusedIn = state.selectedIds.has(focused.id);
+  const nameEl = document.getElementById('select-preview-name');
+  const roleEl = document.getElementById('select-preview-role');
+  const statusEl = document.getElementById('select-preview-status');
+  const countEl = document.getElementById('select-count-pill');
+  const warnEl = document.getElementById('select-warning');
+  const confirmBtn = document.getElementById('btn-select-confirm');
+
+  if (nameEl) {
+    nameEl.textContent = focused.tag;
+    nameEl.style.color = focusedIn ? focused.color : '#a49ec4';
+  }
+  if (roleEl) roleEl.textContent = focused.role;
+  if (statusEl) {
+    statusEl.textContent = focusedIn ? '✓ ĐANG THAM GIA' : '○ KHÔNG THAM GIA';
+    statusEl.classList.toggle('is-out', !focusedIn);
+  }
+  const n = state.selectedIds.size;
+  if (countEl) countEl.textContent = `ĐÃ CHỌN: ${n} / ${ROSTER.length} THÀNH VIÊN`;
+  if (warnEl && n > 0) warnEl.classList.add('hidden');
+  if (confirmBtn) confirmBtn.classList.toggle('is-disabled', n === 0);
+}
+
+function syncChapter1Preview() {
+  const active = getActiveRoster();
+  const castEl = document.getElementById('chapter1-mini-cast');
+  if (castEl) {
+    castEl.innerHTML = active
+      .map((r) => `<img src="${r.portraitSrc}" alt="${r.tag}" title="${r.tag}" />`)
+      .join('');
+  }
+  const descEl = document.getElementById('chapter1-desc');
+  if (descEl) {
+    descEl.textContent = `${active.length} thành viên đang bị nhốt trong buồng tạm giam kiểu Mỹ. Quan sát họ tìm cách thoát, trò chuyện & tương tác!`;
+  }
+  const winSub = document.getElementById('team-win-sub');
+  if (winSub) {
+    winSub.textContent = `Cả ${active.length}/${active.length} thành viên đã thoát khỏi buồng tạm giam thành công!`;
+  }
+  const healBtn = document.getElementById('btn-heal-all');
+  if (healBtn) {
+    healBtn.title = `Hồi đầy 3/3 máu cho cả ${active.length} người`;
+  }
+}
+
 function drawChaptersScene(dt) {
   chaptersCtx.clearRect(0, 0, VIEW_W, VIEW_H);
   if (assets.menuBg) {
@@ -1005,56 +1248,67 @@ function resetChapter1State() {
     b.phase = 0;
   });
 
-  state.chars = ROSTER.map((r, idx) => ({
-    ...r,
-    hp: 3,
-    maxHp: 3,
-    rescued: false,
-    x: r.startX,
-    y: r.startY,
-    targetX: r.startX,
-    targetY: r.startY,
-    vx: 0,
-    vy: 0,
-    facing: idx < 5 ? 1 : -1,
-    // Actions:
-    // 'walk_roam' | 'idle_pose' | 'walk_to_escape' | 'escape_rattle' | 'escape_saw' | 'escape_lockpick'
-    // 'walk_to_talk' | 'talk' | 'walk_to_rps' | 'rps' | 'hit' | 'ko'
-    // 'rescue_to_door' | 'rescue_exit_door' | 'rescue_cheer' | 'rescue_run_free' | 'freed'
-    action: 'idle_pose',
-    pendingEscapeType: 'rattle',
-    actionTimer: 0.3 + idx * 0.25,
-    animTime: idx * 0.45,
-    hitFlash: 0,
-    hitShake: 0,
-    knockVx: 0,
-    partnerId: -1,
-    activeBar: clamp(idx, 0, CAGE.barXs.length - 1),
-    arrivedAtMeet: false,
-    bubble: null,
-    rps: null,
-    talkRole: 0,
-    talkStep: 0,
-    talkLines: null,
-    sweatTimer: 0.8 + Math.random() * 1.4,
-    dustTimer: 0.2,
-  }));
+  const activeRoster = getActiveRoster();
+  const n = activeRoster.length;
+  state.chars = activeRoster.map((r, idx) => {
+    let sx = r.startX;
+    let sy = r.startY;
+    if (n < ROSTER.length) {
+      sx = n === 1 ? 504 : Math.round(lerp(168, 840, idx / (n - 1)));
+      sy = n >= 4 ? (idx % 2 === 1 ? 550 : 626) : 614;
+    }
+    return {
+      ...r,
+      hp: 3,
+      maxHp: 3,
+      rescued: false,
+      x: sx,
+      y: sy,
+      targetX: sx,
+      targetY: sy,
+      vx: 0,
+      vy: 0,
+      facing: idx < Math.ceil(n / 2) ? 1 : -1,
+      // Actions:
+      // 'walk_roam' | 'idle_pose' | 'walk_to_escape' | 'escape_rattle' | 'escape_saw' | 'escape_lockpick'
+      // 'walk_to_talk' | 'talk' | 'walk_to_rps' | 'rps' | 'hit' | 'ko'
+      // 'rescue_to_door' | 'rescue_exit_door' | 'rescue_cheer' | 'rescue_run_free' | 'freed'
+      action: 'idle_pose',
+      pendingEscapeType: 'rattle',
+      actionTimer: 0.3 + idx * 0.25,
+      animTime: idx * 0.45,
+      hitFlash: 0,
+      hitShake: 0,
+      knockVx: 0,
+      partnerId: -1,
+      activeBar: clamp(idx, 0, CAGE.barXs.length - 1),
+      arrivedAtMeet: false,
+      bubble: null,
+      rps: null,
+      talkRole: 0,
+      talkStep: 0,
+      talkLines: null,
+      sweatTimer: 0.8 + Math.random() * 1.4,
+      dustTimer: 0.2,
+    };
+  });
 
-  // Immediately kick off lively movement + actions so the cage is buzzing right away!
-  assignRoamTarget(state.chars[1]); // Tú starts walking across the cage
-  assignRoamTarget(state.chars[4]); // Chung paces around the cage
-  assignRoamTarget(state.chars[7]); // Tuấn explores the cage
-  assignEscapeMission(state.chars[2], 'rattle'); // Tân rattles the front bars
-  assignEscapeMission(state.chars[8], 'lockpick'); // Hoàn picks the padlock!
+  // Immediately kick off lively movement + actions safely for any squad size (1..9)!
+  if (n >= 1) assignEscapeMission(state.chars[0], 'rattle');
+  if (n >= 2) assignRoamTarget(state.chars[1]);
+  if (n >= 3) assignEscapeMission(state.chars[n - 1], 'lockpick');
+  if (n >= 5) assignRoamTarget(state.chars[Math.floor(n / 2)]);
+  if (n >= 7) assignRoamTarget(state.chars[n - 2]);
 
   state.rpsCooldown = 0.6;
   state.talkCooldown = 2.6;
   state.escapeCooldown = 1.6;
 
+  syncChapter1Preview();
   buildHudDom();
   syncRescueModeUi();
   updateTeamBanners();
-  setActivityPill('CHAPTER 1 • ẤN BỘ BÀI TRÊN THÙNG GỖ ĐỂ RÚT THỬ THÁCH GIẢI CỨU!');
+  setActivityPill(`CHAPTER 1 (${n} THÀNH VIÊN) • ẤN BỘ BÀI TRÊN THÙNG GỖ ĐỂ RÚT THỬ THÁCH GIẢI CỨU!`);
 }
 
 function setActivityPill(text) {
@@ -1080,6 +1334,8 @@ function heartSvg(filled) {
 function buildHudDom() {
   const list = document.getElementById('prisoner-list');
   list.innerHTML = '';
+  list.classList.toggle('hud-spacious', state.chars.length <= 5);
+  list.classList.toggle('hud-medium', state.chars.length >= 6 && state.chars.length <= 7);
 
   state.chars.forEach((ch) => {
     const row = document.createElement('div');
@@ -1132,7 +1388,8 @@ function buildHudDom() {
 }
 
 function refreshHudRow(id, popLostHeart = false) {
-  const ch = state.chars[id];
+  const ch = getCharById(id);
+  if (!ch) return;
   const img = document.getElementById(`hud-img-${id}`);
   const btn = document.getElementById(`hud-portrait-${id}`);
   const cue = document.getElementById(`hud-cue-${id}`);
@@ -1265,7 +1522,7 @@ function openChallengeDeck() {
   const hasTrapped = state.chars.some((c) => !c.rescued);
   if (!hasTrapped) {
     audio.playClick();
-    setActivityPill(`TẤT CẢ ${ROSTER.length} THÀNH VIÊN ĐÃ ĐƯỢC GIẢI CỨU!`);
+    setActivityPill(`TẤT CẢ ${state.chars.length} THÀNH VIÊN ĐÃ ĐƯỢC GIẢI CỨU!`);
     return;
   }
   if (state.rescueMode) {
@@ -1492,7 +1749,7 @@ function completeChallengeAndEnableRescue(triggerBtnEl) {
 }
 
 function rescuePrisoner(id, portraitBtnEl = null) {
-  const ch = state.chars[id];
+  const ch = getCharById(id);
   if (!ch) return;
 
   if (ch.rescued) {
@@ -1562,7 +1819,7 @@ function rescuePrisoner(id, portraitBtnEl = null) {
 // ============================================================================
 function releasePartner(ch, partnerNote = 'Ơ?! Ai đánh vậy!') {
   if (ch.partnerId !== -1) {
-    const partner = state.chars[ch.partnerId];
+    const partner = getCharById(ch.partnerId);
     if (partner && partner.partnerId === ch.id) {
       partner.partnerId = -1;
       partner.rps = null;
@@ -1580,7 +1837,7 @@ function releasePartner(ch, partnerNote = 'Ơ?! Ai đánh vậy!') {
 }
 
 function damagePrisoner(id, portraitBtnEl = null) {
-  const ch = state.chars[id];
+  const ch = getCharById(id);
   if (!ch || ch.rescued) return;
 
   releasePartner(ch);
@@ -2189,7 +2446,7 @@ function updateChapter1(dt) {
         setActivityPill(
           leftCount > 0
             ? `${ch.tag} ĐÃ THOÁT AN TOÀN! CÒN ${leftCount} ĐỒNG ĐỘI — ẤN BỘ BÀI ĐỂ CỨU TIẾP!`
-            : `🏆 TẤT CẢ ${ROSTER.length}/${ROSTER.length} THÀNH VIÊN ĐÃ ĐƯỢC GIẢI THOÁT!`
+            : `🏆 TẤT CẢ ${state.chars.length}/${state.chars.length} THÀNH VIÊN ĐÃ ĐƯỢC GIẢI THOÁT!`
         );
         updateTeamBanners();
       }
@@ -2267,7 +2524,7 @@ function updateChapter1(dt) {
       }
       if (ch.actionTimer <= 0) assignRoamTarget(ch);
     } else if (ch.action === 'walk_to_talk' || ch.action === 'walk_to_rps') {
-      const partner = state.chars[ch.partnerId];
+      const partner = getCharById(ch.partnerId);
       if (!partner || partner.partnerId !== ch.id || partner.hp <= 0) {
         releasePartner(ch);
         assignRoamTarget(ch);
@@ -2291,7 +2548,7 @@ function updateChapter1(dt) {
       ch.actionTimer -= dt;
       if (ch.talkRole === 1 && ch.talkStep === 0 && ch.actionTimer < 2.2) {
         ch.talkStep = 1;
-        const partner = state.chars[ch.partnerId];
+        const partner = getCharById(ch.partnerId);
         const injuredStyle = ch.hp < 3 || (partner && partner.hp < 3);
         ch.bubble = { text: ch.talkLines[1], timer: 2.0, style: injuredStyle ? 'hurt' : 'talk' };
       }
@@ -3258,13 +3515,13 @@ function openChapterModal(chapterNum) {
   } else {
     badge.textContent = 'CHAPTER 3 • TRÙM CUỐI';
     title.textContent = 'PHÁO ĐÀI ORION';
-    body.textContent = `Trận quyết chiến trên sân thượng neon đang được chuẩn bị. Hãy quay lại Chapter 1 để tương tác với ${ROSTER.length} đồng đội nhé!`;
+    body.textContent = `Trận quyết chiến trên sân thượng neon đang được chuẩn bị. Hãy quay lại Chapter 1 để tương tác với ${getActiveRoster().length} đồng đội nhé!`;
   }
   modal.classList.remove('hidden');
 }
 
 function wireEvents() {
-  document.querySelectorAll('button').forEach((btn) => {
+  document.querySelectorAll('button:not(.select-hero-card)').forEach((btn) => {
     btn.addEventListener('mouseenter', () => audio.playHover());
   });
 
@@ -3297,16 +3554,70 @@ function wireEvents() {
   }
 
   const btnStart = document.getElementById('btn-start');
-  const goChapters = () => {
+  const goPlayerSelect = () => {
     // If the button was clicked, ensure intro completes and NEVER silently drop the click
     if (!state.intro.revealed) finishIntroImmediately();
     audio.ensureContext();
     audio.playStart();
     audio.startBgm('menu');
     triggerButtonFX(btnStart, ['#fff59d', '#ffb72b', '#ff3b5c', '#2cf6ff']);
+    setTimeout(() => switchScreenWithWipe('select', () => refreshPlayerSelectUi()), 150);
+  };
+  btnStart.addEventListener('click', goPlayerSelect);
+
+  const btnSelectBack = document.getElementById('btn-select-back');
+  if (btnSelectBack) {
+    btnSelectBack.addEventListener('click', () => {
+      audio.playClick();
+      triggerButtonFX(btnSelectBack, ['#a79be0', '#ffffff', '#2cf6ff']);
+      setTimeout(() => switchScreenWithWipe('menu', () => finishIntroImmediately()), 140);
+    });
+  }
+
+  const btnSelectAll = document.getElementById('btn-select-all');
+  if (btnSelectAll) {
+    btnSelectAll.addEventListener('click', () => {
+      ROSTER.forEach((r) => state.selectedIds.add(r.id));
+      audio.playStart();
+      triggerButtonFX(btnSelectAll, ['#5cff9a', '#ffe26a', '#ffffff']);
+      refreshPlayerSelectUi();
+      syncChapter1Preview();
+    });
+  }
+
+  const btnSelectNone = document.getElementById('btn-select-none');
+  if (btnSelectNone) {
+    btnSelectNone.addEventListener('click', () => {
+      state.selectedIds.clear();
+      audio.playSelectToggle(false);
+      triggerButtonFX(btnSelectNone, ['#ff6b8b', '#ffffff']);
+      refreshPlayerSelectUi();
+    });
+  }
+
+  const btnSelectConfirm = document.getElementById('btn-select-confirm');
+  const confirmPlayerSelection = () => {
+    if (state.selectedIds.size === 0) {
+      audio.playLocked();
+      const warnEl = document.getElementById('select-warning');
+      if (warnEl) warnEl.classList.remove('hidden');
+      if (btnSelectConfirm) {
+        btnSelectConfirm.classList.remove('card-shake');
+        void btnSelectConfirm.offsetWidth;
+        btnSelectConfirm.classList.add('card-shake');
+      }
+      return;
+    }
+    audio.playStart();
+    syncChapter1Preview();
+    if (btnSelectConfirm) {
+      triggerButtonFX(btnSelectConfirm, ['#5cff9a', '#ffe26a', '#2cf6ff', '#ffffff']);
+    }
     setTimeout(() => switchScreenWithWipe('chapters'), 150);
   };
-  btnStart.addEventListener('click', goChapters);
+  if (btnSelectConfirm) {
+    btnSelectConfirm.addEventListener('click', confirmPlayerSelection);
+  }
 
   window.addEventListener('keydown', (e) => {
     if (state.screen === 'menu' && state.intro.active && !state.intro.revealed && (e.key === ' ' || e.key === 'Enter' || e.key === 'Escape')) {
@@ -3317,7 +3628,9 @@ function wireEvents() {
       return;
     }
     if (e.key === 'Enter' && state.screen === 'menu' && state.intro.revealed && !state.wipe.active) {
-      goChapters();
+      goPlayerSelect();
+    } else if (e.key === 'Enter' && state.screen === 'select' && !state.wipe.active) {
+      confirmPlayerSelection();
     } else if (e.key === 'Escape') {
       if (state.challenge.active) {
         closeChallengeOverlay(false);
@@ -3336,7 +3649,7 @@ function wireEvents() {
     audio.playClick();
     triggerButtonFX(btnBackMenu, ['#a79be0', '#ffffff', '#2cf6ff']);
     setTimeout(() => {
-      switchScreenWithWipe('menu', () => finishIntroImmediately());
+      switchScreenWithWipe('select', () => refreshPlayerSelectUi());
     }, 140);
   });
 
@@ -3501,6 +3814,8 @@ function gameLoop(ts) {
   try {
     if (state.screen === 'menu') {
       drawMenuScene(dt);
+    } else if (state.screen === 'select') {
+      drawSelectScene(dt);
     } else if (state.screen === 'chapters') {
       drawChaptersScene(dt);
     } else if (state.screen === 'chapter1') {
@@ -3520,6 +3835,8 @@ function gameLoop(ts) {
 // ============================================================================
 function init() {
   initMenuAmbience();
+  buildPlayerSelectGrid();
+  syncChapter1Preview();
   wireEvents();
   syncSoundButtons();
   resetChapter1State();

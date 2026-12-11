@@ -104,6 +104,16 @@ class ArcadeAudio {
     this.tone(155, 0.13, 'sawtooth', 0.07, 0.08, 110);
   }
 
+  playSelectToggle(selected) {
+    if (selected) {
+      this.tone(587.33, 0.06, 'square', 0.065, 0);
+      this.tone(880, 0.09, 'square', 0.075, 0.045);
+    } else {
+      this.tone(420, 0.06, 'triangle', 0.06, 0, 290);
+      this.tone(260, 0.08, 'square', 0.045, 0.045, 190);
+    }
+  }
+
   playHit(hpLeft) {
     // Punchy beat-'em-up slap + hurt sound
     this.noise(0.09, 0.12, 0, 420);
