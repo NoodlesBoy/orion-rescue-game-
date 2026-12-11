@@ -207,6 +207,19 @@ class ArcadeAudio {
     seq.forEach((n, i) => this.tone(n, 0.18, 'square', 0.065, i * 0.085));
   }
 
+  playConstellationIgnite(stageLevel = 1) {
+    // Shimmering cosmic arpeggio (grows brighter from 1/3 -> 2/3 -> 3/3 Orion restored!)
+    const base = stageLevel >= 3
+      ? [523.25, 659.25, 783.99, 987.77, 1046.5, 1318.51, 1567.98]
+      : stageLevel === 2
+        ? [440, 554.37, 659.25, 880, 1108.73, 1318.51]
+        : [392, 493.88, 587.33, 783.99, 987.77];
+    base.forEach((f, i) => {
+      this.tone(f, 0.24, 'triangle', 0.085, i * 0.075);
+      this.tone(f * 2, 0.14, 'sine', 0.036, i * 0.075 + 0.02);
+    });
+  }
+
   startBgm(mode) {
     this.bgmMode = mode;
     this.stopBgm(false);

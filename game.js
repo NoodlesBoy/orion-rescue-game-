@@ -1,4 +1,4 @@
-import { audio } from './audio.js?v=9';
+import { audio } from './audio.js?v=12';
 
 // ============================================================================
 // CONSTANTS & CHARACTER ROSTER (9 Orion heroes in matching black polo uniform)
@@ -258,8 +258,15 @@ function getDepthScale(y) {
 const state = {
   screen: 'menu', // 'menu' | 'select' | 'chapters' | 'chapter1'
   time: 0,
-  selectedIds: new Set(ROSTER.map((r) => r.id)),
+  selectedIds: new Set(), // Default: NO characters selected until the player picks!
   selectPreviewId: 0,
+  orion: {
+    lit: 0,             // 0, 1, 2, or 3 thirds of Orion currently illuminated
+    pending: 0,         // Completed challenges waiting to ignite 1/3 each upon returning to Stage Select
+    segGlow: [0, 0, 0], // Smooth 0..1 glow progress per third for sweeping light animation
+    igniteTimers: [],
+    toastTimer: null,
+  },
   hoveredCharId: -1,
   hoveringDeck: false,
   rescueMode: false,
@@ -1212,19 +1219,392 @@ function syncChapter1Preview() {
   }
 }
 
+// ============================================================================
+// ORION CONSTELLATION MAP (3 THIRDS: BELT+LEGS -> TORSO+SHOULDERS -> CLUB+BOW)
+// Exact astronomical geometry matching the Orion reference star chart!
+// ============================================================================
+const ORION_CX = 678;
+const ORION_CY = 296;
+const ORION_SX = 236;
+const ORION_SY = 176;
+
+const ORION_STARS = {
+  // Part 1 (1/3): Belt, Sword M42 Nebula & Legs (Saiph + brilliant Rigel)
+  alnitak:    { x: 0.12,  y: 0.48,  r: 5.0, part: 1, col: '#9ceeff' },
+  alnilam:    { x: 0.18,  y: 0.39,  r: 5.5, part: 1, col: '#c7f7ff' },
+  mintaka:    { x: 0.23,  y: 0.30,  r: 4.8, part: 1, col: '#9ceeff' },
+  sword1:     { x: 0.24,  y: 0.56,  r: 3.4, part: 1, col: '#7bd8ff' },
+  m42:        { x: 0.27,  y: 0.65,  r: 5.2, part: 1, col: '#7cf2ff', nebula: true },
+  sword3:     { x: 0.29,  y: 0.74,  r: 3.4, part: 1, col: '#84dcff' },
+  saiph:      { x: 0.24,  y: 1.05,  r: 4.5, part: 1, col: '#b8e8ff' },
+  rigel:      { x: 0.69,  y: 0.74,  r: 8.2, part: 1, col: '#e8fbff', major: true },
+
+  // Part 2 (2/3): Upper Torso, Shoulders (Betelgeuse & Bellatrix) & Head (Meissa)
+  betelgeuse: { x: -0.34, y: -0.06, r: 8.0, part: 2, col: '#ffe8c2', major: true },
+  bellatrix:  { x: 0.11,  y: -0.29, r: 6.2, part: 2, col: '#c2f0ff', major: true },
+  meissa:     { x: -0.12, y: -0.45, r: 4.2, part: 2, col: '#d4f2ff' },
+
+  // Part 3 (3/3): Raised Club Arm & Sweeping Bow / Shield Arc
+  elbow:      { x: -0.62, y: -0.26, r: 3.2, part: 3, col: '#b9e3ff' },
+  clubBotL:   { x: -0.75, y: -0.44, r: 3.0, part: 3, col: '#b9e3ff' },
+  clubTopL:   { x: -0.80, y: -0.96, r: 3.2, part: 3, col: '#d2f0ff' },
+  clubTopR:   { x: -0.66, y: -1.04, r: 3.2, part: 3, col: '#d2f0ff' },
+  clubRight:  { x: -0.70, y: -0.49, r: 3.0, part: 3, col: '#b9e3ff' },
+  bow0:       { x: 0.18,  y: -1.12, r: 3.0, part: 3, col: '#c4ecff' },
+  bow1:       { x: 0.36,  y: -1.04, r: 3.2, part: 3, col: '#c4ecff' },
+  bow2:       { x: 0.52,  y: -0.88, r: 3.4, part: 3, col: '#c4ecff' },
+  bowGrip:    { x: 0.62,  y: -0.66, r: 4.0, part: 3, col: '#dcf6ff' },
+  bow4:       { x: 0.67,  y: -0.42, r: 3.4, part: 3, col: '#c4ecff' },
+  bow5:       { x: 0.69,  y: -0.26, r: 3.2, part: 3, col: '#c4ecff' },
+  bow6:       { x: 0.64,  y: -0.14, r: 3.0, part: 3, col: '#c4ecff' },
+};
+
+const ORION_EDGES = [
+  // Part 1 (1/3)
+  { a: 'alnitak', b: 'alnilam', part: 1 },
+  { a: 'alnilam', b: 'mintaka', part: 1 },
+  { a: 'alnitak', b: 'saiph', part: 1 },
+  { a: 'mintaka', b: 'rigel', part: 1 },
+  { a: 'alnilam', b: 'sword1', part: 1 },
+  { a: 'sword1', b: 'm42', part: 1 },
+  { a: 'm42', b: 'sword3', part: 1 },
+  // Part 2 (2/3)
+  { a: 'betelgeuse', b: 'meissa', part: 2 },
+  { a: 'meissa', b: 'bellatrix', part: 2 },
+  { a: 'betelgeuse', b: 'bellatrix', part: 2 },
+  { a: 'betelgeuse', b: 'alnitak', part: 2 },
+  { a: 'bellatrix', b: 'mintaka', part: 2 },
+  // Part 3 (3/3)
+  { a: 'betelgeuse', b: 'elbow', part: 3 },
+  { a: 'elbow', b: 'clubBotL', part: 3 },
+  { a: 'clubBotL', b: 'clubTopL', part: 3 },
+  { a: 'clubTopL', b: 'clubTopR', part: 3 },
+  { a: 'clubTopR', b: 'clubRight', part: 3 },
+  { a: 'clubRight', b: 'elbow', part: 3 },
+  { a: 'bellatrix', b: 'bowGrip', part: 3 },
+  { a: 'bow0', b: 'bow1', part: 3 },
+  { a: 'bow1', b: 'bow2', part: 3 },
+  { a: 'bow2', b: 'bowGrip', part: 3 },
+  { a: 'bowGrip', b: 'bow4', part: 3 },
+  { a: 'bow4', b: 'bow5', part: 3 },
+  { a: 'bow5', b: 'bow6', part: 3 },
+];
+
+function getOrionPt(starKey) {
+  const s = ORION_STARS[starKey];
+  return { x: ORION_CX + s.x * ORION_SX, y: ORION_CY + s.y * ORION_SY };
+}
+
+function showOrionIgniteToast(level) {
+  const toast = document.getElementById('orion-ignite-toast');
+  if (!toast) return;
+  clearTimeout(state.orion.toastTimer);
+  toast.textContent =
+    level >= 3
+      ? '★★★ TOÀN BỘ CHÒM SAO ORION ĐÃ TỎA SÁNG RỰC RỠ (3/3)! ★★★'
+      : `★ ĐÃ THẮP SÁNG ${level}/3 CHÒM SAO ORION! ★`;
+  toast.classList.remove('hidden');
+  state.orion.toastTimer = setTimeout(() => {
+    toast.classList.add('hidden');
+  }, 3200);
+}
+
+function syncOrionProgressUi() {
+  const lit = state.orion.lit;
+  const fracEl = document.getElementById('orion-progress-frac');
+  if (fracEl) fracEl.textContent = `${lit} / 3`;
+
+  for (let i = 1; i <= 3; i++) {
+    const seg = document.getElementById(`orion-seg-${i}`);
+    if (!seg) continue;
+    const isLit = lit >= i;
+    seg.classList.toggle('is-lit', isLit);
+    const starEl = seg.querySelector('.orion-seg-star');
+    if (starEl) starEl.textContent = isLit ? '★' : '☆';
+  }
+
+  const noteEl = document.getElementById('orion-sky-note');
+  if (noteEl) {
+    noteEl.classList.toggle('is-complete', lit >= 3);
+    if (lit === 0) {
+      noteEl.textContent =
+        'Chòm sao Orion đang mờ tắt... Hoàn thành thử thách trong màn chơi và quay lại đây để thắp sáng từng 1/3 chòm sao!';
+    } else if (lit === 1) {
+      noteEl.textContent =
+        '★ Đã thắp sáng 1/3 chòm sao (Đai lưng & Rigel)! Stage 2 đã mở khóa — hoàn thành thêm thử thách để đánh thức tiếp!';
+    } else if (lit === 2) {
+      noteEl.textContent =
+        '★★ Đã thắp sáng 2/3 chòm sao (Betelgeuse & Bellatrix)! Stage 3 đã mở khóa — chỉ còn 1/3 cuối cùng!';
+    } else {
+      noteEl.textContent =
+        '★★★ CHÒM SAO ORION ĐÃ TỎA SÁNG TRỌN VẸN 3/3! Toàn bộ các Stage đã sẵn sàng cho đội hình của bạn!';
+    }
+  }
+
+  const resetBtn = document.getElementById('btn-orion-reset');
+  if (resetBtn) resetBtn.classList.toggle('hidden', lit === 0 && state.orion.pending === 0);
+
+  // Dynamically reflect Stage 2 (1/3) and Stage 3 (2/3) unlock states!
+  const card2 = document.getElementById('stage-card-2');
+  const rib2 = document.getElementById('stage-ribbon-2');
+  const icon2 = document.getElementById('stage-icon-2');
+  const cta2 = document.getElementById('stage-cta-2');
+  if (card2) {
+    const open2 = lit >= 1;
+    card2.classList.toggle('chapter-unlocked', open2);
+    card2.classList.toggle('chapter-locked', !open2);
+    if (rib2) {
+      rib2.textContent = open2 ? 'ĐÃ MỞ KHÓA' : 'CẦN 1/3 ORION';
+      rib2.classList.toggle('ribbon-locked', !open2);
+    }
+    if (icon2) icon2.textContent = open2 ? '🚇' : '🔒';
+    if (cta2) {
+      cta2.classList.toggle('cta-locked', !open2);
+      cta2.innerHTML = open2 ? '<span class="cta-pulse">▶ XEM STAGE 2</span>' : '<span>★ MỞ KHI ĐẠT 1/3 ORION</span>';
+    }
+  }
+
+  const card3 = document.getElementById('stage-card-3');
+  const rib3 = document.getElementById('stage-ribbon-3');
+  const icon3 = document.getElementById('stage-icon-3');
+  const cta3 = document.getElementById('stage-cta-3');
+  if (card3) {
+    const open3 = lit >= 2;
+    card3.classList.toggle('chapter-unlocked', open3);
+    card3.classList.toggle('chapter-locked', !open3);
+    if (rib3) {
+      rib3.textContent = open3 ? 'BOSS MỞ KHÓA' : 'CẦN 2/3 ORION';
+    }
+    if (icon3) icon3.textContent = open3 ? '⚡' : '💀';
+    if (cta3) {
+      cta3.classList.toggle('cta-locked', !open3);
+      cta3.innerHTML = open3 ? '<span class="cta-pulse">▶ XEM STAGE 3</span>' : '<span>★ MỞ KHI ĐẠT 2/3 ORION</span>';
+    }
+  }
+}
+
+function enterStageSelect() {
+  for (const tid of state.orion.igniteTimers) clearTimeout(tid);
+  state.orion.igniteTimers = [];
+
+  syncChapter1Preview();
+  syncOrionProgressUi();
+
+  const toIgnite = Math.min(state.orion.pending, 3 - state.orion.lit);
+  state.orion.pending = 0;
+  if (toIgnite <= 0) return;
+
+  for (let step = 0; step < toIgnite; step++) {
+    const tid = setTimeout(() => {
+      if (state.screen !== 'chapters') return;
+      state.orion.lit = Math.min(3, state.orion.lit + 1);
+      const level = state.orion.lit;
+      audio.playConstellationIgnite(level);
+      syncOrionProgressUi();
+      showOrionIgniteToast(level);
+
+      // Burst radiant pixel stardust from every key star inside the newly lit 1/3 of Orion!
+      Object.entries(ORION_STARS).forEach(([k, s]) => {
+        if (s.part !== level) return;
+        const pt = getOrionPt(k);
+        if (s.major || s.nebula || k === 'alnilam' || k === 'bowGrip' || k === 'clubTopL') {
+          spawnUiBurst(pt.x, pt.y, ['#ffffff', '#7cf2ff', '#ffe26a', s.col], s.major ? 22 : 12);
+        }
+      });
+    }, 420 + step * 1150);
+    state.orion.igniteTimers.push(tid);
+  }
+}
+
+function drawStarFlare(ctx, x, y, radius, color, brightness, isMajor) {
+  ctx.save();
+  const haloR = radius * (isMajor ? 5.2 : 3.2) * (0.6 + brightness * 0.6);
+  const g = ctx.createRadialGradient(x, y, 0, x, y, haloR);
+  g.addColorStop(0, `rgba(255, 255, 255, ${(0.95 * brightness).toFixed(2)})`);
+  g.addColorStop(0.28, color);
+  g.addColorStop(1, 'rgba(20, 45, 110, 0)');
+  ctx.globalAlpha = 0.25 + brightness * 0.75;
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(x, y, haloR, 0, Math.PI * 2);
+  ctx.fill();
+
+  if (brightness > 0.25) {
+    const spikeLen = radius * (isMajor ? 4.4 : 2.3) * brightness;
+    ctx.globalAlpha = brightness * 0.92;
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = isMajor ? 2.4 : 1.5;
+    ctx.beginPath();
+    ctx.moveTo(x - spikeLen, y);
+    ctx.lineTo(x + spikeLen, y);
+    ctx.moveTo(x, y - spikeLen);
+    ctx.lineTo(x, y + spikeLen);
+    ctx.stroke();
+
+    if (isMajor) {
+      const diag = spikeLen * 0.56;
+      ctx.globalAlpha = brightness * 0.65;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(x - diag, y - diag);
+      ctx.lineTo(x + diag, y + diag);
+      ctx.moveTo(x - diag, y + diag);
+      ctx.lineTo(x + diag, y - diag);
+      ctx.stroke();
+    }
+  }
+
+  ctx.globalAlpha = 0.35 + brightness * 0.65;
+  ctx.fillStyle = brightness > 0.4 ? '#ffffff' : '#96a8cf';
+  ctx.beginPath();
+  ctx.arc(x, y, Math.max(2, radius * (0.42 + brightness * 0.25)), 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawOrionConstellation(ctx, dt) {
+  for (let p = 0; p < 3; p++) {
+    const target = state.orion.lit > p ? 1 : 0;
+    const cur = state.orion.segGlow[p];
+    if (cur < target) {
+      state.orion.segGlow[p] = Math.min(1, cur + dt * 1.15);
+    } else if (cur > target) {
+      state.orion.segGlow[p] = Math.max(0, cur - dt * 2.4);
+    }
+  }
+
+  ctx.save();
+
+  // Soft cosmic contrast halo directly behind Orion so even dimmed stars read clearly!
+  const aura = ctx.createRadialGradient(ORION_CX, ORION_CY, 30, ORION_CX, ORION_CY, 295);
+  const totalLit = (state.orion.segGlow[0] + state.orion.segGlow[1] + state.orion.segGlow[2]) / 3;
+  aura.addColorStop(0, `rgba(18, 48, 118, ${(0.22 + totalLit * 0.26).toFixed(2)})`);
+  aura.addColorStop(0.6, `rgba(8, 14, 42, ${(0.34 + totalLit * 0.12).toFixed(2)})`);
+  aura.addColorStop(1, 'rgba(6, 8, 24, 0)');
+  ctx.fillStyle = aura;
+  ctx.fillRect(ORION_CX - 310, ORION_CY - 230, 620, 460);
+
+  // 1) Dotted constellation edges (dimmed ghostly silhouette -> glowing starlight beams!)
+  for (const edge of ORION_EDGES) {
+    const p1 = getOrionPt(edge.a);
+    const p2 = getOrionPt(edge.b);
+    const g = easeInOutCubic(state.orion.segGlow[edge.part - 1]);
+
+    ctx.save();
+    ctx.setLineDash([3, 5]);
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = `rgba(165, 190, 238, ${(0.24 + g * 0.72).toFixed(2)})`;
+    ctx.lineWidth = 2 + g * 1.4;
+    if (g > 0.05) {
+      ctx.shadowColor = '#4ee8ff';
+      ctx.shadowBlur = 14 * g;
+    }
+    ctx.beginPath();
+    ctx.moveTo(p1.x, p1.y);
+    ctx.lineTo(p2.x, p2.y);
+    ctx.stroke();
+
+    if (g > 0.15) {
+      ctx.setLineDash([]);
+      ctx.strokeStyle = `rgba(110, 240, 255, ${(g * 0.28).toFixed(2)})`;
+      ctx.lineWidth = 5 * g;
+      ctx.beginPath();
+      ctx.moveTo(p1.x, p1.y);
+      ctx.lineTo(p2.x, p2.y);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // 2) Iconic diagonal electric-blue chest flare matching the uploaded Orion reference!
+  const chestGlow = easeInOutCubic(state.orion.segGlow[1]);
+  const b1 = getOrionPt('betelgeuse');
+  const b2 = getOrionPt('bellatrix');
+  const mx = lerp(b1.x, b2.x, 0.56);
+  const my = lerp(b1.y, b2.y, 0.56) + 12;
+  ctx.save();
+  ctx.translate(mx, my);
+  ctx.rotate(-0.42);
+  const fAlpha = 0.16 + chestGlow * 0.84;
+  const fGrad = ctx.createRadialGradient(0, 0, 1, 0, 0, 34);
+  fGrad.addColorStop(0, `rgba(255, 255, 255, ${fAlpha.toFixed(2)})`);
+  fGrad.addColorStop(0.28, `rgba(56, 224, 255, ${(fAlpha * 0.85).toFixed(2)})`);
+  fGrad.addColorStop(1, 'rgba(20, 100, 255, 0)');
+  ctx.fillStyle = fGrad;
+  ctx.scale(0.32, 1.45);
+  ctx.beginPath();
+  ctx.arc(0, 0, 34, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  // 3) All Orion stars (dim pins -> blazing diffraction star flares!)
+  Object.entries(ORION_STARS).forEach(([key, s], idx) => {
+    const pt = getOrionPt(key);
+    const g = easeInOutCubic(state.orion.segGlow[s.part - 1]);
+    const twinkle = 0.86 + 0.14 * Math.sin(state.time * 4.2 + idx * 1.7);
+    const brightness = g > 0.01 ? (0.12 + g * 0.88) * twinkle : 0.08 + 0.04 * twinkle;
+
+    if (s.nebula) {
+      ctx.save();
+      const nebR = 18 + g * 18;
+      const ng = ctx.createRadialGradient(pt.x, pt.y, 2, pt.x, pt.y, nebR);
+      ng.addColorStop(0, `rgba(140, 232, 255, ${(0.14 + g * 0.52).toFixed(2)})`);
+      ng.addColorStop(0.55, `rgba(116, 134, 255, ${(0.08 + g * 0.25).toFixed(2)})`);
+      ng.addColorStop(1, 'rgba(40, 60, 180, 0)');
+      ctx.fillStyle = ng;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, nebR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    drawStarFlare(ctx, pt.x, pt.y, s.r, s.col, brightness, Boolean(s.major));
+  });
+
+  // 4) Star labels for Rigel & Betelgeuse when lit!
+  ctx.font = 'bold 12px "Chakra Petch", sans-serif';
+  ctx.textAlign = 'left';
+  if (state.orion.segGlow[0] > 0.45) {
+    const rp = getOrionPt('rigel');
+    ctx.fillStyle = `rgba(196, 244, 255, ${(state.orion.segGlow[0] * 0.88).toFixed(2)})`;
+    ctx.fillText('RIGEL', rp.x + 14, rp.y + 4);
+  }
+  if (state.orion.segGlow[1] > 0.45) {
+    const bp = getOrionPt('betelgeuse');
+    ctx.textAlign = 'right';
+    ctx.fillStyle = `rgba(255, 232, 184, ${(state.orion.segGlow[1] * 0.88).toFixed(2)})`;
+    ctx.fillText('BETELGEUSE', bp.x - 14, bp.y + 4);
+  }
+
+  ctx.restore();
+}
+
 function drawChaptersScene(dt) {
   chaptersCtx.clearRect(0, 0, VIEW_W, VIEW_H);
   if (assets.menuBg) {
     chaptersCtx.drawImage(assets.menuBg, 0, 0, VIEW_W, VIEW_H);
   }
-  chaptersCtx.fillStyle = 'rgba(10, 7, 22, 0.72)';
+  chaptersCtx.fillStyle = 'rgba(7, 9, 26, 0.62)';
   chaptersCtx.fillRect(0, 0, VIEW_W, VIEW_H);
+
+  // Twinkling deep-space background stars
+  for (const s of state.menuStars) {
+    const sy = s.y % VIEW_H;
+    const a = 0.16 + 0.58 * Math.abs(Math.sin(state.time * s.speed + s.phase));
+    chaptersCtx.globalAlpha = a;
+    chaptersCtx.fillStyle = s.tint;
+    chaptersCtx.fillRect(Math.round(s.x), Math.round(sy), s.size, s.size);
+  }
+  chaptersCtx.globalAlpha = 1;
+
+  // Giant prominent Orion Constellation right in the center sky (lights up 1/3 -> 2/3 -> 3/3!)
+  drawOrionConstellation(chaptersCtx, dt);
 
   for (const f of state.menuFireflies) {
     f.y -= 10 * dt;
     if (f.y < 0) f.y = VIEW_H;
     chaptersCtx.fillStyle = f.color;
-    chaptersCtx.globalAlpha = 0.45;
+    chaptersCtx.globalAlpha = 0.42;
     chaptersCtx.fillRect(Math.round(f.x), Math.round(f.y), 4, 4);
   }
   chaptersCtx.globalAlpha = 1;
@@ -1749,8 +2129,12 @@ function completeChallengeAndEnableRescue(triggerBtnEl) {
   setTimeout(() => {
     closeChallengeOverlay(true);
     state.rescueMode = true;
+    // Queue +1/3 Orion Constellation light-up when player returns to Stage Select!
+    if (state.orion.lit + state.orion.pending < 3) {
+      state.orion.pending += 1;
+    }
     syncRescueModeUi();
-    setActivityPill('🔓 HOÀN THÀNH THỬ THÁCH! ẤN VÀO CHÂN DUNG BÊN PHẢI ĐỂ MỞ CỬA GIẢI THOÁT!');
+    setActivityPill('🔓 HOÀN THÀNH THỬ THÁCH! CHỌN CHÂN DUNG GIẢI CỨU (VỀ STAGE SELECT ĐỂ THẮP SÁNG +1/3 ORION!)');
   }, 160);
 }
 
@@ -3454,13 +3838,19 @@ function openChapterModal(chapterNum) {
   const body = document.getElementById('modal-body');
 
   if (chapterNum === 2) {
-    badge.textContent = 'CHAPTER 2 • ĐANG PHÁT TRIỂN';
+    const unlocked = state.orion.lit >= 1;
+    badge.textContent = unlocked ? 'STAGE 2 • ĐÃ MỞ KHÓA' : 'STAGE 2 • CẦN 1/3 ORION';
     title.textContent = 'ĐƯỜNG HẦM CỐNG NGẦM';
-    body.textContent = 'Đội giải cứu cần vượt qua Chapter 1 trước khi mở khóa màn chơi cống ngầm đầy cạm bẫy này!';
+    body.textContent = unlocked
+      ? 'Chòm sao Orion đã sáng 1/3 và mở cổng Stage 2! Nội dung màn chơi Đường Hầm Cống Ngầm đang được hoàn thiện — bạn có thể quay lại Stage 1 làm thêm thử thách để thắp sáng tiếp 2/3 & 3/3 Orion!'
+      : 'Hoàn thành 1 thử thách trong Stage 1 rồi quay lại Stage Select để thắp sáng 1/3 chòm sao Orion và mở khóa Stage 2!';
   } else {
-    badge.textContent = 'CHAPTER 3 • TRÙM CUỐI';
+    const unlocked = state.orion.lit >= 2;
+    badge.textContent = unlocked ? 'FINAL BOSS • ĐÃ MỞ KHÓA' : 'FINAL BOSS • CẦN 2/3 ORION';
     title.textContent = 'PHÁO ĐÀI ORION';
-    body.textContent = `Trận quyết chiến trên sân thượng neon đang được chuẩn bị. Hãy quay lại Chapter 1 để tương tác với ${getActiveRoster().length} đồng đội nhé!`;
+    body.textContent = unlocked
+      ? `Chòm sao Orion đã sáng ${state.orion.lit}/3 và mở cổng Pháo Đài Orion! Trận quyết chiến trùm cuối đang được chuẩn bị cho ${getActiveRoster().length} đồng đội!`
+      : 'Hoàn thành 2 thử thách và thắp sáng 2/3 chòm sao Orion để mở cổng tiến vào Pháo Đài Orion!';
   }
   modal.classList.remove('hidden');
 }
@@ -3558,7 +3948,7 @@ function wireEvents() {
     if (btnSelectConfirm) {
       triggerButtonFX(btnSelectConfirm, ['#5cff9a', '#ffe26a', '#2cf6ff', '#ffffff']);
     }
-    setTimeout(() => switchScreenWithWipe('chapters'), 150);
+    setTimeout(() => switchScreenWithWipe('chapters', () => enterStageSelect()), 150);
   };
   if (btnSelectConfirm) {
     btnSelectConfirm.addEventListener('click', confirmPlayerSelection);
@@ -3598,6 +3988,21 @@ function wireEvents() {
     }, 140);
   });
 
+  const btnOrionReset = document.getElementById('btn-orion-reset');
+  if (btnOrionReset) {
+    btnOrionReset.addEventListener('click', () => {
+      audio.playClick();
+      for (const tid of state.orion.igniteTimers) clearTimeout(tid);
+      state.orion.igniteTimers = [];
+      state.orion.lit = 0;
+      state.orion.pending = 0;
+      const toast = document.getElementById('orion-ignite-toast');
+      if (toast) toast.classList.add('hidden');
+      triggerButtonFX(btnOrionReset, ['#7df4ff', '#ff6b8b', '#ffffff']);
+      syncOrionProgressUi();
+    });
+  }
+
   document.querySelectorAll('.chapter-card').forEach((card) => {
     card.addEventListener('click', () => {
       const chNum = Number(card.dataset.chapter);
@@ -3611,10 +4016,15 @@ function wireEvents() {
           });
         }, 180);
       } else {
-        audio.playLocked();
-        card.classList.remove('card-shake');
-        void card.offsetWidth;
-        card.classList.add('card-shake');
+        const isUnlocked = (chNum === 2 && state.orion.lit >= 1) || (chNum === 3 && state.orion.lit >= 2);
+        if (isUnlocked) {
+          audio.playClick();
+        } else {
+          audio.playLocked();
+          card.classList.remove('card-shake');
+          void card.offsetWidth;
+          card.classList.add('card-shake');
+        }
         triggerButtonFX(
           card,
           chNum === 3 ? ['#ff3b5c', '#ff9e00', '#ffffff'] : ['#9c8ce6', '#2cf6ff', '#ffffff']
@@ -3652,7 +4062,10 @@ function wireEvents() {
     audio.playClick();
     triggerButtonFX(btnCh1Back, ['#ffe37d', '#ffffff']);
     setTimeout(() => {
-      switchScreenWithWipe('chapters', () => audio.startBgm('menu'));
+      switchScreenWithWipe('chapters', () => {
+        audio.startBgm('menu');
+        enterStageSelect();
+      });
     }, 140);
   });
 
@@ -3661,6 +4074,20 @@ function wireEvents() {
 
   const btnKoRevive = document.getElementById('btn-ko-revive');
   btnKoRevive.addEventListener('click', () => healAllPrisoners(btnKoRevive));
+
+  const btnWinStages = document.getElementById('btn-win-stages');
+  if (btnWinStages) {
+    btnWinStages.addEventListener('click', () => {
+      audio.playStart();
+      triggerButtonFX(btnWinStages, ['#7cf2ff', '#ffe26a', '#5cff9a', '#ffffff']);
+      setTimeout(() => {
+        switchScreenWithWipe('chapters', () => {
+          audio.startBgm('menu');
+          enterStageSelect();
+        });
+      }, 160);
+    });
+  }
 
   const btnWinReplay = document.getElementById('btn-win-replay');
   if (btnWinReplay) {
@@ -3782,6 +4209,7 @@ function init() {
   initMenuAmbience();
   buildPlayerSelectGrid();
   syncChapter1Preview();
+  syncOrionProgressUi();
   wireEvents();
   syncSoundButtons();
   resetChapter1State();

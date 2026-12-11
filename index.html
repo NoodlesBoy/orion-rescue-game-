@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=11" />
+  <link rel="stylesheet" href="./style.css?v=12" />
 </head>
 <body>
   <div id="arcade-shell">
@@ -83,10 +83,10 @@
             <div class="showcase-info">
               <div id="select-preview-name" class="showcase-name">QUỐC</div>
               <div id="select-preview-role" class="showcase-role">KÍNH RÂM BẤT BẠI</div>
-              <div id="select-preview-status" class="showcase-status is-in">✓ ĐANG THAM GIA</div>
+              <div id="select-preview-status" class="showcase-status is-out">○ KHÔNG THAM GIA</div>
             </div>
             <div class="showcase-summary">
-              <div id="select-count-pill" class="select-count-pill">ĐÃ CHỌN: 9 / 9 THÀNH VIÊN</div>
+              <div id="select-count-pill" class="select-count-pill">ĐÃ CHỌN: 0 / 9 THÀNH VIÊN</div>
               <div id="select-warning" class="select-warning hidden">⚠ Chọn ít nhất 1 người để vào màn chơi!</div>
             </div>
           </aside>
@@ -102,14 +102,14 @@
             </button>
           </div>
           <div class="select-hint">ẤN VÀO TỪNG THÀNH VIÊN ĐỂ BẬT / TẮT VÀO BUỒNG GIAM</div>
-          <button id="btn-select-confirm" class="arcade-btn arcade-btn-primary select-confirm-btn" type="button">
-            <span>TIẾP TỤC • CHỌN CHAPTER ▶</span>
+          <button id="btn-select-confirm" class="arcade-btn arcade-btn-primary select-confirm-btn is-disabled" type="button">
+            <span>TIẾP TỤC • STAGE SELECT ▶</span>
           </button>
         </div>
       </section>
 
-      <!-- ================= CHAPTER SELECT SCREEN ================= -->
-      <section id="screen-chapters" class="screen" aria-label="Chọn Chapter">
+      <!-- ================= STAGE SELECT & ORION CONSTELLATION SCREEN ================= -->
+      <section id="screen-chapters" class="screen" aria-label="Stage Select">
         <canvas id="chapters-canvas" width="1344" height="756"></canvas>
         <div class="crt-scanlines"></div>
 
@@ -119,7 +119,7 @@
           </button>
           <div class="chapters-title-wrap">
             <div class="chapters-eyebrow">HÀNH TRÌNH GIẢI CỨU ORION</div>
-            <h2 class="chapters-title">CHỌN CHAPTER</h2>
+            <h2 class="chapters-title">STAGE SELECT</h2>
           </div>
           <button id="btn-chapters-sound" class="pixel-icon-btn sound-toggle-btn" type="button" title="Bật / Tắt âm thanh">
             <span class="sound-icon">🔊</span>
@@ -127,70 +127,103 @@
           </button>
         </div>
 
-        <div class="chapters-grid">
-          <!-- CHAPTER 1 -->
-          <button class="chapter-card chapter-unlocked" data-chapter="1" type="button">
-            <div class="chapter-ribbon">SẴN SÀNG</div>
-            <div class="chapter-thumb chapter-thumb-1">
-              <img src="./assets/stage_jail_bg.jpg?v=8" alt="Chapter 1 preview" />
-              <div id="chapter1-mini-cast" class="chapter-mini-cast">
-                <img src="./assets/quoc_portrait.png?v=9" alt="Quốc" />
-                <img src="./assets/tu_portrait.png?v=9" alt="Tú" />
-                <img src="./assets/tan_portrait.png?v=9" alt="Tân" />
-                <img src="./assets/tung_portrait.png?v=9" alt="Tùng" />
-                <img src="./assets/chung_portrait.png?v=9" alt="Chung" />
-                <img src="./assets/hieu_portrait.png?v=9" alt="Hiếu" />
-                <img src="./assets/hoa_portrait.png?v=9" alt="Hoà" />
-                <img src="./assets/tuan_portrait.png?v=9" alt="Tuấn" />
-                <img src="./assets/hoan_portrait.png?v=9" alt="Hoàn" />
-              </div>
-              <div class="chapter-stage-tag">CELL 1-B</div>
+        <!-- Open Cosmic Sky Stage showcasing the giant Orion Constellation (lights up 1/3 per completed challenge!) -->
+        <div class="orion-sky-stage">
+          <div class="orion-hud-left">
+            <div class="orion-hud-head">
+              <span class="orion-hud-title">★ CHÒM SAO ORION</span>
+              <span id="orion-progress-frac" class="orion-hud-frac">0 / 3</span>
             </div>
-            <div class="chapter-info">
-              <div class="chapter-label">CHAPTER 1</div>
-              <div class="chapter-name">BUỒNG TẠM GIAM</div>
-              <div id="chapter1-desc" class="chapter-desc">9 thành viên đang bị nhốt trong buồng tạm giam kiểu Mỹ. Quan sát họ tìm cách thoát, trò chuyện &amp; tương tác!</div>
+            <div class="orion-seg-list">
+              <div id="orion-seg-1" class="orion-seg-item">
+                <span class="orion-seg-star">☆</span>
+                <span>1/3 • ĐAI LƯNG &amp; RIGEL</span>
+              </div>
+              <div id="orion-seg-2" class="orion-seg-item">
+                <span class="orion-seg-star">☆</span>
+                <span>2/3 • THÂN &amp; BETELGEUSE</span>
+              </div>
+              <div id="orion-seg-3" class="orion-seg-item">
+                <span class="orion-seg-star">☆</span>
+                <span>3/3 • CUNG KHIÊN &amp; GẬY SAO</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="orion-hud-right">
+            <div id="orion-sky-note" class="orion-sky-note">
+              Chòm sao Orion đang mờ tắt... Hoàn thành thử thách trong màn chơi và quay lại đây để thắp sáng từng 1/3 chòm sao!
+            </div>
+            <button id="btn-orion-reset" class="orion-reset-btn hidden" type="button" title="Đặt lại tiến độ thắp sáng chòm sao Orion">
+              ↺ ĐẶT LẠI CHÒM SAO
+            </button>
+          </div>
+
+          <div id="orion-ignite-toast" class="orion-ignite-toast hidden">
+            ★ ĐÃ THẮP SÁNG 1/3 CHÒM SAO ORION! ★
+          </div>
+        </div>
+
+        <div class="chapters-grid">
+          <!-- STAGE 1 -->
+          <button id="stage-card-1" class="chapter-card chapter-unlocked" data-chapter="1" type="button">
+            <div id="stage-ribbon-1" class="chapter-ribbon">SẴN SÀNG</div>
+            <div class="chapter-card-top">
+              <div class="chapter-thumb chapter-thumb-1">
+                <img src="./assets/stage_jail_bg.jpg?v=8" alt="Stage 1 preview" />
+                <div id="chapter1-mini-cast" class="chapter-mini-cast"></div>
+                <div class="chapter-stage-tag">CELL 1-B</div>
+              </div>
+              <div class="chapter-info">
+                <div class="chapter-label">STAGE 1</div>
+                <div class="chapter-name">BUỒNG TẠM GIAM</div>
+                <div id="chapter1-desc" class="chapter-desc">Các thành viên đang bị nhốt trong buồng tạm giam kiểu Mỹ. Rút bài thử thách để giải cứu!</div>
+              </div>
             </div>
             <div class="chapter-cta">
-              <span class="cta-pulse">▶ VÀO MÀN CHƠI</span>
+              <span class="cta-pulse">▶ VÀO STAGE 1</span>
             </div>
           </button>
 
-          <!-- CHAPTER 2 -->
-          <button class="chapter-card chapter-locked" data-chapter="2" type="button">
-            <div class="chapter-ribbon ribbon-locked">LOCKED</div>
-            <div class="chapter-thumb chapter-thumb-2">
-              <div class="locked-art">
-                <div class="pixel-lock-icon">🔒</div>
-                <div class="locked-wave">STAGE 2-A</div>
+          <!-- STAGE 2 -->
+          <button id="stage-card-2" class="chapter-card chapter-locked" data-chapter="2" type="button">
+            <div id="stage-ribbon-2" class="chapter-ribbon ribbon-locked">CẦN 1/3 ORION</div>
+            <div class="chapter-card-top">
+              <div class="chapter-thumb chapter-thumb-2">
+                <div class="locked-art">
+                  <div id="stage-icon-2" class="pixel-lock-icon">🔒</div>
+                  <div class="locked-wave">STAGE 2-A</div>
+                </div>
+              </div>
+              <div class="chapter-info">
+                <div class="chapter-label">STAGE 2</div>
+                <div class="chapter-name">ĐƯỜNG HẦM CỐNG NGẦM</div>
+                <div class="chapter-desc">Vượt qua đội tuần tra và tìm chìa khóa mở cổng khu vực B.</div>
               </div>
             </div>
-            <div class="chapter-info">
-              <div class="chapter-label">CHAPTER 2</div>
-              <div class="chapter-name">ĐƯỜNG HẦM CỐNG NGẦM</div>
-              <div class="chapter-desc">Vượt qua đội tuần tra và tìm chiếc chìa khóa mở cổng khu vực B.</div>
-            </div>
-            <div class="chapter-cta cta-locked">
-              <span>★ SẮP RA MẮT</span>
+            <div id="stage-cta-2" class="chapter-cta cta-locked">
+              <span>★ MỞ KHI ĐẠT 1/3 ORION</span>
             </div>
           </button>
 
-          <!-- CHAPTER 3 -->
-          <button class="chapter-card chapter-locked chapter-boss" data-chapter="3" type="button">
-            <div class="chapter-ribbon ribbon-boss">FINAL BOSS</div>
-            <div class="chapter-thumb chapter-thumb-3">
-              <div class="locked-art locked-art-boss">
-                <div class="pixel-lock-icon">💀</div>
-                <div class="locked-wave">STAGE 3-X</div>
+          <!-- STAGE 3 -->
+          <button id="stage-card-3" class="chapter-card chapter-locked chapter-boss" data-chapter="3" type="button">
+            <div id="stage-ribbon-3" class="chapter-ribbon ribbon-boss">CẦN 2/3 ORION</div>
+            <div class="chapter-card-top">
+              <div class="chapter-thumb chapter-thumb-3">
+                <div class="locked-art locked-art-boss">
+                  <div id="stage-icon-3" class="pixel-lock-icon">💀</div>
+                  <div class="locked-wave">STAGE 3-X</div>
+                </div>
+              </div>
+              <div class="chapter-info">
+                <div class="chapter-label">STAGE 3</div>
+                <div class="chapter-name">PHÁO ĐÀI ORION</div>
+                <div class="chapter-desc">Đối đầu trùm cuối trên sân thượng neon để giải cứu toàn đội!</div>
               </div>
             </div>
-            <div class="chapter-info">
-              <div class="chapter-label">CHAPTER 3</div>
-              <div class="chapter-name">PHÁO ĐÀI ORION</div>
-              <div class="chapter-desc">Đối đầu trùm cuối trên sân thượng neon để giải cứu toàn đội!</div>
-            </div>
-            <div class="chapter-cta cta-locked">
-              <span>★ SẮP RA MẮT</span>
+            <div id="stage-cta-3" class="chapter-cta cta-locked">
+              <span>★ MỞ KHI ĐẠT 2/3 ORION</span>
             </div>
           </button>
         </div>
@@ -223,8 +256,8 @@
 
             <!-- Floating top-left mini stage pill -->
             <div class="stage-overlay-top">
-              <button id="btn-ch1-back" class="mini-arcade-btn" type="button" title="Quay về chọn Chapter">
-                ◀ CHAPTERS
+              <button id="btn-ch1-back" class="mini-arcade-btn" type="button" title="Quay về Stage Select để xem chòm sao Orion">
+                ◀ STAGE SELECT
               </button>
               <div class="stage-status-pill" id="stage-activity-pill">
                 <span class="pill-dot"></span>
@@ -249,9 +282,14 @@
                 <div class="win-badge">★ STAGE CLEAR • GIẢI CỨU THÀNH CÔNG ★</div>
                 <div class="win-title">TOÀN ĐỘI ORION ĐÃ TỰ DO!</div>
                 <div id="team-win-sub" class="ko-sub">Cả 9/9 thành viên đã thoát khỏi buồng tạm giam thành công!</div>
-                <button id="btn-win-replay" class="arcade-btn arcade-btn-primary arcade-btn-compact" type="button">
-                  ↺ CHƠI LẠI CHAPTER 1
-                </button>
+                <div class="win-actions">
+                  <button id="btn-win-stages" class="arcade-btn arcade-btn-primary arcade-btn-compact" type="button">
+                    ★ VỀ STAGE SELECT
+                  </button>
+                  <button id="btn-win-replay" class="arcade-btn arcade-btn-small" type="button">
+                    ↺ CHƠI LẠI
+                  </button>
+                </div>
               </div>
             </div>
           </div>
@@ -309,6 +347,6 @@
     </div>
   </div>
 
-  <script type="module" src="./game.js?v=11"></script>
+  <script type="module" src="./game.js?v=12"></script>
 </body>
 </html>

@@ -768,13 +768,20 @@ html, body {
   animation: none;
 }
 
-/* ================= CHAPTER SELECT SCREEN ================= */
+/* ================= STAGE SELECT & ORION CONSTELLATION SCREEN ================= */
+#screen-chapters {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
 #chapters-canvas {
   position: absolute;
   inset: 0;
   width: 1344px;
   height: 756px;
   image-rendering: pixelated;
+  z-index: 1;
 }
 
 .chapters-header {
@@ -783,7 +790,7 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 22px 32px 14px;
+  padding: 14px 28px 6px;
 }
 
 .chapters-title-wrap {
@@ -792,7 +799,7 @@ html, body {
 
 .chapters-eyebrow {
   font-family: var(--font-vn-pixel);
-  font-size: 24px;
+  font-size: 20px;
   color: var(--neon-cyan);
   letter-spacing: 0.12em;
   text-shadow: 2px 2px 0 #000;
@@ -800,7 +807,7 @@ html, body {
 
 .chapters-title {
   font-family: var(--font-vn-bold);
-  font-size: 42px;
+  font-size: 36px;
   font-weight: 700;
   letter-spacing: 0.1em;
   color: #ffe26a;
@@ -809,70 +816,242 @@ html, body {
     6px 6px 0 #000;
 }
 
+/* Open Cosmic Sky Zone showcasing the giant Orion Constellation */
+.orion-sky-stage {
+  position: relative;
+  z-index: 20;
+  flex: 1;
+  min-height: 0;
+  pointer-events: none;
+}
+
+.orion-hud-left {
+  position: absolute;
+  left: 30px;
+  top: 18px;
+  width: 288px;
+  background: rgba(8, 11, 30, 0.78);
+  border: 3px solid rgba(94, 203, 255, 0.55);
+  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.8), 0 0 22px rgba(44, 246, 255, 0.18);
+  padding: 12px 14px;
+  pointer-events: auto;
+}
+
+.orion-hud-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 2px solid rgba(94, 203, 255, 0.3);
+  padding-bottom: 7px;
+  margin-bottom: 8px;
+}
+
+.orion-hud-title {
+  font-family: var(--font-vn-bold);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #7df4ff;
+  text-shadow: 2px 2px 0 #000;
+}
+
+.orion-hud-frac {
+  font-family: var(--font-arcade);
+  font-size: 13px;
+  color: #ffe26a;
+  background: rgba(255, 213, 79, 0.16);
+  border: 2px solid #ffd54f;
+  padding: 3px 8px;
+}
+
+.orion-seg-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.orion-seg-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-vn-bold);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #7b84a8;
+  padding: 5px 8px;
+  background: rgba(14, 18, 42, 0.65);
+  border: 2px solid rgba(92, 104, 148, 0.35);
+  transition: color 0.3s, border-color 0.3s, background 0.3s, box-shadow 0.3s;
+}
+
+.orion-seg-item.is-lit {
+  color: #fff8c2;
+  background: rgba(24, 96, 156, 0.42);
+  border-color: #6ef4ff;
+  box-shadow: 0 0 14px rgba(110, 244, 255, 0.35);
+}
+
+.orion-seg-star {
+  font-size: 16px;
+  color: #5b668c;
+}
+
+.orion-seg-item.is-lit .orion-seg-star {
+  color: #ffe26a;
+  text-shadow: 0 0 10px #ffe26a;
+}
+
+.orion-hud-right {
+  position: absolute;
+  right: 30px;
+  top: 18px;
+  width: 278px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  pointer-events: auto;
+}
+
+.orion-sky-note {
+  width: 100%;
+  background: rgba(8, 11, 30, 0.78);
+  border: 3px solid rgba(138, 124, 196, 0.5);
+  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.8);
+  padding: 11px 13px;
+  font-family: var(--font-vn-pixel);
+  font-size: 21px;
+  line-height: 1.18;
+  color: #d9e6ff;
+  text-shadow: 2px 2px 0 #000;
+}
+
+.orion-sky-note.is-complete {
+  border-color: #ffe26a;
+  color: #fff6b8;
+  box-shadow: 0 6px 0 #000, 0 0 22px rgba(255, 226, 106, 0.35);
+}
+
+.orion-reset-btn {
+  cursor: pointer;
+  background: rgba(16, 12, 34, 0.86);
+  color: #b7aff0;
+  border: 2px solid #6b6199;
+  padding: 6px 12px;
+  font-family: var(--font-vn-bold);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  box-shadow: 0 3px 0 #000;
+  transition: transform 0.08s steps(2), border-color 0.12s, color 0.12s;
+}
+
+.orion-reset-btn:hover {
+  border-color: #ff6b8b;
+  color: #ffffff;
+  transform: translateY(-2px);
+}
+
+.orion-reset-btn.hidden {
+  display: none;
+}
+
+.orion-ignite-toast {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-family: var(--font-vn-bold);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #fff9b0;
+  background: linear-gradient(90deg, rgba(8, 22, 62, 0.92), rgba(20, 68, 128, 0.94), rgba(8, 22, 62, 0.92));
+  border: 3px solid #6ef4ff;
+  padding: 8px 24px;
+  text-shadow: 2px 2px 0 #000, 0 0 14px rgba(110, 244, 255, 0.8);
+  box-shadow: 0 6px 0 #000, 0 0 28px rgba(110, 244, 255, 0.55);
+  animation: popIn 0.22s steps(4);
+}
+
+.orion-ignite-toast.hidden {
+  display: none;
+}
+
 .chapters-grid {
   position: relative;
   z-index: 20;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 28px;
-  padding: 26px 46px 36px;
-  height: calc(100% - 122px);
-  align-items: center;
+  gap: 20px;
+  padding: 8px 30px 22px;
+  align-items: stretch;
 }
 
 .chapter-card {
   position: relative;
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
   text-align: left;
-  height: 525px;
+  height: 204px;
   cursor: pointer;
-  background: linear-gradient(180deg, #1b1730 0%, #100d1e 100%);
+  background: linear-gradient(180deg, rgba(24, 20, 48, 0.94) 0%, rgba(12, 10, 26, 0.97) 100%);
   border: 4px solid #6b6199;
-  padding: 16px;
+  padding: 12px 14px;
   color: #fff;
   font-family: inherit;
   box-shadow:
-    0 8px 0 #07050d,
+    0 6px 0 #07050d,
     0 0 0 4px #07050d;
-  transition: transform 0.11s steps(3), border-color 0.12s, box-shadow 0.11s steps(3), filter 0.12s;
+  transition: transform 0.1s steps(3), border-color 0.12s, box-shadow 0.1s steps(3), filter 0.12s;
   outline: none;
+}
+
+.chapter-card-top {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  flex: 1;
+  min-height: 0;
 }
 
 .chapter-unlocked {
   border-color: #ffd54f;
-  background: linear-gradient(180deg, #271f47 0%, #141028 100%);
+  background: linear-gradient(180deg, rgba(35, 28, 68, 0.95) 0%, rgba(16, 13, 36, 0.98) 100%);
   box-shadow:
-    0 8px 0 #07050d,
+    0 6px 0 #07050d,
     0 0 0 4px #07050d,
-    0 0 32px rgba(255, 200, 61, 0.25);
+    0 0 26px rgba(255, 200, 61, 0.24);
 }
 
 .chapter-card:hover {
-  transform: translateY(-10px) scale(1.025);
+  transform: translateY(-6px) scale(1.015);
   border-color: #ffffff;
   filter: brightness(1.08);
   box-shadow:
-    0 16px 0 #07050d,
+    0 12px 0 #07050d,
     0 0 0 4px #07050d,
-    0 0 34px rgba(44, 246, 255, 0.35);
+    0 0 28px rgba(44, 246, 255, 0.35);
 }
 
 .chapter-unlocked:hover {
   border-color: #fff59d;
   box-shadow:
-    0 16px 0 #07050d,
+    0 12px 0 #07050d,
     0 0 0 4px #07050d,
-    0 0 40px rgba(255, 202, 58, 0.55);
+    0 0 34px rgba(255, 202, 58, 0.55);
 }
 
 .chapter-card:active,
 .chapter-card.btn-pressed {
-  transform: translateY(4px) scale(0.97) !important;
+  transform: translateY(3px) scale(0.98) !important;
   box-shadow:
     0 2px 0 #07050d,
     0 0 0 4px #07050d,
-    0 0 42px rgba(255, 255, 255, 0.7) !important;
+    0 0 36px rgba(255, 255, 255, 0.7) !important;
 }
 
 .chapter-card.card-shake {
@@ -881,18 +1060,18 @@ html, body {
 
 .chapter-ribbon {
   position: absolute;
-  top: -14px;
-  right: 16px;
+  top: -13px;
+  right: 12px;
   z-index: 4;
   font-family: var(--font-vn-bold);
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   background: #27d96b;
   color: #072210;
   border: 3px solid #ffffff;
-  padding: 4px 12px;
-  box-shadow: 0 4px 0 #000;
+  padding: 2px 10px;
+  box-shadow: 0 3px 0 #000;
 }
 
 .ribbon-locked {
@@ -909,12 +1088,12 @@ html, body {
 
 .chapter-thumb {
   position: relative;
-  width: 100%;
-  height: 222px;
+  width: 152px;
+  height: 118px;
+  flex-shrink: 0;
   border: 3px solid #090710;
   overflow: hidden;
   background: #0d0b17;
-  margin-bottom: 16px;
 }
 
 .chapter-thumb-1 img {
@@ -928,46 +1107,46 @@ html, body {
 
 .chapter-mini-cast {
   position: absolute;
-  left: 6px;
-  right: 6px;
-  bottom: 8px;
+  left: 3px;
+  right: 3px;
+  bottom: 4px;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  background: rgba(0, 0, 0, 0.78);
-  padding: 4px;
-  border: 2px solid rgba(255, 255, 255, 0.65);
+  gap: 2px;
+  background: rgba(0, 0, 0, 0.8);
+  padding: 2px;
+  border: 1px solid rgba(255, 255, 255, 0.65);
 }
 
 .chapter-mini-cast img {
   flex: 1 1 0;
-  max-width: 44px;
-  height: 36px;
+  max-width: 26px;
+  height: 22px;
   object-fit: cover;
-  border: 2px solid #fff;
+  border: 1px solid #fff;
   image-rendering: pixelated;
 }
 
 .chapter-stage-tag {
   position: absolute;
-  top: 8px;
-  left: 8px;
+  top: 4px;
+  left: 4px;
   font-family: var(--font-arcade);
-  font-size: 11px;
-  background: rgba(0, 0, 0, 0.85);
+  font-size: 8px;
+  background: rgba(0, 0, 0, 0.86);
   color: #ffd54f;
   border: 2px solid #ffd54f;
-  padding: 5px 8px;
+  padding: 3px 5px;
 }
 
 .chapter-thumb-2 {
   background: repeating-linear-gradient(
     -45deg,
     #18142b 0px,
-    #18142b 14px,
-    #120f21 14px,
-    #120f21 28px
+    #18142b 12px,
+    #120f21 12px,
+    #120f21 24px
   );
 }
 
@@ -975,9 +1154,9 @@ html, body {
   background: repeating-linear-gradient(
     -45deg,
     #2b1020 0px,
-    #2b1020 14px,
-    #190a15 14px,
-    #190a15 28px
+    #2b1020 12px,
+    #190a15 12px,
+    #190a15 24px
   );
 }
 
@@ -988,20 +1167,20 @@ html, body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 12px;
+  gap: 6px;
 }
 
 .pixel-lock-icon {
-  font-size: 56px;
-  filter: drop-shadow(0 5px 0 #000);
+  font-size: 36px;
+  filter: drop-shadow(0 4px 0 #000);
 }
 
 .locked-wave {
   font-family: var(--font-arcade);
-  font-size: 13px;
+  font-size: 9px;
   color: #a49cc9;
   background: rgba(0, 0, 0, 0.65);
-  padding: 6px 12px;
+  padding: 4px 8px;
   border: 2px solid #595080;
 }
 
@@ -1012,14 +1191,15 @@ html, body {
 
 .chapter-info {
   flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 3px;
 }
 
 .chapter-label {
   font-family: var(--font-arcade);
-  font-size: 18px;
+  font-size: 12px;
   color: var(--neon-cyan);
   text-shadow: 2px 2px 0 #000;
 }
@@ -1034,31 +1214,39 @@ html, body {
 
 .chapter-name {
   font-family: var(--font-vn-bold);
-  font-size: 26px;
+  font-size: 19px;
   font-weight: 700;
+  line-height: 1.1;
   color: #ffffff;
   text-shadow: 2px 2px 0 #000;
 }
 
 .chapter-desc {
   font-family: var(--font-vn-pixel);
-  font-size: 24px;
-  line-height: 1.15;
+  font-size: 19px;
+  line-height: 1.12;
   color: #c7c3e6;
 }
 
 .chapter-cta {
-  margin-top: 12px;
-  padding: 12px 14px;
+  margin-top: 10px;
+  padding: 7px 12px;
   text-align: center;
   font-family: var(--font-vn-bold);
-  font-size: 18px;
+  font-size: 15px;
   font-weight: 700;
   letter-spacing: 0.08em;
   background: linear-gradient(180deg, #ffde4d 0%, #f58216 100%);
   color: #160908;
   border: 3px solid #fff7c9;
-  box-shadow: 0 4px 0 #000;
+  box-shadow: 0 3px 0 #000;
+}
+
+.win-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
 }
 
 .cta-locked {
