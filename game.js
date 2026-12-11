@@ -8,29 +8,14 @@ const VIEW_H = 756;
 const STAGE_W = 1008;
 const STAGE_H = 756;
 
-// Full-screen American Precinct Holding Cell geometry (1008x756 stage_jail_bg.jpg)
+// Open American Precinct Holding Cell walkable floor bounds (1008x756 stage_jail_bg.jpg)
 const CAGE = {
-  innerLeft: 48,
-  innerRight: 960,
-  topBeamY: 50,
-  botBeamY: 660,
-  // 11 evenly-spaced parallel full-screen vertical steel jail bars across all 1008px!
-  barXs: [84, 168, 252, 336, 420, 504, 588, 672, 756, 840, 924],
-  // Heavy American precinct sliding cell door mechanical lock box on left door jamb
-  padlockX: 630,
-  padlockY: 422,
-  // 2.5D Walkable concrete holding cell floor (in front of bench/toilet, behind full-screen bars)
   floorBackY: 530,
   floorFrontY: 648,
   backMinX: 110,
   backMaxX: 856,
   frontMinX: 68,
   frontMaxX: 938,
-  // American sliding barred cell gate (carries bars 7, 8, 9 & slides smoothly left along overhead track!)
-  doorLeftX: 630,
-  doorRightX: 882,
-  doorSlideDist: 238,
-  doorBarIndices: [7, 8, 9],
 };
 
 // Bottom-right foreground precinct corridor wooden evidence crate + 5-card challenge deck
@@ -270,13 +255,9 @@ const state = {
   hoveredCharId: -1,
   hoveringDeck: false,
   rescueMode: false,
-  door: { openAmt: 0, state: 'closed', padlockPop: 0 },
   challenge: { active: false, phase: 'idle', timers: [], slotToCard: [0, 1, 2, 3, 4], pickedCardIdx: -1 },
   screenShake: 0,
-  padlockSwing: 0,
-  padlockVel: 0,
   wipe: { active: false, progress: 0, phase: 'in', onMid: null },
-  bars: CAGE.barXs.map((x) => ({ x, shake: 0, phase: 0 })),
   chars: [],
   intro: {
     active: true,
@@ -1619,20 +1600,13 @@ stageCtx.imageSmoothingEnabled = false;
 
 function resetChapter1State() {
   state.screenShake = 0;
-  state.padlockSwing = 0;
-  state.padlockVel = 0;
   state.rescueMode = false;
   state.hoveringDeck = false;
-  state.door = { openAmt: 0, state: 'closed', padlockPop: 0 };
   closeChallengeOverlay(true);
   state.stageParticles = [];
   state.floatingTexts = [];
   state.steamPuffs = [];
   state.waterDrops = [];
-  state.bars.forEach((b) => {
-    b.shake = 0;
-    b.phase = 0;
-  });
 
   const activeRoster = getActiveRoster();
   const n = activeRoster.length;
@@ -1656,18 +1630,15 @@ function resetChapter1State() {
       vy: 0,
       facing: idx < Math.ceil(n / 2) ? 1 : -1,
       // Actions:
-      // 'walk_roam' | 'idle_pose' | 'walk_to_escape' | 'escape_rattle' | 'escape_saw' | 'escape_lockpick'
-      // 'walk_to_talk' | 'talk' | 'walk_to_rps' | 'rps' | 'hit' | 'ko'
+      // 'walk_roam' | 'idle_pose' | 'walk_to_talk' | 'talk' | 'walk_to_rps' | 'rps' | 'hit' | 'ko'
       // 'rescue_to_door' | 'rescue_exit_door' | 'rescue_cheer' | 'rescue_run_free' | 'freed'
       action: 'idle_pose',
-      pendingEscapeType: 'rattle',
       actionTimer: 0.3 + idx * 0.25,
       animTime: idx * 0.45,
       hitFlash: 0,
       hitShake: 0,
       knockVx: 0,
       partnerId: -1,
-      activeBar: clamp(idx, 0, CAGE.barXs.length - 1),
       arrivedAtMeet: false,
       bubble: null,
       rps: null,
@@ -1679,22 +1650,20 @@ function resetChapter1State() {
     };
   });
 
-  // Immediately kick off lively movement + actions safely for any squad size (1..9)!
-  if (n >= 1) assignEscapeMission(state.chars[0], 'rattle');
+  // Immediately kick off lively movement across the holding cell room for any squad size (1..9)!
+  if (n >= 1) assignRoamTarget(state.chars[0]);
   if (n >= 2) assignRoamTarget(state.chars[1]);
-  if (n >= 3) assignEscapeMission(state.chars[n - 1], 'lockpick');
-  if (n >= 5) assignRoamTarget(state.chars[Math.floor(n / 2)]);
-  if (n >= 7) assignRoamTarget(state.chars[n - 2]);
+  if (n >= 4) assignRoamTarget(state.chars[Math.floor(n / 2)]);
+  if (n >= 6) assignRoamTarget(state.chars[n - 1]);
 
   state.rpsCooldown = 0.6;
-  state.talkCooldown = 2.6;
-  state.escapeCooldown = 1.6;
+  state.talkCooldown = 2.0;
 
   syncChapter1Preview();
   buildHudDom();
   syncRescueModeUi();
   updateTeamBanners();
-  setActivityPill(`CHAPTER 1 (${n} THÀNH VIÊN) • ẤN BỘ BÀI TRÊN THÙNG GỖ ĐỂ RÚT THỬ THÁCH GIẢI CỨU!`);
+  setActivityPill(`STAGE 1 (${n} THÀNH VIÊN) • ẤN BỘ BÀI TRÊN THÙNG GỖ ĐỂ RÚT THỬ THÁCH GIẢI CỨU!`);
 }
 
 function setActivityPill(text) {
@@ -2164,11 +2133,8 @@ function rescuePrisoner(id, portraitBtnEl = null) {
   ch.actionTimer = 8.0;
   ch.bubble = { text: 'Được giải thoát rồi! ★', timer: 2.6, style: 'happy' };
 
-  // Slide open the American holding cell barred door & pop mechanical bolt sparks!
-  state.door.state = 'opening';
-  state.door.padlockPop = 1.0;
+  // Play rescue fanfare & celebrate!
   audio.playRescueOpen();
-  spawnMetalSparks(CAGE.padlockX + 10, CAGE.padlockY + 18, 16);
 
   if (portraitBtnEl) {
     const pos = getElementViewportCenter(portraitBtnEl);
@@ -2453,35 +2419,6 @@ function assignRoamTarget(ch) {
   ch.actionTimer = 4.5 + Math.random() * 2.5;
 }
 
-function assignEscapeMission(ch, forceType = null) {
-  if (ch.hp <= 0 || ch.rescued) return;
-  const doorOpen = state.door.openAmt > 0.05;
-  const type = forceType || pickRandom(doorOpen ? ['rattle', 'saw'] : ['rattle', 'saw', 'lockpick']);
-  ch.action = 'walk_to_escape';
-  ch.pendingEscapeType = type;
-
-  if (type === 'lockpick' && !doorOpen) {
-    ch.activeBar = 6;
-    ch.targetX = 606;
-    ch.targetY = 644;
-  } else {
-    if (type === 'lockpick') ch.pendingEscapeType = 'rattle';
-    // Pick a front bar not currently occupied by another escaping character
-    const usedBars = new Set(
-      state.chars
-        .filter((o) => o.id !== ch.id && !o.rescued && (o.action.startsWith('escape_') || o.action === 'walk_to_escape'))
-        .map((o) => o.activeBar)
-    );
-    const barPool = doorOpen ? [0, 1, 2, 3, 4, 5, 6, 10] : [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
-    const candidates = barPool.filter((i) => !usedBars.has(i));
-    const barIdx = candidates.length > 0 ? pickRandom(candidates) : pickRandom(barPool);
-    ch.activeBar = barIdx;
-    ch.targetX = clamp(CAGE.barXs[barIdx], CAGE.frontMinX + 8, CAGE.frontMaxX - 8);
-    ch.targetY = CAGE.floorFrontY - 2;
-  }
-  ch.actionTimer = 6.0;
-}
-
 function isAvailableForSocial(ch, minHp) {
   return (
     !ch.rescued &&
@@ -2633,39 +2570,6 @@ function updateChapter1(dt) {
     state.screenShake = Math.max(0, state.screenShake - dt * 32);
   }
 
-  for (const b of state.bars) {
-    b.phase += dt * 42;
-    b.shake = Math.max(0, b.shake - dt * 9);
-  }
-
-  // Padlock pendulum spring & animated swinging cage door
-  state.padlockVel += (-42 * state.padlockSwing - 5.5 * state.padlockVel) * dt;
-  state.padlockSwing += state.padlockVel * dt;
-
-  const anyPassingDoor = state.chars.some(
-    (c) => c.action === 'rescue_to_door' || (c.action === 'rescue_exit_door' && c.y < 688)
-  );
-  if (anyPassingDoor) {
-    state.door.state = 'opening';
-  } else if (state.door.state === 'opening' || state.door.state === 'open') {
-    state.door.state = 'closing';
-  }
-
-  if (state.door.state === 'opening') {
-    state.door.openAmt = Math.min(1, state.door.openAmt + dt * 2.5);
-    if (state.door.openAmt >= 1) state.door.state = 'open';
-  } else if (state.door.state === 'closing') {
-    state.door.openAmt = Math.max(0, state.door.openAmt - dt * 2.2);
-    if (state.door.openAmt <= 0) {
-      state.door.state = 'closed';
-      state.padlockVel += 5.5;
-      audio.playBarRattle();
-    }
-  }
-  if (state.door.padlockPop > 0) {
-    state.door.padlockPop = Math.max(0, state.door.padlockPop - dt * 2.8);
-  }
-
   // Ambient Holding Cell Dust Motes drifting in moonlight & overhead lamp beams
   if (Math.random() < dt * 2.6) {
     const inMoon = Math.random() < 0.6;
@@ -2711,20 +2615,16 @@ function updateChapter1(dt) {
     }
   }
 
-  // Stage Director: keep RPS, Talking, and Escaping flowing organically!
+  // Stage Director: keep RPS and Talking flowing organically across the room!
   state.rpsCooldown -= dt;
   state.talkCooldown -= dt;
-  state.escapeCooldown -= dt;
 
   const anyRps = state.chars.some((c) => c.action === 'rps' || c.action === 'walk_to_rps');
   const anyTalk = state.chars.some((c) => c.action === 'talk' || c.action === 'walk_to_talk');
-  const escapeCount = state.chars.filter(
-    (c) => c.action.startsWith('escape_') || c.action === 'walk_to_escape'
-  ).length;
 
   if (!anyRps && state.rpsCooldown <= 0) {
     if (schedulePairSocial('rps')) {
-      state.rpsCooldown = 6.8 + Math.random() * 3.5;
+      state.rpsCooldown = 6.2 + Math.random() * 3.2;
     } else {
       state.rpsCooldown = 1.6;
     }
@@ -2732,19 +2632,9 @@ function updateChapter1(dt) {
 
   if (!anyTalk && state.talkCooldown <= 0) {
     if (schedulePairSocial('talk')) {
-      state.talkCooldown = 5.2 + Math.random() * 3.2;
+      state.talkCooldown = 4.6 + Math.random() * 2.8;
     } else {
       state.talkCooldown = 1.6;
-    }
-  }
-
-  if (escapeCount < 3 && state.escapeCooldown <= 0) {
-    const candidates = state.chars.filter((c) => isAvailableForSocial(c, 1));
-    if (candidates.length > 0) {
-      assignEscapeMission(pickRandom(candidates));
-      state.escapeCooldown = 3.2 + Math.random() * 2.2;
-    } else {
-      state.escapeCooldown = 1.5;
     }
   }
 
@@ -2781,11 +2671,11 @@ function updateChapter1(dt) {
 
     if (ch.action === 'freed') continue;
 
-    // Rescue escape choreography (walk to open door -> step outside -> victory cheer -> run offscreen!)
+    // Rescue escape choreography (walk to exit -> step forward -> victory cheer -> run offscreen!)
     if (ch.action === 'rescue_to_door') {
       ch.actionTimer -= dt;
       const arrived = moveTowardsTarget(ch, dt);
-      if ((arrived || ch.actionTimer <= 0) && state.door.openAmt > 0.55) {
+      if (arrived || ch.actionTimer <= 0) {
         ch.x = ch.targetX;
         ch.y = ch.targetY;
         ch.action = 'rescue_exit_door';
@@ -2863,56 +2753,9 @@ function updateChapter1(dt) {
     } else if (ch.action === 'idle_pose') {
       ch.actionTimer -= dt;
       if (ch.actionTimer <= 0) {
-        // Keep characters moving around the cage constantly!
+        // Keep characters moving around the holding cell constantly!
         assignRoamTarget(ch);
       }
-    } else if (ch.action === 'walk_to_escape') {
-      ch.actionTimer -= dt;
-      const arrived = moveTowardsTarget(ch, dt);
-      if (arrived || ch.actionTimer <= 0) {
-        const type = ch.pendingEscapeType || 'rattle';
-        ch.action = `escape_${type}`;
-        ch.actionTimer = 2.6 + Math.random() * 1.5;
-        ch.facing = type === 'lockpick' ? 1 : ch.facing;
-        if (ch.hp === 3) {
-          ch.bubble = { text: pickRandom(ESCAPE_LINES[type]), timer: 1.9, style: 'escape' };
-        } else if (ch.hp === 2) {
-          ch.bubble = { text: 'Đau tay quá... cố lên!', timer: 1.8, style: 'hurt' };
-        } else {
-          ch.bubble = { text: pickRandom(CRITICAL_LINES), timer: 1.8, style: 'hurt' };
-        }
-        setActivityPill(`${ch.tag} ĐANG TÌM CÁCH THOÁT KHỎI CŨI!`);
-      }
-    } else if (ch.action === 'escape_rattle') {
-      ch.actionTimer -= dt;
-      const bar = state.bars[ch.activeBar];
-      if (bar) {
-        const power = ch.hp === 3 ? 4.4 : ch.hp === 2 ? 2.5 : 1.2;
-        bar.shake = Math.max(bar.shake, power);
-        if (Math.random() < dt * 5.8) {
-          spawnMetalSparks(bar.x, ch.y - ch.baseH * 0.5, 2);
-          if (Math.random() < 0.3) audio.playBarRattle();
-        }
-      }
-      if (ch.actionTimer <= 0) assignRoamTarget(ch);
-    } else if (ch.action === 'escape_saw') {
-      ch.actionTimer -= dt;
-      const bar = state.bars[ch.activeBar];
-      if (bar) {
-        bar.shake = Math.max(bar.shake, 1.8);
-        if (Math.random() < dt * 11) {
-          spawnMetalSparks(bar.x, ch.y - ch.baseH * 0.45, 3);
-        }
-      }
-      if (ch.actionTimer <= 0) assignRoamTarget(ch);
-    } else if (ch.action === 'escape_lockpick') {
-      ch.actionTimer -= dt;
-      ch.facing = 1;
-      if (Math.random() < dt * 4.8) {
-        state.padlockVel += (Math.random() - 0.5) * 5.0;
-        spawnMetalSparks(CAGE.padlockX + 12, CAGE.padlockY + 26, 2);
-      }
-      if (ch.actionTimer <= 0) assignRoamTarget(ch);
     } else if (ch.action === 'walk_to_talk' || ch.action === 'walk_to_rps') {
       const partner = getCharById(ch.partnerId);
       if (!partner || partner.partnerId !== ch.id || partner.hp <= 0) {
@@ -3172,23 +3015,20 @@ function drawChapter1Stage() {
     }
   }
 
-  // LAYER 2: Y-Sorted Prisoners STILL INSIDE the holding cell (behind full-screen parallel bars!)
+  // LAYER 2: Y-Sorted Characters inside the open holding cell (NO foreground bars!)
   const insideChars = state.chars
-    .filter((c) => c.action !== 'freed' && c.y <= 652)
+    .filter((c) => c.action !== 'freed' && c.y <= 660)
     .sort((a, b) => a.y - b.y);
   for (const ch of insideChars) {
     drawPrisoner(ctx, ch);
   }
 
-  // LAYER 3: Full-Screen Parallel American Holding Cell Steel Bars + Sliding Cell Door + Lock Box
-  drawForegroundCageBars(ctx);
-
-  // LAYER 4: Foreground Wooden Evidence Crate + 5-Card Challenge Deck (outside bars in corridor!)
+  // LAYER 3: Foreground Wooden Evidence Crate + 5-Card Challenge Deck (bottom-right corner!)
   drawCrateCardDeck(ctx);
 
-  // LAYER 4C: Rescued Prisoners who have STEPPED OUTSIDE the sliding cell door (in front of bars!)
+  // LAYER 4: Rescued Heroes stepping forward & running offscreen in front of the crate!
   const outsideChars = state.chars
-    .filter((c) => c.action !== 'freed' && c.y > 652)
+    .filter((c) => c.action !== 'freed' && c.y > 660)
     .sort((a, b) => a.y - b.y);
   for (const ch of outsideChars) {
     drawPrisoner(ctx, ch);
@@ -3268,228 +3108,6 @@ function drawPrisoner(ctx, ch) {
 
   drawSpriteFrame(ctx, ch.id, pose.frame, drawX, drawY, targetH, pose.facing);
   ctx.filter = 'none';
-  ctx.restore();
-}
-
-function drawSingleIronBar(ctx, xCenter, topY, botY, barW, vib, rustSeed) {
-  const segs = 10;
-  const segH = (botY - topY) / segs;
-
-  for (let s = 0; s < segs; s++) {
-    const t = (s + 0.5) / segs;
-    const bow = Math.sin(t * Math.PI) * vib;
-    const bx = Math.round(xCenter + bow - barW / 2);
-    const by = Math.round(topY + s * segH);
-    const bh = Math.ceil(segH) + 1;
-
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.30)';
-    ctx.fillRect(bx + barW, by, 4, bh);
-
-    ctx.fillStyle = '#10141f';
-    ctx.fillRect(bx, by, barW, bh);
-
-    ctx.fillStyle = '#4c566b';
-    ctx.fillRect(bx + 2, by, barW - 4, bh);
-
-    ctx.fillStyle = '#8b99b5';
-    ctx.fillRect(bx + 3, by, 3, bh);
-
-    ctx.fillStyle = '#2d3442';
-    ctx.fillRect(bx + barW - 4, by, 2, bh);
-
-    if ((rustSeed + s) % 5 === 1) {
-      // Crisp metallic specular glint / brushed steel scuff
-      ctx.fillStyle = '#b9c6de';
-      ctx.fillRect(bx + 3, by + 8, 3, 10);
-      ctx.fillStyle = '#384152';
-      ctx.fillRect(bx + 6, by + 16, 4, 4);
-    }
-  }
-
-  const capX = Math.round(xCenter - barW / 2 - 2);
-  ctx.fillStyle = '#18141c';
-  ctx.fillRect(capX, topY - 2, barW + 4, 8);
-  ctx.fillStyle = '#6f778a';
-  ctx.fillRect(capX + 2, topY, barW, 4);
-
-  ctx.fillStyle = '#18141c';
-  ctx.fillRect(capX, botY - 6, barW + 4, 8);
-  ctx.fillStyle = '#6f778a';
-  ctx.fillRect(capX + 2, botY - 4, barW, 4);
-}
-
-function drawHorizontalJailCrossbar(ctx, x0, x1, yCenter, h = 16) {
-  const rx = Math.round(x0);
-  const rw = Math.round(x1 - x0);
-  const ry = Math.round(yCenter - h / 2);
-  if (rw <= 2) return;
-  ctx.fillStyle = 'rgba(0, 0, 0, 0.32)';
-  ctx.fillRect(rx, ry + h, rw, 5);
-  ctx.fillStyle = '#12151f';
-  ctx.fillRect(rx, ry, rw, h);
-  ctx.fillStyle = '#474f61';
-  ctx.fillRect(rx + 2, ry + 2, rw - 4, h - 4);
-  ctx.fillStyle = '#7e89a1';
-  ctx.fillRect(rx + 2, ry + 2, rw - 4, 3);
-  ctx.fillStyle = '#2d3340';
-  ctx.fillRect(rx + 2, ry + h - 5, rw - 4, 3);
-}
-
-function drawForegroundCageBars(ctx) {
-  const topY = CAGE.topBeamY;
-  const botY = CAGE.botBeamY;
-  const barW = 14;
-  const openAmt = easeInOutCubic(state.door.openAmt);
-  const slideX = -openAmt * CAGE.doorSlideDist;
-
-  // 1) Emerald-gold exit doorway illumination when American sliding cell gate opens!
-  if (openAmt > 0.05) {
-    ctx.save();
-    const openW = Math.round(openAmt * CAGE.doorSlideDist);
-    const doorRight = CAGE.doorRightX;
-    const grad = ctx.createLinearGradient(0, topY, 0, botY);
-    grad.addColorStop(0, `rgba(92, 255, 154, ${(openAmt * 0.08).toFixed(2)})`);
-    grad.addColorStop(0.55, `rgba(92, 255, 154, ${(openAmt * 0.16).toFixed(2)})`);
-    grad.addColorStop(1, `rgba(92, 255, 154, ${(openAmt * 0.24).toFixed(2)})`);
-    ctx.fillStyle = grad;
-    ctx.fillRect(doorRight - openW, topY, openW, botY - topY);
-    ctx.restore();
-  }
-
-  // 2) Full-Width American Precinct Sliding Cell Gate (bars 7, 8, 9 + riveted gate frame, slides behind fixed left wall!)
-  const gateL = CAGE.doorLeftX + slideX;
-  const gateR = CAGE.doorRightX + slideX;
-
-  // Sliding gate horizontal crossbars (upper & lower American jail locking flat-bars)
-  drawHorizontalJailCrossbar(ctx, gateL, gateR, 214, 15);
-  drawHorizontalJailCrossbar(ctx, gateL, gateR, 486, 15);
-
-  // Sliding gate inner parallel vertical steel bars (bars 7, 8, 9)
-  for (const idx of CAGE.doorBarIndices) {
-    const b = state.bars[idx];
-    const vib = openAmt < 0.05 && b.shake > 0.05 ? Math.sin(b.phase) * b.shake : 0;
-    drawSingleIronBar(ctx, b.x + slideX, topY, botY, barW, vib, idx);
-  }
-  // Sliding gate heavy steel side stiles
-  drawSingleIronBar(ctx, gateL, topY - 4, botY + 2, 16, 0, 12);
-  drawSingleIronBar(ctx, gateR, topY - 4, botY + 2, 16, 0, 13);
-
-  // 3) Fixed Full-Screen Parallel Jail Bars (bars 0..6 on left + bar 10 on far right)
-  drawHorizontalJailCrossbar(ctx, 0, CAGE.doorLeftX - 4, 214, 16);
-  drawHorizontalJailCrossbar(ctx, 0, CAGE.doorLeftX - 4, 486, 16);
-  drawHorizontalJailCrossbar(ctx, CAGE.doorRightX + 4, STAGE_W, 214, 16);
-  drawHorizontalJailCrossbar(ctx, CAGE.doorRightX + 4, STAGE_W, 486, 16);
-
-  for (let i = 0; i < state.bars.length; i++) {
-    if (CAGE.doorBarIndices.includes(i)) continue;
-    const b = state.bars[i];
-    const vib = b.shake > 0.05 ? Math.sin(b.phase) * b.shake : 0;
-    drawSingleIronBar(ctx, b.x, topY, botY, barW, vib, i);
-  }
-
-  // Solid outer cell jamb pillars framing far-left and far-right edges
-  drawSingleIronBar(ctx, 7, 0, botY + 12, 16, 0, 14);
-  drawSingleIronBar(ctx, STAGE_W - 7, 0, botY + 12, 16, 0, 15);
-  // Fixed door-frame jamb posts at doorLeftX & doorRightX
-  ctx.fillStyle = '#12151f';
-  ctx.fillRect(CAGE.doorLeftX - 10, topY, 6, botY - topY);
-  ctx.fillRect(CAGE.doorRightX + 4, topY, 6, botY - topY);
-
-  // 4) Full-Width Overhead Steel Sliding-Track Header Beam (y = 0..54)
-  ctx.fillStyle = 'rgba(0, 0, 0, 0.36)';
-  ctx.fillRect(0, topY + 2, STAGE_W, 8);
-  ctx.fillStyle = '#10131c';
-  ctx.fillRect(0, 0, STAGE_W, topY + 2);
-  ctx.fillStyle = '#363d4d';
-  ctx.fillRect(0, 0, STAGE_W, topY - 4);
-  ctx.fillStyle = '#535d73';
-  ctx.fillRect(0, 0, STAGE_W, 8);
-  // Recessed sliding rail channel across the header
-  ctx.fillStyle = '#181c26';
-  ctx.fillRect(0, topY - 22, STAGE_W, 12);
-  ctx.fillStyle = '#6c7791';
-  ctx.fillRect(0, topY - 8, STAGE_W, 4);
-  // Industrial rivets every 42px along overhead beam
-  for (let rx = 24; rx < STAGE_W; rx += 42) {
-    ctx.fillStyle = '#141824';
-    ctx.fillRect(rx - 3, topY - 34, 6, 6);
-    ctx.fillStyle = '#8b96ad';
-    ctx.fillRect(rx - 2, topY - 33, 3, 3);
-  }
-  // Twin overhead steel sliding track rollers riding visibly inside the recessed track channel!
-  for (const rx of [gateL + 36, gateR - 36]) {
-    ctx.fillStyle = '#10131c';
-    ctx.fillRect(Math.round(rx - 14), topY - 24, 28, 18);
-    ctx.fillStyle = '#7c879e';
-    ctx.fillRect(Math.round(rx - 11), topY - 21, 22, 12);
-    ctx.fillStyle = '#cdd6e8';
-    ctx.fillRect(Math.round(rx - 5), topY - 18, 10, 6);
-  }
-
-  // 5) Full-Width Bottom Steel Floor Threshold Rail (y = 656..674)
-  ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
-  ctx.fillRect(0, botY + 12, STAGE_W, 6);
-  ctx.fillStyle = '#10131c';
-  ctx.fillRect(0, botY - 4, STAGE_W, 18);
-  ctx.fillStyle = '#404859';
-  ctx.fillRect(0, botY - 1, STAGE_W, 12);
-  ctx.fillStyle = '#737f96';
-  ctx.fillRect(0, botY - 1, STAGE_W, 3);
-  // Dark recessed floor guide track for the sliding cell gate
-  ctx.fillStyle = '#161a24';
-  ctx.fillRect(CAGE.doorLeftX - CAGE.doorSlideDist, botY + 3, CAGE.doorRightX - (CAGE.doorLeftX - CAGE.doorSlideDist), 4);
-  for (let rx = 24; rx < STAGE_W; rx += 42) {
-    ctx.fillStyle = '#141824';
-    ctx.fillRect(rx - 2, botY + 5, 5, 4);
-  }
-
-  // 6) Heavy American Precinct Mechanical Lock Box & Sliding Steel Deadbolt (at left door jamb)
-  const lx = Math.round(CAGE.padlockX + slideX);
-  const ly = CAGE.padlockY;
-  const jitter = Math.round(state.padlockSwing * 8);
-
-  // Deadbolt steel tongue bridging into the fixed frame when closed
-  if (openAmt < 0.18) {
-    ctx.fillStyle = '#10131c';
-    ctx.fillRect(lx - 26, ly + 10, 22, 16);
-    ctx.fillStyle = '#9aa5ba';
-    ctx.fillRect(lx - 24, ly + 13, 18, 10);
-  }
-
-  // Lock housing plate on sliding gate stile
-  ctx.save();
-  ctx.translate(lx + jitter * 0.25, ly - Math.round(state.door.padlockPop * 8));
-  ctx.fillStyle = '#10131c';
-  ctx.fillRect(-14, -18, 42, 68);
-  ctx.fillStyle = '#4f586b';
-  ctx.fillRect(-11, -15, 36, 62);
-  ctx.fillStyle = '#7c879e';
-  ctx.fillRect(-9, -13, 32, 8);
-  ctx.fillStyle = '#2d3340';
-  ctx.fillRect(15, -13, 8, 58);
-
-  // 4 corner bolts
-  ctx.fillStyle = '#141824';
-  ctx.fillRect(-8, -11, 4, 4);
-  ctx.fillRect(17, -11, 4, 4);
-  ctx.fillRect(-8, 39, 4, 4);
-  ctx.fillRect(17, 39, 4, 4);
-
-  // American precinct lock status LED (RED locked -> GREEN unlocked!)
-  const unlocked = openAmt > 0.05 || state.rescueMode;
-  ctx.fillStyle = '#10131c';
-  ctx.fillRect(-2, -4, 14, 10);
-  ctx.fillStyle = unlocked ? '#5cff9a' : '#ff3859';
-  ctx.fillRect(0, -2, 10, 6);
-  if (unlocked) {
-    ctx.fillStyle = 'rgba(92, 255, 154, 0.35)';
-    ctx.fillRect(-4, -6, 18, 14);
-  }
-
-  // Classic prison skeleton keyhole slot
-  ctx.fillStyle = '#10131c';
-  ctx.fillRect(2, 14, 10, 10);
-  ctx.fillRect(4, 22, 6, 13);
   ctx.restore();
 }
 
@@ -4125,7 +3743,7 @@ function wireEvents() {
     });
   }
 
-  // Stage canvas hover cursor & clicks (Wooden Crate Card Deck + Padlock!)
+  // Stage canvas hover cursor & clicks (Wooden Crate Card Deck!)
   const getStageCoords = (e) => {
     const rect = stageCanvas.getBoundingClientRect();
     return {
@@ -4141,10 +3759,9 @@ function wireEvents() {
       sx <= CRATE_DECK.hitX1 &&
       sy >= CRATE_DECK.hitY0 &&
       sy <= CRATE_DECK.hitY1;
-    const overLock = Math.hypot(sx - (CAGE.padlockX + 7), sy - (CAGE.padlockY + 16)) < 44;
     if (overDeck && !state.hoveringDeck) audio.playHover();
     state.hoveringDeck = overDeck;
-    stageCanvas.style.cursor = overDeck || overLock ? 'pointer' : 'default';
+    stageCanvas.style.cursor = overDeck ? 'pointer' : 'default';
   });
 
   stageCanvas.addEventListener('mouseleave', () => {
@@ -4154,7 +3771,6 @@ function wireEvents() {
 
   stageCanvas.addEventListener('click', (e) => {
     const { sx, sy } = getStageCoords(e);
-    // 1) Click on the foreground wooden crate card deck -> open 5-challenge card deck!
     if (
       sx >= CRATE_DECK.hitX0 &&
       sx <= CRATE_DECK.hitX1 &&
@@ -4162,13 +3778,6 @@ function wireEvents() {
       sy <= CRATE_DECK.hitY1
     ) {
       openChallengeDeck();
-      return;
-    }
-    // 2) Click on the precinct door lock box -> jiggle steel bolt!
-    if (Math.hypot(sx - (CAGE.padlockX + 7), sy - (CAGE.padlockY + 16)) < 44) {
-      state.padlockVel += (Math.random() < 0.5 ? -1 : 1) * 7;
-      audio.playBarRattle();
-      spawnMetalSparks(CAGE.padlockX + 7, CAGE.padlockY + 16, 7);
     }
   });
 }

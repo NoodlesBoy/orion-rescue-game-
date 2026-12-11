@@ -303,17 +303,6 @@ html, body {
   transform: translateY(2px);
 }
 
-.arcade-chip {
-  font-family: var(--font-arcade);
-  font-size: 13px;
-  color: #ffd859;
-  background: rgba(8, 7, 16, 0.78);
-  border: 3px solid #594e87;
-  padding: 9px 14px;
-  text-shadow: 2px 2px 0 #000;
-  box-shadow: 0 4px 0 #000;
-}
-
 .menu-hero {
   position: relative;
   z-index: 20;
@@ -324,18 +313,6 @@ html, body {
   justify-content: center;
   padding-bottom: 34px;
   text-align: center;
-}
-
-.title-badge {
-  font-family: var(--font-arcade);
-  font-size: 12px;
-  letter-spacing: 0.16em;
-  color: var(--neon-cyan);
-  background: rgba(10, 9, 24, 0.86);
-  border: 3px solid var(--neon-cyan);
-  padding: 7px 16px;
-  margin-bottom: 18px;
-  box-shadow: 0 4px 0 #000, 0 0 16px rgba(44, 246, 255, 0.35);
 }
 
 .game-title {
@@ -383,31 +360,8 @@ html, body {
     drop-shadow(0 0 22px rgba(255, 122, 24, 0.65));
 }
 
-.menu-subtitle {
-  margin-top: 20px;
-  font-family: var(--font-vn-pixel);
-  font-size: 31px;
-  letter-spacing: 0.06em;
-  color: #e8e6ff;
-  background: rgba(11, 8, 24, 0.72);
-  padding: 5px 20px;
-  border-top: 2px solid rgba(255, 212, 92, 0.45);
-  border-bottom: 2px solid rgba(44, 246, 255, 0.45);
-  text-shadow: 2px 2px 0 #000;
-}
-
 .menu-actions {
   margin-top: 66px;
-}
-
-.press-hint {
-  margin-top: 20px;
-  font-family: var(--font-vn-pixel);
-  font-size: 25px;
-  letter-spacing: 0.12em;
-  color: #ffe37d;
-  text-shadow: 2px 2px 0 #000;
-  animation: blinkText 1.15s steps(2) infinite;
 }
 
 /* ================= PLAYER SELECT SCREEN ================= */
