@@ -2793,12 +2793,7 @@ function drawChapter1Stage() {
   // LAYER 3: Full-Screen Parallel American Holding Cell Steel Bars + Sliding Cell Door + Lock Box
   drawForegroundCageBars(ctx);
 
-  // LAYER 4: Gripping Hands & Escape Tools IN FRONT of bars
-  for (const ch of insideChars) {
-    drawForegroundEscapeTools(ctx, ch);
-  }
-
-  // LAYER 4B: Foreground Wooden Evidence Crate + 5-Card Challenge Deck (outside bars in corridor!)
+  // LAYER 4: Foreground Wooden Evidence Crate + 5-Card Challenge Deck (outside bars in corridor!)
   drawCrateCardDeck(ctx);
 
   // LAYER 4C: Rescued Prisoners who have STEPPED OUTSIDE the sliding cell door (in front of bars!)
@@ -3214,62 +3209,6 @@ function drawCrateCardDeck(ctx) {
   }
 
   ctx.restore();
-}
-
-function drawForegroundEscapeTools(ctx, ch) {
-  if (ch.hp <= 0 || ch.rescued) return;
-  const doorOpen = state.door.openAmt > 0.05;
-  if (doorOpen && (ch.action === 'escape_lockpick' || CAGE.doorBarIndices.includes(ch.activeBar))) return;
-
-  const drawGripHand = (barIdx, yPos, offsetX = 0) => {
-    const bar = state.bars[barIdx];
-    if (!bar) return;
-    const vib = bar.shake > 0.05 ? Math.sin(bar.phase) * bar.shake * 0.8 : 0;
-    const hx = Math.round(bar.x + vib + offsetX);
-    const hy = Math.round(yPos);
-
-    ctx.fillStyle = '#18111a';
-    ctx.fillRect(hx - 10, hy - 10, 20, 22);
-    ctx.fillStyle = ch.skin;
-    ctx.fillRect(hx - 8, hy - 8, 16, 18);
-    ctx.fillStyle = '#9c6c52';
-    ctx.fillRect(hx - 6, hy - 3, 12, 2);
-    ctx.fillRect(hx - 6, hy + 3, 12, 2);
-    ctx.fillStyle = '#ffdfc8';
-    ctx.fillRect(hx - 6, hy - 7, 5, 3);
-  };
-
-  const handY = ch.y - ch.baseH * 0.44;
-
-  if (ch.action === 'escape_rattle' && ch.y >= 624) {
-    const jitterY = Math.sin(state.time * 32) * 3;
-    drawGripHand(ch.activeBar, handY + jitterY);
-  } else if (ch.action === 'escape_saw' && ch.y >= 624) {
-    const bar = state.bars[ch.activeBar];
-    if (bar) {
-      const sawX = bar.x + Math.sin(state.time * 28) * 14;
-      const sawY = handY + 4;
-      ctx.fillStyle = '#18141c';
-      ctx.fillRect(Math.round(sawX - 24), Math.round(sawY - 5), 48, 11);
-      ctx.fillStyle = '#d4dce8';
-      ctx.fillRect(Math.round(sawX - 21), Math.round(sawY - 3), 30, 6);
-      ctx.fillStyle = '#e04f26';
-      ctx.fillRect(Math.round(sawX + 9), Math.round(sawY - 3), 13, 7);
-      drawGripHand(ch.activeBar, sawY + 2, 16);
-    }
-  } else if (ch.action === 'escape_lockpick') {
-    const poke = Math.sin(state.time * 22) * 5;
-    const px = CAGE.padlockX + 4 + poke;
-    const py = CAGE.padlockY + 22;
-    ctx.fillStyle = '#18141c';
-    ctx.fillRect(Math.round(px - 28), Math.round(py - 3), 40, 6);
-    ctx.fillStyle = '#e6f0ff';
-    ctx.fillRect(Math.round(px - 26), Math.round(py - 1), 36, 2);
-    ctx.fillStyle = '#18111a';
-    ctx.fillRect(Math.round(px - 40), Math.round(py - 9), 18, 18);
-    ctx.fillStyle = ch.skin;
-    ctx.fillRect(Math.round(px - 38), Math.round(py - 7), 14, 14);
-  }
 }
 
 function drawCharacterStatusAndRps(ctx, ch) {
