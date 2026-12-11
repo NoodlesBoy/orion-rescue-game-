@@ -11,29 +11,75 @@ const STAGE_H = 756;
 // Open American Precinct Holding Cell walkable floor bounds (1008x756 stage_jail_bg.jpg)
 const CAGE = {
   floorBackY: 530,
-  floorFrontY: 648,
+  floorFrontY: 616,
   backMinX: 110,
   backMaxX: 856,
-  frontMinX: 68,
-  frontMaxX: 938,
+  frontMinX: 74,
+  frontMaxX: 932,
 };
 
-// Bottom-right foreground precinct corridor wooden evidence crate + 5-card challenge deck
-const CRATE_DECK = {
-  x: 942,
-  y: 650,
-  hitX0: 874,
-  hitY0: 590,
-  hitX1: 1008,
-  hitY1: 756,
+// Foreground Game Show Hot Seat ("Ghế Nóng") center stage position
+const HOT_SEAT = {
+  x: 504,
+  y: 716,
 };
 
-const CHALLENGE_CARDS = [
-  { id: 1, num: '#01', emoji: '💪', text: 'Chống đẩy 10 cái', foot: 'THỂ LỰC R1' },
-  { id: 2, num: '#02', emoji: '🏋️', text: 'Đứng lên ngồi xuống 10 cái', foot: 'BỀN BỈ R1' },
-  { id: 3, num: '#03', emoji: '🤸', text: 'Chồng cây chuối', foot: 'THĂNG BẰNG' },
-  { id: 4, num: '#04', emoji: '💘', text: 'Tỏ tình với Teamlead', foot: 'CAN ĐẢM CẤP S' },
-  { id: 5, num: '#05', emoji: '📢', text: 'Hô thật to: "Anh Kiên đẹp dzai nhất R1"', foot: 'TRÙM CUỐI R1' },
+// 9 Demo Questions about Samsung Galaxy S26 Specifications
+const S26_QUESTIONS = [
+  {
+    id: 1,
+    topic: 'MÀN HÌNH',
+    question: 'Samsung Galaxy S26 phiên bản tiêu chuẩn có kích thước màn hình bao nhiêu inch và tần số quét tối đa là bao nhiêu?',
+    answer: '6.3 inch, tấm nền Dynamic LTPO AMOLED 2X, tần số quét thích ứng 120Hz.',
+  },
+  {
+    id: 2,
+    topic: 'ĐỘ SÁNG MÀN HÌNH',
+    question: 'Độ sáng tối đa (peak brightness) trên màn hình Samsung Galaxy S26 đạt bao nhiêu nits?',
+    answer: 'Đạt tối đa 2.600 nits.',
+  },
+  {
+    id: 3,
+    topic: 'VI XỬ LÝ (CHIPSET)',
+    question: 'Galaxy S26 bản bán tại Việt Nam / Toàn cầu sử dụng con chip nào và sản xuất trên tiến trình mấy nm?',
+    answer: 'Exynos 2600 (tiến trình 2nm). Bản Mỹ/Canada/Trung Quốc dùng Snapdragon 8 Elite Gen 5 (3nm).',
+  },
+  {
+    id: 4,
+    topic: 'DUNG LƯỢNG PIN',
+    question: 'Dung lượng viên pin trên Samsung Galaxy S26 tiêu chuẩn là bao nhiêu mAh?',
+    answer: '4.300 mAh (nâng cấp so với thế hệ trước, hỗ trợ sạc nhanh có dây và không dây).',
+  },
+  {
+    id: 5,
+    topic: 'CAMERA CHÍNH',
+    question: 'Camera chính góc rộng mặt sau của Galaxy S26 có độ phân giải bao nhiêu MP và quay video tối đa chuẩn nào?',
+    answer: '50 MP (f/1.8, chống rung quang học OIS), hỗ trợ quay video tối đa 8K.',
+  },
+  {
+    id: 6,
+    topic: 'CAMERA TELE & GÓC RỘNG',
+    question: 'Cụm camera Tele và camera góc siêu rộng (Ultrawide) của Galaxy S26 có thông số độ phân giải & zoom quang là bao nhiêu?',
+    answer: 'Camera Tele 10 MP (zoom quang 3x, OIS) và camera góc siêu rộng 12 MP (góc nhìn 120°).',
+  },
+  {
+    id: 7,
+    topic: 'RAM & BỘ NHỚ TRONG',
+    question: 'Samsung Galaxy S26 tiêu chuẩn sở hữu dung lượng RAM bao nhiêu GB và các mức bộ nhớ trong nào?',
+    answer: 'RAM 12GB, tùy chọn bộ nhớ trong 256GB hoặc 512GB.',
+  },
+  {
+    id: 8,
+    topic: 'ĐỘ BỀN & KHÁNG NƯỚC',
+    question: 'Galaxy S26 đạt chuẩn kháng bụi/nước nào và được bảo vệ bởi loại kính cường lực gì?',
+    answer: 'Chuẩn IP68 (kháng nước 1.5m trong 30 phút), kính Corning Gorilla Glass Victus 2 & khung Armor Aluminum 2.',
+  },
+  {
+    id: 9,
+    topic: 'TRỌNG LƯỢNG & PHẦN MỀM',
+    question: 'Samsung Galaxy S26 nặng bao nhiêu gram và chạy sẵn hệ điều hành Android mấy khi xuất xưởng?',
+    answer: 'Nặng 167 gram, chạy sẵn Android 16 (One UI) và hỗ trợ tới 7 bản cập nhật Android lớn.',
+  },
 ];
 
 const ANIM_FRAME_KEYS = [
@@ -233,6 +279,10 @@ function clampToCageFloor(x, y) {
 }
 
 function getDepthScale(y) {
+  if (y > CAGE.floorFrontY) {
+    const ft = clamp((y - CAGE.floorFrontY) / (HOT_SEAT.y - CAGE.floorFrontY), 0, 1);
+    return lerp(1.03, 1.16, ft);
+  }
   const t = clamp((y - CAGE.floorBackY) / (CAGE.floorFrontY - CAGE.floorBackY), 0, 1);
   return lerp(0.92, 1.03, t);
 }
@@ -254,9 +304,12 @@ const state = {
   clearedStages: new Set(),        // Stages marked CLEARED on Stage Select (1, 2, 3)
   pendingClearedStages: new Set(), // Newly completed stages waiting to stamp CLEARED upon returning to Stage Select
   hoveredCharId: -1,
-  hoveringDeck: false,
-  rescueMode: false,
-  challenge: { active: false, phase: 'idle', timers: [], slotToCard: [0, 1, 2, 3, 4], pickedCardIdx: -1 },
+  hotSeat: {
+    charId: -1,
+    hoveringChar: false,
+    quizOpen: false,
+    questionIdx: 0,
+  },
   screenShake: 0,
   wipe: { active: false, progress: 0, phase: 'in', onMid: null },
   chars: [],
@@ -1202,11 +1255,7 @@ function syncChapter1Preview() {
   }
   const descEl = document.getElementById('chapter1-desc');
   if (descEl) {
-    descEl.textContent = `${active.length} thành viên đang bị nhốt trong buồng tạm giam kiểu Mỹ. Quan sát họ tìm cách thoát, trò chuyện & tương tác!`;
-  }
-  const winSub = document.getElementById('team-win-sub');
-  if (winSub) {
-    winSub.textContent = `Cả ${active.length}/${active.length} thành viên đã thoát khỏi buồng tạm giam thành công!`;
+    descEl.textContent = `${active.length} thành viên sẵn sàng lên Ghế Nóng trả lời bộ câu hỏi thông số Galaxy S26!`;
   }
   const healBtn = document.getElementById('btn-heal-all');
   if (healBtn) {
@@ -1560,9 +1609,11 @@ stageCtx.imageSmoothingEnabled = false;
 
 function resetChapter1State() {
   state.screenShake = 0;
-  state.rescueMode = false;
-  state.hoveringDeck = false;
-  closeChallengeOverlay(true);
+  state.hotSeat.charId = -1;
+  state.hotSeat.hoveringChar = false;
+  state.hotSeat.quizOpen = false;
+  state.hotSeat.questionIdx = 0;
+  closeQuizOverlay(true);
   state.stageParticles = [];
   state.floatingTexts = [];
   state.steamPuffs = [];
@@ -1572,16 +1623,15 @@ function resetChapter1State() {
   const n = activeRoster.length;
   state.chars = activeRoster.map((r, idx) => {
     let sx = r.startX;
-    let sy = r.startY;
+    let sy = Math.min(r.startY, CAGE.floorFrontY - 6);
     if (n < ROSTER.length) {
       sx = n === 1 ? 504 : Math.round(lerp(168, 840, idx / (n - 1)));
-      sy = n >= 4 ? (idx % 2 === 1 ? 550 : 626) : 614;
+      sy = n >= 4 ? (idx % 2 === 1 ? 548 : 604) : 596;
     }
     return {
       ...r,
       hp: 3,
       maxHp: 3,
-      rescued: false,
       x: sx,
       y: sy,
       targetX: sx,
@@ -1591,7 +1641,7 @@ function resetChapter1State() {
       facing: idx < Math.ceil(n / 2) ? 1 : -1,
       // Actions:
       // 'walk_roam' | 'idle_pose' | 'walk_to_talk' | 'talk' | 'walk_to_rps' | 'rps' | 'hit' | 'ko'
-      // 'rescue_to_door' | 'rescue_exit_door' | 'rescue_cheer' | 'rescue_run_free' | 'freed'
+      // 'walk_to_hot_seat' | 'hot_seat' | 'return_from_hot_seat'
       action: 'idle_pose',
       actionTimer: 0.3 + idx * 0.25,
       animTime: idx * 0.45,
@@ -1621,9 +1671,9 @@ function resetChapter1State() {
 
   syncChapter1Preview();
   buildHudDom();
-  syncRescueModeUi();
+  syncHotSeatUi();
   updateTeamBanners();
-  setActivityPill(`STAGE 1 (${n} THÀNH VIÊN) • ẤN BỘ BÀI TRÊN THÙNG GỖ ĐỂ RÚT THỬ THÁCH GIẢI CỨU!`);
+  setActivityPill(`STAGE 1 (${n} THÀNH VIÊN) • ẤN ẢNH ĐẠI DIỆN BÊN PHẢI ĐỂ LÊN GHẾ NÓNG!`);
 }
 
 function setActivityPill(text) {
@@ -1661,13 +1711,13 @@ function buildHudDom() {
     btn.type = 'button';
     btn.className = 'portrait-btn';
     btn.id = `hud-portrait-${ch.id}`;
-    btn.title = `Ấn vào mặt ${ch.tag} để trừ 1 máu!`;
+    btn.title = `Ấn để đưa ${ch.tag} lên Ghế Nóng!`;
     btn.innerHTML = `
       <img id="hud-img-${ch.id}" src="${ch.portraitSrc}" alt="${ch.tag}" />
-      <div class="portrait-hit-cue" id="hud-cue-${ch.id}">💥 -1</div>
+      <div class="portrait-hit-cue" id="hud-cue-${ch.id}">🔥 LÊN GHẾ</div>
       <div class="portrait-flash"></div>
       <div class="portrait-ko-stamp">K.O.</div>
-      <div class="portrait-freed-stamp">FREE!</div>
+      <div class="portrait-hotseat-stamp">GHẾ NÓNG</div>
     `;
 
     btn.addEventListener('mouseenter', () => {
@@ -1678,11 +1728,7 @@ function buildHudDom() {
       if (state.hoveredCharId === ch.id) state.hoveredCharId = -1;
     });
     btn.addEventListener('click', () => {
-      if (state.rescueMode) {
-        rescuePrisoner(ch.id, btn);
-      } else {
-        damagePrisoner(ch.id, btn);
-      }
+      sendToHotSeat(ch.id, btn);
     });
 
     const meta = document.createElement('div');
@@ -1712,25 +1758,25 @@ function refreshHudRow(id, popLostHeart = false) {
   const heartsWrap = document.getElementById(`hud-hearts-${id}`);
   if (!img || !btn || !heartsWrap) return;
 
-  const isFreed = Boolean(ch.rescued);
-  img.src = !isFreed && ch.hp < 3 ? ch.portraitInjuredSrc : ch.portraitSrc;
-  btn.classList.toggle('state-critical', !isFreed && ch.hp === 1);
-  btn.classList.toggle('state-ko', !isFreed && ch.hp === 0);
-  btn.classList.toggle('state-freed', isFreed);
-  btn.classList.toggle('rescue-target', !isFreed && state.rescueMode);
+  const isOnHotSeat = state.hotSeat.charId === ch.id;
+  img.src = ch.hp < 3 ? ch.portraitInjuredSrc : ch.portraitSrc;
+  btn.classList.toggle('state-critical', !isOnHotSeat && ch.hp === 1);
+  btn.classList.toggle('state-ko', ch.hp === 0);
+  btn.classList.toggle('state-hotseat', isOnHotSeat && ch.hp > 0);
 
   if (cue) {
-    cue.textContent = state.rescueMode ? '🔓 CỨU!' : '💥 -1';
+    cue.textContent = ch.hp === 0 ? 'K.O.' : isOnHotSeat ? '🔥 ĐANG NGỒI' : '🔥 LÊN GHẾ';
   }
-  btn.title = isFreed
-    ? `${ch.tag} đã được giải thoát!`
-    : state.rescueMode
-      ? `Ấn để mở cửa buồng giam giải thoát ${ch.tag}!`
-      : `Ấn vào mặt ${ch.tag} để trừ 1 máu!`;
+  btn.title =
+    ch.hp === 0
+      ? `${ch.tag} đã gục (0/3 máu) — bấm Hồi Máu để tiếp tục!`
+      : isOnHotSeat
+        ? `${ch.tag} đang ngồi Ghế Nóng — hãy ấn vào nhân vật trên sân khấu để mở câu hỏi!`
+        : `Ấn để đưa ${ch.tag} lên Ghế Nóng!`;
 
-  if (isFreed) {
-    stateTxt.textContent = 'ĐÃ THOÁT ★';
-    stateTxt.className = 'prisoner-state-text freed';
+  if (isOnHotSeat && ch.hp > 0) {
+    stateTxt.textContent = 'GHẾ NÓNG ★';
+    stateTxt.className = 'prisoner-state-text hotseat';
   } else if (ch.hp === 3) {
     stateTxt.textContent = 'KHỎE';
     stateTxt.className = 'prisoner-state-text';
@@ -1747,9 +1793,9 @@ function refreshHudRow(id, popLostHeart = false) {
 
   let html = '';
   for (let i = 0; i < ch.maxHp; i++) {
-    const filled = isFreed ? true : i < ch.hp;
-    const isCriticalLast = !isFreed && ch.hp === 1 && i === 0;
-    const isJustLost = !isFreed && popLostHeart && i === ch.hp;
+    const filled = i < ch.hp;
+    const isCriticalLast = ch.hp === 1 && i === 0;
+    const isJustLost = popLostHeart && i === ch.hp;
     const cls = [
       'heart-slot',
       filled ? 'heart-full' : 'heart-lost',
@@ -1760,376 +1806,242 @@ function refreshHudRow(id, popLostHeart = false) {
       .join(' ');
     html += `<span class="${cls}">${heartSvg(filled)}</span>`;
   }
-  const showHp = isFreed ? ch.maxHp : ch.hp;
-  const fracCls = !isFreed && ch.hp === 0 ? 'hp-fraction zero' : !isFreed && ch.hp === 1 ? 'hp-fraction low' : 'hp-fraction';
-  html += `<span class="${fracCls}">${showHp}/${ch.maxHp}</span>`;
+  const fracCls = ch.hp === 0 ? 'hp-fraction zero' : ch.hp === 1 ? 'hp-fraction low' : 'hp-fraction';
+  html += `<span class="${fracCls}">${ch.hp}/${ch.maxHp}</span>`;
   heartsWrap.innerHTML = html;
 }
 
-function syncRescueModeUi() {
+function syncHotSeatUi() {
   const tip = document.getElementById('hud-tip');
+  const seated = state.hotSeat.charId !== -1 ? getCharById(state.hotSeat.charId) : null;
   if (tip) {
-    if (state.rescueMode) {
-      tip.textContent = '🔓 Chọn chân dung để giải cứu!';
-      tip.classList.add('rescue-mode');
+    if (seated && seated.hp > 0) {
+      tip.textContent = `❓ Ấn vào ${seated.tag} trên Ghế Nóng!`;
+      tip.classList.add('hotseat-active');
     } else {
-      tip.textContent = '⚡ Ấn vào mặt nhân vật để trừ máu!';
-      tip.classList.remove('rescue-mode');
+      tip.textContent = '🔥 Ấn ảnh đại diện để lên Ghế Nóng!';
+      tip.classList.remove('hotseat-active');
     }
   }
   state.chars.forEach((ch) => refreshHudRow(ch.id, false));
 }
 
 function updateTeamBanners() {
-  const trapped = state.chars.filter((c) => !c.rescued);
-  const allKo = trapped.length > 0 && trapped.every((c) => c.hp === 0);
-  const allFreed = state.chars.length > 0 && state.chars.every((c) => c.action === 'freed');
-
+  const allKo = state.chars.length > 0 && state.chars.every((c) => c.hp === 0);
   const koBanner = document.getElementById('team-ko-banner');
   if (koBanner) koBanner.classList.toggle('hidden', !allKo);
+}
 
-  const winBanner = document.getElementById('team-win-banner');
-  if (winBanner) {
-    const wasHidden = winBanner.classList.contains('hidden');
-    winBanner.classList.toggle('hidden', !allFreed);
-    if (allFreed && wasHidden) {
-      state.pendingClearedStages.add(1);
-      audio.playVictoryFanfare();
-      spawnUiBurst(504, 340, ['#5cff9a', '#ffe26a', '#2cf6ff', '#ff5978', '#ffffff'], 42);
+// ============================================================================
+// HOT SEAT ("GHẾ NÓNG") & 9-QUESTION SAMSUNG GALAXY S26 QUIZ LOOP
+// ============================================================================
+function sendToHotSeat(id, portraitBtnEl = null) {
+  if (state.hotSeat.quizOpen) return;
+  const ch = getCharById(id);
+  if (!ch) return;
+
+  if (ch.hp <= 0) {
+    audio.playLocked();
+    ch.hitShake = 0.25;
+    ch.bubble = { text: 'Xỉu rồi, hồi máu đi!', timer: 1.6, style: 'hurt' };
+    setActivityPill(`${ch.tag} ĐÃ GỤC (0/3 MÁU) — BẤM ♥ HỒI MÁU HOẶC CHỌN NGƯỜI KHÁC!`);
+    return;
+  }
+
+  // If this character is already sitting on the Hot Seat, nudge the host to click them on stage!
+  if (state.hotSeat.charId === ch.id) {
+    audio.playClick();
+    if (ch.action === 'hot_seat') {
+      spawnMetalSparks(ch.x, ch.y - ch.baseH * 0.82, 8);
+      ch.bubble = { text: 'Ấn vào mình để mở câu hỏi!', timer: 2.0, style: 'rps' };
+      setActivityPill(`❓ HÃY ẤN TRỰC TIẾP VÀO ${ch.tag} TRÊN GHẾ NÓNG ĐỂ MỞ BẢNG CÂU HỎI!`);
+    }
+    return;
+  }
+
+  // If someone else was on the Hot Seat, send them smoothly back to the holding cell
+  if (state.hotSeat.charId !== -1) {
+    const prev = getCharById(state.hotSeat.charId);
+    if (prev && prev.hp > 0) {
+      returnFromHotSeat(prev, false);
     }
   }
+
+  releasePartner(ch, 'Lên Ghế Nóng rồi kìa!');
+  state.hotSeat.charId = ch.id;
+  state.hotSeat.hoveringChar = false;
+  ch.action = 'walk_to_hot_seat';
+  ch.targetX = HOT_SEAT.x;
+  ch.targetY = HOT_SEAT.y;
+  ch.actionTimer = 6.0;
+  ch.bubble = { text: 'Lên Ghế Nóng nào! 🔥', timer: 2.0, style: 'rps' };
+
+  audio.ensureContext();
+  audio.playStart();
+  if (portraitBtnEl) {
+    const pos = getElementViewportCenter(portraitBtnEl);
+    spawnUiBurst(pos.x + 40, pos.y, ['#ffd54f', '#2cf6ff', '#ffffff', ch.color], 22);
+  }
+  syncHotSeatUi();
+  setActivityPill(`🔥 ${ch.tag} ĐANG BƯỚC LÊN GHẾ NÓNG CHƯƠNG TRÌNH...`);
 }
 
-// ============================================================================
-// 5-CHALLENGE CARD DECK OVERLAY (FLY OUT -> SHOW 5 -> FLIP -> SHUFFLE -> PICK)
-// ============================================================================
-const CARD_SLOTS_X = [-468, -234, 0, 234, 468];
-
-function clearChallengeTimers() {
-  for (const tid of state.challenge.timers) clearTimeout(tid);
-  state.challenge.timers = [];
+function returnFromHotSeat(ch, celebrate = false) {
+  if (!ch) return;
+  if (state.hotSeat.charId === ch.id) {
+    state.hotSeat.charId = -1;
+    state.hotSeat.hoveringChar = false;
+  }
+  const pt = pickOpenFloorPoint(ch.id, false);
+  ch.action = 'return_from_hot_seat';
+  ch.targetX = pt.x;
+  ch.targetY = pt.y;
+  ch.actionTimer = 6.0;
+  if (celebrate) {
+    ch.bubble = { text: 'Chuẩn luôn! Về phòng giam! ★', timer: 2.4, style: 'happy' };
+  }
+  syncHotSeatUi();
 }
 
-function scheduleChallenge(fn, ms) {
-  const tid = setTimeout(() => {
-    if (!state.challenge.active) return;
-    fn();
-  }, ms);
-  state.challenge.timers.push(tid);
+function isPointOnHotSeatChar(sx, sy) {
+  if (state.hotSeat.charId === -1 || state.hotSeat.quizOpen) return false;
+  const ch = getCharById(state.hotSeat.charId);
+  if (!ch || ch.hp <= 0 || ch.action !== 'hot_seat') return false;
+  const halfW = 68;
+  const topY = ch.y - ch.baseH * getDepthScale(ch.y) - 12;
+  const botY = ch.y + 18;
+  return sx >= ch.x - halfW && sx <= ch.x + halfW && sy >= topY && sy <= botY;
 }
 
-function closeChallengeOverlay(silent = false) {
-  clearChallengeTimers();
-  state.challenge.active = false;
-  state.challenge.phase = 'idle';
-  state.challenge.pickedCardIdx = -1;
-  const overlay = document.getElementById('challenge-overlay');
+function renderQuizContestantHearts(ch) {
+  const wrap = document.getElementById('quiz-contestant-hearts');
+  if (!wrap || !ch) return;
+  let html = '';
+  for (let i = 0; i < ch.maxHp; i++) {
+    const filled = i < ch.hp;
+    html += `<span class="heart-slot ${filled ? 'heart-full' : 'heart-lost'}">${heartSvg(filled)}</span>`;
+  }
+  html += `<span class="hp-fraction ${ch.hp <= 1 ? 'low' : ''}">${ch.hp}/${ch.maxHp}</span>`;
+  wrap.innerHTML = html;
+}
+
+function openQuizForHotSeat() {
+  if (state.hotSeat.quizOpen || state.hotSeat.charId === -1) return;
+  const ch = getCharById(state.hotSeat.charId);
+  if (!ch || ch.hp <= 0 || ch.action !== 'hot_seat') return;
+
+  const qIdx = state.hotSeat.questionIdx % S26_QUESTIONS.length;
+  const q = S26_QUESTIONS[qIdx];
+
+  const overlay = document.getElementById('quiz-overlay');
+  const badge = document.getElementById('quiz-badge');
+  const topic = document.getElementById('quiz-topic');
+  const img = document.getElementById('quiz-contestant-img');
+  const name = document.getElementById('quiz-contestant-name');
+  const qText = document.getElementById('quiz-question-text');
+  const ansBox = document.getElementById('quiz-answer-box');
+  const ansText = document.getElementById('quiz-answer-text');
+  const toggleBtn = document.getElementById('btn-quiz-toggle-ans');
+
+  if (badge) badge.textContent = `CÂU HỎI ${qIdx + 1} / ${S26_QUESTIONS.length} • GALAXY S26`;
+  if (topic) topic.textContent = q.topic;
+  if (img) {
+    img.src = ch.hp < 3 ? ch.portraitInjuredSrc : ch.portraitSrc;
+    img.alt = ch.tag;
+  }
+  if (name) {
+    name.textContent = ch.tag;
+    name.style.color = ch.color;
+  }
+  renderQuizContestantHearts(ch);
+  if (qText) qText.textContent = q.question;
+  if (ansText) ansText.textContent = q.answer;
+  if (ansBox) ansBox.classList.add('hidden');
+  if (toggleBtn) toggleBtn.textContent = '👁 HIỆN ĐÁP ÁN GỢI Ý';
+
+  state.hotSeat.quizOpen = true;
+  state.hotSeat.hoveringChar = false;
+  stageCanvas.style.cursor = 'default';
+  if (overlay) overlay.classList.remove('hidden');
+
+  audio.ensureContext();
+  audio.playCardDeal();
+  spawnUiBurst(HOT_SEAT.x, HOT_SEAT.y - 140, ['#ffd54f', '#2cf6ff', '#ffffff'], 24);
+}
+
+function closeQuizOverlay(silent = false) {
+  state.hotSeat.quizOpen = false;
+  const overlay = document.getElementById('quiz-overlay');
   if (overlay) overlay.classList.add('hidden');
   if (!silent) audio.playClick();
 }
 
-function setCardSlotTransform(cardEl, slotIdx, extraY = 0, scale = 1, rotDeg = 0) {
-  const x = CARD_SLOTS_X[slotIdx] ?? 0;
-  cardEl.style.transform = `translate(${x}px, ${extraY}px) scale(${scale}) rotate(${rotDeg}deg)`;
-}
+function handleQuizWrong(triggerBtnEl = null) {
+  if (!state.hotSeat.quizOpen || state.hotSeat.charId === -1) return;
+  const ch = getCharById(state.hotSeat.charId);
+  if (!ch) return;
 
-function openChallengeDeck() {
-  if (state.challenge.active) return;
-  const hasTrapped = state.chars.some((c) => !c.rescued);
-  if (!hasTrapped) {
-    audio.playClick();
-    setActivityPill(`TẤT CẢ ${state.chars.length} THÀNH VIÊN ĐÃ ĐƯỢC GIẢI CỨU!`);
-    return;
+  if (triggerBtnEl) {
+    triggerButtonFX(triggerBtnEl, ['#ff3859', '#ff8da1', '#ffd54f', '#ffffff']);
   }
-  if (state.rescueMode) {
-    audio.playClick();
-    setActivityPill('🔓 BẠN ĐANG CÓ LƯỢT GIẢI CỨU — HÃY ẤN VÀO 1 CHÂN DUNG BÊN PHẢI!');
-    spawnUiBurst(CRATE_DECK.x, CRATE_DECK.y, ['#5cff9a', '#ffe26a'], 14);
-    return;
+  state.hotSeat.questionIdx = (state.hotSeat.questionIdx + 1) % S26_QUESTIONS.length;
+  closeQuizOverlay(true);
+
+  // Wrong answer -> character loses 1 HP!
+  damagePrisoner(ch.id);
+  if (ch.hp === 0) {
+    // Knocked out on the Hot Seat -> return to cell floor as K.O. so player can pick next character
+    state.hotSeat.charId = -1;
+    state.hotSeat.hoveringChar = false;
+    const pt = pickOpenFloorPoint(ch.id, false);
+    ch.x = pt.x;
+    ch.y = pt.y;
+    setActivityPill(`💀 ${ch.tag} ĐÃ HẾT MÁU (0/3) — HÃY CHỌN NHÂN VẬT TIẾP THEO!`);
+  } else {
+    setActivityPill(`❌ ${ch.tag} TRẢ LỜI SAI (-1 MÁU, CÒN ${ch.hp}/3) — ẤN VÀO ${ch.tag} ĐỂ HỎI TIẾP HOẶC CHỌN NGƯỜI KHÁC!`);
   }
-
-  audio.ensureContext();
-  audio.playCardDeal();
-  spawnUiBurst(CRATE_DECK.x, CRATE_DECK.y, ['#ffe26a', '#ff9800', '#2cf6ff', '#ffffff'], 24);
-
-  clearChallengeTimers();
-  state.challenge.active = true;
-  state.challenge.phase = 'deal';
-  state.challenge.pickedCardIdx = -1;
-  state.challenge.slotToCard = [0, 1, 2, 3, 4];
-
-  const overlay = document.getElementById('challenge-overlay');
-  const stage = document.getElementById('challenge-stage');
-  const statusEl = document.getElementById('challenge-status');
-  const titleEl = document.getElementById('challenge-title');
-  const actionsEl = document.getElementById('challenge-actions');
-
-  titleEl.textContent = '5 THỬ THÁCH GIẢI CỨU';
-  statusEl.textContent = 'Xem kỹ 5 thử thách — bài sắp úp và tráo ngẫu nhiên!';
-  statusEl.classList.remove('status-pick');
-  actionsEl.classList.add('hidden');
-
-  stage.innerHTML = '';
-  const cardEls = [];
-
-  CHALLENGE_CARDS.forEach((item, idx) => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'challenge-card';
-    btn.dataset.cardIndex = String(idx);
-    btn.style.zIndex = String(5 - idx);
-    // Start stacked down at the wooden crate's coordinates so the deck flies out to center!
-    btn.style.transform = `translate(310px, 235px) scale(0.24) rotate(${(idx - 2) * 4}deg)`;
-    btn.style.opacity = '0.25';
-
-    btn.innerHTML = `
-      <div class="card-inner">
-        <div class="card-face card-front">
-          <div class="card-front-top">
-            <span class="card-num">${item.num}</span>
-            <span class="card-tag">ORION</span>
-          </div>
-          <div class="card-emoji">${item.emoji}</div>
-          <div class="card-challenge-text">${item.text}</div>
-          <div class="card-front-foot">${item.foot}</div>
-        </div>
-        <div class="card-face card-back">
-          <div class="card-back-inner">
-            <div class="card-back-q">?</div>
-            <div class="card-back-brand">ORION</div>
-          </div>
-        </div>
-      </div>
-    `;
-
-    btn.addEventListener('mouseenter', () => {
-      if (state.challenge.phase === 'pick') audio.playHover();
-    });
-    btn.addEventListener('click', () => {
-      if (state.challenge.phase === 'pick') {
-        pickChallengeCard(idx, btn);
-      }
-    });
-
-    stage.appendChild(btn);
-    cardEls.push(btn);
-  });
-
-  overlay.classList.remove('hidden');
-  // Force reflow before flying cards out from crate to center fan
-  void stage.offsetWidth;
-
-  // Step 1: Fly all 5 cards smoothly out from the wooden crate to center screen (FACE-UP)
-  cardEls.forEach((el, slotIdx) => {
-    scheduleChallenge(() => {
-      el.style.opacity = '1';
-      setCardSlotTransform(el, slotIdx, 0, 1, (slotIdx - 2) * 1.4);
-    }, 60 + slotIdx * 95);
-  });
-
-  // Step 2: After letting players read all 5 challenges, flip face-down & shuffle randomly!
-  scheduleChallenge(() => {
-    flipAndShuffleCards();
-  }, 3100);
+  syncHotSeatUi();
 }
 
-function flipAndShuffleCards() {
-  const stage = document.getElementById('challenge-stage');
-  const statusEl = document.getElementById('challenge-status');
-  const titleEl = document.getElementById('challenge-title');
-  const actionsEl = document.getElementById('challenge-actions');
-  if (!stage) return;
+function handleQuizCorrect(triggerBtnEl = null) {
+  if (!state.hotSeat.quizOpen || state.hotSeat.charId === -1) return;
+  const ch = getCharById(state.hotSeat.charId);
+  if (!ch) return;
 
-  clearChallengeTimers();
-  state.challenge.phase = 'flip';
-  state.challenge.pickedCardIdx = -1;
-  actionsEl.classList.add('hidden');
-  titleEl.textContent = 'ĐANG ÚP & TRÁO BÀI...';
-  statusEl.textContent = 'Các lá bài đang lật úp và tráo ngẫu nhiên!';
-  statusEl.classList.remove('status-pick');
-
-  const cardEls = Array.from(stage.querySelectorAll('.challenge-card'));
-
-  // Flip all 5 cards face-down & restore full visibility
-  cardEls.forEach((el, i) => {
-    el.classList.remove('is-pickable', 'is-picked', 'is-dimmed');
-    const curSlot = state.challenge.slotToCard.indexOf(i);
-    setCardSlotTransform(el, curSlot >= 0 ? curSlot : i, 0, 1, 0);
-    scheduleChallenge(() => {
-      el.classList.add('is-flipped');
-      if (i === 0) audio.playCardFlip();
-    }, i * 55);
-  });
-
-  // Gather briefly toward center pile -> perform 5 random Fisher-Yates visual swaps -> fan out ready to pick!
-  scheduleChallenge(() => {
-    state.challenge.phase = 'shuffle';
-    cardEls.forEach((el) => el.classList.add('is-shuffling'));
-
-    // Quick gather toward center
-    audio.playCardShuffle();
-    cardEls.forEach((el, idx) => {
-      el.style.transform = `translate(${(idx - 2) * 18}px, ${(idx % 2 === 0 ? -10 : 10)}px) scale(0.96) rotate(${(idx - 2) * 3}deg)`;
-    });
-
-    // 4 rapid random visual permutation passes
-    const swapPasses = 4;
-    for (let pass = 0; pass < swapPasses; pass++) {
-      scheduleChallenge(() => {
-        // Fisher-Yates random shuffle of slotToCard
-        const arr = [...state.challenge.slotToCard];
-        for (let i = arr.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [arr[i], arr[j]] = [arr[j], arr[i]];
-        }
-        state.challenge.slotToCard = arr;
-        audio.playCardShuffle();
-
-        arr.forEach((cardIdx, slotIdx) => {
-          const el = cardEls[cardIdx];
-          if (!el) return;
-          el.style.zIndex = String(10 + ((slotIdx + pass) % 5));
-          const arcY = (slotIdx + pass) % 2 === 0 ? -24 : 24;
-          setCardSlotTransform(el, slotIdx, arcY, 0.98, (slotIdx - 2) * 3);
-        });
-      }, 280 + pass * 290);
-    }
-
-    // Settle neatly into 5 pickable face-down cards!
-    scheduleChallenge(() => {
-      state.challenge.phase = 'pick';
-      state.challenge.slotToCard.forEach((cardIdx, slotIdx) => {
-        const el = cardEls[cardIdx];
-        if (!el) return;
-        el.classList.remove('is-shuffling');
-        el.classList.add('is-pickable');
-        el.style.zIndex = String(slotIdx + 2);
-        setCardSlotTransform(el, slotIdx, 0, 1, 0);
-      });
-      titleEl.textContent = 'CHỌN 1 LÁ BÀI THỬ THÁCH';
-      statusEl.textContent = '⚡ HÃY ẤN VÀO 1 LÁ BÀI BẤT KỲ ĐỂ LẬT NỘI DUNG!';
-      statusEl.classList.add('status-pick');
-    }, 280 + swapPasses * 290 + 260);
-  }, 620);
-}
-
-function pickChallengeCard(cardIdx, clickedEl) {
-  if (state.challenge.phase !== 'pick') return;
-  clearChallengeTimers();
-  state.challenge.phase = 'revealed';
-  state.challenge.pickedCardIdx = cardIdx;
-
-  audio.playCardReveal();
-  const stage = document.getElementById('challenge-stage');
-  const titleEl = document.getElementById('challenge-title');
-  const statusEl = document.getElementById('challenge-status');
-  const actionsEl = document.getElementById('challenge-actions');
-
-  const cardEls = Array.from(stage.querySelectorAll('.challenge-card'));
-  cardEls.forEach((el) => {
-    el.classList.remove('is-pickable');
-    if (el === clickedEl) {
-      el.classList.add('is-picked');
-      el.style.transform = 'translate(0px, -6px) scale(1.22) rotate(0deg)';
-      el.classList.remove('is-flipped'); // Flip FACE-UP!
-    } else {
-      el.classList.add('is-dimmed');
-    }
-  });
-
-  spawnUiBurst(VIEW_W / 2, VIEW_H / 2 - 20, ['#ffe26a', '#5cff9a', '#2cf6ff', '#ff5978', '#ffffff'], 34);
-
-  const chosen = CHALLENGE_CARDS[cardIdx];
-  titleEl.textContent = `THỬ THÁCH ${chosen.num}`;
-  statusEl.textContent = 'Thực hiện thử thách rồi bấm "Đã hoàn thành" để giải cứu 1 đồng đội!';
-  statusEl.classList.remove('status-pick');
-
-  scheduleChallenge(() => {
-    actionsEl.classList.remove('hidden');
-  }, 360);
-}
-
-function completeChallengeAndEnableRescue(triggerBtnEl) {
-  if (state.challenge.phase !== 'revealed') return;
-  state.challenge.phase = 'completing';
-  audio.playStart();
   if (triggerBtnEl) {
     triggerButtonFX(triggerBtnEl, ['#5cff9a', '#ffe26a', '#2cf6ff', '#ffffff']);
   }
-  setTimeout(() => {
-    closeChallengeOverlay(true);
-    state.rescueMode = true;
-    // Mark Stage 1 as completed & queue +1/3 Orion light-up upon returning to Stage Select!
-    state.pendingClearedStages.add(1);
-    if (state.orion.lit + state.orion.pending < 3) {
-      state.orion.pending += 1;
-    }
-    syncRescueModeUi();
-    setActivityPill('🔓 HOÀN THÀNH THỬ THÁCH! CHỌN CHÂN DUNG GIẢI CỨU (VỀ STAGE SELECT ĐỂ XEM CLEARED & +1/3 ORION!)');
-  }, 160);
-}
+  state.hotSeat.questionIdx = (state.hotSeat.questionIdx + 1) % S26_QUESTIONS.length;
+  closeQuizOverlay(true);
 
-function rescuePrisoner(id, portraitBtnEl = null) {
-  const ch = getCharById(id);
-  if (!ch) return;
-
-  if (ch.rescued) {
-    audio.playClick();
-    setActivityPill(`${ch.tag} ĐÃ ĐƯỢC GIẢI THOÁT RỒI — HÃY CHỌN NGƯỜI KHÁC TRONG BUỒNG GIAM!`);
-    return;
-  }
-
-  // Consume rescue mode
-  state.rescueMode = false;
-  releasePartner(ch, 'Chúc mừng nha! Cứu tui sớm!');
-
-  // Heal/revive the rescued hero so they can run out happily!
-  ch.rescued = true;
-  ch.hp = ch.maxHp;
-  ch.hitFlash = 0;
-  ch.hitShake = 0;
-  ch.knockVx = 0;
-  ch.action = 'rescue_to_door';
-  ch.targetX = 756;
-  ch.targetY = 644;
-  ch.actionTimer = 8.0;
-  ch.bubble = { text: 'Được giải thoát rồi! ★', timer: 2.6, style: 'happy' };
-
-  // Play rescue fanfare & celebrate!
-  audio.playRescueOpen();
-
-  if (portraitBtnEl) {
-    const pos = getElementViewportCenter(portraitBtnEl);
-    spawnUiBurst(pos.x + 40, pos.y, ['#5cff9a', '#ffe26a', '#2cf6ff', '#ffffff'], 28);
-  }
-  for (let i = 0; i < 16; i++) {
+  // Correct answer -> NO HP lost, leave Hot Seat and walk back to holding cell!
+  audio.playVictoryFanfare();
+  for (let i = 0; i < 18; i++) {
     state.stageParticles.push({
-      x: ch.x + (Math.random() - 0.5) * 65,
-      y: ch.y - 40 - Math.random() * 170,
-      vx: (Math.random() - 0.5) * 55,
-      vy: -70 - Math.random() * 80,
+      x: ch.x + (Math.random() - 0.5) * 70,
+      y: ch.y - 60 - Math.random() * 160,
+      vx: (Math.random() - 0.5) * 80,
+      vy: -80 - Math.random() * 90,
       size: 6,
       color: i % 2 === 0 ? '#5cff9a' : '#ffe26a',
       life: 0.9,
       maxLife: 0.9,
-      gravity: 40,
+      gravity: 60,
     });
   }
-
   state.floatingTexts.push({
     x: ch.x,
-    y: ch.y - ch.baseH * 0.82,
-    vy: -62,
-    text: 'FREE!',
+    y: ch.y - ch.baseH * getDepthScale(ch.y) * 0.88,
+    vy: -60,
+    text: 'ĐÚNG! ★',
     color: '#5cff9a',
     scale: 1.25,
     life: 1.25,
     maxLife: 1.25,
   });
 
-  syncRescueModeUi();
-  updateTeamBanners();
-  setActivityPill(`🔓 CỬA BUỒNG GIAM ĐANG MỞ — ${ch.tag} ĐANG CHẠY THOÁT RA NGOÀI!`);
+  returnFromHotSeat(ch, true);
+  setActivityPill(`✔ ${ch.tag} TRẢ LỜI ĐÚNG (KHÔNG MẤT MÁU)! ĐANG VỀ PHÒNG GIAM — CHỌN NHÂN VẬT TIẾP THEO!`);
 }
 
 // ============================================================================
@@ -2142,7 +2054,7 @@ function releasePartner(ch, partnerNote = 'Ơ?! Ai đánh vậy!') {
       partner.partnerId = -1;
       partner.rps = null;
       partner.arrivedAtMeet = false;
-      if (partner.hp > 0 && !partner.rescued) {
+      if (partner.hp > 0 && state.hotSeat.charId !== partner.id) {
         partner.action = 'idle_pose';
         partner.actionTimer = 1.2;
         partner.bubble = { text: partnerNote, timer: 1.9, style: 'shock' };
@@ -2156,7 +2068,7 @@ function releasePartner(ch, partnerNote = 'Ơ?! Ai đánh vậy!') {
 
 function damagePrisoner(id, portraitBtnEl = null) {
   const ch = getCharById(id);
-  if (!ch || ch.rescued) return;
+  if (!ch) return;
 
   releasePartner(ch);
 
@@ -2240,7 +2152,6 @@ function healAllPrisoners(triggerBtnEl = null) {
 
   let healedCount = 0;
   state.chars.forEach((ch) => {
-    if (ch.rescued) return;
     healedCount++;
     ch.hp = ch.maxHp;
     ch.partnerId = -1;
@@ -2250,7 +2161,9 @@ function healAllPrisoners(triggerBtnEl = null) {
     ch.hitShake = 0;
     ch.knockVx = 0;
     ch.bubble = { text: 'Khỏe lại rồi!', timer: 1.6, style: 'happy' };
-    assignRoamTarget(ch);
+    if (state.hotSeat.charId !== ch.id) {
+      assignRoamTarget(ch);
+    }
     refreshHudRow(ch.id, false);
 
     for (let i = 0; i < 12; i++) {
@@ -2360,7 +2273,7 @@ function pickOpenFloorPoint(excludeId = -1, preferFront = false) {
 
     let minDist = 999;
     for (const o of state.chars) {
-      if (o.id === excludeId || o.rescued) continue;
+      if (o.id === excludeId || state.hotSeat.charId === o.id) continue;
       const d = Math.hypot((o.x - x) * 0.75, (o.y - y) * 2.2);
       if (d < minDist) minDist = d;
     }
@@ -2383,7 +2296,7 @@ function assignRoamTarget(ch) {
 
 function isAvailableForSocial(ch, minHp) {
   return (
-    !ch.rescued &&
+    state.hotSeat.charId !== ch.id &&
     ch.hp >= minHp &&
     ch.partnerId === -1 &&
     (ch.action === 'idle_pose' || ch.action === 'walk_roam')
@@ -2476,8 +2389,9 @@ function moveTowardsTarget(ch, dt) {
   const dx = ch.targetX - ch.x;
   const dy = ch.targetY - ch.y;
   const dist = Math.hypot(dx, dy);
-  const isRescuing = ch.action === 'rescue_to_door';
-  if (dist < (isRescuing ? 14 : 7)) {
+  const isHotSeatMove =
+    ch.action === 'walk_to_hot_seat' || ch.action === 'return_from_hot_seat';
+  if (dist < (isHotSeatMove ? 12 : 7)) {
     ch.x = ch.targetX;
     ch.y = ch.targetY;
     ch.vx = 0;
@@ -2485,22 +2399,20 @@ function moveTowardsTarget(ch, dt) {
     return true;
   }
 
-  const baseSpeed = isRescuing ? 98 : ch.hp === 3 ? 76 : ch.hp === 2 ? 44 : 26;
+  const baseSpeed = isHotSeatMove ? 175 : ch.hp === 3 ? 76 : ch.hp === 2 ? 44 : 26;
   let vx = (dx / dist) * baseSpeed;
-  let vy = (dy / dist) * baseSpeed * 0.65;
+  let vy = (dy / dist) * baseSpeed * (isHotSeatMove ? 1 : 0.65);
 
-  // Soft steering separation from other characters so everyone spreads across the entire cage!
-  // Rescued heroes smoothly weave past anyone near the open door without getting body-blocked.
-  const sepWeight = isRescuing ? (dist < 110 ? 0 : 0.25) : 1;
-  if (sepWeight > 0) {
+  // Soft steering separation from other characters inside the holding cell
+  if (!isHotSeatMove) {
     for (const o of state.chars) {
-      if (o.id === ch.id || o.id === ch.partnerId || o.rescued) continue;
+      if (o.id === ch.id || o.id === ch.partnerId || state.hotSeat.charId === o.id) continue;
       const ox = ch.x - o.x;
       const oy = (ch.y - o.y) * 2.1;
       const od = Math.hypot(ox, oy);
       const minSep = o.hp === 0 ? 64 : 56;
       if (od > 0.1 && od < minSep) {
-        const push = ((minSep - od) / minSep) * 86 * sepWeight;
+        const push = ((minSep - od) / minSep) * 86;
         vx += (ox / od) * push;
         vy += (oy / od) * push * 0.48;
       }
@@ -2509,16 +2421,21 @@ function moveTowardsTarget(ch, dt) {
 
   if (Math.abs(vx) > 6) ch.facing = vx >= 0 ? 1 : -1;
 
-  const next = clampToCageFloor(ch.x + vx * dt, ch.y + vy * dt);
-  ch.x = next.x;
-  ch.y = next.y;
+  if (isHotSeatMove) {
+    ch.x += vx * dt;
+    ch.y += vy * dt;
+  } else {
+    const next = clampToCageFloor(ch.x + vx * dt, ch.y + vy * dt);
+    ch.x = next.x;
+    ch.y = next.y;
+  }
   ch.vx = vx;
   ch.vy = vy;
 
   // Little footstep dust puffs while walking!
   ch.dustTimer -= dt;
   if (ch.dustTimer <= 0) {
-    ch.dustTimer = ch.hp === 3 ? 0.24 : 0.45;
+    ch.dustTimer = isHotSeatMove ? 0.18 : ch.hp === 3 ? 0.24 : 0.45;
     spawnFootDust(ch.x, ch.y, ch.facing);
   }
   return false;
@@ -2606,9 +2523,13 @@ function updateChapter1(dt) {
     if (ch.hitFlash > 0) ch.hitFlash = Math.max(0, ch.hitFlash - dt);
     if (ch.hitShake > 0) ch.hitShake = Math.max(0, ch.hitShake - dt);
     if (Math.abs(ch.knockVx) > 2) {
-      const next = clampToCageFloor(ch.x + ch.knockVx * dt, ch.y);
-      ch.x = next.x;
-      ch.y = next.y;
+      if (state.hotSeat.charId === ch.id) {
+        ch.x = clamp(ch.x + ch.knockVx * dt, HOT_SEAT.x - 24, HOT_SEAT.x + 24);
+      } else {
+        const next = clampToCageFloor(ch.x + ch.knockVx * dt, ch.y);
+        ch.x = next.x;
+        ch.y = next.y;
+      }
       ch.knockVx *= Math.pow(0.05, dt);
     } else {
       ch.knockVx = 0;
@@ -2631,66 +2552,42 @@ function updateChapter1(dt) {
       }
     }
 
-    if (ch.action === 'freed') continue;
-
-    // Rescue escape choreography (walk to exit -> step forward -> victory cheer -> run offscreen!)
-    if (ch.action === 'rescue_to_door') {
+    // Hot Seat ("Ghế Nóng") choreography: walk out to Hot Seat -> sit in spotlight -> return to holding cell!
+    if (ch.action === 'walk_to_hot_seat') {
       ch.actionTimer -= dt;
       const arrived = moveTowardsTarget(ch, dt);
       if (arrived || ch.actionTimer <= 0) {
-        ch.x = ch.targetX;
-        ch.y = ch.targetY;
-        ch.action = 'rescue_exit_door';
+        ch.x = HOT_SEAT.x;
+        ch.y = HOT_SEAT.y;
+        ch.vx = 0;
+        ch.vy = 0;
         ch.facing = 1;
+        ch.action = 'hot_seat';
+        ch.bubble = { text: 'Ấn vào mình để mở câu hỏi! ❓', timer: 2.6, style: 'rps' };
+        audio.playCardReveal();
+        spawnMetalSparks(HOT_SEAT.x, HOT_SEAT.y - 120, 12);
+        syncHotSeatUi();
+        setActivityPill(`🔥 ${ch.tag} ĐÃ NGỒI GHẾ NÓNG — ẤN VÀO ${ch.tag} ĐỂ MỞ BẢNG CÂU HỎI S26!`);
       }
       continue;
     }
-    if (ch.action === 'rescue_exit_door') {
-      // Step cleanly OUT past the steel cell threshold onto the precinct corridor floor!
-      ch.y += 120 * dt;
-      ch.x += (756 - ch.x) * Math.min(1, dt * 4);
+
+    if (ch.action === 'hot_seat') {
+      ch.x += (HOT_SEAT.x - ch.x) * Math.min(1, dt * 8);
+      ch.y = HOT_SEAT.y;
       ch.facing = 1;
-      ch.dustTimer -= dt;
-      if (ch.dustTimer <= 0) {
-        ch.dustTimer = 0.22;
-        spawnFootDust(ch.x, ch.y, 1);
-      }
-      if (ch.y >= 704) {
-        ch.y = 704;
-        ch.action = 'rescue_cheer';
-        ch.actionTimer = 0.72;
-        ch.bubble = { text: 'Tự do rồi! Cảm ơn!! ★', timer: 2.0, style: 'happy' };
-        spawnMetalSparks(ch.x, ch.y - ch.baseH * 0.85, 10);
-      }
       continue;
     }
-    if (ch.action === 'rescue_cheer') {
+
+    if (ch.action === 'return_from_hot_seat') {
       ch.actionTimer -= dt;
-      if (ch.actionTimer <= 0) {
-        ch.action = 'rescue_run_free';
-        ch.facing = 1;
-      }
-      continue;
-    }
-    if (ch.action === 'rescue_run_free') {
-      ch.x += 205 * dt;
-      ch.y = Math.min(726, ch.y + 14 * dt);
-      ch.facing = 1;
-      ch.dustTimer -= dt;
-      if (ch.dustTimer <= 0) {
-        ch.dustTimer = 0.16;
-        spawnFootDust(ch.x, ch.y, 1);
-      }
-      if (ch.x > STAGE_W + 95) {
-        ch.action = 'freed';
-        ch.bubble = null;
-        const leftCount = state.chars.filter((c) => !c.rescued).length;
-        setActivityPill(
-          leftCount > 0
-            ? `${ch.tag} ĐÃ THOÁT AN TOÀN! CÒN ${leftCount} ĐỒNG ĐỘI — ẤN BỘ BÀI ĐỂ CỨU TIẾP!`
-            : `🏆 TẤT CẢ ${state.chars.length}/${state.chars.length} THÀNH VIÊN ĐÃ ĐƯỢC GIẢI THOÁT!`
-        );
-        updateTeamBanners();
+      const arrived = moveTowardsTarget(ch, dt);
+      if (arrived || ch.actionTimer <= 0) {
+        const clamped = clampToCageFloor(ch.x, ch.y);
+        ch.x = clamped.x;
+        ch.y = clamped.y;
+        ch.action = 'idle_pose';
+        ch.actionTimer = 1.4;
       }
       continue;
     }
@@ -2700,7 +2597,12 @@ function updateChapter1(dt) {
     if (ch.action === 'hit') {
       ch.actionTimer -= dt;
       if (ch.actionTimer <= 0) {
-        assignRoamTarget(ch);
+        if (state.hotSeat.charId === ch.id && ch.hp > 0) {
+          ch.action = 'hot_seat';
+          ch.facing = 1;
+        } else {
+          assignRoamTarget(ch);
+        }
       }
       continue;
     }
@@ -2827,15 +2729,18 @@ function selectAnimationFrame(ch) {
   const t = ch.animTime;
   const isWalking =
     ch.action === 'walk_roam' ||
-    ch.action === 'walk_to_escape' ||
-    ch.action === 'rescue_to_door' ||
-    ch.action === 'rescue_exit_door' ||
-    ch.action === 'rescue_run_free' ||
+    ch.action === 'walk_to_hot_seat' ||
+    ch.action === 'return_from_hot_seat' ||
     ((ch.action === 'walk_to_talk' || ch.action === 'walk_to_rps') && !ch.arrivedAtMeet);
 
-  if (ch.action === 'rescue_cheer') {
-    const hop = Math.abs(Math.sin(state.time * 10)) * 12;
-    return { frame: 'idle_alt', facing: 1, dx: 0, dy: -hop };
+  if (ch.action === 'hot_seat') {
+    const hoverBob = state.hotSeat.hoveringChar ? -5 : Math.sin(state.time * 3.2) * 2;
+    if (ch.hp < 3) {
+      const frame = Math.floor(t * 1.4) % 2 === 0 ? 'hurt_walk0' : 'hurt_walk1';
+      return { frame, facing: 1, dx: 0, dy: hoverBob };
+    }
+    const frame = Math.floor(t * 1.2) % 2 === 0 ? 'idle_alt' : 'talk';
+    return { frame, facing: 1, dx: 0, dy: hoverBob };
   }
 
   if (ch.action === 'ko' || ch.hp === 0) {
@@ -2977,26 +2882,29 @@ function drawChapter1Stage() {
     }
   }
 
-  // LAYER 2: Y-Sorted Characters inside the open holding cell (NO foreground bars!)
+  // LAYER 2: Y-Sorted Characters inside the holding cell (behind Hot Seat)
   const insideChars = state.chars
-    .filter((c) => c.action !== 'freed' && c.y <= 660)
+    .filter((c) => c.y <= 635)
     .sort((a, b) => a.y - b.y);
   for (const ch of insideChars) {
     drawPrisoner(ctx, ch);
   }
 
-  // LAYER 3: Foreground Wooden Evidence Crate + 5-Card Challenge Deck (bottom-right corner!)
-  drawCrateCardDeck(ctx);
+  // LAYER 3: Game Show Hot Seat ("GHẾ NÓNG") Studio Spotlight & Chair Backrest
+  drawHotSeatBack(ctx);
 
-  // LAYER 4: Rescued Heroes stepping forward & running offscreen in front of the crate!
-  const outsideChars = state.chars
-    .filter((c) => c.action !== 'freed' && c.y > 660)
+  // LAYER 4: Contestant stepping forward / seated on the Hot Seat!
+  const foregroundChars = state.chars
+    .filter((c) => c.y > 635)
     .sort((a, b) => a.y - b.y);
-  for (const ch of outsideChars) {
+  for (const ch of foregroundChars) {
     drawPrisoner(ctx, ch);
   }
 
-  // LAYER 5: Stage Particles
+  // LAYER 5: Hot Seat Front Rim Plaque & Click-for-Question Prompt Pill
+  drawHotSeatFront(ctx);
+
+  // LAYER 6: Stage Particles
   for (const p of state.stageParticles) {
     const alpha = Math.max(0, Math.min(1, p.life / (p.maxLife * 0.65)));
     ctx.globalAlpha = alpha;
@@ -3007,8 +2915,8 @@ function drawChapter1Stage() {
   }
   ctx.globalAlpha = 1;
 
-  // LAYER 6: Dizzy Stars, K.O. Surrender Flags, RPS Cards, Speech Bubbles & Floating Damage
-  const visibleChars = [...insideChars, ...outsideChars];
+  // LAYER 7: Dizzy Stars, K.O. Surrender Flags, RPS Cards, Speech Bubbles & Floating Damage
+  const visibleChars = [...insideChars, ...foregroundChars];
   for (const ch of visibleChars) drawCharacterStatusAndRps(ctx, ch);
   drawAllCharacterBubbles(ctx, visibleChars);
   drawFloatingTexts(ctx);
@@ -3030,14 +2938,15 @@ function drawPrisoner(ctx, ch) {
   const drawX = ch.x + dx;
   const drawY = ch.y + dy;
 
-  // Hover spotlight ring under character when hovering their right-side portrait!
-  if (state.hoveredCharId === ch.id && !ch.rescued) {
+  // Hover spotlight ring under character when hovering their right-side portrait or Hot Seat!
+  const isHotSeatHovered = state.hotSeat.charId === ch.id && state.hotSeat.hoveringChar;
+  if (state.hoveredCharId === ch.id || isHotSeatHovered) {
     ctx.save();
-    ctx.fillStyle = state.rescueMode ? 'rgba(77, 227, 126, 0.36)' : 'rgba(255, 70, 102, 0.34)';
+    ctx.fillStyle = isHotSeatHovered ? 'rgba(92, 255, 194, 0.36)' : 'rgba(255, 213, 79, 0.34)';
     ctx.beginPath();
-    ctx.ellipse(ch.x, ch.y - 2, 46 * depthScale, 13, 0, 0, Math.PI * 2);
+    ctx.ellipse(ch.x, ch.y - 2, 50 * depthScale, 14, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = state.rescueMode ? '#5cff9a' : '#ffde59';
+    ctx.strokeStyle = isHotSeatHovered ? '#5ef4ff' : '#ffd54f';
     ctx.lineWidth = 3;
     ctx.stroke();
     ctx.restore();
@@ -3064,6 +2973,8 @@ function drawPrisoner(ctx, ch) {
     ctx.filter = 'brightness(2.4) contrast(1.4)';
   } else if (ch.hitFlash > 0) {
     ctx.filter = 'sepia(1) hue-rotate(-50deg) saturate(5) brightness(1.15)';
+  } else if (isHotSeatHovered) {
+    ctx.filter = 'brightness(1.18) drop-shadow(0 0 10px rgba(94, 244, 255, 0.85))';
   } else if (ch.hp === 1 && Math.sin(state.time * 8) > 0.45) {
     ctx.filter = 'brightness(1.08) sepia(0.26) hue-rotate(-40deg) saturate(1.8)';
   }
@@ -3073,109 +2984,166 @@ function drawPrisoner(ctx, ch) {
   ctx.restore();
 }
 
-function drawCrateCardDeck(ctx) {
-  const hasTrapped = state.chars.some((c) => !c.rescued);
-  const cx = CRATE_DECK.x;
-  const hoverLift = state.hoveringDeck ? -6 : 0;
-  const bob = Math.sin(state.time * 3.2) * 2;
-  const cy = CRATE_DECK.y + hoverLift + bob;
+function drawHotSeatBack(ctx) {
+  const cx = HOT_SEAT.x;
+  const cy = HOT_SEAT.y;
+  const seated = state.hotSeat.charId !== -1 ? getCharById(state.hotSeat.charId) : null;
+  const active = Boolean(seated && seated.action === 'hot_seat');
+  const pulse = 0.72 + 0.28 * Math.sin(state.time * 4.2);
 
   ctx.save();
 
-  // 1) Crisp Pixel-Art Wooden Evidence Crate sitting in the bottom-right corridor (OUTSIDE the bars!)
-  const bx = 882;
-  const by = 656;
-  const bw = 122;
-  const bh = 100;
-  // Drop shadow onto corridor floor
-  ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
-  ctx.fillRect(bx - 10, by + 16, bw + 12, bh);
-  // Outer pixel black border
-  ctx.fillStyle = '#160e12';
-  ctx.fillRect(bx - 3, by - 3, bw + 6, bh + 6);
-  // Top crate lid perspective rim (bright warm wood)
-  ctx.fillStyle = '#c4864b';
-  ctx.fillRect(bx, by, bw, 22);
-  ctx.fillStyle = '#db9d5c';
-  ctx.fillRect(bx + 4, by + 3, bw - 8, 14);
-  ctx.fillStyle = '#825027';
-  ctx.fillRect(bx, by + 20, bw, 4);
-  // Front wooden crate face
-  ctx.fillStyle = '#9e6635';
-  ctx.fillRect(bx, by + 24, bw, bh - 24);
-  // Inner recessed wood planks
-  ctx.fillStyle = '#7a4b25';
-  ctx.fillRect(bx + 12, by + 34, bw - 24, bh - 44);
-  ctx.fillStyle = '#8d582c';
-  ctx.fillRect(bx + 14, by + 36, bw - 28, 18);
-  ctx.fillRect(bx + 14, by + 58, bw - 28, 18);
-  ctx.fillRect(bx + 14, by + 80, bw - 28, 14);
-  // Crisp outer wood frame & diagonal brace + dark pixel nails
-  ctx.fillStyle = '#b57840';
-  ctx.fillRect(bx + 3, by + 26, 9, bh - 28);
-  ctx.fillRect(bx + bw - 12, by + 26, 9, bh - 28);
-  ctx.fillRect(bx + 3, by + 26, bw - 6, 8);
-  ctx.fillStyle = '#291712';
-  ctx.fillRect(bx + 6, by + 28, 3, 3);
-  ctx.fillRect(bx + bw - 9, by + 28, 3, 3);
-  ctx.fillRect(bx + 6, by + bh - 12, 3, 3);
-  ctx.fillRect(bx + bw - 9, by + bh - 12, 3, 3);
+  // 1) Dramatic overhead Game Show Spotlight Beam
+  const beamGrad = ctx.createLinearGradient(cx, 0, cx, cy + 20);
+  beamGrad.addColorStop(0, active ? 'rgba(255, 232, 128, 0.26)' : 'rgba(110, 210, 255, 0.12)');
+  beamGrad.addColorStop(0.65, active ? `rgba(255, 196, 66, ${(0.18 * pulse).toFixed(2)})` : 'rgba(90, 170, 255, 0.06)');
+  beamGrad.addColorStop(1, 'rgba(255, 196, 66, 0)');
+  ctx.fillStyle = beamGrad;
+  ctx.beginPath();
+  ctx.moveTo(cx - 54, 0);
+  ctx.lineTo(cx + 54, 0);
+  ctx.lineTo(cx + 178, cy + 28);
+  ctx.lineTo(cx - 178, cy + 28);
+  ctx.closePath();
+  ctx.fill();
 
-  // 2) Golden beacon halo on the wooden crate lid so players easily spot the interactive card deck!
-  const glowA = state.hoveringDeck ? 0.58 : 0.26 + 0.16 * Math.abs(Math.sin(state.time * 3.4));
-  const glowGrad = ctx.createRadialGradient(cx, cy + 4, 6, cx, cy + 4, 58);
-  glowGrad.addColorStop(0, state.rescueMode ? `rgba(92, 255, 154, ${glowA})` : `rgba(255, 222, 92, ${glowA})`);
-  glowGrad.addColorStop(1, 'rgba(255, 222, 92, 0)');
-  ctx.fillStyle = glowGrad;
-  ctx.fillRect(cx - 60, cy - 54, 120, 116);
+  // 2) Raised Circular Pixel Game-Show Stage Platform
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.56)';
+  ctx.beginPath();
+  ctx.ellipse(cx, cy + 16, 124, 30, 0, 0, Math.PI * 2);
+  ctx.fill();
 
-  // Ground shadow on wooden crate lid
-  ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
-  ctx.fillRect(Math.round(cx - 26), Math.round(CRATE_DECK.y + 12), 54, 14);
+  // Platform base cylinder rim
+  ctx.fillStyle = '#0c0818';
+  ctx.beginPath();
+  ctx.ellipse(cx, cy + 10, 118, 28, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#241c45';
+  ctx.beginPath();
+  ctx.ellipse(cx, cy + 6, 112, 24, 0, 0, Math.PI * 2);
+  ctx.fill();
 
-  // Stacked 5-card pixel deck in angled 2.5D tabletop perspective!
-  const w = 44;
-  const h = 30;
-  for (let layer = 4; layer >= 0; layer--) {
-    const ox = Math.round(cx - w / 2 + (layer % 2 === 0 ? -1 : 1));
-    const oy = Math.round(cy - h / 2 + layer * 3);
-    ctx.fillStyle = '#140c1f';
-    ctx.fillRect(ox - 2, oy - 2, w + 4, h + 4);
-    ctx.fillStyle = layer === 0 ? '#ffd54f' : '#efe3c2';
-    ctx.fillRect(ox, oy, w, h);
-    if (layer === 0) {
-      ctx.fillStyle = '#1b2b6b';
-      ctx.fillRect(ox + 3, oy + 3, w - 6, h - 6);
-      ctx.fillStyle = '#38c9ff';
-      ctx.fillRect(ox + 6, oy + 6, w - 12, h - 12);
-      ctx.fillStyle = '#141d4a';
-      ctx.fillRect(ox + 8, oy + 8, w - 16, h - 16);
-      ctx.fillStyle = '#ffe26a';
-      ctx.fillRect(ox + 19, oy + 10, 6, 10);
-      ctx.fillRect(ox + 16, oy + 13, 12, 4);
-    }
+  // Top glowing podium surface
+  const deckGrad = ctx.createRadialGradient(cx, cy - 2, 10, cx, cy - 2, 108);
+  deckGrad.addColorStop(0, active ? '#4a2a6b' : '#2a224d');
+  deckGrad.addColorStop(0.75, '#191433');
+  deckGrad.addColorStop(1, '#0f0b24');
+  ctx.fillStyle = deckGrad;
+  ctx.beginPath();
+  ctx.ellipse(cx, cy - 2, 108, 22, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Neon rim ring around podium
+  ctx.strokeStyle = active ? (state.hotSeat.hoveringChar ? '#5ef4ff' : '#ffd54f') : '#5d538f';
+  ctx.lineWidth = active ? 4 : 3;
+  ctx.beginPath();
+  ctx.ellipse(cx, cy - 2, 108, 22, 0, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // Twinkling pixel LED bulbs along the podium edge
+  const ledCount = 12;
+  for (let i = 0; i < ledCount; i++) {
+    const ang = (i / ledCount) * Math.PI * 2 + state.time * (active ? 0.8 : 0.25);
+    const lx = Math.round(cx + Math.cos(ang) * 102);
+    const ly = Math.round(cy + 1 + Math.sin(ang) * 20);
+    const lit = active ? (i + Math.floor(state.time * 6)) % 2 === 0 : i % 3 === 0;
+    ctx.fillStyle = lit ? (active ? '#ffe878' : '#7cf2ff') : '#382f5c';
+    ctx.fillRect(lx - 3, ly - 3, 6, 6);
   }
 
-  // Twinkling pixel sparkles around deck
-  if (hasTrapped) {
-    const sp1 = Math.sin(state.time * 5.2);
-    if (sp1 > 0.1) drawPixelStar(ctx, Math.round(cx - 28), Math.round(cy - 18), 4, '#fff699');
-    if (sp1 < -0.1) drawPixelStar(ctx, Math.round(cx + 28), Math.round(cy - 10), 4, '#5ef4ff');
+  // 3) Plush Pixel-Art Game Show Hot Seat Throne (Backrest & Cushion behind contestant)
+  const chairW = 92;
+  const chairH = 124;
+  const chX = Math.round(cx - chairW / 2);
+  const chY = Math.round(cy - chairH - 28);
 
-    // Floating crisp retro pixel badge right above the deck
-    const tagText = state.rescueMode ? '🔓 CỨU NGƯỜI!' : '🃏 THỬ THÁCH';
-    const tagY = Math.round(cy - 34 + Math.sin(state.time * 4) * 3);
-    ctx.font = 'bold 15px "Chakra Petch", sans-serif';
-    const tw = Math.ceil(ctx.measureText(tagText).width) + 14;
-    const tx = Math.min(STAGE_W - tw - 6, Math.round(cx - tw / 2));
-    ctx.fillStyle = '#0d0817';
-    ctx.fillRect(tx - 2, tagY - 12, tw + 4, 24);
-    ctx.fillStyle = state.hoveringDeck ? '#fff699' : state.rescueMode ? '#5cff9a' : '#ffd54f';
-    ctx.fillRect(tx, tagY - 10, tw, 20);
-    ctx.fillStyle = '#140a1a';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(tagText, tx + tw / 2, tagY);
+  // Dark pixel outline
+  ctx.fillStyle = '#120816';
+  ctx.fillRect(chX - 4, chY - 4, chairW + 8, chairH + 8);
+  // Gold throne frame
+  ctx.fillStyle = active ? '#ffd54f' : '#c4963e';
+  ctx.fillRect(chX, chY, chairW, chairH);
+  // Rich crimson velvet backrest
+  ctx.fillStyle = '#991b33';
+  ctx.fillRect(chX + 6, chY + 6, chairW - 12, chairH - 12);
+  // Inner plush highlight & tufted backrest lines
+  ctx.fillStyle = '#c42744';
+  ctx.fillRect(chX + 12, chY + 12, chairW - 24, chairH - 28);
+  ctx.fillStyle = '#6e1022';
+  ctx.fillRect(chX + 16, chY + 42, chairW - 32, 4);
+  ctx.fillRect(chX + 16, chY + 74, chairW - 32, 4);
+  // Gold crown crest at top of Hot Seat
+  ctx.fillStyle = '#120816';
+  ctx.fillRect(cx - 22, chY - 14, 44, 14);
+  ctx.fillStyle = '#ffe26a';
+  ctx.fillRect(cx - 18, chY - 11, 36, 9);
+  ctx.fillStyle = '#ff5978';
+  ctx.fillRect(cx - 5, chY - 9, 10, 5);
+
+  // Armrests & seat base
+  ctx.fillStyle = '#120816';
+  ctx.fillRect(chX - 14, cy - 64, 18, 48);
+  ctx.fillRect(chX + chairW - 4, cy - 64, 18, 48);
+  ctx.fillStyle = '#b5223e';
+  ctx.fillRect(chX - 11, cy - 61, 12, 42);
+  ctx.fillRect(chX + chairW - 1, cy - 61, 12, 42);
+  ctx.fillStyle = '#ffd54f';
+  ctx.fillRect(chX - 12, cy - 62, 14, 8);
+  ctx.fillRect(chX + chairW - 2, cy - 62, 14, 8);
+
+  // Seat cushion & pedestal leg
+  ctx.fillStyle = '#120816';
+  ctx.fillRect(chX - 6, cy - 36, chairW + 12, 22);
+  ctx.fillStyle = '#b5223e';
+  ctx.fillRect(chX - 3, cy - 33, chairW + 6, 16);
+  ctx.fillStyle = '#4c4663';
+  ctx.fillRect(cx - 12, cy - 14, 24, 14);
+
+  ctx.restore();
+}
+
+function drawHotSeatFront(ctx) {
+  const cx = HOT_SEAT.x;
+  const cy = HOT_SEAT.y;
+  const seated = state.hotSeat.charId !== -1 ? getCharById(state.hotSeat.charId) : null;
+  const ready = Boolean(seated && seated.action === 'hot_seat' && !state.hotSeat.quizOpen);
+
+  ctx.save();
+
+  // Front Podium Plaque: "🔥 GHẾ NÓNG 🔥"
+  const pw = 152;
+  const ph = 26;
+  const px = Math.round(cx - pw / 2);
+  const py = Math.round(cy + 8);
+  ctx.fillStyle = '#0b0714';
+  ctx.fillRect(px - 3, py - 3, pw + 6, ph + 6);
+  ctx.fillStyle = ready ? '#ffd54f' : '#584e82';
+  ctx.fillRect(px, py, pw, ph);
+  ctx.fillStyle = ready ? '#241038' : '#18132e';
+  ctx.fillRect(px + 3, py + 3, pw - 6, ph - 6);
+
+  ctx.font = 'bold 15px "Chakra Petch", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = ready ? '#ffe26a' : '#b7b0d6';
+  ctx.fillText('🔥 GHẾ NÓNG 🔥', cx, py + ph / 2 + 1);
+
+  // When a character is seated on the Hot Seat, show a crisp clickable prompt above their head!
+  if (ready) {
+    const bob = Math.sin(state.time * 4.5) * 4;
+    const tagText = `❓ ẤN VÀO ${seated.tag.toUpperCase()} ĐỂ MỞ CÂU HỎI`;
+    ctx.font = 'bold 16px "Chakra Petch", sans-serif';
+    const tw = Math.ceil(ctx.measureText(tagText).width) + 24;
+    const th = 28;
+    const tx = Math.round(cx - tw / 2);
+    const ty = Math.round(cy - seated.baseH * getDepthScale(cy) - 42 + bob);
+
+    ctx.fillStyle = '#090612';
+    ctx.fillRect(tx - 3, ty - 3, tw + 6, th + 6);
+    ctx.fillStyle = state.hotSeat.hoveringChar ? '#5ef4ff' : '#ffd54f';
+    ctx.fillRect(tx, ty, tw, th);
+    ctx.fillStyle = '#12081a';
+    ctx.fillText(tagText, cx, ty + th / 2 + 1);
   }
 
   ctx.restore();
@@ -3529,8 +3497,8 @@ function wireEvents() {
     } else if (e.key === 'Enter' && state.screen === 'select' && !state.wipe.active) {
       confirmPlayerSelection();
     } else if (e.key === 'Escape') {
-      if (state.challenge.active) {
-        closeChallengeOverlay(false);
+      if (state.hotSeat.quizOpen) {
+        closeQuizOverlay(false);
         return;
       }
       const modal = document.getElementById('chapter-modal');
@@ -3605,9 +3573,14 @@ function wireEvents() {
 
   const btnCh1Back = document.getElementById('btn-ch1-back');
   btnCh1Back.addEventListener('click', () => {
-    if (state.challenge.active) closeChallengeOverlay(true);
-    audio.playClick();
-    triggerButtonFX(btnCh1Back, ['#ffe37d', '#ffffff']);
+    if (state.hotSeat.quizOpen) closeQuizOverlay(true);
+    // Khi ấn Trở Lại là mặc định hoàn thành trò chơi -> đánh dấu CLEARED & thắp sáng +1/3 chòm sao Orion!
+    state.pendingClearedStages.add(1);
+    if (state.orion.lit + state.orion.pending < 3) {
+      state.orion.pending += 1;
+    }
+    audio.playStart();
+    triggerButtonFX(btnCh1Back, ['#5cff9a', '#ffe37d', '#ffffff']);
     setTimeout(() => {
       switchScreenWithWipe('chapters', () => {
         audio.startBgm('menu');
@@ -3622,57 +3595,37 @@ function wireEvents() {
   const btnKoRevive = document.getElementById('btn-ko-revive');
   btnKoRevive.addEventListener('click', () => healAllPrisoners(btnKoRevive));
 
-  const btnWinStages = document.getElementById('btn-win-stages');
-  if (btnWinStages) {
-    btnWinStages.addEventListener('click', () => {
-      audio.playStart();
-      triggerButtonFX(btnWinStages, ['#7cf2ff', '#ffe26a', '#5cff9a', '#ffffff']);
-      setTimeout(() => {
-        switchScreenWithWipe('chapters', () => {
-          audio.startBgm('menu');
-          enterStageSelect();
-        });
-      }, 160);
+  // Hot Seat S26 Question Board buttons (X = Sai -1 HP, V = Đúng về phòng giam, Toggle Answer, Close)
+  const btnQuizWrong = document.getElementById('btn-quiz-wrong');
+  if (btnQuizWrong) {
+    btnQuizWrong.addEventListener('click', () => handleQuizWrong(btnQuizWrong));
+  }
+
+  const btnQuizCorrect = document.getElementById('btn-quiz-correct');
+  if (btnQuizCorrect) {
+    btnQuizCorrect.addEventListener('click', () => handleQuizCorrect(btnQuizCorrect));
+  }
+
+  const btnQuizClose = document.getElementById('btn-quiz-close');
+  if (btnQuizClose) {
+    btnQuizClose.addEventListener('click', () => {
+      triggerButtonFX(btnQuizClose, ['#ff5978', '#ffffff']);
+      setTimeout(() => closeQuizOverlay(false), 80);
     });
   }
 
-  const btnWinReplay = document.getElementById('btn-win-replay');
-  if (btnWinReplay) {
-    btnWinReplay.addEventListener('click', () => {
-      audio.playChapterEnter();
-      triggerButtonFX(btnWinReplay, ['#5cff9a', '#ffe26a', '#2cf6ff', '#ffffff']);
-      setTimeout(() => resetChapter1State(), 150);
-    });
-  }
-
-  // Challenge Card Overlay buttons ("Chọn lại", "Đã hoàn thành", "Đóng")
-  const btnChallengeRetry = document.getElementById('btn-challenge-retry');
-  if (btnChallengeRetry) {
-    btnChallengeRetry.addEventListener('click', () => {
-      if (state.challenge.phase !== 'revealed') return;
+  const btnQuizToggleAns = document.getElementById('btn-quiz-toggle-ans');
+  if (btnQuizToggleAns) {
+    btnQuizToggleAns.addEventListener('click', () => {
+      const ansBox = document.getElementById('quiz-answer-box');
+      if (!ansBox) return;
+      const nowHidden = ansBox.classList.toggle('hidden');
+      btnQuizToggleAns.textContent = nowHidden ? '👁 HIỆN ĐÁP ÁN GỢI Ý' : '🙈 ẨN ĐÁP ÁN';
       audio.playClick();
-      triggerButtonFX(btnChallengeRetry, ['#b7aff0', '#2cf6ff', '#ffffff']);
-      flipAndShuffleCards();
     });
   }
 
-  const btnChallengeDone = document.getElementById('btn-challenge-done');
-  if (btnChallengeDone) {
-    btnChallengeDone.addEventListener('click', () => {
-      if (state.challenge.phase !== 'revealed') return;
-      completeChallengeAndEnableRescue(btnChallengeDone);
-    });
-  }
-
-  const btnChallengeClose = document.getElementById('btn-challenge-close');
-  if (btnChallengeClose) {
-    btnChallengeClose.addEventListener('click', () => {
-      triggerButtonFX(btnChallengeClose, ['#ff5978', '#ffffff']);
-      setTimeout(() => closeChallengeOverlay(false), 90);
-    });
-  }
-
-  // Stage canvas hover cursor & clicks (Wooden Crate Card Deck!)
+  // Stage canvas hover cursor & click on the character seated in the Hot Seat ("Ghế Nóng")!
   const getStageCoords = (e) => {
     const rect = stageCanvas.getBoundingClientRect();
     return {
@@ -3683,30 +3636,21 @@ function wireEvents() {
 
   stageCanvas.addEventListener('mousemove', (e) => {
     const { sx, sy } = getStageCoords(e);
-    const overDeck =
-      sx >= CRATE_DECK.hitX0 &&
-      sx <= CRATE_DECK.hitX1 &&
-      sy >= CRATE_DECK.hitY0 &&
-      sy <= CRATE_DECK.hitY1;
-    if (overDeck && !state.hoveringDeck) audio.playHover();
-    state.hoveringDeck = overDeck;
-    stageCanvas.style.cursor = overDeck ? 'pointer' : 'default';
+    const overHotSeatChar = isPointOnHotSeatChar(sx, sy);
+    if (overHotSeatChar && !state.hotSeat.hoveringChar) audio.playHover();
+    state.hotSeat.hoveringChar = overHotSeatChar;
+    stageCanvas.style.cursor = overHotSeatChar ? 'pointer' : 'default';
   });
 
   stageCanvas.addEventListener('mouseleave', () => {
-    state.hoveringDeck = false;
+    state.hotSeat.hoveringChar = false;
     stageCanvas.style.cursor = 'default';
   });
 
   stageCanvas.addEventListener('click', (e) => {
     const { sx, sy } = getStageCoords(e);
-    if (
-      sx >= CRATE_DECK.hitX0 &&
-      sx <= CRATE_DECK.hitX1 &&
-      sy >= CRATE_DECK.hitY0 &&
-      sy <= CRATE_DECK.hitY1
-    ) {
-      openChallengeDeck();
+    if (isPointOnHotSeatChar(sx, sy)) {
+      openQuizForHotSeat();
     }
   });
 }

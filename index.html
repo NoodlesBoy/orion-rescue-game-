@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hành Trình Giải Cứu Orion</title>
+  <title>Jumanji</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=18" />
+  <link rel="stylesheet" href="./style.css?v=19" />
 </head>
 <body>
   <div id="arcade-shell">
@@ -34,9 +34,8 @@
         </div>
 
         <div class="menu-hero">
-          <h1 class="game-title" aria-label="Hành Trình Giải Cứu Orion">
-            <span class="title-line title-top">HÀNH TRÌNH GIẢI CỨU</span>
-            <span class="title-line title-main">ORION</span>
+          <h1 class="game-title" aria-label="Jumanji">
+            <span class="title-line title-main">JUMANJI</span>
           </h1>
 
           <div class="menu-actions menu-ui-reveal">
@@ -140,7 +139,7 @@
               <div class="chapter-info">
                 <div class="chapter-label">STAGE 1</div>
                 <div class="chapter-name">BUỒNG TẠM GIAM</div>
-                <div id="chapter1-desc" class="chapter-desc">Các thành viên đang bị nhốt trong buồng tạm giam kiểu Mỹ. Rút bài thử thách để giải cứu!</div>
+                <div id="chapter1-desc" class="chapter-desc">Ấn ảnh đại diện đưa nhân vật lên Ghế Nóng và trả lời bộ câu hỏi thông số Galaxy S26!</div>
               </div>
             </div>
             <div id="stage-cta-1" class="chapter-cta">
@@ -221,40 +220,23 @@
 
             <!-- Floating top-left mini stage pill -->
             <div class="stage-overlay-top">
-              <button id="btn-ch1-back" class="mini-arcade-btn" type="button" title="Quay về Stage Select để xem chòm sao Orion">
-                ◀ STAGE SELECT
+              <button id="btn-ch1-back" class="mini-arcade-btn" type="button" title="Trở lại Stage Select (mặc định hoàn thành màn chơi)">
+                ◀ TRỞ LẠI
               </button>
               <div class="stage-status-pill" id="stage-activity-pill">
                 <span class="pill-dot"></span>
-                <span id="stage-activity-text">CHAPTER 1 • ĐANG TÌM CÁCH THOÁT...</span>
+                <span id="stage-activity-text">STAGE 1 • ẤN ẢNH ĐẠI DIỆN BÊN PHẢI ĐỂ LÊN GHẾ NÓNG!</span>
               </div>
             </div>
 
-            <!-- Team KO overlay banner (only appears if all trapped prisoners hit 0/3 HP) -->
+            <!-- Team KO overlay banner (only appears if all prisoners hit 0/3 HP) -->
             <div id="team-ko-banner" class="ko-banner hidden">
               <div class="ko-banner-inner">
                 <div class="ko-title">TOÀN ĐỘI ĐÃ GỤC!</div>
-                <div class="ko-sub">Các thành viên trong buồng tạm giam đã hết máu — hồi phục để tiếp tục giải cứu!</div>
+                <div class="ko-sub">Tất cả thành viên đã hết máu — hồi phục để tiếp tục lên Ghế Nóng!</div>
                 <button id="btn-ko-revive" class="arcade-btn arcade-btn-primary arcade-btn-compact" type="button">
                   ♥ HỒI PHỤC TẤT CẢ (3/3)
                 </button>
-              </div>
-            </div>
-
-            <!-- Team Rescue Victory Banner (when all 9/9 teammates are freed!) -->
-            <div id="team-win-banner" class="ko-banner win-banner hidden">
-              <div class="ko-banner-inner win-banner-inner">
-                <div class="win-badge">★ STAGE CLEAR • GIẢI CỨU THÀNH CÔNG ★</div>
-                <div class="win-title">TOÀN ĐỘI ORION ĐÃ TỰ DO!</div>
-                <div id="team-win-sub" class="ko-sub">Cả 9/9 thành viên đã thoát khỏi buồng tạm giam thành công!</div>
-                <div class="win-actions">
-                  <button id="btn-win-stages" class="arcade-btn arcade-btn-primary arcade-btn-compact" type="button">
-                    ★ VỀ STAGE SELECT
-                  </button>
-                  <button id="btn-win-replay" class="arcade-btn arcade-btn-small" type="button">
-                    ↺ CHƠI LẠI
-                  </button>
-                </div>
               </div>
             </div>
           </div>
@@ -263,12 +245,12 @@
           <aside class="hud-pane" aria-label="Bảng trạng thái tù nhân">
             <header class="hud-header">
               <div class="hud-title-main">PRISONERS</div>
-              <div class="hud-stage-sub">CELL 1-B</div>
-              <div class="hud-rescue-sub">RESCUE THEM!</div>
+              <div class="hud-stage-sub">GHẾ NÓNG S26</div>
+              <div class="hud-rescue-sub">CHỌN NGƯỜI CHƠI!</div>
             </header>
 
-            <div id="hud-tip" class="hud-tip" title="Ấn trực tiếp vào khuôn mặt từng nhân vật">
-              ⚡ Ấn vào mặt nhân vật để trừ máu!
+            <div id="hud-tip" class="hud-tip" title="Ấn vào ảnh đại diện để đưa nhân vật lên Ghế Nóng">
+              🔥 Ấn ảnh đại diện để lên Ghế Nóng!
             </div>
 
             <!-- 9 Character Portrait + 3-Heart Rows (populated cleanly by game.js) -->
@@ -286,32 +268,58 @@
           </aside>
         </div>
       </section>
-      <!-- ================= 5-CARD CHALLENGE OVERLAY ================= -->
-      <div id="challenge-overlay" class="challenge-overlay hidden" role="dialog" aria-modal="true" aria-label="Bộ bài thử thách">
-        <button id="btn-challenge-close" class="challenge-close-btn" type="button" title="Đóng bộ bài">
-          ✕ ĐÓNG
-        </button>
-
-        <div class="challenge-header">
-          <div class="challenge-eyebrow">🃏 BỘ BÀI THỬ THÁCH • GIẢI CỨU ORION</div>
-          <h2 id="challenge-title" class="challenge-title">5 THỬ THÁCH GIẢI CỨU</h2>
-          <p id="challenge-status" class="challenge-status">Đang chia 5 lá bài thử thách...</p>
-        </div>
-
-        <div id="challenge-stage" class="challenge-stage"></div>
-
-        <div id="challenge-actions" class="challenge-actions hidden">
-          <button id="btn-challenge-retry" class="arcade-btn arcade-btn-small arcade-btn-retry" type="button">
-            ↺ CHỌN LẠI
+      <!-- ================= HOT SEAT S26 QUESTION BOARD OVERLAY ================= -->
+      <div id="quiz-overlay" class="quiz-overlay hidden" role="dialog" aria-modal="true" aria-label="Bảng câu hỏi Ghế Nóng">
+        <div class="quiz-board">
+          <button id="btn-quiz-close" class="quiz-close-btn" type="button" title="Đóng bảng câu hỏi">
+            ✕
           </button>
-          <button id="btn-challenge-done" class="arcade-btn arcade-btn-primary arcade-btn-done" type="button">
-            ✔ ĐÃ HOÀN THÀNH
-          </button>
+
+          <div class="quiz-top-bar">
+            <span id="quiz-badge" class="quiz-badge">CÂU HỎI 1 / 9 • GALAXY S26</span>
+            <span id="quiz-topic" class="quiz-topic">THÔNG SỐ S26</span>
+          </div>
+
+          <div class="quiz-contestant-bar">
+            <div class="quiz-contestant-avatar">
+              <img id="quiz-contestant-img" src="" alt="" />
+            </div>
+            <div class="quiz-contestant-info">
+              <div class="quiz-contestant-label">🔥 ĐANG NGỒI GHẾ NÓNG</div>
+              <div id="quiz-contestant-name" class="quiz-contestant-name">NHÂN VẬT</div>
+            </div>
+            <div id="quiz-contestant-hearts" class="hearts-line quiz-contestant-hearts"></div>
+          </div>
+
+          <div class="quiz-question-box">
+            <p id="quiz-question-text" class="quiz-question-text">Câu hỏi thông số Galaxy S26...</p>
+          </div>
+
+          <div class="quiz-host-answer-wrap">
+            <button id="btn-quiz-toggle-ans" class="quiz-ans-toggle-btn" type="button">
+              👁 HIỆN ĐÁP ÁN GỢI Ý
+            </button>
+            <div id="quiz-answer-box" class="quiz-answer-box hidden">
+              <span class="quiz-answer-prefix">ĐÁP ÁN:</span>
+              <span id="quiz-answer-text"></span>
+            </div>
+          </div>
+
+          <div class="quiz-verdict-actions">
+            <button id="btn-quiz-wrong" class="quiz-verdict-btn quiz-btn-wrong" type="button" title="Trả lời sai — Mất 1 máu">
+              <span class="quiz-verdict-icon">✕</span>
+              <span class="quiz-verdict-label">SAI (-1 MÁU)</span>
+            </button>
+            <button id="btn-quiz-correct" class="quiz-verdict-btn quiz-btn-correct" type="button" title="Trả lời đúng — Không mất máu và về phòng giam">
+              <span class="quiz-verdict-icon">✓</span>
+              <span class="quiz-verdict-label">ĐÚNG (VỀ PHÒNG GIAM)</span>
+            </button>
+          </div>
         </div>
       </div>
     </div>
   </div>
 
-  <script type="module" src="./game.js?v=18"></script>
+  <script type="module" src="./game.js?v=19"></script>
 </body>
 </html>
