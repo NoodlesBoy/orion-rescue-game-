@@ -1675,9 +1675,8 @@ function resetChapter1State() {
   setActivityPill(`STAGE 1 (${n} THÀNH VIÊN) • ẤN ẢNH ĐẠI DIỆN BÊN PHẢI ĐỂ LÊN GHẾ NÓNG!`);
 }
 
-function setActivityPill(text) {
-  const el = document.getElementById('stage-activity-text');
-  if (el) el.textContent = text;
+function setActivityPill(_text) {
+  // Activity pill removed per clean HUD layout
 }
 
 function heartSvg(filled) {

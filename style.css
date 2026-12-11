@@ -1350,35 +1350,20 @@ html, body {
 
 .hud-header {
   text-align: center;
-  padding-bottom: 4px;
+  padding: 2px 0 8px;
 }
 
 .hud-title-main {
-  font-family: var(--font-arcade);
+  font-family: var(--font-vn-bold);
   font-size: 22px;
-  letter-spacing: 0.04em;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
   background: linear-gradient(180deg, #fff6a8 0%, #ffb42b 52%, #e04810 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 3px 0 #591605) drop-shadow(0 0 10px rgba(255, 145, 28, 0.4));
-  margin-bottom: 3px;
-}
-
-.hud-stage-sub {
-  font-family: var(--font-arcade);
-  font-size: 11px;
-  color: #ffffff;
-  letter-spacing: 0.08em;
-  margin-bottom: 2px;
-}
-
-.hud-rescue-sub {
-  font-family: var(--font-arcade);
-  font-size: 11px;
-  color: #ffd54f;
-  letter-spacing: 0.06em;
-  text-shadow: 0 2px 0 #5e2900;
+  filter: drop-shadow(0 3px 0 #591605) drop-shadow(0 0 10px rgba(255, 145, 28, 0.45));
 }
 
 .hud-tip {
