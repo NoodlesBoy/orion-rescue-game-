@@ -252,6 +252,8 @@ const state = {
     igniteTimers: [],
     toastTimer: null,
   },
+  clearedStages: new Set(),        // Stages marked CLEARED on Stage Select (1, 2, 3)
+  pendingClearedStages: new Set(), // Newly completed stages waiting to stamp CLEARED upon returning to Stage Select
   hoveredCharId: -1,
   hoveringDeck: false,
   rescueMode: false,
@@ -1323,25 +1325,48 @@ function syncOrionProgressUi() {
   }
 
   const resetBtn = document.getElementById('btn-orion-reset');
-  if (resetBtn) resetBtn.classList.toggle('hidden', lit === 0 && state.orion.pending === 0);
+  if (resetBtn) {
+    resetBtn.classList.toggle('hidden', lit === 0 && state.orion.pending === 0 && state.clearedStages.size === 0);
+  }
 
-  // Dynamically reflect Stage 2 (1/3) and Stage 3 (2/3) unlock states!
+  // Stage 1: always unlocked, stamped CLEARED once completed!
+  const card1 = document.getElementById('stage-card-1');
+  const rib1 = document.getElementById('stage-ribbon-1');
+  const cta1 = document.getElementById('stage-cta-1');
+  const cleared1 = state.clearedStages.has(1);
+  if (card1) {
+    card1.classList.toggle('chapter-cleared', cleared1);
+    if (rib1) rib1.textContent = cleared1 ? '✔ CLEARED' : 'SẴN SÀNG';
+    if (cta1) {
+      cta1.innerHTML = cleared1
+        ? '<span>✔ ĐÃ CLEARED • ↺ CHƠI LẠI</span>'
+        : '<span class="cta-pulse">▶ VÀO STAGE 1</span>';
+    }
+  }
+
+  // Dynamically reflect Stage 2 (1/3) and Stage 3 (2/3) unlock & cleared states!
   const card2 = document.getElementById('stage-card-2');
   const rib2 = document.getElementById('stage-ribbon-2');
   const icon2 = document.getElementById('stage-icon-2');
   const cta2 = document.getElementById('stage-cta-2');
   if (card2) {
     const open2 = lit >= 1;
-    card2.classList.toggle('chapter-unlocked', open2);
-    card2.classList.toggle('chapter-locked', !open2);
+    const cleared2 = state.clearedStages.has(2);
+    card2.classList.toggle('chapter-unlocked', open2 || cleared2);
+    card2.classList.toggle('chapter-locked', !open2 && !cleared2);
+    card2.classList.toggle('chapter-cleared', cleared2);
     if (rib2) {
-      rib2.textContent = open2 ? 'ĐÃ MỞ KHÓA' : 'CẦN 1/3 ORION';
-      rib2.classList.toggle('ribbon-locked', !open2);
+      rib2.textContent = cleared2 ? '✔ CLEARED' : open2 ? 'ĐÃ MỞ KHÓA' : 'CẦN 1/3 ORION';
+      rib2.classList.toggle('ribbon-locked', !open2 && !cleared2);
     }
-    if (icon2) icon2.textContent = open2 ? '🚇' : '🔒';
+    if (icon2) icon2.textContent = cleared2 ? '🏆' : open2 ? '🚇' : '🔒';
     if (cta2) {
-      cta2.classList.toggle('cta-locked', !open2);
-      cta2.innerHTML = open2 ? '<span class="cta-pulse">▶ XEM STAGE 2</span>' : '<span>★ MỞ KHI ĐẠT 1/3 ORION</span>';
+      cta2.classList.toggle('cta-locked', !open2 && !cleared2);
+      cta2.innerHTML = cleared2
+        ? '<span>✔ ĐÃ CLEARED • ↺ CHƠI LẠI</span>'
+        : open2
+          ? '<span class="cta-pulse">▶ XEM STAGE 2</span>'
+          : '<span>★ MỞ KHI ĐẠT 1/3 ORION</span>';
     }
   }
 
@@ -1351,15 +1376,21 @@ function syncOrionProgressUi() {
   const cta3 = document.getElementById('stage-cta-3');
   if (card3) {
     const open3 = lit >= 2;
-    card3.classList.toggle('chapter-unlocked', open3);
-    card3.classList.toggle('chapter-locked', !open3);
+    const cleared3 = state.clearedStages.has(3);
+    card3.classList.toggle('chapter-unlocked', open3 || cleared3);
+    card3.classList.toggle('chapter-locked', !open3 && !cleared3);
+    card3.classList.toggle('chapter-cleared', cleared3);
     if (rib3) {
-      rib3.textContent = open3 ? 'BOSS MỞ KHÓA' : 'CẦN 2/3 ORION';
+      rib3.textContent = cleared3 ? '✔ CLEARED' : open3 ? 'BOSS MỞ KHÓA' : 'CẦN 2/3 ORION';
     }
-    if (icon3) icon3.textContent = open3 ? '⚡' : '💀';
+    if (icon3) icon3.textContent = cleared3 ? '👑' : open3 ? '⚡' : '💀';
     if (cta3) {
-      cta3.classList.toggle('cta-locked', !open3);
-      cta3.innerHTML = open3 ? '<span class="cta-pulse">▶ XEM STAGE 3</span>' : '<span>★ MỞ KHI ĐẠT 2/3 ORION</span>';
+      cta3.classList.toggle('cta-locked', !open3 && !cleared3);
+      cta3.innerHTML = cleared3
+        ? '<span>✔ ĐÃ CLEARED • ↺ CHƠI LẠI</span>'
+        : open3
+          ? '<span class="cta-pulse">▶ XEM STAGE 3</span>'
+          : '<span>★ MỞ KHI ĐẠT 2/3 ORION</span>';
     }
   }
 }
@@ -1368,8 +1399,26 @@ function enterStageSelect() {
   for (const tid of state.orion.igniteTimers) clearTimeout(tid);
   state.orion.igniteTimers = [];
 
+  // Stamp any newly completed stages as CLEARED right upon returning to Stage Select!
+  const newlyCleared = [...state.pendingClearedStages];
+  state.pendingClearedStages.clear();
+  for (const sNum of newlyCleared) {
+    state.clearedStages.add(sNum);
+  }
+
   syncChapter1Preview();
   syncOrionProgressUi();
+
+  // Animate crisp CLEARED stamp slam + celebratory emerald-gold particles on newly cleared stage cards!
+  newlyCleared.forEach((sNum) => {
+    const card = document.getElementById(`stage-card-${sNum}`);
+    if (!card) return;
+    card.classList.remove('just-cleared');
+    void card.offsetWidth;
+    card.classList.add('just-cleared');
+    const pos = getElementViewportCenter(card);
+    spawnUiBurst(pos.x, pos.y, ['#5cff9a', '#ffe26a', '#2cf6ff', '#ffffff'], 28);
+  });
 
   const toIgnite = Math.min(state.orion.pending, 3 - state.orion.lit);
   state.orion.pending = 0;
@@ -1833,6 +1882,7 @@ function updateTeamBanners() {
     const wasHidden = winBanner.classList.contains('hidden');
     winBanner.classList.toggle('hidden', !allFreed);
     if (allFreed && wasHidden) {
+      state.pendingClearedStages.add(1);
       audio.playVictoryFanfare();
       spawnUiBurst(504, 340, ['#5cff9a', '#ffe26a', '#2cf6ff', '#ff5978', '#ffffff'], 42);
     }
@@ -2098,12 +2148,13 @@ function completeChallengeAndEnableRescue(triggerBtnEl) {
   setTimeout(() => {
     closeChallengeOverlay(true);
     state.rescueMode = true;
-    // Queue +1/3 Orion Constellation light-up when player returns to Stage Select!
+    // Mark Stage 1 as completed & queue +1/3 Orion light-up upon returning to Stage Select!
+    state.pendingClearedStages.add(1);
     if (state.orion.lit + state.orion.pending < 3) {
       state.orion.pending += 1;
     }
     syncRescueModeUi();
-    setActivityPill('🔓 HOÀN THÀNH THỬ THÁCH! CHỌN CHÂN DUNG GIẢI CỨU (VỀ STAGE SELECT ĐỂ THẮP SÁNG +1/3 ORION!)');
+    setActivityPill('🔓 HOÀN THÀNH THỬ THÁCH! CHỌN CHÂN DUNG GIẢI CỨU (VỀ STAGE SELECT ĐỂ XEM CLEARED & +1/3 ORION!)');
   }, 160);
 }
 
@@ -3614,6 +3665,9 @@ function wireEvents() {
       state.orion.igniteTimers = [];
       state.orion.lit = 0;
       state.orion.pending = 0;
+      state.clearedStages.clear();
+      state.pendingClearedStages.clear();
+      document.querySelectorAll('.chapter-card.just-cleared').forEach((c) => c.classList.remove('just-cleared'));
       const toast = document.getElementById('orion-ignite-toast');
       if (toast) toast.classList.add('hidden');
       triggerButtonFX(btnOrionReset, ['#7df4ff', '#ff6b8b', '#ffffff']);
