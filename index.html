@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=19" />
+  <link rel="stylesheet" href="./style.css?v=20" />
 </head>
 <body>
   <div id="arcade-shell">
@@ -131,15 +131,15 @@
             <div id="stage-ribbon-1" class="chapter-ribbon">SẴN SÀNG</div>
             <div class="chapter-card-top">
               <div class="chapter-thumb chapter-thumb-1">
-                <img src="./assets/stage_jail_bg.jpg?v=8" alt="Stage 1 preview" />
+                <img src="./assets/stage_island_bg.jpg?v=20" alt="Stage 1 preview" />
                 <div id="chapter1-mini-cast" class="chapter-mini-cast"></div>
-                <div class="chapter-stage-tag">CELL 1-B</div>
+                <div class="chapter-stage-tag">ISLAND 1-A</div>
                 <div class="stage-cleared-stamp">CLEARED</div>
               </div>
               <div class="chapter-info">
                 <div class="chapter-label">STAGE 1</div>
-                <div class="chapter-name">BUỒNG TẠM GIAM</div>
-                <div id="chapter1-desc" class="chapter-desc">Ấn ảnh đại diện đưa nhân vật lên Ghế Nóng và trả lời bộ câu hỏi thông số Galaxy S26!</div>
+                <div class="chapter-name">HOANG ĐẢO NHIỆT ĐỚI</div>
+                <div id="chapter1-desc" class="chapter-desc">Ấn ảnh đại diện đưa nhân vật lên Ngai Vàng Thổ Dân (Ghế Nóng) trả lời bộ câu hỏi thông số Galaxy S26!</div>
               </div>
             </div>
             <div id="stage-cta-1" class="chapter-cta">
@@ -235,29 +235,29 @@
                 <div class="ko-title">TOÀN ĐỘI ĐÃ GỤC!</div>
                 <div class="ko-sub">Tất cả thành viên đã hết máu — hồi phục để tiếp tục lên Ghế Nóng!</div>
                 <button id="btn-ko-revive" class="arcade-btn arcade-btn-primary arcade-btn-compact" type="button">
-                  ♥ HỒI PHỤC TẤT CẢ (3/3)
+                  ♥ HỒI PHỤC TẤT CẢ (9/9)
                 </button>
               </div>
             </div>
           </div>
 
-          <!-- RIGHT 25%: Black Retro Arcade Prisoners HUD (336 x 756) -->
-          <aside class="hud-pane" aria-label="Bảng trạng thái tù nhân">
+          <!-- RIGHT 25%: Black Retro Arcade Survivors HUD (336 x 756) -->
+          <aside class="hud-pane" aria-label="Bảng trạng thái người chơi">
             <header class="hud-header">
-              <div class="hud-title-main">PRISONERS</div>
-              <div class="hud-stage-sub">GHẾ NÓNG S26</div>
-              <div class="hud-rescue-sub">CHỌN NGƯỜI CHƠI!</div>
+              <div class="hud-title-main">SURVIVORS</div>
+              <div class="hud-stage-sub">HOANG ĐẢO S26</div>
+              <div class="hud-rescue-sub">NGAI VÀNG THỔ DÂN</div>
             </header>
 
             <div id="hud-tip" class="hud-tip" title="Ấn vào ảnh đại diện để đưa nhân vật lên Ghế Nóng">
               🔥 Ấn ảnh đại diện để lên Ghế Nóng!
             </div>
 
-            <!-- 9 Character Portrait + 3-Heart Rows (populated cleanly by game.js) -->
+            <!-- 9 Character Portrait + 9-Heart Rows (populated cleanly by game.js) -->
             <div id="prisoner-list" class="prisoner-list"></div>
 
             <footer class="hud-footer">
-              <button id="btn-heal-all" class="hud-util-btn hud-heal-btn" type="button" title="Hồi đầy 3/3 máu cho cả 9 người">
+              <button id="btn-heal-all" class="hud-util-btn hud-heal-btn" type="button" title="Hồi đầy 9/9 máu cho tất cả">
                 ♥ HỒI MÁU
               </button>
               <button id="btn-ch1-sound" class="hud-util-btn sound-toggle-btn" type="button" title="Bật / Tắt âm thanh">
@@ -297,7 +297,7 @@
 
           <div class="quiz-host-answer-wrap">
             <button id="btn-quiz-toggle-ans" class="quiz-ans-toggle-btn" type="button">
-              👁 HIỆN ĐÁP ÁN GỢI Ý
+              👁 HIỂN THỊ ĐÁP ÁN
             </button>
             <div id="quiz-answer-box" class="quiz-answer-box hidden">
               <span class="quiz-answer-prefix">ĐÁP ÁN:</span>
@@ -306,13 +306,13 @@
           </div>
 
           <div class="quiz-verdict-actions">
-            <button id="btn-quiz-wrong" class="quiz-verdict-btn quiz-btn-wrong" type="button" title="Trả lời sai — Mất 1 máu">
+            <button id="btn-quiz-wrong" class="quiz-verdict-btn quiz-btn-wrong" type="button" title="Trả lời sai — Chỉ nhân vật này mất 1 máu">
               <span class="quiz-verdict-icon">✕</span>
               <span class="quiz-verdict-label">SAI (-1 MÁU)</span>
             </button>
-            <button id="btn-quiz-correct" class="quiz-verdict-btn quiz-btn-correct" type="button" title="Trả lời đúng — Không mất máu và về phòng giam">
+            <button id="btn-quiz-correct" class="quiz-verdict-btn quiz-btn-correct" type="button" title="Trả lời đúng — Các nhân vật còn lại mất 1 máu">
               <span class="quiz-verdict-icon">✓</span>
-              <span class="quiz-verdict-label">ĐÚNG (VỀ PHÒNG GIAM)</span>
+              <span class="quiz-verdict-label">ĐÚNG (ĐỐI THỦ -1 MÁU)</span>
             </button>
           </div>
         </div>
@@ -320,6 +320,6 @@
     </div>
   </div>
 
-  <script type="module" src="./game.js?v=19"></script>
+  <script type="module" src="./game.js?v=20"></script>
 </body>
 </html>

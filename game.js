@@ -7,18 +7,19 @@ const VIEW_W = 1344;
 const VIEW_H = 756;
 const STAGE_W = 1008;
 const STAGE_H = 756;
+const MAX_HP = 9;
 
-// Open American Precinct Holding Cell walkable floor bounds (1008x756 stage_jail_bg.jpg)
+// Open Tropical Deserted Island sandy clearing walkable bounds (1008x756 stage_island_bg.jpg)
 const CAGE = {
-  floorBackY: 530,
+  floorBackY: 510,
   floorFrontY: 616,
-  backMinX: 110,
-  backMaxX: 856,
-  frontMinX: 74,
-  frontMaxX: 932,
+  backMinX: 118,
+  backMaxX: 886,
+  frontMinX: 78,
+  frontMaxX: 928,
 };
 
-// Foreground Game Show Hot Seat ("Ghế Nóng") center stage position
+// Foreground Tribal Island Chief's Throne ("Ghế Nóng") center stage position
 const HOT_SEAT = {
   x: 504,
   y: 716,
@@ -341,6 +342,7 @@ const ATLAS_META = {"0":{"standH":229,"frames":{"walk0":{"x":0,"y":0,"w":119,"h"
 const assets = {
   menuBg: null,
   stageBg: null,
+  tribalThrone: null,
   atlases: {}, // atlases[id] = single HTMLImageElement holding all 12 frames for character id
 };
 
@@ -374,9 +376,10 @@ function loadImagePersistent(src, onSuccess, attempt = 0) {
 }
 
 function loadAllAssets() {
-  // ONLY 11 total independent parallel image loads — ZERO blocking, ZERO waterfall, ZERO meta fetch!
+  // Independent parallel image loads — ZERO blocking, ZERO waterfall, ZERO meta fetch!
   loadImagePersistent('./assets/menu_bg.jpg?v=11', (img) => { assets.menuBg = img; });
-  loadImagePersistent('./assets/stage_jail_bg.jpg?v=8', (img) => { assets.stageBg = img; });
+  loadImagePersistent('./assets/stage_island_bg.jpg?v=20', (img) => { assets.stageBg = img; });
+  loadImagePersistent('./assets/tribal_throne.png?v=20', (img) => { assets.tribalThrone = img; });
   for (const r of ROSTER) {
     loadImagePersistent(`./assets/anims/${r.slug}_atlas.png?v=8`, (img) => {
       assets.atlases[r.id] = img;
@@ -1259,7 +1262,7 @@ function syncChapter1Preview() {
   }
   const healBtn = document.getElementById('btn-heal-all');
   if (healBtn) {
-    healBtn.title = `Hồi đầy 3/3 máu cho cả ${active.length} người`;
+    healBtn.title = `Hồi đầy ${MAX_HP}/${MAX_HP} máu cho cả ${active.length} người`;
   }
 }
 
@@ -1630,8 +1633,8 @@ function resetChapter1State() {
     }
     return {
       ...r,
-      hp: 3,
-      maxHp: 3,
+      hp: MAX_HP,
+      maxHp: MAX_HP,
       x: sx,
       y: sy,
       targetX: sx,
@@ -1759,8 +1762,8 @@ function refreshHudRow(id, popLostHeart = false) {
   if (!img || !btn || !heartsWrap) return;
 
   const isOnHotSeat = state.hotSeat.charId === ch.id;
-  img.src = ch.hp < 3 ? ch.portraitInjuredSrc : ch.portraitSrc;
-  btn.classList.toggle('state-critical', !isOnHotSeat && ch.hp === 1);
+  img.src = ch.hp < ch.maxHp ? ch.portraitInjuredSrc : ch.portraitSrc;
+  btn.classList.toggle('state-critical', !isOnHotSeat && ch.hp > 0 && ch.hp <= 3);
   btn.classList.toggle('state-ko', ch.hp === 0);
   btn.classList.toggle('state-hotseat', isOnHotSeat && ch.hp > 0);
 
@@ -1769,7 +1772,7 @@ function refreshHudRow(id, popLostHeart = false) {
   }
   btn.title =
     ch.hp === 0
-      ? `${ch.tag} đã gục (0/3 máu) — bấm Hồi Máu để tiếp tục!`
+      ? `${ch.tag} đã gục (0/${ch.maxHp} máu) — bấm Hồi Máu để tiếp tục!`
       : isOnHotSeat
         ? `${ch.tag} đang ngồi Ghế Nóng — hãy ấn vào nhân vật trên sân khấu để mở câu hỏi!`
         : `Ấn để đưa ${ch.tag} lên Ghế Nóng!`;
@@ -1777,13 +1780,13 @@ function refreshHudRow(id, popLostHeart = false) {
   if (isOnHotSeat && ch.hp > 0) {
     stateTxt.textContent = 'GHẾ NÓNG ★';
     stateTxt.className = 'prisoner-state-text hotseat';
-  } else if (ch.hp === 3) {
+  } else if (ch.hp === ch.maxHp) {
     stateTxt.textContent = 'KHỎE';
     stateTxt.className = 'prisoner-state-text';
-  } else if (ch.hp === 2) {
+  } else if (ch.hp >= 4) {
     stateTxt.textContent = 'BỊ THƯƠNG';
     stateTxt.className = 'prisoner-state-text injured';
-  } else if (ch.hp === 1) {
+  } else if (ch.hp >= 1) {
     stateTxt.textContent = 'NGUY KỊCH!';
     stateTxt.className = 'prisoner-state-text critical';
   } else {
@@ -1794,7 +1797,7 @@ function refreshHudRow(id, popLostHeart = false) {
   let html = '';
   for (let i = 0; i < ch.maxHp; i++) {
     const filled = i < ch.hp;
-    const isCriticalLast = ch.hp === 1 && i === 0;
+    const isCriticalLast = ch.hp > 0 && ch.hp <= 2 && i < ch.hp;
     const isJustLost = popLostHeart && i === ch.hp;
     const cls = [
       'heart-slot',
@@ -1806,7 +1809,7 @@ function refreshHudRow(id, popLostHeart = false) {
       .join(' ');
     html += `<span class="${cls}">${heartSvg(filled)}</span>`;
   }
-  const fracCls = ch.hp === 0 ? 'hp-fraction zero' : ch.hp === 1 ? 'hp-fraction low' : 'hp-fraction';
+  const fracCls = ch.hp === 0 ? 'hp-fraction zero' : ch.hp <= 3 ? 'hp-fraction low' : 'hp-fraction';
   html += `<span class="${fracCls}">${ch.hp}/${ch.maxHp}</span>`;
   heartsWrap.innerHTML = html;
 }
@@ -1844,7 +1847,7 @@ function sendToHotSeat(id, portraitBtnEl = null) {
     audio.playLocked();
     ch.hitShake = 0.25;
     ch.bubble = { text: 'Xỉu rồi, hồi máu đi!', timer: 1.6, style: 'hurt' };
-    setActivityPill(`${ch.tag} ĐÃ GỤC (0/3 MÁU) — BẤM ♥ HỒI MÁU HOẶC CHỌN NGƯỜI KHÁC!`);
+    setActivityPill(`${ch.tag} ĐÃ GỤC (0/${ch.maxHp} MÁU) — BẤM ♥ HỒI MÁU HOẶC CHỌN NGƯỜI KHÁC!`);
     return;
   }
 
@@ -1898,7 +1901,7 @@ function returnFromHotSeat(ch, celebrate = false) {
   ch.targetY = pt.y;
   ch.actionTimer = 6.0;
   if (celebrate) {
-    ch.bubble = { text: 'Chuẩn luôn! Về phòng giam! ★', timer: 2.4, style: 'happy' };
+    ch.bubble = { text: 'Chuẩn luôn! Về bãi đảo! ★', timer: 2.4, style: 'happy' };
   }
   syncHotSeatUi();
 }
@@ -1921,7 +1924,7 @@ function renderQuizContestantHearts(ch) {
     const filled = i < ch.hp;
     html += `<span class="heart-slot ${filled ? 'heart-full' : 'heart-lost'}">${heartSvg(filled)}</span>`;
   }
-  html += `<span class="hp-fraction ${ch.hp <= 1 ? 'low' : ''}">${ch.hp}/${ch.maxHp}</span>`;
+  html += `<span class="hp-fraction ${ch.hp <= 3 ? 'low' : ''}">${ch.hp}/${ch.maxHp}</span>`;
   wrap.innerHTML = html;
 }
 
@@ -1946,7 +1949,7 @@ function openQuizForHotSeat() {
   if (badge) badge.textContent = `CÂU HỎI ${qIdx + 1} / ${S26_QUESTIONS.length} • GALAXY S26`;
   if (topic) topic.textContent = q.topic;
   if (img) {
-    img.src = ch.hp < 3 ? ch.portraitInjuredSrc : ch.portraitSrc;
+    img.src = ch.hp < ch.maxHp ? ch.portraitInjuredSrc : ch.portraitSrc;
     img.alt = ch.tag;
   }
   if (name) {
@@ -1957,7 +1960,7 @@ function openQuizForHotSeat() {
   if (qText) qText.textContent = q.question;
   if (ansText) ansText.textContent = q.answer;
   if (ansBox) ansBox.classList.add('hidden');
-  if (toggleBtn) toggleBtn.textContent = '👁 HIỆN ĐÁP ÁN GỢI Ý';
+  if (toggleBtn) toggleBtn.textContent = '👁 HIỂN THỊ ĐÁP ÁN';
 
   state.hotSeat.quizOpen = true;
   state.hotSeat.hoveringChar = false;
@@ -1987,18 +1990,18 @@ function handleQuizWrong(triggerBtnEl = null) {
   state.hotSeat.questionIdx = (state.hotSeat.questionIdx + 1) % S26_QUESTIONS.length;
   closeQuizOverlay(true);
 
-  // Wrong answer -> character loses 1 HP!
-  damagePrisoner(ch.id);
+  // Wrong answer -> ONLY this contestant loses 1 HP!
+  damagePrisoner(ch.id, null, false);
   if (ch.hp === 0) {
-    // Knocked out on the Hot Seat -> return to cell floor as K.O. so player can pick next character
+    // Knocked out on the Hot Seat -> return to island sand as K.O. so player can pick next character
     state.hotSeat.charId = -1;
     state.hotSeat.hoveringChar = false;
     const pt = pickOpenFloorPoint(ch.id, false);
     ch.x = pt.x;
     ch.y = pt.y;
-    setActivityPill(`💀 ${ch.tag} ĐÃ HẾT MÁU (0/3) — HÃY CHỌN NHÂN VẬT TIẾP THEO!`);
+    setActivityPill(`💀 ${ch.tag} ĐÃ HẾT MÁU (0/${ch.maxHp}) — HÃY CHỌN NHÂN VẬT TIẾP THEO!`);
   } else {
-    setActivityPill(`❌ ${ch.tag} TRẢ LỜI SAI (-1 MÁU, CÒN ${ch.hp}/3) — ẤN VÀO ${ch.tag} ĐỂ HỎI TIẾP HOẶC CHỌN NGƯỜI KHÁC!`);
+    setActivityPill(`❌ ${ch.tag} TRẢ LỜI SAI (-1 MÁU, CÒN ${ch.hp}/${ch.maxHp}) — ẤN VÀO ${ch.tag} ĐỂ HỎI TIẾP HOẶC CHỌN NGƯỜI KHÁC!`);
   }
   syncHotSeatUi();
 }
@@ -2014,7 +2017,7 @@ function handleQuizCorrect(triggerBtnEl = null) {
   state.hotSeat.questionIdx = (state.hotSeat.questionIdx + 1) % S26_QUESTIONS.length;
   closeQuizOverlay(true);
 
-  // Correct answer -> NO HP lost, leave Hot Seat and walk back to holding cell!
+  // Correct answer -> Contestant keeps full HP & leaves Throne; ALL OTHER characters lose 1 HP!
   audio.playVictoryFanfare();
   for (let i = 0; i < 18; i++) {
     state.stageParticles.push({
@@ -2040,8 +2043,18 @@ function handleQuizCorrect(triggerBtnEl = null) {
     maxLife: 1.25,
   });
 
+  // Damage every other active character by 1 HP!
+  const others = state.chars.filter((c) => c.id !== ch.id && c.hp > 0);
+  others.forEach((other, idx) => {
+    damagePrisoner(other.id, null, true, idx === 0);
+  });
+
   returnFromHotSeat(ch, true);
-  setActivityPill(`✔ ${ch.tag} TRẢ LỜI ĐÚNG (KHÔNG MẤT MÁU)! ĐANG VỀ PHÒNG GIAM — CHỌN NHÂN VẬT TIẾP THEO!`);
+  setActivityPill(
+    others.length > 0
+      ? `✔ ${ch.tag} TRẢ LỜI ĐÚNG! ${others.length} ĐỐI THỦ CÒN LẠI ĐỀU MẤT 1 MÁU — CHỌN NGƯỜI TIẾP THEO!`
+      : `✔ ${ch.tag} TRẢ LỜI ĐÚNG! ĐANG VỀ BÃI ĐẢO — CHỌN NGƯỜI TIẾP THEO!`
+  );
 }
 
 // ============================================================================
@@ -2066,7 +2079,7 @@ function releasePartner(ch, partnerNote = 'Ơ?! Ai đánh vậy!') {
   }
 }
 
-function damagePrisoner(id, portraitBtnEl = null) {
+function damagePrisoner(id, portraitBtnEl = null, silentPill = false, playSfx = true) {
   const ch = getCharById(id);
   if (!ch) return;
 
@@ -2090,12 +2103,12 @@ function damagePrisoner(id, portraitBtnEl = null) {
       pos.x + 58,
       pos.y,
       ch.hp > 0 ? ['#ff2e4d', '#ff8da1', '#ffffff', '#ffd54f'] : ['#888', '#ff4769'],
-      ch.hp > 0 ? 18 : 8
+      ch.hp > 0 ? 14 : 8
     );
   }
 
   if (ch.hp <= 0) {
-    audio.playLocked();
+    if (playSfx) audio.playLocked();
     ch.hitShake = 0.25;
     ch.hitFlash = 0.14;
     ch.bubble = { text: 'Xỉu rồi mà...', timer: 1.4, style: 'hurt' };
@@ -2103,13 +2116,13 @@ function damagePrisoner(id, portraitBtnEl = null) {
   }
 
   ch.hp = Math.max(0, ch.hp - 1);
-  audio.playHit(ch.hp);
+  if (playSfx) audio.playHit(ch.hp <= 2 ? 1 : 2);
   refreshHudRow(id, true);
 
   ch.hitFlash = 0.34;
   ch.hitShake = 0.45;
-  ch.knockVx = (ch.x > 500 ? -1 : 1) * (ch.hp === 0 ? 120 : 80);
-  state.screenShake = ch.hp === 0 ? 12 : 7;
+  ch.knockVx = (ch.x > 500 ? -1 : 1) * (ch.hp === 0 ? 120 : 75);
+  state.screenShake = Math.max(state.screenShake, ch.hp === 0 ? 12 : 7);
 
   const headY = ch.y - ch.baseH * getDepthScale(ch.y) * 0.72;
   spawnStageHitBurst(ch.x, headY, ch.hp === 0);
@@ -2128,17 +2141,19 @@ function damagePrisoner(id, portraitBtnEl = null) {
     ch.action = 'ko';
     ch.actionTimer = 999;
     ch.bubble = { text: pickRandom(KO_LINES), timer: 2.5, style: 'hurt' };
-    setActivityPill(`${ch.tag} ĐÃ GỤC NGÃ (0/3 MÁU)!`);
+    if (!silentPill) setActivityPill(`${ch.tag} ĐÃ GỤC NGÃ (0/${ch.maxHp} MÁU)!`);
   } else {
     ch.action = 'hit';
     ch.actionTimer = 0.52;
-    const pool = ch.hp === 1 ? CRITICAL_LINES : HURT_LINES;
-    ch.bubble = { text: pickRandom(pool), timer: 2.2, style: 'hurt' };
-    setActivityPill(
-      ch.hp === 1
-        ? `${ch.tag} NGUY KỊCH — ĐANG LẾT TẬP TỄNH (1/3 MÁU)!`
-        : `${ch.tag} BỊ THƯƠNG — ĐI TẬP TỄNH (2/3 MÁU)!`
-    );
+    const pool = ch.hp <= 3 ? CRITICAL_LINES : HURT_LINES;
+    ch.bubble = { text: pickRandom(pool), timer: 2.0, style: 'hurt' };
+    if (!silentPill) {
+      setActivityPill(
+        ch.hp <= 3
+          ? `${ch.tag} NGUY KỊCH (${ch.hp}/${ch.maxHp} MÁU)!`
+          : `${ch.tag} BỊ THƯƠNG (${ch.hp}/${ch.maxHp} MÁU)!`
+      );
+    }
   }
 
   updateTeamBanners();
@@ -2182,8 +2197,8 @@ function healAllPrisoners(triggerBtnEl = null) {
   });
   setActivityPill(
     healedCount > 0
-      ? `ĐÃ HỒI ĐẦY 3/3 MÁU CHO ${healedCount} THÀNH VIÊN TRONG BUỒNG GIAM!`
-      : 'TẤT CẢ THÀNH VIÊN ĐÃ ĐƯỢC GIẢI THOÁT!'
+      ? `ĐÃ HỒI ĐẦY ${MAX_HP}/${MAX_HP} MÁU CHO ${healedCount} THÀNH VIÊN TRÊN HOANG ĐẢO!`
+      : 'TẤT CẢ THÀNH VIÊN ĐÃ ĐẦY MÁU!'
   );
   updateTeamBanners();
 }
@@ -2340,7 +2355,7 @@ function schedulePairSocial(mode) {
 }
 
 function beginTalkTogether(a, b) {
-  const injuredTalk = a.hp < 3 || b.hp < 3;
+  const injuredTalk = a.hp <= 5 || b.hp <= 5;
   const script = pickRandom(injuredTalk ? INJURED_TALK_SCRIPTS : TALK_SCRIPTS);
   a.action = 'talk';
   b.action = 'talk';
@@ -2399,7 +2414,7 @@ function moveTowardsTarget(ch, dt) {
     return true;
   }
 
-  const baseSpeed = isHotSeatMove ? 175 : ch.hp === 3 ? 76 : ch.hp === 2 ? 44 : 26;
+  const baseSpeed = isHotSeatMove ? 175 : ch.hp >= 6 ? 76 : ch.hp >= 4 ? 50 : 30;
   let vx = (dx / dist) * baseSpeed;
   let vy = (dy / dist) * baseSpeed * (isHotSeatMove ? 1 : 0.65);
 
@@ -2435,7 +2450,7 @@ function moveTowardsTarget(ch, dt) {
   // Little footstep dust puffs while walking!
   ch.dustTimer -= dt;
   if (ch.dustTimer <= 0) {
-    ch.dustTimer = isHotSeatMove ? 0.18 : ch.hp === 3 ? 0.24 : 0.45;
+    ch.dustTimer = isHotSeatMove ? 0.18 : ch.hp >= 6 ? 0.24 : 0.42;
     spawnFootDust(ch.x, ch.y, ch.facing);
   }
   return false;
@@ -2449,19 +2464,46 @@ function updateChapter1(dt) {
     state.screenShake = Math.max(0, state.screenShake - dt * 32);
   }
 
-  // Ambient Holding Cell Dust Motes drifting in moonlight & overhead lamp beams
-  if (Math.random() < dt * 2.6) {
-    const inMoon = Math.random() < 0.6;
-    state.steamPuffs.push({
-      x: inMoon ? 170 + Math.random() * 240 : 430 + Math.random() * 150,
-      y: inMoon ? 110 + Math.random() * 220 : 95 + Math.random() * 140,
-      vx: inMoon ? 8 + Math.random() * 10 : (Math.random() - 0.5) * 12,
-      vy: 6 + Math.random() * 8,
-      r: 2 + Math.random() * 2,
-      tint: inMoon ? 'rgba(175, 224, 255,' : 'rgba(255, 232, 168,',
-      life: 2.2,
-      maxLife: 2.2,
-    });
+  // Ambient Tropical Island Tiki Torch Embers & Sunset Fireflies
+  if (Math.random() < dt * 3.4) {
+    const pick = Math.random();
+    if (pick < 0.36) {
+      // Left tiki torch ember rising
+      state.steamPuffs.push({
+        x: 205 + (Math.random() - 0.5) * 24,
+        y: 350 + (Math.random() - 0.5) * 16,
+        vx: (Math.random() - 0.5) * 18,
+        vy: -28 - Math.random() * 24,
+        r: 2 + Math.random() * 2.5,
+        tint: 'rgba(255, 198, 72,',
+        life: 1.5,
+        maxLife: 1.5,
+      });
+    } else if (pick < 0.72) {
+      // Right tiki torch ember rising
+      state.steamPuffs.push({
+        x: 798 + (Math.random() - 0.5) * 24,
+        y: 365 + (Math.random() - 0.5) * 16,
+        vx: (Math.random() - 0.5) * 18,
+        vy: -28 - Math.random() * 24,
+        r: 2 + Math.random() * 2.5,
+        tint: 'rgba(255, 178, 64,',
+        life: 1.5,
+        maxLife: 1.5,
+      });
+    } else {
+      // Golden tropical sunset firefly drifting across beach
+      state.steamPuffs.push({
+        x: 100 + Math.random() * 800,
+        y: 310 + Math.random() * 220,
+        vx: (Math.random() - 0.5) * 22,
+        vy: -8 - Math.random() * 14,
+        r: 2.5 + Math.random() * 2,
+        tint: 'rgba(255, 244, 156,',
+        life: 2.4,
+        maxLife: 2.4,
+      });
+    }
   }
   for (let i = state.steamPuffs.length - 1; i >= 0; i--) {
     const s = state.steamPuffs[i];
@@ -2472,26 +2514,6 @@ function updateChapter1(dt) {
     }
     s.x += s.vx * dt;
     s.y += s.vy * dt;
-  }
-
-  // Ambient Holding Cell Stainless Sink Faucet Drip (back-right corner)
-  if (Math.random() < dt * 0.85) {
-    state.waterDrops.push({ x: 862, y: 382, vy: 45, landed: false, ripple: 0 });
-  }
-  for (let i = state.waterDrops.length - 1; i >= 0; i--) {
-    const d = state.waterDrops[i];
-    if (!d.landed) {
-      d.vy += 380 * dt;
-      d.y += d.vy * dt;
-      if (d.y >= 412) {
-        d.y = 412;
-        d.landed = true;
-        d.ripple = 1;
-      }
-    } else {
-      d.ripple += dt * 34;
-      if (d.ripple > 14) state.waterDrops.splice(i, 1);
-    }
   }
 
   // Stage Director: keep RPS and Talking flowing organically across the room!
@@ -2540,13 +2562,13 @@ function updateChapter1(dt) {
       if (ch.bubble.timer <= 0) ch.bubble = null;
     }
 
-    // Injured ambient sweat & groans
-    if (ch.hp > 0 && ch.hp < 3) {
+    // Injured ambient sweat & groans (9-HP scale: injured <= 5, critical <= 2)
+    if (ch.hp > 0 && ch.hp <= 5) {
       ch.sweatTimer -= dt;
       if (ch.sweatTimer <= 0) {
-        ch.sweatTimer = ch.hp === 1 ? 0.7 + Math.random() * 0.6 : 1.5 + Math.random() * 1.2;
+        ch.sweatTimer = ch.hp <= 2 ? 0.7 + Math.random() * 0.6 : 1.5 + Math.random() * 1.2;
         spawnSweatDrop(ch.x + (Math.random() < 0.5 ? -20 : 20), ch.y - ch.baseH * 0.8);
-        if (ch.hp === 1 && !ch.bubble && Math.random() < 0.35) {
+        if (ch.hp <= 2 && !ch.bubble && Math.random() < 0.35) {
           ch.bubble = { text: pickRandom(CRITICAL_LINES), timer: 1.7, style: 'hurt' };
         }
       }
@@ -2612,7 +2634,7 @@ function updateChapter1(dt) {
       const arrived = moveTowardsTarget(ch, dt);
       if (arrived || ch.actionTimer <= 0) {
         ch.action = 'idle_pose';
-        ch.actionTimer = ch.hp === 1 ? 2.6 + Math.random() * 1.6 : 1.8 + Math.random() * 1.8;
+        ch.actionTimer = ch.hp <= 2 ? 2.6 + Math.random() * 1.6 : 1.8 + Math.random() * 1.8;
       }
     } else if (ch.action === 'idle_pose') {
       ch.actionTimer -= dt;
@@ -2646,7 +2668,7 @@ function updateChapter1(dt) {
       if (ch.talkRole === 1 && ch.talkStep === 0 && ch.actionTimer < 2.2) {
         ch.talkStep = 1;
         const partner = getCharById(ch.partnerId);
-        const injuredStyle = ch.hp < 3 || (partner && partner.hp < 3);
+        const injuredStyle = ch.hp <= 5 || (partner && partner.hp <= 5);
         ch.bubble = { text: ch.talkLines[1], timer: 2.0, style: injuredStyle ? 'hurt' : 'talk' };
       }
       if (ch.actionTimer <= 0) {
@@ -2735,7 +2757,7 @@ function selectAnimationFrame(ch) {
 
   if (ch.action === 'hot_seat') {
     const hoverBob = state.hotSeat.hoveringChar ? -5 : Math.sin(state.time * 3.2) * 2;
-    if (ch.hp < 3) {
+    if (ch.hp <= 4) {
       const frame = Math.floor(t * 1.4) % 2 === 0 ? 'hurt_walk0' : 'hurt_walk1';
       return { frame, facing: 1, dx: 0, dy: hoverBob };
     }
@@ -2757,18 +2779,18 @@ function selectAnimationFrame(ch) {
   }
 
   if (isWalking) {
-    if (ch.hp === 3) {
+    if (ch.hp >= 6) {
       // Halved from 9.5 -> 4.75 FPS for crisp, readable beat-'em-up stride!
       const idx = Math.floor(t * 4.75) % 4;
       const bounce = idx % 2 === 1 ? -3 : 0;
       return { frame: `walk${idx}`, facing: ch.facing, dx: 0, dy: bounce };
     }
     // Injured limp walk (halved: 2.9 FPS light, 1.9 FPS critical; strictly 4x3 sheet frames!)
-    const fps = ch.hp === 2 ? 2.9 : 1.9;
+    const fps = ch.hp >= 4 ? 2.9 : 1.9;
     const idx = Math.floor(t * fps) % 2;
     const frame = idx === 0 ? 'hurt_walk0' : 'hurt_walk1';
     const limpDip = idx === 0 ? 2 : -1;
-    const shiver = ch.hp === 1 ? Math.sin(state.time * 24 + ch.id) * 1.8 : 0;
+    const shiver = ch.hp <= 2 ? Math.sin(state.time * 24 + ch.id) * 1.8 : 0;
     return { frame, facing: ch.facing, dx: shiver, dy: limpDip };
   }
 
@@ -2789,7 +2811,7 @@ function selectAnimationFrame(ch) {
   }
 
   if (ch.action === 'talk') {
-    if (ch.hp < 3) {
+    if (ch.hp <= 5) {
       const frame = ch.bubble && Math.floor(t * 2.25) % 2 === 0 ? 'hurt_walk1' : 'hurt_walk0';
       return { frame, facing: ch.facing, dx: 0, dy: 0 };
     }
@@ -2825,11 +2847,11 @@ function selectAnimationFrame(ch) {
   }
 
   // Calm idle_pose (strictly 4x3 sheet frames, halved switch frequency!)
-  if (ch.hp === 3) {
+  if (ch.hp >= 6) {
     const frame = Math.floor(t * 0.95) % 2 === 0 ? 'walk1' : 'idle_alt';
     return { frame, facing: ch.facing, dx: 0, dy: 0 };
   }
-  if (ch.hp === 2) {
+  if (ch.hp >= 4) {
     const frame = Math.floor(t * 1.1) % 2 === 0 ? 'hurt_walk0' : 'hurt_walk1';
     return { frame, facing: ch.facing, dx: Math.sin(state.time * 16) * (Math.sin(t * 2) > 0.65 ? 1.8 : 0), dy: 0 };
   }
@@ -2851,35 +2873,20 @@ function drawChapter1Stage() {
     ctx.translate(sx, sy);
   }
 
-  // LAYER 1: American Police Precinct Holding Cell Background (1008x756)
+  // LAYER 1: Deserted Tropical Island Beach Clearing Background (1008x756)
   if (assets.stageBg) {
     ctx.drawImage(assets.stageBg, 0, 0, STAGE_W, STAGE_H);
   } else {
-    ctx.fillStyle = '#1b222c';
+    ctx.fillStyle = '#2c4c5b';
     ctx.fillRect(0, 0, STAGE_W, STAGE_H);
   }
 
-  // Ambient Holding Cell Dust Motes in Moonlight & Overhead Lamp
+  // Ambient Tropical Tiki Embers & Sunset Fireflies
   for (const s of state.steamPuffs) {
-    const a = Math.sin((s.life / s.maxLife) * Math.PI) * 0.48;
-    ctx.fillStyle = `${s.tint || 'rgba(215, 232, 255,'} ${a.toFixed(2)})`;
+    const a = Math.sin((s.life / s.maxLife) * Math.PI) * 0.82;
+    ctx.fillStyle = `${s.tint || 'rgba(255, 224, 128,'} ${a.toFixed(2)})`;
     const r = Math.max(2, Math.round(s.r));
     ctx.fillRect(Math.round(s.x), Math.round(s.y), r, r);
-  }
-
-  // Ambient Stainless Sink Water Drip
-  for (const d of state.waterDrops) {
-    if (!d.landed) {
-      ctx.fillStyle = '#9ce6ff';
-      ctx.fillRect(Math.round(d.x - 1), Math.round(d.y - 3), 3, 6);
-    } else {
-      const a = Math.max(0, 1 - d.ripple / 14) * 0.55;
-      ctx.strokeStyle = `rgba(175, 225, 245, ${a.toFixed(2)})`;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.ellipse(d.x, d.y, d.ripple, d.ripple * 0.32, 0, 0, Math.PI * 2);
-      ctx.stroke();
-    }
   }
 
   // LAYER 2: Y-Sorted Characters inside the holding cell (behind Hot Seat)
@@ -2975,7 +2982,7 @@ function drawPrisoner(ctx, ch) {
     ctx.filter = 'sepia(1) hue-rotate(-50deg) saturate(5) brightness(1.15)';
   } else if (isHotSeatHovered) {
     ctx.filter = 'brightness(1.18) drop-shadow(0 0 10px rgba(94, 244, 255, 0.85))';
-  } else if (ch.hp === 1 && Math.sin(state.time * 8) > 0.45) {
+  } else if (ch.hp > 0 && ch.hp <= 2 && Math.sin(state.time * 8) > 0.45) {
     ctx.filter = 'brightness(1.08) sepia(0.26) hue-rotate(-40deg) saturate(1.8)';
   }
 
@@ -2993,111 +3000,41 @@ function drawHotSeatBack(ctx) {
 
   ctx.save();
 
-  // 1) Dramatic overhead Game Show Spotlight Beam
-  const beamGrad = ctx.createLinearGradient(cx, 0, cx, cy + 20);
-  beamGrad.addColorStop(0, active ? 'rgba(255, 232, 128, 0.26)' : 'rgba(110, 210, 255, 0.12)');
-  beamGrad.addColorStop(0.65, active ? `rgba(255, 196, 66, ${(0.18 * pulse).toFixed(2)})` : 'rgba(90, 170, 255, 0.06)');
-  beamGrad.addColorStop(1, 'rgba(255, 196, 66, 0)');
-  ctx.fillStyle = beamGrad;
+  // 1) Warm tropical tiki-gold ground aura on the island sand under the Tribal Throne
+  const auraGrad = ctx.createRadialGradient(cx, cy + 4, 14, cx, cy + 4, 145);
+  auraGrad.addColorStop(
+    0,
+    active
+      ? `rgba(255, 214, 92, ${(0.42 * pulse).toFixed(2)})`
+      : 'rgba(255, 186, 76, 0.22)'
+  );
+  auraGrad.addColorStop(0.65, active ? 'rgba(44, 246, 255, 0.14)' : 'rgba(255, 140, 40, 0.06)');
+  auraGrad.addColorStop(1, 'rgba(255, 140, 40, 0)');
+  ctx.fillStyle = auraGrad;
   ctx.beginPath();
-  ctx.moveTo(cx - 54, 0);
-  ctx.lineTo(cx + 54, 0);
-  ctx.lineTo(cx + 178, cy + 28);
-  ctx.lineTo(cx - 178, cy + 28);
-  ctx.closePath();
+  ctx.ellipse(cx, cy + 6, 148, 34, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // 2) Raised Circular Pixel Game-Show Stage Platform
-  ctx.fillStyle = 'rgba(0, 0, 0, 0.56)';
+  // Soft sand contact shadow under the carved wooden throne base
+  ctx.fillStyle = 'rgba(34, 18, 6, 0.46)';
   ctx.beginPath();
-  ctx.ellipse(cx, cy + 16, 124, 30, 0, 0, Math.PI * 2);
+  ctx.ellipse(cx, cy + 12, 118, 22, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // Platform base cylinder rim
-  ctx.fillStyle = '#0c0818';
-  ctx.beginPath();
-  ctx.ellipse(cx, cy + 10, 118, 28, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#241c45';
-  ctx.beginPath();
-  ctx.ellipse(cx, cy + 6, 112, 24, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Top glowing podium surface
-  const deckGrad = ctx.createRadialGradient(cx, cy - 2, 10, cx, cy - 2, 108);
-  deckGrad.addColorStop(0, active ? '#4a2a6b' : '#2a224d');
-  deckGrad.addColorStop(0.75, '#191433');
-  deckGrad.addColorStop(1, '#0f0b24');
-  ctx.fillStyle = deckGrad;
-  ctx.beginPath();
-  ctx.ellipse(cx, cy - 2, 108, 22, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Neon rim ring around podium
-  ctx.strokeStyle = active ? (state.hotSeat.hoveringChar ? '#5ef4ff' : '#ffd54f') : '#5d538f';
-  ctx.lineWidth = active ? 4 : 3;
-  ctx.beginPath();
-  ctx.ellipse(cx, cy - 2, 108, 22, 0, 0, Math.PI * 2);
-  ctx.stroke();
-
-  // Twinkling pixel LED bulbs along the podium edge
-  const ledCount = 12;
-  for (let i = 0; i < ledCount; i++) {
-    const ang = (i / ledCount) * Math.PI * 2 + state.time * (active ? 0.8 : 0.25);
-    const lx = Math.round(cx + Math.cos(ang) * 102);
-    const ly = Math.round(cy + 1 + Math.sin(ang) * 20);
-    const lit = active ? (i + Math.floor(state.time * 6)) % 2 === 0 : i % 3 === 0;
-    ctx.fillStyle = lit ? (active ? '#ffe878' : '#7cf2ff') : '#382f5c';
-    ctx.fillRect(lx - 3, ly - 3, 6, 6);
+  // 2) Hi-Bit 2D Pixel Arcade Tribal Island Chief's Throne Sprite ("Ngai Vàng Thổ Dân Đảo")
+  if (assets.tribalThrone) {
+    const throneH = 296;
+    const throneW = Math.round((assets.tribalThrone.naturalWidth / assets.tribalThrone.naturalHeight) * throneH);
+    const tx = Math.round(cx - throneW / 2);
+    const ty = Math.round(cy - throneH + 18);
+    if (active && state.hotSeat.hoveringChar) {
+      ctx.filter = 'brightness(1.14) drop-shadow(0 0 14px rgba(94, 244, 255, 0.85))';
+    } else if (active) {
+      ctx.filter = 'brightness(1.06) drop-shadow(0 0 10px rgba(255, 213, 79, 0.55))';
+    }
+    ctx.drawImage(assets.tribalThrone, tx, ty, throneW, throneH);
+    ctx.filter = 'none';
   }
-
-  // 3) Plush Pixel-Art Game Show Hot Seat Throne (Backrest & Cushion behind contestant)
-  const chairW = 92;
-  const chairH = 124;
-  const chX = Math.round(cx - chairW / 2);
-  const chY = Math.round(cy - chairH - 28);
-
-  // Dark pixel outline
-  ctx.fillStyle = '#120816';
-  ctx.fillRect(chX - 4, chY - 4, chairW + 8, chairH + 8);
-  // Gold throne frame
-  ctx.fillStyle = active ? '#ffd54f' : '#c4963e';
-  ctx.fillRect(chX, chY, chairW, chairH);
-  // Rich crimson velvet backrest
-  ctx.fillStyle = '#991b33';
-  ctx.fillRect(chX + 6, chY + 6, chairW - 12, chairH - 12);
-  // Inner plush highlight & tufted backrest lines
-  ctx.fillStyle = '#c42744';
-  ctx.fillRect(chX + 12, chY + 12, chairW - 24, chairH - 28);
-  ctx.fillStyle = '#6e1022';
-  ctx.fillRect(chX + 16, chY + 42, chairW - 32, 4);
-  ctx.fillRect(chX + 16, chY + 74, chairW - 32, 4);
-  // Gold crown crest at top of Hot Seat
-  ctx.fillStyle = '#120816';
-  ctx.fillRect(cx - 22, chY - 14, 44, 14);
-  ctx.fillStyle = '#ffe26a';
-  ctx.fillRect(cx - 18, chY - 11, 36, 9);
-  ctx.fillStyle = '#ff5978';
-  ctx.fillRect(cx - 5, chY - 9, 10, 5);
-
-  // Armrests & seat base
-  ctx.fillStyle = '#120816';
-  ctx.fillRect(chX - 14, cy - 64, 18, 48);
-  ctx.fillRect(chX + chairW - 4, cy - 64, 18, 48);
-  ctx.fillStyle = '#b5223e';
-  ctx.fillRect(chX - 11, cy - 61, 12, 42);
-  ctx.fillRect(chX + chairW - 1, cy - 61, 12, 42);
-  ctx.fillStyle = '#ffd54f';
-  ctx.fillRect(chX - 12, cy - 62, 14, 8);
-  ctx.fillRect(chX + chairW - 2, cy - 62, 14, 8);
-
-  // Seat cushion & pedestal leg
-  ctx.fillStyle = '#120816';
-  ctx.fillRect(chX - 6, cy - 36, chairW + 12, 22);
-  ctx.fillStyle = '#b5223e';
-  ctx.fillRect(chX - 3, cy - 33, chairW + 6, 16);
-  ctx.fillStyle = '#4c4663';
-  ctx.fillRect(cx - 12, cy - 14, 24, 14);
 
   ctx.restore();
 }
@@ -3110,25 +3047,25 @@ function drawHotSeatFront(ctx) {
 
   ctx.save();
 
-  // Front Podium Plaque: "🔥 GHẾ NÓNG 🔥"
-  const pw = 152;
-  const ph = 26;
+  // Crisp Hi-Bit wooden/gold tribal plaque at the foot of the Throne
+  const pw = 148;
+  const ph = 24;
   const px = Math.round(cx - pw / 2);
-  const py = Math.round(cy + 8);
-  ctx.fillStyle = '#0b0714';
+  const py = Math.round(cy + 12);
+  ctx.fillStyle = '#1b0d06';
   ctx.fillRect(px - 3, py - 3, pw + 6, ph + 6);
-  ctx.fillStyle = ready ? '#ffd54f' : '#584e82';
+  ctx.fillStyle = ready ? '#ffd54f' : '#c48a3a';
   ctx.fillRect(px, py, pw, ph);
-  ctx.fillStyle = ready ? '#241038' : '#18132e';
+  ctx.fillStyle = ready ? '#3d1c08' : '#2a1306';
   ctx.fillRect(px + 3, py + 3, pw - 6, ph - 6);
 
-  ctx.font = 'bold 15px "Chakra Petch", sans-serif';
+  ctx.font = 'bold 14px "Chakra Petch", sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillStyle = ready ? '#ffe26a' : '#b7b0d6';
+  ctx.fillStyle = ready ? '#fff3a1' : '#e0b977';
   ctx.fillText('🔥 GHẾ NÓNG 🔥', cx, py + ph / 2 + 1);
 
-  // When a character is seated on the Hot Seat, show a crisp clickable prompt above their head!
+  // When a character is seated on the Tribal Throne, show a crisp clickable prompt above the Tiki crest!
   if (ready) {
     const bob = Math.sin(state.time * 4.5) * 4;
     const tagText = `❓ ẤN VÀO ${seated.tag.toUpperCase()} ĐỂ MỞ CÂU HỎI`;
@@ -3136,7 +3073,7 @@ function drawHotSeatFront(ctx) {
     const tw = Math.ceil(ctx.measureText(tagText).width) + 24;
     const th = 28;
     const tx = Math.round(cx - tw / 2);
-    const ty = Math.round(cy - seated.baseH * getDepthScale(cy) - 42 + bob);
+    const ty = Math.round(cy - 318 + bob);
 
     ctx.fillStyle = '#090612';
     ctx.fillRect(tx - 3, ty - 3, tw + 6, th + 6);
@@ -3153,8 +3090,8 @@ function drawCharacterStatusAndRps(ctx, ch) {
   const depthScale = getDepthScale(ch.y);
   const headTopY = ch.y - ch.baseH * depthScale * (ch.hp === 0 ? 0.78 : 1.0);
 
-  // 1) Orbiting golden dizzy stars (1 HP = 1 star; 0 HP K.O. = 3 stars + white surrender flag!)
-  if (ch.hp === 1 || ch.hp === 0) {
+  // 1) Orbiting golden dizzy stars (<=2 HP = 1 star; 0 HP K.O. = 3 stars + white surrender flag!)
+  if (ch.hp <= 2) {
     const starCount = ch.hp === 0 ? 3 : 1;
     const orbitY = headTopY - 4;
     const rx = ch.hp === 0 ? 38 : 24;
@@ -3620,7 +3557,7 @@ function wireEvents() {
       const ansBox = document.getElementById('quiz-answer-box');
       if (!ansBox) return;
       const nowHidden = ansBox.classList.toggle('hidden');
-      btnQuizToggleAns.textContent = nowHidden ? '👁 HIỆN ĐÁP ÁN GỢI Ý' : '🙈 ẨN ĐÁP ÁN';
+      btnQuizToggleAns.textContent = nowHidden ? '👁 HIỂN THỊ ĐÁP ÁN' : '🙈 ẨN ĐÁP ÁN';
       audio.playClick();
     });
   }

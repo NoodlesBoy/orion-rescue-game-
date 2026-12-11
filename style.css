@@ -1421,8 +1421,8 @@ html, body {
 
 .prisoner-list.hud-spacious .heart-slot,
 .prisoner-list.hud-spacious .heart-slot svg {
-  width: 26px;
-  height: 24px;
+  width: 18px;
+  height: 17px;
 }
 
 .prisoner-list.hud-medium {
@@ -1748,13 +1748,14 @@ html, body {
 }
 
 .quiz-contestant-hearts {
-  gap: 6px;
+  gap: 4px;
+  flex-shrink: 0;
 }
 
 .quiz-contestant-hearts .heart-slot,
 .quiz-contestant-hearts .heart-slot svg {
-  width: 28px;
-  height: 26px;
+  width: 22px;
+  height: 20px;
 }
 
 .quiz-question-box {
@@ -1956,21 +1957,23 @@ html, body {
 .hearts-line {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
+  flex-wrap: nowrap;
 }
 
 .heart-slot {
-  width: 22px;
-  height: 20px;
+  width: 16px;
+  height: 15px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
   transition: transform 0.14s steps(3);
 }
 
 .heart-slot svg {
-  width: 22px;
-  height: 20px;
+  width: 16px;
+  height: 15px;
   shape-rendering: crispEdges;
 }
 
