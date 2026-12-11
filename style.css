@@ -802,29 +802,6 @@ html, body {
   pointer-events: none;
 }
 
-.orion-ignite-toast {
-  position: absolute;
-  left: 50%;
-  bottom: 10px;
-  transform: translateX(-50%);
-  white-space: nowrap;
-  font-family: var(--font-vn-bold);
-  font-size: 22px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  color: #fff9b0;
-  background: linear-gradient(90deg, rgba(8, 22, 62, 0.92), rgba(20, 68, 128, 0.94), rgba(8, 22, 62, 0.92));
-  border: 3px solid #6ef4ff;
-  padding: 8px 24px;
-  text-shadow: 2px 2px 0 #000, 0 0 14px rgba(110, 244, 255, 0.8);
-  box-shadow: 0 6px 0 #000, 0 0 28px rgba(110, 244, 255, 0.55);
-  animation: popIn 0.22s steps(4);
-}
-
-.orion-ignite-toast.hidden {
-  display: none;
-}
-
 .chapters-grid {
   position: relative;
   z-index: 20;

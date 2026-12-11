@@ -250,7 +250,6 @@ const state = {
     pending: 0,         // Completed challenges waiting to ignite 1/3 each upon returning to Stage Select
     segGlow: [0, 0, 0], // Smooth 0..1 glow progress per third for sweeping light animation
     igniteTimers: [],
-    toastTimer: null,
   },
   clearedStages: new Set(),        // Stages marked CLEARED on Stage Select (1, 2, 3)
   pendingClearedStages: new Set(), // Newly completed stages waiting to stamp CLEARED upon returning to Stage Select
@@ -1266,20 +1265,6 @@ function getOrionPt(starKey) {
   return { x: ORION_CX + s.x * ORION_SX, y: ORION_CY + s.y * ORION_SY };
 }
 
-function showOrionIgniteToast(level) {
-  const toast = document.getElementById('orion-ignite-toast');
-  if (!toast) return;
-  clearTimeout(state.orion.toastTimer);
-  toast.textContent =
-    level >= 3
-      ? '★★★ TOÀN BỘ CHÒM SAO ORION ĐÃ TỎA SÁNG RỰC RỠ (3/3)! ★★★'
-      : `★ ĐÃ THẮP SÁNG ${level}/3 CHÒM SAO ORION! ★`;
-  toast.classList.remove('hidden');
-  state.orion.toastTimer = setTimeout(() => {
-    toast.classList.add('hidden');
-  }, 5600);
-}
-
 function syncOrionProgressUi() {
   const lit = state.orion.lit;
 
@@ -1385,7 +1370,6 @@ function enterStageSelect() {
       const level = state.orion.lit;
       audio.playConstellationIgnite(level);
       syncOrionProgressUi();
-      showOrionIgniteToast(level);
 
       // Burst radiant pixel stardust sequentially along the newly lit 1/3 of Orion over its 5.2s awakening!
       const starKeys = ORION_PART_STARS[level] || [];
