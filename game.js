@@ -308,7 +308,15 @@ const state = {
     pending: 0,         // Completed challenges waiting to ignite 1/3 each upon returning to Stage Select
     segGlow: [0, 0, 0], // Smooth 0..1 glow progress per third for sweeping light animation
     igniteTimers: [],
-    incomingBeam: { active: false, progress: 0 },
+    finalePending: false,
+    finale: {
+      active: false,
+      phase: 'idle', // 'idle' | 'swirl' | 'reveal'
+      t: 0,
+      flashAlpha: 0,
+      swirlStars: [],
+      shockwaves: [],
+    },
   },
   clearedStages: new Set(),        // Stages marked CLEARED on Stage Select (1, 2, 3)
   pendingClearedStages: new Set(), // Newly completed stages waiting to stamp CLEARED upon returning to Stage Select
@@ -343,18 +351,9 @@ const state = {
     celebrateTimer: 0,
   },
   stage3: {
-    phase: 'landmark_0', // 'landmark_0' | 'landmark_1' | 'landmark_2' | 'nfm_enter' | 'crowd_cut' | 'beam_launch' | 'done'
-    phaseTime: 0,
+    phase: 'landmark_0', // 'landmark_0' | 'landmark_1' | 'landmark_2' | 'done'
     flashAlpha: 0,
-    nfmX: 1120,
-    nfmArrived: false,
-    dialogueFull: 'Chúc mừng các bạn đã thu thập được 3 mảnh ghép của trò chơi hôm nay',
-    dialogueChars: 0,
-    crowd: [],
-    particles: [],
-    beamProgress: 0,
-    beamSounded: false,
-    transitioned: false,
+    completed: false,
   },
   screenShake: 0,
   wipe: { active: false, progress: 0, phase: 'in', onMid: null },
@@ -392,9 +391,6 @@ const assets = {
   stage2Boat: null,
   stage2Captives: {},
   stage3Landmarks: [null, null, null],
-  stage3FortressBg: null,
-  stage3NfmStand: null,
-  stage3NfmRaise: null,
   atlases: {}, // atlases[id] = single HTMLImageElement holding all 12 frames for character id
 };
 
@@ -436,15 +432,6 @@ function loadAllAssets() {
   loadImagePersistent('./assets/stage3_fountain.jpg?v=37', (img) => { assets.stage3Landmarks[0] = img; });
   loadImagePersistent('./assets/stage3_merlion.jpg?v=37', (img) => { assets.stage3Landmarks[1] = img; });
   loadImagePersistent('./assets/stage3_pisa.jpg?v=37', (img) => { assets.stage3Landmarks[2] = img; });
-  loadImagePersistent('./assets/stage3_fortress_bg.jpg?v=37', (img) => { assets.stage3FortressBg = img; });
-  // Optional custom NFM character sprites (auto-picked up once generated from photo!)
-  const loadOptionalImg = (src, cb) => {
-    const img = new Image();
-    img.onload = () => { if (img.naturalWidth > 0) cb(img); };
-    img.src = src;
-  };
-  loadOptionalImg('./assets/stage3_nfm_stand.png?v=37', (img) => { assets.stage3NfmStand = img; });
-  loadOptionalImg('./assets/stage3_nfm_raise.png?v=37', (img) => { assets.stage3NfmRaise = img; });
   for (const slug of ['thang', 'hung', 'long']) {
     assets.stage2Captives[slug] = { tied: null, free: null };
     loadImagePersistent(`./assets/stage2_${slug}_tied.png?v=26`, (img) => {
@@ -620,6 +607,10 @@ function updateAndDrawFx(dt) {
         }
       }
     }
+  }
+
+  if (state.screen === 'chapters' && state.orion.finale.active) {
+    drawOrionGrandFinale(fxCtx, dt);
   }
 }
 
@@ -1656,58 +1647,11 @@ function drawChaptersScene(dt) {
   chaptersCtx.globalAlpha = 1;
 
   // Giant prominent Orion Constellation right in the center sky (lights up 1/3 -> 2/3 -> 3/3!)
-  drawOrionConstellation(chaptersCtx, dt);
-
-  // Incoming starlight beam from Stage 3 NFM soaring straight into Orion Constellation!
-  const ib = state.orion.incomingBeam;
-  if (ib && ib.active) {
-    ib.progress += dt * 0.62;
-    const p = clamp(ib.progress, 0, 1);
-    const startX = VIEW_W * 0.5;
-    const startY = VIEW_H + 30;
-    const endX = 672;
-    const endY = 232;
-    const headY = lerp(startY, endY, easeOutCubic(Math.min(1, p * 1.45)));
-    const fadeOut = p > 0.65 ? clamp(1 - (p - 0.65) / 0.35, 0, 1) : 1;
-
-    chaptersCtx.save();
-    // Outer radiant cyan-gold pillar
-    const grad = chaptersCtx.createLinearGradient(startX, startY, endX, headY);
-    grad.addColorStop(0, `rgba(44, 246, 255, ${0.15 * fadeOut})`);
-    grad.addColorStop(0.55, `rgba(255, 226, 106, ${0.72 * fadeOut})`);
-    grad.addColorStop(1, `rgba(255, 255, 255, ${0.98 * fadeOut})`);
-    chaptersCtx.strokeStyle = grad;
-    chaptersCtx.lineWidth = 26 * fadeOut;
-    chaptersCtx.lineCap = 'round';
-    chaptersCtx.beginPath();
-    chaptersCtx.moveTo(startX, startY);
-    chaptersCtx.lineTo(endX, headY);
-    chaptersCtx.stroke();
-
-    // Inner white-hot core
-    chaptersCtx.strokeStyle = `rgba(255, 255, 255, ${0.95 * fadeOut})`;
-    chaptersCtx.lineWidth = 8 * fadeOut;
-    chaptersCtx.beginPath();
-    chaptersCtx.moveTo(startX, startY);
-    chaptersCtx.lineTo(endX, headY);
-    chaptersCtx.stroke();
-
-    // Starlight orb at the leading tip + impact halo on Orion!
-    const orbR = p < 0.7 ? 24 : lerp(24, 150, (p - 0.7) / 0.3);
-    const orbGrad = chaptersCtx.createRadialGradient(endX, headY, 2, endX, headY, orbR);
-    orbGrad.addColorStop(0, `rgba(255, 255, 255, ${0.98 * fadeOut})`);
-    orbGrad.addColorStop(0.35, `rgba(255, 226, 106, ${0.78 * fadeOut})`);
-    orbGrad.addColorStop(0.7, `rgba(44, 246, 255, ${0.35 * fadeOut})`);
-    orbGrad.addColorStop(1, 'rgba(44, 246, 255, 0)');
-    chaptersCtx.fillStyle = orbGrad;
-    chaptersCtx.beginPath();
-    chaptersCtx.arc(endX, headY, orbR, 0, Math.PI * 2);
-    chaptersCtx.fill();
-    chaptersCtx.restore();
-
-    if (ib.progress >= 1) {
-      ib.active = false;
-      ib.progress = 0;
+  if (!state.orion.finale.active) {
+    drawOrionConstellation(chaptersCtx, dt);
+    // Once all 3/3 Orion stars have fully lit up after Stage 3, launch the rapid Star Vortex -> Giant ORION climax!
+    if (state.orion.finalePending && state.orion.lit >= 3 && state.orion.segGlow[2] >= 0.99) {
+      startOrionGrandFinale();
     }
   }
 
@@ -4320,7 +4264,7 @@ function syncSoundButtons() {
 }
 
 // ============================================================================
-// STAGE 3 — PHÁO ĐÀI TRÊN KHÔNG (3 LANDMARKS + NFM + 300 CROWD + ORION BEAM)
+// STAGE 3 — PHÁO ĐÀI TRÊN KHÔNG (3 PIXEL LANDMARKS) + ORION STAR VORTEX FINALE
 // ============================================================================
 const stage3Canvas = document.getElementById('stage3-canvas');
 const stage3Ctx = stage3Canvas ? stage3Canvas.getContext('2d') : null;
@@ -4331,112 +4275,52 @@ const STAGE3_LANDMARK_NAMES = [
   'THÁP NGHIÊNG PISA',
 ];
 
-function buildStage3Crowd(count = 300) {
-  // Deterministic PRNG so the 300-person crowd is stable & lush every run
-  let seed = 20261214;
-  const rnd = () => {
-    seed = (seed * 1664525 + 1013904223) >>> 0;
-    return seed / 4294967296;
-  };
-  const skinTones = ['#f3cfb3', '#e8ba96', '#f7d8be', '#dca882', '#efd0b6'];
-  const hairColors = ['#15151d', '#241b16', '#33251d', '#1c1e2a', '#453022'];
-  const pantsColors = ['#222c42', '#2f3747', '#1c2330', '#3d362d', '#2a3a52', '#1d1e24'];
-
-  const crowd = [];
-  let guard = 0;
-  while (crowd.length < count && guard < 4000) {
-    guard++;
-    const y = 456 + Math.pow(rnd(), 0.85) * 292; // 456..748 across the open plaza floor
-    const x = 36 + rnd() * (VIEW_W - 72);
-
-    // Keep an unobstructed VIP clearing in the center for NFM + Stage 1 Teamleads + Stage 2 RFM trio
-    const dx = (x - VIEW_W * 0.5) / 310;
-    const dy = (y - 618) / 86;
-    if (dx * dx + dy * dy < 1.0) continue;
-
-    // Slight foreground center window so NFM's feet and dialogue stay crystal clear
-    if (y > 676 && Math.abs(x - VIEW_W * 0.5) < 250) continue;
-
-    const depthT = clamp((y - 456) / 292, 0, 1);
-    const scale = lerp(0.42, 0.9, depthT);
-    const isFemale = rnd() < 0.5;
-
-    crowd.push({
-      x,
-      y,
-      scale,
-      isFemale,
-      hairStyle: Math.floor(rnd() * 3),
-      hairColor: hairColors[Math.floor(rnd() * hairColors.length)],
-      skinColor: skinTones[Math.floor(rnd() * skinTones.length)],
-      pantsColor: pantsColors[Math.floor(rnd() * pantsColors.length)],
-      bobPhase: rnd() * Math.PI * 2,
-      cheerSpeed: 4.2 + rnd() * 2.8,
-      armSide: rnd() < 0.5 ? -1 : 1,
-    });
-  }
-
-  crowd.sort((a, b) => a.y - b.y);
-  return crowd;
-}
-
 function syncStage3Ui() {
   const s3 = state.stage3;
   const hint = document.getElementById('stage3-click-hint');
-  const dlgBox = document.getElementById('stage3-dialogue-box');
-  const dlgText = document.getElementById('stage3-dialogue-text');
-  const dlgCue = document.getElementById('stage3-dialogue-cue');
-
+  if (!hint) return;
   if (s3.phase === 'landmark_0' || s3.phase === 'landmark_1' || s3.phase === 'landmark_2') {
     const idx = Number(s3.phase.split('_')[1]);
-    if (hint) {
-      hint.classList.remove('hidden');
-      hint.textContent = `✦ ${STAGE3_LANDMARK_NAMES[idx]} (${idx + 1}/3) • NHẤN MÀN HÌNH ĐỂ TIẾP TỤC ✦`;
-    }
-    if (dlgBox) dlgBox.classList.add('hidden');
-  } else if (s3.phase === 'nfm_enter') {
-    if (hint) hint.classList.add('hidden');
-    if (dlgBox) {
-      if (s3.nfmArrived) {
-        dlgBox.classList.remove('hidden');
-        if (dlgText) {
-          dlgText.textContent = `"${s3.dialogueFull.slice(0, Math.floor(s3.dialogueChars))}"`;
-        }
-        if (dlgCue) {
-          dlgCue.style.opacity = s3.dialogueChars >= s3.dialogueFull.length ? '1' : '0.25';
-        }
-      } else {
-        dlgBox.classList.add('hidden');
-      }
-    }
-  } else if (s3.phase === 'crowd_cut') {
-    if (dlgBox) dlgBox.classList.add('hidden');
-    if (hint) {
-      hint.classList.remove('hidden');
-      hint.textContent = '✦ NHẤN MÀN HÌNH ĐỂ THẮP SÁNG CHÒM SAO ORION ✦';
-    }
+    hint.classList.remove('hidden');
+    hint.textContent = idx < 2
+      ? `✦ ${STAGE3_LANDMARK_NAMES[idx]} (${idx + 1}/3) • NHẤN MÀN HÌNH ĐỂ TIẾP TỤC ✦`
+      : `✦ ${STAGE3_LANDMARK_NAMES[idx]} (3/3) • NHẤN MÀN HÌNH ĐỂ HOÀN THÀNH ✦`;
   } else {
-    if (hint) hint.classList.add('hidden');
-    if (dlgBox) dlgBox.classList.add('hidden');
+    hint.classList.add('hidden');
   }
 }
 
 function resetStage3State() {
   const s3 = state.stage3;
   s3.phase = 'landmark_0';
-  s3.phaseTime = 0;
   s3.flashAlpha = 0.35;
-  s3.nfmX = 1080;
-  s3.nfmArrived = false;
-  s3.dialogueChars = 0;
-  if (!s3.crowd || s3.crowd.length < 300) {
-    s3.crowd = buildStage3Crowd(300);
-  }
-  s3.particles = [];
-  s3.beamProgress = 0;
-  s3.beamSounded = false;
-  s3.transitioned = false;
+  s3.completed = false;
   syncStage3Ui();
+}
+
+function finishStage3AndReturn(btnEl = null) {
+  const s3 = state.stage3;
+  if (s3.completed) return;
+  s3.completed = true;
+  s3.phase = 'done';
+  syncStage3Ui();
+
+  state.pendingClearedStages.add(3);
+  if (state.orion.lit < 3) {
+    state.orion.pending = Math.max(state.orion.pending, 3 - state.orion.lit);
+  }
+  state.orion.finalePending = true;
+
+  audio.playStart();
+  if (btnEl) {
+    triggerButtonFX(btnEl, ['#5cff9a', '#ffe26a', '#2cf6ff', '#ffffff']);
+  }
+  setTimeout(() => {
+    switchScreenWithWipe('chapters', () => {
+      audio.startBgm('menu');
+      enterStageSelect();
+    });
+  }, 150);
 }
 
 function advanceStage3Phase() {
@@ -4446,312 +4330,24 @@ function advanceStage3Phase() {
 
   if (s3.phase === 'landmark_0') {
     s3.phase = 'landmark_1';
-    s3.phaseTime = 0;
     s3.flashAlpha = 0.72;
     audio.playClick();
     syncStage3Ui();
   } else if (s3.phase === 'landmark_1') {
     s3.phase = 'landmark_2';
-    s3.phaseTime = 0;
     s3.flashAlpha = 0.72;
     audio.playClick();
     syncStage3Ui();
   } else if (s3.phase === 'landmark_2') {
-    s3.phase = 'nfm_enter';
-    s3.phaseTime = 0;
-    s3.flashAlpha = 0.85;
-    s3.nfmX = 1080;
-    s3.nfmArrived = false;
-    s3.dialogueChars = 0;
-    audio.playStart();
-    syncStage3Ui();
-  } else if (s3.phase === 'nfm_enter') {
-    if (!s3.nfmArrived) {
-      s3.nfmX = VIEW_W * 0.5;
-      s3.nfmArrived = true;
-      s3.dialogueChars = s3.dialogueFull.length;
-      syncStage3Ui();
-      return;
-    }
-    if (s3.dialogueChars < s3.dialogueFull.length) {
-      s3.dialogueChars = s3.dialogueFull.length;
-      syncStage3Ui();
-      return;
-    }
-    s3.phase = 'crowd_cut';
-    s3.phaseTime = 0;
-    s3.flashAlpha = 0.92;
-    audio.playStart();
-    syncStage3Ui();
-  } else if (s3.phase === 'crowd_cut') {
-    s3.phase = 'beam_launch';
-    s3.phaseTime = 0;
-    s3.beamProgress = 0;
-    s3.beamSounded = false;
-    audio.playConstellationIgnite(3);
-    syncStage3Ui();
+    finishStage3AndReturn(null);
   }
 }
 
 function updateStage3(dt) {
   const s3 = state.stage3;
-  s3.phaseTime += dt;
   if (s3.flashAlpha > 0) {
     s3.flashAlpha = Math.max(0, s3.flashAlpha - dt * 2.1);
   }
-
-  if (s3.phase === 'nfm_enter') {
-    const targetX = VIEW_W * 0.5;
-    if (!s3.nfmArrived) {
-      s3.nfmX = Math.max(targetX, s3.nfmX - 310 * dt);
-      if (s3.nfmX <= targetX + 1) {
-        s3.nfmX = targetX;
-        s3.nfmArrived = true;
-        audio.playCardDeal();
-        syncStage3Ui();
-      }
-    } else if (s3.dialogueChars < s3.dialogueFull.length) {
-      s3.dialogueChars = Math.min(s3.dialogueFull.length, s3.dialogueChars + dt * 42);
-      syncStage3Ui();
-    }
-  } else if (s3.phase === 'crowd_cut') {
-    // Festive starlight sparkles around the 300-person crowd!
-    if (Math.random() < dt * 18) {
-      s3.particles.push({
-        x: 80 + Math.random() * (VIEW_W - 160),
-        y: 440 + Math.random() * 280,
-        vx: (Math.random() - 0.5) * 32,
-        vy: -38 - Math.random() * 68,
-        life: 1.4 + Math.random() * 0.8,
-        maxLife: 2.2,
-        size: 3 + Math.floor(Math.random() * 4),
-        color: ['#ffe26a', '#2cf6ff', '#ffffff', '#5cff9a'][Math.floor(Math.random() * 4)],
-      });
-    }
-  } else if (s3.phase === 'beam_launch') {
-    s3.beamProgress += dt * 0.44;
-    const handX = VIEW_W * 0.5 + 16;
-    const handY = 472;
-
-    // Charge-up & rising starlight sparks from NFM's raised hand
-    for (let i = 0; i < 3; i++) {
-      const ang = Math.random() * Math.PI * 2;
-      const spd = 40 + Math.random() * 140;
-      s3.particles.push({
-        x: handX + (Math.random() - 0.5) * 28,
-        y: handY - Math.random() * Math.max(0, (s3.beamProgress - 0.25) * 620),
-        vx: Math.cos(ang) * spd * 0.45,
-        vy: -140 - Math.random() * 240,
-        life: 0.9 + Math.random() * 0.6,
-        maxLife: 1.5,
-        size: 4 + Math.floor(Math.random() * 4),
-        color: ['#ffffff', '#ffe26a', '#2cf6ff', '#7cf2ff'][Math.floor(Math.random() * 4)],
-      });
-    }
-
-    if (s3.beamProgress >= 1.08 && !s3.transitioned) {
-      s3.transitioned = true;
-      s3.phase = 'done';
-      state.pendingClearedStages.add(3);
-      if (state.orion.lit < 3) {
-        state.orion.pending = Math.max(state.orion.pending, 3 - state.orion.lit);
-      }
-      state.orion.incomingBeam.active = true;
-      state.orion.incomingBeam.progress = 0;
-      switchScreenWithWipe('chapters', () => {
-        audio.startBgm('menu');
-        enterStageSelect();
-      });
-    }
-  }
-
-  for (let i = s3.particles.length - 1; i >= 0; i--) {
-    const p = s3.particles[i];
-    p.x += p.vx * dt;
-    p.y += p.vy * dt;
-    p.life -= dt;
-    if (p.life <= 0) s3.particles.splice(i, 1);
-  }
-}
-
-function drawStage3CrowdMember(ctx, m, time) {
-  const s = m.scale;
-  const bob = Math.abs(Math.sin(time * m.cheerSpeed + m.bobPhase)) * 5 * s;
-  const cx = Math.round(m.x);
-  const by = Math.round(m.y - bob);
-
-  const legH = Math.round(16 * s);
-  const torsoH = Math.round(18 * s);
-  const torsoW = Math.max(8, Math.round(16 * s));
-  const headR = Math.max(4, Math.round(7.5 * s));
-
-  // Soft ground shadow
-  ctx.fillStyle = 'rgba(5, 6, 16, 0.38)';
-  ctx.fillRect(cx - Math.round(9 * s), Math.round(m.y) - 2, Math.round(18 * s), Math.max(3, Math.round(5 * s)));
-
-  // Legs / pants
-  const legW = Math.max(3, Math.round(5.5 * s));
-  ctx.fillStyle = '#090910';
-  ctx.fillRect(cx - legW - 2, by - legH - 1, legW * 2 + 4, legH + 2);
-  ctx.fillStyle = m.pantsColor;
-  ctx.fillRect(cx - legW - 1, by - legH, legW, legH);
-  ctx.fillRect(cx + 1, by - legH, legW, legH);
-
-  // Black Polo Shirt (matching Stage 1 uniform!)
-  const torsoTop = by - legH - torsoH;
-  ctx.fillStyle = '#07070c';
-  ctx.fillRect(cx - Math.round(torsoW / 2) - 1, torsoTop - 1, torsoW + 2, torsoH + 2);
-  ctx.fillStyle = '#191b24';
-  ctx.fillRect(cx - Math.round(torsoW / 2), torsoTop, torsoW, torsoH);
-  // Subtle polo shoulder highlight + crisp collar
-  ctx.fillStyle = '#2d3142';
-  ctx.fillRect(cx - Math.round(torsoW / 2), torsoTop, torsoW, Math.max(2, Math.round(4 * s)));
-  ctx.fillStyle = '#d8dee9';
-  ctx.fillRect(cx - Math.max(2, Math.round(2.5 * s)), torsoTop, Math.max(4, Math.round(5 * s)), Math.max(2, Math.round(3 * s)));
-
-  // Cheering raised arms in black polo sleeves
-  const armWave = Math.sin(time * (m.cheerSpeed * 1.2) + m.bobPhase) * 3 * s;
-  const armW = Math.max(2, Math.round(4 * s));
-  const armH = Math.max(6, Math.round(13 * s));
-  // Left raised arm
-  ctx.fillStyle = '#191b24';
-  ctx.fillRect(cx - Math.round(torsoW / 2) - armW, torsoTop - Math.round(6 * s + armWave), armW, armH);
-  ctx.fillStyle = m.skinColor;
-  ctx.fillRect(cx - Math.round(torsoW / 2) - armW, torsoTop - Math.round(9 * s + armWave), armW, Math.max(2, Math.round(4 * s)));
-  // Right raised arm
-  ctx.fillStyle = '#191b24';
-  ctx.fillRect(cx + Math.round(torsoW / 2), torsoTop - Math.round(6 * s - armWave), armW, armH);
-  ctx.fillStyle = m.skinColor;
-  ctx.fillRect(cx + Math.round(torsoW / 2), torsoTop - Math.round(9 * s - armWave), armW, Math.max(2, Math.round(4 * s)));
-
-  // Head
-  const headTop = torsoTop - headR * 2 + 1;
-  ctx.fillStyle = '#07070c';
-  ctx.fillRect(cx - headR - 1, headTop - 1, headR * 2 + 2, headR * 2 + 2);
-  ctx.fillStyle = m.skinColor;
-  ctx.fillRect(cx - headR, headTop, headR * 2, headR * 2);
-
-  // Hair (male short/spiky vs female long/bob/ponytail)
-  ctx.fillStyle = m.hairColor;
-  if (m.isFemale) {
-    // Top cap + longer side locks
-    ctx.fillRect(cx - headR - 1, headTop - 1, headR * 2 + 2, Math.max(3, Math.round(headR * 0.85)));
-    const lockH = m.hairStyle === 0 ? Math.round(headR * 2.5) : Math.round(headR * 1.9);
-    const lockW = Math.max(2, Math.round(3.5 * s));
-    ctx.fillRect(cx - headR - 1, headTop, lockW, lockH);
-    ctx.fillRect(cx + headR - lockW + 1, headTop, lockW, lockH);
-    if (m.hairStyle === 2) {
-      // Cute side ponytail
-      ctx.fillRect(cx + headR + 1, headTop + 1, Math.max(2, Math.round(4 * s)), Math.round(headR * 1.4));
-    }
-  } else {
-    ctx.fillRect(cx - headR, headTop - 1, headR * 2, Math.max(3, Math.round(headR * 0.75)));
-    if (m.hairStyle === 1) {
-      ctx.fillRect(cx - Math.round(headR * 0.6), headTop - Math.max(2, Math.round(3 * s)), Math.round(headR * 1.2), Math.max(2, Math.round(3 * s)));
-    }
-  }
-}
-
-function drawStage3NfmCharacter(ctx, x, footY, targetH, raisedHand, walkBob = 0) {
-  const img = raisedHand
-    ? (assets.stage3NfmRaise || assets.stage3NfmStand)
-    : assets.stage3NfmStand;
-
-  // Golden hero spotlight aura under NFM's feet
-  ctx.save();
-  const auraGrad = ctx.createRadialGradient(x, footY, 6, x, footY, 74);
-  auraGrad.addColorStop(0, 'rgba(255, 226, 106, 0.55)');
-  auraGrad.addColorStop(0.55, 'rgba(44, 246, 255, 0.22)');
-  auraGrad.addColorStop(1, 'rgba(44, 246, 255, 0)');
-  ctx.fillStyle = auraGrad;
-  ctx.beginPath();
-  ctx.ellipse(x, footY + 4, 74, 20, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
-
-  if (img) {
-    const targetW = Math.round((img.naturalWidth / img.naturalHeight) * targetH);
-    const dx = Math.round(x - targetW / 2);
-    const dy = Math.round(footY - targetH + 8 - walkBob);
-    ctx.save();
-    if (raisedHand) {
-      ctx.filter = 'drop-shadow(0 0 14px rgba(255, 226, 106, 0.85))';
-    }
-    ctx.drawImage(img, dx, dy, targetW, targetH);
-    ctx.restore();
-    return { handX: x + Math.round(targetW * 0.14), handY: dy + Math.round(targetH * 0.12) };
-  }
-
-  // Crisp Hi-Bit 2D Arcade fallback NFM character (wearing black polo + golden hero emblem) until photo sprite is added!
-  const sc = targetH / 230;
-  const cx = Math.round(x);
-  const by = Math.round(footY - walkBob);
-  ctx.save();
-  if (raisedHand) {
-    ctx.filter = 'drop-shadow(0 0 12px rgba(255, 226, 106, 0.8))';
-  }
-  // Shoes & dark slacks
-  ctx.fillStyle = '#090912';
-  ctx.fillRect(cx - Math.round(22 * sc), by - Math.round(84 * sc), Math.round(44 * sc), Math.round(84 * sc));
-  ctx.fillStyle = '#1f293d';
-  ctx.fillRect(cx - Math.round(19 * sc), by - Math.round(82 * sc), Math.round(16 * sc), Math.round(70 * sc));
-  ctx.fillRect(cx + Math.round(3 * sc), by - Math.round(82 * sc), Math.round(16 * sc), Math.round(70 * sc));
-  ctx.fillStyle = '#e2e8f0';
-  ctx.fillRect(cx - Math.round(21 * sc), by - Math.round(14 * sc), Math.round(18 * sc), Math.round(12 * sc));
-  ctx.fillRect(cx + Math.round(3 * sc), by - Math.round(14 * sc), Math.round(18 * sc), Math.round(12 * sc));
-
-  // Black Polo torso
-  const tTop = by - Math.round(160 * sc);
-  ctx.fillStyle = '#07070d';
-  ctx.fillRect(cx - Math.round(30 * sc), tTop - 2, Math.round(60 * sc), Math.round(82 * sc));
-  ctx.fillStyle = '#181b26';
-  ctx.fillRect(cx - Math.round(27 * sc), tTop, Math.round(54 * sc), Math.round(78 * sc));
-  // Golden collar trim & star emblem
-  ctx.fillStyle = '#ffe26a';
-  ctx.fillRect(cx - Math.round(10 * sc), tTop, Math.round(20 * sc), Math.round(8 * sc));
-  ctx.fillRect(cx + Math.round(8 * sc), tTop + Math.round(18 * sc), Math.round(9 * sc), Math.round(9 * sc));
-
-  // Left arm resting
-  ctx.fillStyle = '#181b26';
-  ctx.fillRect(cx - Math.round(42 * sc), tTop + Math.round(4 * sc), Math.round(14 * sc), Math.round(44 * sc));
-  ctx.fillStyle = '#edc2a0';
-  ctx.fillRect(cx - Math.round(40 * sc), tTop + Math.round(46 * sc), Math.round(12 * sc), Math.round(22 * sc));
-
-  // Right arm — raised high to the sky during beam_launch!
-  let handX = cx + Math.round(34 * sc);
-  let handY = tTop + Math.round(54 * sc);
-  if (raisedHand) {
-    ctx.fillStyle = '#181b26';
-    ctx.fillRect(cx + Math.round(26 * sc), tTop - Math.round(28 * sc), Math.round(15 * sc), Math.round(44 * sc));
-    ctx.fillStyle = '#edc2a0';
-    ctx.fillRect(cx + Math.round(27 * sc), tTop - Math.round(66 * sc), Math.round(13 * sc), Math.round(40 * sc));
-    handX = cx + Math.round(33 * sc);
-    handY = tTop - Math.round(70 * sc);
-  } else {
-    ctx.fillStyle = '#181b26';
-    ctx.fillRect(cx + Math.round(28 * sc), tTop + Math.round(4 * sc), Math.round(14 * sc), Math.round(44 * sc));
-    ctx.fillStyle = '#edc2a0';
-    ctx.fillRect(cx + Math.round(28 * sc), tTop + Math.round(46 * sc), Math.round(12 * sc), Math.round(22 * sc));
-  }
-
-  // Head
-  const hTop = tTop - Math.round(58 * sc);
-  ctx.fillStyle = '#07070d';
-  ctx.fillRect(cx - Math.round(25 * sc), hTop - 2, Math.round(50 * sc), Math.round(58 * sc));
-  ctx.fillStyle = '#edc2a0';
-  ctx.fillRect(cx - Math.round(22 * sc), hTop, Math.round(44 * sc), Math.round(54 * sc));
-  // Crisp dark hair
-  ctx.fillStyle = '#171722';
-  ctx.fillRect(cx - Math.round(24 * sc), hTop - Math.round(6 * sc), Math.round(48 * sc), Math.round(22 * sc));
-  // Eyes & confident smile
-  ctx.fillStyle = '#090912';
-  ctx.fillRect(cx - Math.round(11 * sc), hTop + Math.round(24 * sc), Math.round(6 * sc), Math.round(7 * sc));
-  ctx.fillRect(cx + Math.round(5 * sc), hTop + Math.round(24 * sc), Math.round(6 * sc), Math.round(7 * sc));
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(cx - Math.round(8 * sc), hTop + Math.round(40 * sc), Math.round(16 * sc), Math.round(5 * sc));
-  ctx.restore();
-
-  return { handX, handY };
 }
 
 function drawStage3Scene(dt) {
@@ -4761,227 +4357,19 @@ function drawStage3Scene(dt) {
   ctx.imageSmoothingEnabled = false;
   ctx.clearRect(0, 0, VIEW_W, VIEW_H);
 
-  // PHASE 1: Fullscreen 3 Pixel-Art Landmarks (Fountain -> Merlion -> Pisa)
-  if (s3.phase === 'landmark_0' || s3.phase === 'landmark_1' || s3.phase === 'landmark_2') {
-    const idx = Number(s3.phase.split('_')[1]);
-    const img = assets.stage3Landmarks[idx];
-    if (img) {
-      // Preserve full uncropped landmark framing using contain-fit over matching deep tone
-      ctx.fillStyle = '#0b1024';
-      ctx.fillRect(0, 0, VIEW_W, VIEW_H);
-      const scale = Math.min(VIEW_W / img.naturalWidth, VIEW_H / img.naturalHeight);
-      const dw = Math.round(img.naturalWidth * scale);
-      const dh = Math.round(img.naturalHeight * scale);
-      const dx = Math.round((VIEW_W - dw) / 2);
-      const dy = Math.round((VIEW_H - dh) / 2);
-      ctx.drawImage(img, dx, dy, dw, dh);
-    } else {
-      ctx.fillStyle = '#121833';
-      ctx.fillRect(0, 0, VIEW_W, VIEW_H);
-    }
+  const idx = s3.phase === 'landmark_1' ? 1 : s3.phase === 'landmark_2' ? 2 : 0;
+  const img = assets.stage3Landmarks[idx];
+  ctx.fillStyle = '#0b1024';
+  ctx.fillRect(0, 0, VIEW_W, VIEW_H);
 
-    if (s3.flashAlpha > 0) {
-      ctx.fillStyle = `rgba(255, 255, 255, ${s3.flashAlpha.toFixed(3)})`;
-      ctx.fillRect(0, 0, VIEW_W, VIEW_H);
-    }
-    return;
+  if (img) {
+    const scale = Math.min(VIEW_W / img.naturalWidth, VIEW_H / img.naturalHeight);
+    const dw = Math.round(img.naturalWidth * scale);
+    const dh = Math.round(img.naturalHeight * scale);
+    const dx = Math.round((VIEW_W - dw) / 2);
+    const dy = Math.round((VIEW_H - dh) / 2);
+    ctx.drawImage(img, dx, dy, dw, dh);
   }
-
-  // PHASE 2: NFM steps out & speaks on Sky Fortress Plaza (medium close-up)
-  if (s3.phase === 'nfm_enter') {
-    if (assets.stage3FortressBg) {
-      // Slight cinematic zoom into center plaza for the dramatic entrance
-      ctx.save();
-      ctx.translate(VIEW_W * 0.5, VIEW_H * 0.52);
-      ctx.scale(1.14, 1.14);
-      ctx.translate(-VIEW_W * 0.5, -VIEW_H * 0.52);
-      ctx.drawImage(assets.stage3FortressBg, 0, 0, VIEW_W, VIEW_H);
-      ctx.restore();
-    } else {
-      ctx.fillStyle = '#0c1028';
-      ctx.fillRect(0, 0, VIEW_W, VIEW_H);
-    }
-
-    const walkBob = s3.nfmArrived ? Math.sin(state.time * 3.5) * 2.5 : Math.abs(Math.sin(state.time * 11)) * 9;
-    drawStage3NfmCharacter(ctx, s3.nfmX, 610, 278, false, walkBob);
-
-    if (s3.flashAlpha > 0) {
-      ctx.fillStyle = `rgba(255, 250, 220, ${s3.flashAlpha.toFixed(3)})`;
-      ctx.fillRect(0, 0, VIEW_W, VIEW_H);
-    }
-    return;
-  }
-
-  // PHASE 3 & 4: Grand Wide Camera Cut — NFM center + Stage 1 Teamleads + Stage 2 RFM + ~300 black-polo crowd + Sky Beam!
-  if (assets.stage3FortressBg) {
-    ctx.drawImage(assets.stage3FortressBg, 0, 0, VIEW_W, VIEW_H);
-  } else {
-    ctx.fillStyle = '#090c1f';
-    ctx.fillRect(0, 0, VIEW_W, VIEW_H);
-  }
-
-  // Subtle twinkling night stars in the upper cosmic sky
-  for (let i = 0; i < 40; i++) {
-    const sx = ((i * 197 + 43) % (VIEW_W - 40)) + 20;
-    const sy = ((i * 89 + 19) % 280) + 14;
-    const a = 0.25 + 0.65 * Math.abs(Math.sin(state.time * (1.8 + (i % 4) * 0.5) + i));
-    ctx.fillStyle = i % 3 === 0 ? `rgba(124, 242, 255, ${a.toFixed(2)})` : `rgba(255, 244, 196, ${a.toFixed(2)})`;
-    ctx.fillRect(sx, sy, 3, 3);
-  }
-
-  // 1) Back-half of the 300 black-polo crowd (behind the heroes: y < 605)
-  for (const m of s3.crowd) {
-    if (m.y < 605) drawStage3CrowdMember(ctx, m, state.time);
-  }
-
-  // 2) Stage 1 Teamleads & Stage 2 RFM Trio standing beside NFM!
-  const roster = getActiveRoster();
-  const teamSlots = [];
-  const half = Math.ceil(roster.length / 2);
-  roster.forEach((r, idx) => {
-    const isLeft = idx < half;
-    const slotInSide = isLeft ? idx : idx - half;
-    const tx = isLeft
-      ? 438 - slotInSide * 58
-      : 906 + slotInSide * 58;
-    const ty = 612 + (slotInSide % 2) * 18;
-    teamSlots.push({ r, x: tx, y: ty, facing: isLeft ? 1 : -1 });
-  });
-
-  // Draw Stage 1 Teamleads celebrating
-  teamSlots.forEach((slot, idx) => {
-    const atlas = assets.atlases[slot.r.id];
-    const meta = ATLAS_META[slot.r.id];
-    if (!atlas || !meta) return;
-    const frameKey = Math.floor(state.time * 4 + idx) % 2 === 0 ? 'idle_alt' : 'talk';
-    const f = meta.frames[frameKey] || meta.frames.walk0;
-    const targetH = 148;
-    const scale = targetH / meta.standH;
-    const dw = Math.round(f.w * scale);
-    const dh = Math.round(f.h * scale);
-    const hop = Math.abs(Math.sin(state.time * 5.2 + idx * 0.9)) * 7;
-
-    ctx.fillStyle = 'rgba(5, 6, 16, 0.45)';
-    ctx.beginPath();
-    ctx.ellipse(slot.x, slot.y + 2, 26, 8, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.save();
-    ctx.translate(Math.round(slot.x), Math.round(slot.y - hop));
-    ctx.scale(slot.facing, 1);
-    ctx.drawImage(atlas, f.x, f.y, f.w, f.h, -Math.round(dw * f.anchorX), -dh, dw, dh);
-    ctx.restore();
-  });
-
-  // Draw Stage 2 RFM Heroes (Mr. Thắng, Mr. Hưng, Mr. Long — freed & cheering right next to NFM!)
-  const rfmPlacements = [
-    { slug: 'thang', x: 528, y: 636, h: 162 },
-    { slug: 'hung', x: 816, y: 636, h: 162 },
-    { slug: 'long', x: 752, y: 650, h: 136 },
-  ];
-  rfmPlacements.forEach((rfm, idx) => {
-    const pair = assets.stage2Captives[rfm.slug];
-    const img = pair ? (pair.free || pair.tied) : null;
-    if (!img) return;
-    const dw = Math.round((img.naturalWidth / img.naturalHeight) * rfm.h);
-    const hop = Math.abs(Math.sin(state.time * 5.8 + idx * 1.4)) * 8;
-    ctx.fillStyle = 'rgba(5, 6, 16, 0.48)';
-    ctx.beginPath();
-    ctx.ellipse(rfm.x, rfm.y + 3, 28, 9, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.drawImage(img, Math.round(rfm.x - dw / 2), Math.round(rfm.y - rfm.h + 6 - hop), dw, rfm.h);
-  });
-
-  // 3) Center Hero: NFM standing front-and-center!
-  const isRaising = s3.phase === 'beam_launch' || s3.phase === 'done';
-  const nfmFootY = 666;
-  const handPos = drawStage3NfmCharacter(
-    ctx,
-    VIEW_W * 0.5,
-    nfmFootY,
-    218,
-    isRaising,
-    Math.sin(state.time * 3.6) * 2
-  );
-
-  // 4) Front-half of the 300 black-polo crowd (flanking foreground left & right: y >= 605)
-  for (const m of s3.crowd) {
-    if (m.y >= 605) drawStage3CrowdMember(ctx, m, state.time);
-  }
-
-  // 5) Blazing Starlight Beam launching from NFM's raised hand straight up into the Orion sky!
-  if (isRaising) {
-    const bp = clamp(s3.beamProgress, 0, 1.1);
-    const hx = handPos.handX;
-    const hy = handPos.handY;
-
-    // Charge-up orb at raised hand
-    const chargeR = lerp(10, 44, Math.min(1, bp / 0.35)) + Math.sin(state.time * 24) * 4;
-    const chargeGrad = ctx.createRadialGradient(hx, hy, 2, hx, hy, chargeR);
-    chargeGrad.addColorStop(0, 'rgba(255, 255, 255, 0.98)');
-    chargeGrad.addColorStop(0.4, 'rgba(255, 226, 106, 0.88)');
-    chargeGrad.addColorStop(0.75, 'rgba(44, 246, 255, 0.45)');
-    chargeGrad.addColorStop(1, 'rgba(44, 246, 255, 0)');
-    ctx.fillStyle = chargeGrad;
-    ctx.beginPath();
-    ctx.arc(hx, hy, chargeR, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Upward soaring beam once charged (bp > 0.22)
-    if (bp > 0.22) {
-      const shootT = clamp((bp - 0.22) / 0.72, 0, 1);
-      const tipY = lerp(hy, -80, easeOutCubic(shootT));
-      const beamW = lerp(16, 46, Math.min(1, shootT * 1.4));
-
-      ctx.save();
-      const bGrad = ctx.createLinearGradient(hx, hy, hx, tipY);
-      bGrad.addColorStop(0, 'rgba(255, 232, 132, 0.96)');
-      bGrad.addColorStop(0.5, 'rgba(110, 244, 255, 0.88)');
-      bGrad.addColorStop(1, 'rgba(255, 255, 255, 0.98)');
-      ctx.strokeStyle = bGrad;
-      ctx.lineWidth = beamW;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(hx, hy);
-      ctx.lineTo(hx, tipY);
-      ctx.stroke();
-
-      // White-hot inner core
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.96)';
-      ctx.lineWidth = Math.max(6, beamW * 0.34);
-      ctx.beginPath();
-      ctx.moveTo(hx, hy);
-      ctx.lineTo(hx, tipY);
-      ctx.stroke();
-
-      // Leading starlight comet head soaring to Orion
-      const headGrad = ctx.createRadialGradient(hx, tipY, 3, hx, tipY, 54);
-      headGrad.addColorStop(0, 'rgba(255, 255, 255, 1)');
-      headGrad.addColorStop(0.4, 'rgba(255, 226, 106, 0.85)');
-      headGrad.addColorStop(1, 'rgba(44, 246, 255, 0)');
-      ctx.fillStyle = headGrad;
-      ctx.beginPath();
-      ctx.arc(hx, tipY, 54, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-
-      // Radiant white-gold crescendo flash right before cutting up to Orion Constellation
-      if (bp > 0.88) {
-        const wAlpha = clamp((bp - 0.88) / 0.2, 0, 0.92);
-        ctx.fillStyle = `rgba(255, 250, 225, ${wAlpha.toFixed(3)})`;
-        ctx.fillRect(0, 0, VIEW_W, VIEW_H);
-      }
-    }
-  }
-
-  // Celebratory starlight particles
-  for (const p of s3.particles) {
-    const a = clamp(p.life / p.maxLife, 0, 1);
-    ctx.globalAlpha = a;
-    ctx.fillStyle = p.color;
-    ctx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
-  }
-  ctx.globalAlpha = 1;
 
   if (s3.flashAlpha > 0) {
     ctx.fillStyle = `rgba(255, 255, 255, ${s3.flashAlpha.toFixed(3)})`;
@@ -4989,6 +4377,246 @@ function drawStage3Scene(dt) {
   }
 }
 
+// ============================================================================
+// ORION GRAND FINALE — RAPID SWIRLING STAR VORTEX -> MERGE -> GIANT "ORION"
+// ============================================================================
+function startOrionGrandFinale() {
+  state.orion.finalePending = false;
+  const f = state.orion.finale;
+  f.active = true;
+  f.phase = 'swirl';
+  f.t = 0;
+  f.flashAlpha = 0;
+  f.shockwaves = [];
+
+  const cx = VIEW_W * 0.5;
+  const cy = VIEW_H * 0.5;
+  const swirlStars = [];
+
+  // 1) All 23 official Orion constellation stars detach from their sky coordinates!
+  Object.keys(ORION_STARS).forEach((key, idx) => {
+    const s = ORION_STARS[key];
+    const pt = getOrionPt(key);
+    const dx = pt.x - cx;
+    const dy = pt.y - cy;
+    swirlStars.push({
+      angle: Math.atan2(dy, dx),
+      radius: Math.hypot(dx, dy),
+      startRadius: Math.hypot(dx, dy),
+      size: s.major ? 9.5 : Math.max(4.5, s.r * 1.15),
+      color: s.col,
+      major: Boolean(s.major),
+      speedMul: 0.92 + (idx % 5) * 0.09,
+      trail: [],
+    });
+  });
+
+  // 2) Add 95 extra luminous cosmic stardust stars to form a rich swirling galaxy vortex!
+  const palette = ['#ffffff', '#ffe26a', '#7cf2ff', '#a8d8ff', '#ffd166', '#5ef4ff'];
+  for (let i = 0; i < 95; i++) {
+    const angle = (i / 95) * Math.PI * 2 + (i % 7) * 0.31;
+    const radius = 140 + ((i * 37) % 440);
+    swirlStars.push({
+      angle,
+      radius,
+      startRadius: radius,
+      size: 2.8 + (i % 4) * 1.3,
+      color: palette[i % palette.length],
+      major: false,
+      speedMul: 0.8 + (i % 6) * 0.14,
+      trail: [],
+    });
+  }
+
+  f.swirlStars = swirlStars;
+  audio.playConstellationIgnite(3);
+}
+
+function drawOrionGrandFinale(ctx, dt) {
+  const f = state.orion.finale;
+  f.t += dt;
+  const cx = VIEW_W * 0.5;
+  const cy = VIEW_H * 0.5;
+
+  if (f.phase === 'swirl') {
+    const dur = 3.2;
+    const p = clamp(f.t / dur, 0, 1);
+
+    // Gradually deepen cosmic backdrop so the swirling stars & giant ORION pop dramatically!
+    ctx.fillStyle = `rgba(4, 6, 20, ${(easeInOutCubic(p) * 0.78).toFixed(3)})`;
+    ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+
+    // Accelerating angular velocity: stars spin faster and faster as they spiral inward & merge!
+    const omega = lerp(1.6, 15.5, p * p);
+    const collapse = easeInCubic(p);
+
+    ctx.save();
+    for (const st of f.swirlStars) {
+      st.angle += omega * st.speedMul * dt;
+      st.radius = st.startRadius * (1 - collapse * 0.97);
+      const sx = cx + Math.cos(st.angle) * st.radius;
+      const sy = cy + Math.sin(st.angle) * st.radius * 0.74;
+
+      st.trail.push({ x: sx, y: sy });
+      if (st.trail.length > 10) st.trail.shift();
+
+      // Luminous motion streak behind each swirling star
+      if (st.trail.length > 1) {
+        ctx.beginPath();
+        ctx.moveTo(st.trail[0].x, st.trail[0].y);
+        for (let k = 1; k < st.trail.length; k++) {
+          ctx.lineTo(st.trail[k].x, st.trail[k].y);
+        }
+        ctx.strokeStyle = st.color;
+        ctx.globalAlpha = 0.25 + p * 0.55;
+        ctx.lineWidth = Math.max(1.5, st.size * 0.55);
+        ctx.stroke();
+      }
+
+      ctx.globalAlpha = 1;
+      drawStarFlare(ctx, sx, sy, st.size * (1 - p * 0.25), st.color, 0.95, st.major);
+    }
+
+    // Converging white-gold-cyan fusion core in the dead center!
+    const coreR = lerp(12, 180, p * p) + Math.sin(state.time * 28) * 8;
+    const coreGrad = ctx.createRadialGradient(cx, cy, 4, cx, cy, coreR);
+    coreGrad.addColorStop(0, `rgba(255, 255, 255, ${clamp(p * 1.4, 0, 1).toFixed(2)})`);
+    coreGrad.addColorStop(0.35, `rgba(255, 226, 106, ${clamp(p * 1.1, 0, 0.92).toFixed(2)})`);
+    coreGrad.addColorStop(0.7, `rgba(44, 246, 255, ${clamp(p * 0.7, 0, 0.55).toFixed(2)})`);
+    coreGrad.addColorStop(1, 'rgba(44, 246, 255, 0)');
+    ctx.fillStyle = coreGrad;
+    ctx.beginPath();
+    ctx.arc(cx, cy, coreR, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    if (p >= 1) {
+      f.phase = 'reveal';
+      f.t = 0;
+      f.flashAlpha = 1.0;
+      f.shockwaves = [
+        { r: 24, maxR: 780, speed: 620, color: '#ffffff', width: 14 },
+        { r: 10, maxR: 660, speed: 460, color: '#ffe26a', width: 10 },
+        { r: 4,  maxR: 560, speed: 340, color: '#2cf6ff', width: 7 },
+      ];
+      spawnUiBurst(cx, cy, ['#ffffff', '#ffe26a', '#2cf6ff', '#ff9e00', '#a8d8ff'], 72);
+      audio.playStart();
+    }
+    return;
+  }
+
+  // PHASE: REVEAL — GIANT GLOWING "ORION" RIGHT IN THE DEAD CENTER OF THE SCREEN!
+  if (f.phase === 'reveal') {
+    const rt = f.t;
+    f.flashAlpha = Math.max(0, f.flashAlpha - dt * 1.35);
+
+    // Deep majestic cosmic backdrop so giant ORION owns the entire screen
+    ctx.fillStyle = 'rgba(4, 6, 22, 0.84)';
+    ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+
+    // Gentle rotating cosmic god-rays behind ORION
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(rt * 0.14);
+    for (let i = 0; i < 16; i++) {
+      ctx.rotate((Math.PI * 2) / 16);
+      const rayGrad = ctx.createLinearGradient(0, 0, 560, 0);
+      rayGrad.addColorStop(0, i % 2 === 0 ? 'rgba(255, 226, 106, 0.22)' : 'rgba(44, 246, 255, 0.18)');
+      rayGrad.addColorStop(1, 'rgba(44, 246, 255, 0)');
+      ctx.fillStyle = rayGrad;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(560, -24);
+      ctx.lineTo(560, 24);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // Expanding supernova shockwave rings
+    for (const sw of f.shockwaves) {
+      sw.r += sw.speed * dt;
+      const a = clamp(1 - sw.r / sw.maxR, 0, 1);
+      if (a > 0) {
+        ctx.save();
+        ctx.strokeStyle = sw.color;
+        ctx.globalAlpha = a * 0.85;
+        ctx.lineWidth = Math.max(2, sw.width * a);
+        ctx.beginPath();
+        ctx.arc(cx, cy, sw.r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    // Orbiting sparkling stars gently framing the giant ORION logo
+    for (let i = 0; i < 28; i++) {
+      const ang = (i / 28) * Math.PI * 2 + rt * (0.28 + (i % 3) * 0.08);
+      const rx = 390 + (i % 5) * 48;
+      const ry = 148 + (i % 4) * 32;
+      const sx = cx + Math.cos(ang) * rx;
+      const sy = cy + Math.sin(ang) * ry;
+      const tw = 0.45 + 0.55 * Math.abs(Math.sin(rt * 4.5 + i));
+      drawStarFlare(ctx, sx, sy, 4 + (i % 3) * 1.8, i % 2 === 0 ? '#ffe26a' : '#7cf2ff', tw, i % 7 === 0);
+    }
+
+    // Ambient central starlight glow halo behind text
+    const haloGrad = ctx.createRadialGradient(cx, cy, 20, cx, cy, 420);
+    haloGrad.addColorStop(0, 'rgba(255, 232, 130, 0.34)');
+    haloGrad.addColorStop(0.5, 'rgba(44, 246, 255, 0.16)');
+    haloGrad.addColorStop(1, 'rgba(44, 246, 255, 0)');
+    ctx.fillStyle = haloGrad;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 420, 0, Math.PI * 2);
+    ctx.fill();
+
+    // GIANT PIXEL-ARCADE "ORION" TITLE AT DEAD CENTER!
+    const popScale = rt < 0.55 ? lerp(0.18, 1.06, easeOutCubic(rt / 0.55)) : lerp(1.06, 1.0, Math.min(1, (rt - 0.55) / 0.35));
+    const floatY = Math.sin(rt * 2.4) * 5;
+
+    ctx.save();
+    ctx.translate(cx, cy + floatY);
+    ctx.scale(popScale, popScale);
+    ctx.font = '900 162px "Press Start 2P", monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    // Deep 3D arcade extrusion shadow
+    for (let d = 14; d >= 1; d--) {
+      ctx.fillStyle = d > 7 ? '#09061a' : '#2a1654';
+      ctx.fillText('ORION', 0, d);
+    }
+
+    // Thick dark outer outline
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 18;
+    ctx.strokeStyle = '#070514';
+    ctx.strokeText('ORION', 0, 0);
+
+    // Radiant cyan-gold inner rim
+    ctx.lineWidth = 7;
+    ctx.strokeStyle = '#7cf2ff';
+    ctx.strokeText('ORION', 0, 0);
+
+    // Luminous gold-white starlight gradient fill
+    const txtGrad = ctx.createLinearGradient(0, -85, 0, 85);
+    txtGrad.addColorStop(0, '#ffffff');
+    txtGrad.addColorStop(0.32, '#fff5a8');
+    txtGrad.addColorStop(0.68, '#ffbe2e');
+    txtGrad.addColorStop(1, '#ff7b00');
+    ctx.fillStyle = txtGrad;
+    ctx.shadowColor = 'rgba(255, 226, 106, 0.9)';
+    ctx.shadowBlur = 32;
+    ctx.fillText('ORION', 0, 0);
+    ctx.restore();
+
+    // Supernova white flash fadeout
+    if (f.flashAlpha > 0) {
+      ctx.fillStyle = `rgba(255, 252, 235, ${f.flashAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+    }
+  }
+}
 function openChapterModal(chapterNum) {
   const modal = document.getElementById('chapter-modal');
   const badge = document.getElementById('modal-badge');
@@ -5375,24 +5003,30 @@ function wireEvents() {
     stageCanvas.style.cursor = 'default';
   });
 
-  // Stage 3 canvas click & back button
+  // Stage 3 canvas click & back button (returning completes Stage 3 -> Orion finale!)
   const btnS3Back = document.getElementById('btn-s3-back');
   if (btnS3Back) {
     btnS3Back.addEventListener('click', () => {
-      audio.playClick();
-      triggerButtonFX(btnS3Back, ['#ffe26a', '#2cf6ff', '#ffffff']);
-      setTimeout(() => {
-        switchScreenWithWipe('chapters', () => {
-          audio.startBgm('menu');
-          enterStageSelect();
-        });
-      }, 140);
+      finishStage3AndReturn(btnS3Back);
     });
   }
 
   if (stage3Canvas) {
     stage3Canvas.addEventListener('click', () => {
       advanceStage3Phase();
+    });
+  }
+
+  // Allow clicking Stage Select screen after Orion reveal settles (>2s) to dismiss overlay if desired
+  const screenChapters = document.getElementById('screen-chapters');
+  if (screenChapters) {
+    screenChapters.addEventListener('click', () => {
+      const f = state.orion.finale;
+      if (f.active && f.phase === 'reveal' && f.t > 2.2) {
+        f.active = false;
+        f.phase = 'idle';
+        audio.playClick();
+      }
     });
   }
 
