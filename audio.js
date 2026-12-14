@@ -6,6 +6,9 @@ class ArcadeAudio {
     this.bgmTimer = null;
     this.bgmStep = 0;
     this.bgmMode = null;
+    this.introTrack = new Audio('./assets/intro_music.m4a?v=33');
+    this.introTrack.preload = 'auto';
+    this.introTrack.volume = 0.78;
   }
 
   ensureContext() {
@@ -25,12 +28,31 @@ class ArcadeAudio {
     this.enabled = !this.enabled;
     if (!this.enabled) {
       this.stopBgm();
+      this.stopIntroMusic();
     } else {
       this.ensureContext();
       this.playClick();
       if (this.bgmMode) this.startBgm(this.bgmMode);
     }
     return this.enabled;
+  }
+
+  playIntroMusic() {
+    if (!this.enabled || !this.introTrack) return;
+    try {
+      this.introTrack.pause();
+      this.introTrack.currentTime = 0;
+      const p = this.introTrack.play();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+    } catch (_e) {}
+  }
+
+  stopIntroMusic() {
+    if (!this.introTrack) return;
+    try {
+      this.introTrack.pause();
+      this.introTrack.currentTime = 0;
+    } catch (_e) {}
   }
 
   tone(freq, dur, type = 'square', vol = 0.08, delay = 0, slideTo = null) {

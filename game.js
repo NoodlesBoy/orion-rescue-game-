@@ -1,4 +1,4 @@
-import { audio } from './audio.js?v=28';
+import { audio } from './audio.js?v=33';
 
 // ============================================================================
 // CONSTANTS & CHARACTER ROSTER (9 Orion heroes in matching black polo uniform)
@@ -666,6 +666,7 @@ function startIntroSequence() {
     menuEl.classList.add('intro-playing');
   }
   audio.ensureContext();
+  audio.playIntroMusic();
   audio.playBlackHoleOpen();
 
   // Chunky Hi-Bit pixel cosmic debris & plasma blocks orbiting the accretion disk!
@@ -4240,6 +4241,7 @@ function wireEvents() {
   const goPlayerSelect = () => {
     if (!state.intro.revealed) finishIntroImmediately();
     audio.ensureContext();
+    audio.stopIntroMusic();
     audio.playStart();
     audio.startBgm('menu');
     triggerButtonFX(btnStart, ['#fff59d', '#ffb72b', '#ff3b5c', '#2cf6ff']);
