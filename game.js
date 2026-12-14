@@ -1497,59 +1497,67 @@ function enterStageSelect() {
   }
 }
 
+function snapPx(v, step = 4) {
+  return Math.round(v / step) * step;
+}
+
 function drawStarFlare(ctx, x, y, radius, color, brightness, isMajor) {
   ctx.save();
-  const haloR = radius * (isMajor ? 5.2 : 3.2) * (0.6 + brightness * 0.6);
-  const g = ctx.createRadialGradient(x, y, 0, x, y, haloR);
-  g.addColorStop(0, `rgba(255, 255, 255, ${(0.95 * brightness).toFixed(2)})`);
-  g.addColorStop(0.28, color);
-  g.addColorStop(1, 'rgba(20, 45, 110, 0)');
-  ctx.globalAlpha = 0.25 + brightness * 0.75;
-  ctx.fillStyle = g;
-  ctx.beginPath();
-  ctx.arc(x, y, haloR, 0, Math.PI * 2);
-  ctx.fill();
+  const px = 4;
+  const cx = snapPx(x, px);
+  const cy = snapPx(y, px);
+  const b = clamp(brightness, 0.1, 1);
 
-  if (brightness > 0.25) {
-    const spikeLen = radius * (isMajor ? 4.4 : 2.3) * brightness;
-    ctx.globalAlpha = brightness * 0.92;
-    ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = isMajor ? 2.4 : 1.5;
-    ctx.beginPath();
-    ctx.moveTo(x - spikeLen, y);
-    ctx.lineTo(x + spikeLen, y);
-    ctx.moveTo(x, y - spikeLen);
-    ctx.lineTo(x, y + spikeLen);
-    ctx.stroke();
+  // Outer stepped pixel diamond aura (Hi-Bit 2D pixel clusters — zero vector blur!)
+  const auraSteps = isMajor ? Math.max(2, Math.round(radius * 0.55 * (0.6 + b * 0.6))) : Math.max(1, Math.round(radius * 0.35 * b));
+  ctx.fillStyle = color;
+  ctx.globalAlpha = 0.18 + b * 0.24;
+  for (let dy = -auraSteps; dy <= auraSteps; dy++) {
+    const span = auraSteps - Math.abs(dy);
+    ctx.fillRect(cx - span * px, cy + dy * px, (span * 2 + 1) * px, px);
+  }
 
-    if (isMajor) {
-      const diag = spikeLen * 0.56;
-      ctx.globalAlpha = brightness * 0.65;
-      ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      ctx.moveTo(x - diag, y - diag);
-      ctx.lineTo(x + diag, y + diag);
-      ctx.moveTo(x - diag, y + diag);
-      ctx.lineTo(x + diag, y - diag);
-      ctx.stroke();
+  // Crisp 4-point Hi-Bit arcade pixel cross spikes
+  if (b > 0.22) {
+    const spikePx = Math.max(2, Math.round((isMajor ? radius * 0.9 : radius * 0.45) * b));
+    ctx.globalAlpha = b * 0.9;
+    ctx.fillStyle = color;
+    ctx.fillRect(cx - spikePx * px, cy, (spikePx * 2 + 1) * px, px);
+    ctx.fillRect(cx, cy - spikePx * px, px, (spikePx * 2 + 1) * px);
+
+    // Bright inner white pixel cross
+    const innerPx = Math.max(1, Math.floor(spikePx * 0.55));
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(cx - innerPx * px, cy, (innerPx * 2 + 1) * px, px);
+    ctx.fillRect(cx, cy - innerPx * px, px, (innerPx * 2 + 1) * px);
+
+    // Major stars get crisp diagonal pixel corners
+    if (isMajor && b > 0.45) {
+      ctx.fillStyle = color;
+      ctx.globalAlpha = b * 0.72;
+      const d = 2 * px;
+      ctx.fillRect(cx - d, cy - d, px, px);
+      ctx.fillRect(cx + d, cy - d, px, px);
+      ctx.fillRect(cx - d, cy + d, px, px);
+      ctx.fillRect(cx + d, cy + d, px, px);
     }
   }
 
-  ctx.globalAlpha = 0.35 + brightness * 0.65;
-  ctx.fillStyle = brightness > 0.4 ? '#ffffff' : '#96a8cf';
-  ctx.beginPath();
-  ctx.arc(x, y, Math.max(2, radius * (0.42 + brightness * 0.25)), 0, Math.PI * 2);
-  ctx.fill();
+  // Solid crisp white pixel core
+  ctx.globalAlpha = Math.min(1, 0.45 + b * 0.55);
+  ctx.fillStyle = '#ffffff';
+  const coreSpan = isMajor ? 2 : 1;
+  ctx.fillRect(cx - (coreSpan - 1) * px, cy - (coreSpan - 1) * px, coreSpan * px, coreSpan * px);
   ctx.restore();
 }
-
 function drawOrionConstellation(ctx, dt) {
   // 6x slower / longer luminous awakening (~5.26 seconds per 1/3 of Orion: 1 / 0.19 ≈ 5.26s!)
   for (let p = 0; p < 3; p++) {
     const target = state.orion.lit > p ? 1 : 0;
     const cur = state.orion.segGlow[p];
     if (cur < target) {
-      state.orion.segGlow[p] = Math.min(1, cur + dt * 0.19);
+      const rate = (p === 2 && state.orion.finalePending) ? 0.42 : 0.19;
+      state.orion.segGlow[p] = Math.min(1, cur + dt * rate);
     } else if (cur > target) {
       state.orion.segGlow[p] = Math.max(0, cur - dt * 1.2);
     }
@@ -1650,7 +1658,7 @@ function drawChaptersScene(dt) {
   if (!state.orion.finale.active) {
     drawOrionConstellation(chaptersCtx, dt);
     // Once all 3/3 Orion stars have fully lit up after Stage 3, launch the rapid Star Vortex -> Giant ORION climax!
-    if (state.orion.finalePending && state.orion.lit >= 3 && state.orion.segGlow[2] >= 0.99) {
+    if (state.orion.finalePending && state.orion.lit >= 3 && state.orion.segGlow[2] >= 0.96) {
       startOrionGrandFinale();
     }
   }
@@ -4378,8 +4386,187 @@ function drawStage3Scene(dt) {
 }
 
 // ============================================================================
-// ORION GRAND FINALE — RAPID SWIRLING STAR VORTEX -> MERGE -> GIANT "ORION"
+// ORION GRAND FINALE — 100% HI-BIT 2D PIXEL ART VORTEX -> MERGE -> GIANT "ORION"
+// Rendered on a crisp 336x189 pixel buffer and upscaled 4x nearest-neighbor!
 // ============================================================================
+const PIXEL_FINALE_W = 336;
+const PIXEL_FINALE_H = 189;
+const finalePxCanvas = document.createElement('canvas');
+finalePxCanvas.width = PIXEL_FINALE_W;
+finalePxCanvas.height = PIXEL_FINALE_H;
+const finalePxCtx = finalePxCanvas.getContext('2d');
+finalePxCtx.imageSmoothingEnabled = false;
+
+// Hand-crafted crisp 7x7 Hi-Bit Pixel Art bitmap font for giant "ORION" (zero vector anti-aliasing!)
+const PIXEL_FONT_ORION = {
+  O: [
+    '0111110',
+    '1111111',
+    '1100011',
+    '1100011',
+    '1100011',
+    '1111111',
+    '0111110',
+  ],
+  R: [
+    '1111110',
+    '1111111',
+    '1100011',
+    '1111110',
+    '1101100',
+    '1100110',
+    '1100011',
+  ],
+  I: [
+    '1111111',
+    '1111111',
+    '0011100',
+    '0011100',
+    '0011100',
+    '1111111',
+    '1111111',
+  ],
+  N: [
+    '1100011',
+    '1110011',
+    '1111011',
+    '1101111',
+    '1100111',
+    '1100011',
+    '1100011',
+  ],
+};
+
+function drawPxStar(pctx, x, y, r, color, isMajor) {
+  const ix = Math.round(x);
+  const iy = Math.round(y);
+  const ir = Math.max(1, Math.round(r));
+
+  // Stepped pixel cross
+  pctx.fillStyle = color;
+  pctx.fillRect(ix - ir, iy, ir * 2 + 1, 1);
+  pctx.fillRect(ix, iy - ir, 1, ir * 2 + 1);
+
+  if (isMajor && ir >= 2) {
+    // Stepped diamond pixels
+    pctx.fillRect(ix - 1, iy - 1, 3, 3);
+    pctx.fillRect(ix - ir + 1, iy - 1, 1, 1);
+    pctx.fillRect(ix + ir - 1, iy - 1, 1, 1);
+    pctx.fillRect(ix - ir + 1, iy + 1, 1, 1);
+    pctx.fillRect(ix + ir - 1, iy + 1, 1, 1);
+  }
+  pctx.fillStyle = '#ffffff';
+  pctx.fillRect(ix, iy, 1, 1);
+  if (isMajor) {
+    pctx.fillRect(ix - 1, iy, 3, 1);
+    pctx.fillRect(ix, iy - 1, 1, 3);
+  }
+}
+
+function drawPxCircleOutline(pctx, cx, cy, r, color, thickness = 1) {
+  const ir = Math.round(r);
+  if (ir <= 0) return;
+  pctx.fillStyle = color;
+  const steps = Math.max(24, ir * 6);
+  for (let i = 0; i < steps; i++) {
+    const a = (i / steps) * Math.PI * 2;
+    const px = Math.round(cx + Math.cos(a) * ir);
+    const py = Math.round(cy + Math.sin(a) * ir);
+    pctx.fillRect(px, py, thickness, thickness);
+  }
+}
+
+function drawPxFilledCircle(pctx, cx, cy, r, color) {
+  const ir = Math.round(r);
+  if (ir <= 0) return;
+  pctx.fillStyle = color;
+  for (let dy = -ir; dy <= ir; dy++) {
+    const dx = Math.floor(Math.sqrt(ir * ir - dy * dy));
+    pctx.fillRect(Math.round(cx) - dx, Math.round(cy) + dy, dx * 2 + 1, 1);
+  }
+}
+
+function drawGiantPixelOrionWord(pctx, cx, cy, cell, time) {
+  const letters = ['O', 'R', 'I', 'O', 'N'];
+  const gap = 2; // 2 pixel-cells between letters
+  const totalCellsW = letters.length * 7 + (letters.length - 1) * gap; // 43 cells
+  const totalCellsH = 7;
+  const startX = Math.round(cx - (totalCellsW * cell) / 2);
+  const startY = Math.round(cy - (totalCellsH * cell) / 2);
+
+  // Classic 16-bit Arcade horizontal color band palette per row (0..6)
+  const bandColors = [
+    '#ffffff', // Row 0: gleaming top highlight
+    '#fff6a8', // Row 1: bright starlight yellow
+    '#ffd84d', // Row 2: rich arcade gold
+    '#ffae19', // Row 3: warm amber
+    '#ff7b00', // Row 4: deep sunset orange
+    '#ff9e2c', // Row 5: metallic bounce
+    '#7cf2ff', // Row 6: cosmic cyan bottom reflection!
+  ];
+
+  // Animated diagonal pixel glint sweep across ORION
+  const glintPhase = ((time * 18) % 68) - 12;
+
+  // 1) Deep 3D stepped pixel extrusion + thick dark outline
+  letters.forEach((ch, lIdx) => {
+    const grid = PIXEL_FONT_ORION[ch];
+    const ox = startX + lIdx * (7 + gap) * cell;
+    for (let r = 0; r < 7; r++) {
+      for (let c = 0; c < 7; c++) {
+        if (grid[r][c] !== '1') continue;
+        const x = ox + c * cell;
+        const y = startY + r * cell;
+        // Deep 3D indigo extrusion shadow
+        pctx.fillStyle = '#0a061c';
+        pctx.fillRect(x - 1, y + cell + 2, cell + 3, 4);
+        pctx.fillStyle = '#2d165c';
+        pctx.fillRect(x, y + 3, cell, cell);
+        // Crisp 2px dark pixel outline
+        pctx.fillStyle = '#070514';
+        pctx.fillRect(x - 2, y - 2, cell + 4, cell + 4);
+      }
+    }
+  });
+
+  // 2) Crisp Cyan inner rim pixel bevel
+  letters.forEach((ch, lIdx) => {
+    const grid = PIXEL_FONT_ORION[ch];
+    const ox = startX + lIdx * (7 + gap) * cell;
+    for (let r = 0; r < 7; r++) {
+      for (let c = 0; c < 7; c++) {
+        if (grid[r][c] !== '1') continue;
+        const x = ox + c * cell;
+        const y = startY + r * cell;
+        pctx.fillStyle = '#5ef4ff';
+        pctx.fillRect(x - 1, y - 1, cell + 2, cell + 2);
+      }
+    }
+  });
+
+  // 3) Main Hi-Bit banded gold-white-cyan pixel fill + diagonal pixel glint!
+  letters.forEach((ch, lIdx) => {
+    const grid = PIXEL_FONT_ORION[ch];
+    const ox = startX + lIdx * (7 + gap) * cell;
+    for (let r = 0; r < 7; r++) {
+      for (let c = 0; c < 7; c++) {
+        if (grid[r][c] !== '1') continue;
+        const x = ox + c * cell;
+        const y = startY + r * cell;
+        const diagPos = lIdx * 9 + c + r * 0.7;
+        const isGlint = Math.abs(diagPos - glintPhase) < 2.2;
+        pctx.fillStyle = isGlint ? '#ffffff' : bandColors[r];
+        pctx.fillRect(x, y, cell, cell);
+        // Subtle 1px dark horizontal scanline bevel inside tall cells for Hi-Bit texture
+        if (!isGlint && cell >= 5) {
+          pctx.fillStyle = 'rgba(0, 0, 0, 0.14)';
+          pctx.fillRect(x, y + cell - 1, cell, 1);
+        }
+      }
+    }
+  });
+}
+
 function startOrionGrandFinale() {
   state.orion.finalePending = false;
   const f = state.orion.finale;
@@ -4389,40 +4576,42 @@ function startOrionGrandFinale() {
   f.flashAlpha = 0;
   f.shockwaves = [];
 
-  const cx = VIEW_W * 0.5;
-  const cy = VIEW_H * 0.5;
+  const cx = PIXEL_FINALE_W * 0.5;
+  const cy = PIXEL_FINALE_H * 0.5;
   const swirlStars = [];
 
-  // 1) All 23 official Orion constellation stars detach from their sky coordinates!
+  // 1) All 23 official Orion constellation stars mapped to 336x189 pixel space!
   Object.keys(ORION_STARS).forEach((key, idx) => {
     const s = ORION_STARS[key];
     const pt = getOrionPt(key);
-    const dx = pt.x - cx;
-    const dy = pt.y - cy;
+    const px = pt.x / 4;
+    const py = pt.y / 4;
+    const dx = px - cx;
+    const dy = py - cy;
     swirlStars.push({
       angle: Math.atan2(dy, dx),
       radius: Math.hypot(dx, dy),
       startRadius: Math.hypot(dx, dy),
-      size: s.major ? 9.5 : Math.max(4.5, s.r * 1.15),
+      size: s.major ? 4 : 2,
       color: s.col,
       major: Boolean(s.major),
-      speedMul: 0.92 + (idx % 5) * 0.09,
+      speedMul: 0.92 + (idx % 5) * 0.1,
       trail: [],
     });
   });
 
-  // 2) Add 95 extra luminous cosmic stardust stars to form a rich swirling galaxy vortex!
+  // 2) Add 90 extra luminous pixel stars for a dense Hi-Bit cosmic vortex!
   const palette = ['#ffffff', '#ffe26a', '#7cf2ff', '#a8d8ff', '#ffd166', '#5ef4ff'];
-  for (let i = 0; i < 95; i++) {
-    const angle = (i / 95) * Math.PI * 2 + (i % 7) * 0.31;
-    const radius = 140 + ((i * 37) % 440);
+  for (let i = 0; i < 90; i++) {
+    const angle = (i / 90) * Math.PI * 2 + (i % 7) * 0.31;
+    const radius = 36 + ((i * 19) % 118);
     swirlStars.push({
       angle,
       radius,
       startRadius: radius,
-      size: 2.8 + (i % 4) * 1.3,
+      size: 1 + (i % 3),
       color: palette[i % palette.length],
-      major: false,
+      major: i % 11 === 0,
       speedMul: 0.8 + (i % 6) * 0.14,
       trail: [],
     });
@@ -4435,187 +4624,130 @@ function startOrionGrandFinale() {
 function drawOrionGrandFinale(ctx, dt) {
   const f = state.orion.finale;
   f.t += dt;
-  const cx = VIEW_W * 0.5;
-  const cy = VIEW_H * 0.5;
+  const pctx = finalePxCtx;
+  pctx.imageSmoothingEnabled = false;
+  pctx.clearRect(0, 0, PIXEL_FINALE_W, PIXEL_FINALE_H);
+
+  const cx = Math.floor(PIXEL_FINALE_W * 0.5); // 168
+  const cy = Math.floor(PIXEL_FINALE_H * 0.5); // 94
 
   if (f.phase === 'swirl') {
-    const dur = 3.2;
+    const dur = 3.1;
     const p = clamp(f.t / dur, 0, 1);
 
-    // Gradually deepen cosmic backdrop so the swirling stars & giant ORION pop dramatically!
-    ctx.fillStyle = `rgba(4, 6, 20, ${(easeInOutCubic(p) * 0.78).toFixed(3)})`;
-    ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+    // Deep cosmic backdrop dimming (pixelated dither feel)
+    pctx.fillStyle = `rgba(5, 7, 22, ${(easeInOutCubic(p) * 0.82).toFixed(3)})`;
+    pctx.fillRect(0, 0, PIXEL_FINALE_W, PIXEL_FINALE_H);
 
-    // Accelerating angular velocity: stars spin faster and faster as they spiral inward & merge!
-    const omega = lerp(1.6, 15.5, p * p);
+    // Accelerating pixel star vortex pulling inward to merge at center!
+    const omega = lerp(1.8, 16.0, p * p);
     const collapse = easeInCubic(p);
 
-    ctx.save();
     for (const st of f.swirlStars) {
       st.angle += omega * st.speedMul * dt;
-      st.radius = st.startRadius * (1 - collapse * 0.97);
+      st.radius = st.startRadius * (1 - collapse * 0.98);
       const sx = cx + Math.cos(st.angle) * st.radius;
-      const sy = cy + Math.sin(st.angle) * st.radius * 0.74;
+      const sy = cy + Math.sin(st.angle) * st.radius * 0.76;
 
-      st.trail.push({ x: sx, y: sy });
-      if (st.trail.length > 10) st.trail.shift();
+      st.trail.push({ x: Math.round(sx), y: Math.round(sy) });
+      if (st.trail.length > 8) st.trail.shift();
 
-      // Luminous motion streak behind each swirling star
-      if (st.trail.length > 1) {
-        ctx.beginPath();
-        ctx.moveTo(st.trail[0].x, st.trail[0].y);
-        for (let k = 1; k < st.trail.length; k++) {
-          ctx.lineTo(st.trail[k].x, st.trail[k].y);
-        }
-        ctx.strokeStyle = st.color;
-        ctx.globalAlpha = 0.25 + p * 0.55;
-        ctx.lineWidth = Math.max(1.5, st.size * 0.55);
-        ctx.stroke();
+      // Crisp stepped pixel trail blocks (NO smooth lines!)
+      for (let k = 0; k < st.trail.length - 1; k++) {
+        const tp = st.trail[k];
+        pctx.fillStyle = st.color;
+        pctx.globalAlpha = ((k + 1) / st.trail.length) * (0.35 + p * 0.5);
+        pctx.fillRect(tp.x, tp.y, k > 4 ? 2 : 1, k > 4 ? 2 : 1);
       }
 
-      ctx.globalAlpha = 1;
-      drawStarFlare(ctx, sx, sy, st.size * (1 - p * 0.25), st.color, 0.95, st.major);
+      pctx.globalAlpha = 1;
+      drawPxStar(pctx, sx, sy, st.size, st.color, st.major);
     }
 
-    // Converging white-gold-cyan fusion core in the dead center!
-    const coreR = lerp(12, 180, p * p) + Math.sin(state.time * 28) * 8;
-    const coreGrad = ctx.createRadialGradient(cx, cy, 4, cx, cy, coreR);
-    coreGrad.addColorStop(0, `rgba(255, 255, 255, ${clamp(p * 1.4, 0, 1).toFixed(2)})`);
-    coreGrad.addColorStop(0.35, `rgba(255, 226, 106, ${clamp(p * 1.1, 0, 0.92).toFixed(2)})`);
-    coreGrad.addColorStop(0.7, `rgba(44, 246, 255, ${clamp(p * 0.7, 0, 0.55).toFixed(2)})`);
-    coreGrad.addColorStop(1, 'rgba(44, 246, 255, 0)');
-    ctx.fillStyle = coreGrad;
-    ctx.beginPath();
-    ctx.arc(cx, cy, coreR, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
+    // Stepped Hi-Bit concentric fusion core in the center (NO smooth radial gradient!)
+    const coreR = Math.round(lerp(2, 34, p * p) + (Math.floor(state.time * 18) % 2) * 2);
+    if (coreR > 3) {
+      pctx.globalAlpha = 0.45 * p;
+      drawPxFilledCircle(pctx, cx, cy, coreR + 10, '#2cf6ff');
+      pctx.globalAlpha = 0.78 * p;
+      drawPxFilledCircle(pctx, cx, cy, coreR + 4, '#ffe26a');
+      pctx.globalAlpha = 1;
+      drawPxFilledCircle(pctx, cx, cy, coreR, '#ffffff');
+    }
 
     if (p >= 1) {
       f.phase = 'reveal';
       f.t = 0;
       f.flashAlpha = 1.0;
       f.shockwaves = [
-        { r: 24, maxR: 780, speed: 620, color: '#ffffff', width: 14 },
-        { r: 10, maxR: 660, speed: 460, color: '#ffe26a', width: 10 },
-        { r: 4,  maxR: 560, speed: 340, color: '#2cf6ff', width: 7 },
+        { r: 6, maxR: 210, speed: 175, color: '#ffffff', width: 3 },
+        { r: 2, maxR: 175, speed: 130, color: '#ffe26a', width: 2 },
+        { r: 1, maxR: 150, speed: 95,  color: '#2cf6ff', width: 2 },
       ];
-      spawnUiBurst(cx, cy, ['#ffffff', '#ffe26a', '#2cf6ff', '#ff9e00', '#a8d8ff'], 72);
+      spawnUiBurst(VIEW_W * 0.5, VIEW_H * 0.5, ['#ffffff', '#ffe26a', '#2cf6ff', '#ff9e00', '#a8d8ff'], 72);
       audio.playStart();
     }
-    return;
-  }
-
-  // PHASE: REVEAL — GIANT GLOWING "ORION" RIGHT IN THE DEAD CENTER OF THE SCREEN!
-  if (f.phase === 'reveal') {
+  } else if (f.phase === 'reveal') {
     const rt = f.t;
-    f.flashAlpha = Math.max(0, f.flashAlpha - dt * 1.35);
+    f.flashAlpha = Math.max(0, f.flashAlpha - dt * 1.45);
 
-    // Deep majestic cosmic backdrop so giant ORION owns the entire screen
-    ctx.fillStyle = 'rgba(4, 6, 22, 0.84)';
-    ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+    // Rich dark cosmic night sky backdrop
+    pctx.fillStyle = 'rgba(5, 7, 22, 0.88)';
+    pctx.fillRect(0, 0, PIXEL_FINALE_W, PIXEL_FINALE_H);
 
-    // Gentle rotating cosmic god-rays behind ORION
-    ctx.save();
-    ctx.translate(cx, cy);
-    ctx.rotate(rt * 0.14);
-    for (let i = 0; i < 16; i++) {
-      ctx.rotate((Math.PI * 2) / 16);
-      const rayGrad = ctx.createLinearGradient(0, 0, 560, 0);
-      rayGrad.addColorStop(0, i % 2 === 0 ? 'rgba(255, 226, 106, 0.22)' : 'rgba(44, 246, 255, 0.18)');
-      rayGrad.addColorStop(1, 'rgba(44, 246, 255, 0)');
-      ctx.fillStyle = rayGrad;
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(560, -24);
-      ctx.lineTo(560, 24);
-      ctx.closePath();
-      ctx.fill();
+    // Rotating stepped pixel starburst rays behind ORION (16-bit arcade boss-clear style!)
+    const rayCount = 12;
+    for (let i = 0; i < rayCount; i++) {
+      const ang = (i / rayCount) * Math.PI * 2 + rt * 0.18;
+      pctx.fillStyle = i % 2 === 0 ? 'rgba(255, 226, 106, 0.16)' : 'rgba(44, 246, 255, 0.14)';
+      for (let d = 14; d < 170; d += 3) {
+        const spread = Math.max(1, Math.floor(d * 0.06));
+        const rx = Math.round(cx + Math.cos(ang) * d);
+        const ry = Math.round(cy + Math.sin(ang) * d);
+        pctx.fillRect(rx - spread, ry - spread, spread * 2 + 1, spread * 2 + 1);
+      }
     }
-    ctx.restore();
 
-    // Expanding supernova shockwave rings
+    // Expanding Hi-Bit pixel shockwave rings
     for (const sw of f.shockwaves) {
       sw.r += sw.speed * dt;
       const a = clamp(1 - sw.r / sw.maxR, 0, 1);
       if (a > 0) {
-        ctx.save();
-        ctx.strokeStyle = sw.color;
-        ctx.globalAlpha = a * 0.85;
-        ctx.lineWidth = Math.max(2, sw.width * a);
-        ctx.beginPath();
-        ctx.arc(cx, cy, sw.r, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.restore();
+        pctx.globalAlpha = a * 0.9;
+        drawPxCircleOutline(pctx, cx, cy, sw.r, sw.color, sw.width);
       }
     }
+    pctx.globalAlpha = 1;
 
-    // Orbiting sparkling stars gently framing the giant ORION logo
-    for (let i = 0; i < 28; i++) {
-      const ang = (i / 28) * Math.PI * 2 + rt * (0.28 + (i % 3) * 0.08);
-      const rx = 390 + (i % 5) * 48;
-      const ry = 148 + (i % 4) * 32;
+    // Orbiting twinkling Hi-Bit pixel stars framing the giant ORION logo
+    for (let i = 0; i < 32; i++) {
+      const ang = (i / 32) * Math.PI * 2 + rt * (0.26 + (i % 3) * 0.07);
+      const rx = 108 + (i % 5) * 14;
+      const ry = 42 + (i % 4) * 10;
       const sx = cx + Math.cos(ang) * rx;
       const sy = cy + Math.sin(ang) * ry;
-      const tw = 0.45 + 0.55 * Math.abs(Math.sin(rt * 4.5 + i));
-      drawStarFlare(ctx, sx, sy, 4 + (i % 3) * 1.8, i % 2 === 0 ? '#ffe26a' : '#7cf2ff', tw, i % 7 === 0);
+      const tw = (Math.floor(rt * 6 + i) % 3) === 0 ? 3 : 2;
+      drawPxStar(pctx, sx, sy, tw, i % 2 === 0 ? '#ffe26a' : '#7cf2ff', i % 6 === 0);
     }
 
-    // Ambient central starlight glow halo behind text
-    const haloGrad = ctx.createRadialGradient(cx, cy, 20, cx, cy, 420);
-    haloGrad.addColorStop(0, 'rgba(255, 232, 130, 0.34)');
-    haloGrad.addColorStop(0.5, 'rgba(44, 246, 255, 0.16)');
-    haloGrad.addColorStop(1, 'rgba(44, 246, 255, 0)');
-    ctx.fillStyle = haloGrad;
-    ctx.beginPath();
-    ctx.arc(cx, cy, 420, 0, Math.PI * 2);
-    ctx.fill();
+    // GIANT HI-BIT PIXEL ART "ORION" RIGHT IN THE DEAD CENTER!
+    const popScale = rt < 0.45 ? lerp(0.25, 1.0, easeOutCubic(rt / 0.45)) : 1.0;
+    const cell = Math.max(2, Math.round(6 * popScale)); // 6px per cell on 336x189 = 24px per cell on 1344x756 -> 1032px wide GIANT ORION!
+    const floatY = Math.round(Math.sin(rt * 2.6) * 2);
+    drawGiantPixelOrionWord(pctx, cx, cy + floatY, cell, rt);
 
-    // GIANT PIXEL-ARCADE "ORION" TITLE AT DEAD CENTER!
-    const popScale = rt < 0.55 ? lerp(0.18, 1.06, easeOutCubic(rt / 0.55)) : lerp(1.06, 1.0, Math.min(1, (rt - 0.55) / 0.35));
-    const floatY = Math.sin(rt * 2.4) * 5;
-
-    ctx.save();
-    ctx.translate(cx, cy + floatY);
-    ctx.scale(popScale, popScale);
-    ctx.font = '900 162px "Press Start 2P", monospace';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-
-    // Deep 3D arcade extrusion shadow
-    for (let d = 14; d >= 1; d--) {
-      ctx.fillStyle = d > 7 ? '#09061a' : '#2a1654';
-      ctx.fillText('ORION', 0, d);
-    }
-
-    // Thick dark outer outline
-    ctx.lineJoin = 'round';
-    ctx.lineWidth = 18;
-    ctx.strokeStyle = '#070514';
-    ctx.strokeText('ORION', 0, 0);
-
-    // Radiant cyan-gold inner rim
-    ctx.lineWidth = 7;
-    ctx.strokeStyle = '#7cf2ff';
-    ctx.strokeText('ORION', 0, 0);
-
-    // Luminous gold-white starlight gradient fill
-    const txtGrad = ctx.createLinearGradient(0, -85, 0, 85);
-    txtGrad.addColorStop(0, '#ffffff');
-    txtGrad.addColorStop(0.32, '#fff5a8');
-    txtGrad.addColorStop(0.68, '#ffbe2e');
-    txtGrad.addColorStop(1, '#ff7b00');
-    ctx.fillStyle = txtGrad;
-    ctx.shadowColor = 'rgba(255, 226, 106, 0.9)';
-    ctx.shadowBlur = 32;
-    ctx.fillText('ORION', 0, 0);
-    ctx.restore();
-
-    // Supernova white flash fadeout
+    // Supernova pixel flash fadeout
     if (f.flashAlpha > 0) {
-      ctx.fillStyle = `rgba(255, 252, 235, ${f.flashAlpha.toFixed(3)})`;
-      ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+      pctx.fillStyle = `rgba(255, 252, 232, ${f.flashAlpha.toFixed(3)})`;
+      pctx.fillRect(0, 0, PIXEL_FINALE_W, PIXEL_FINALE_H);
     }
   }
+
+  // Blit the 336x189 Hi-Bit pixel canvas onto the 1344x756 FX canvas at exact 4x nearest-neighbor!
+  ctx.save();
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(finalePxCanvas, 0, 0, VIEW_W, VIEW_H);
+  ctx.restore();
 }
 function openChapterModal(chapterNum) {
   const modal = document.getElementById('chapter-modal');
