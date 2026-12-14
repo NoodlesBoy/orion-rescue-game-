@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=36" />
+  <link rel="stylesheet" href="./style.css?v=37" />
 </head>
 <body>
   <div id="arcade-shell">
@@ -177,7 +177,9 @@
             <div id="stage-ribbon-3" class="chapter-ribbon ribbon-boss">CHƯA MỞ KHÓA</div>
             <div class="chapter-card-top">
               <div class="chapter-thumb chapter-thumb-3">
-                <div class="locked-art locked-art-boss">
+                <img class="chapter-thumb-bg stage-unlocked-media" src="./assets/stage3_fortress_bg.jpg?v=37" alt="Stage 3 preview" />
+                <div class="chapter-stage-tag stage-unlocked-media">FINALE 3-X</div>
+                <div class="locked-art locked-art-boss stage-locked-media">
                   <div id="stage-icon-3" class="pixel-lock-icon">🔒</div>
                 </div>
                 <div class="stage-cleared-stamp">CLEARED</div>
@@ -297,6 +299,36 @@
         </div>
       </section>
 
+      <!-- ================= STAGE 3 SKY FORTRESS FINALE SCREEN ================= -->
+      <section id="screen-stage3" class="screen" aria-label="Stage 3 Pháo Đài Trên Không">
+        <canvas id="stage3-canvas" width="1344" height="756"></canvas>
+        <div class="crt-scanlines crt-subtle"></div>
+
+        <div class="stage3-topbar">
+          <div class="stage3-top-left">
+            <button id="btn-s3-back" class="mini-arcade-btn" type="button" title="Trở lại Stage Select">
+              ◀ TRỞ LẠI
+            </button>
+          </div>
+          <div class="stage3-top-right">
+            <button id="btn-s3-sound" class="pixel-icon-btn sound-toggle-btn stage2-sound-btn" type="button" title="Bật / Tắt âm thanh">
+              <span class="sound-icon">🔊</span>
+              <span class="sound-label">SFX: BẬT</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="stage3-click-hint" class="stage3-click-hint">
+          ✦ NHẤN MÀN HÌNH ĐỂ TIẾP TỤC (1/3) ✦
+        </div>
+
+        <div id="stage3-dialogue-box" class="stage3-dialogue-box hidden" role="dialog" aria-live="polite">
+          <div class="stage3-speaker-pill">★ NFM • PHÁO ĐÀI TRÊN KHÔNG</div>
+          <p id="stage3-dialogue-text" class="stage3-dialogue-text"></p>
+          <div id="stage3-dialogue-cue" class="stage3-dialogue-cue">▼ NHẤN MÀN HÌNH ĐỂ TIẾP TỤC</div>
+        </div>
+      </section>
+
       <!-- ================= FIRST-TIME STAGE TUTORIAL OVERLAY ================= -->
       <div id="stage-tutorial-overlay" class="tutorial-overlay hidden" role="dialog" aria-modal="true" aria-label="Hướng dẫn chơi">
         <div class="tutorial-box">
@@ -354,6 +386,6 @@
     </div>
   </div>
 
-  <script type="module" src="./game.js?v=36"></script>
+  <script type="module" src="./game.js?v=37"></script>
 </body>
 </html>
