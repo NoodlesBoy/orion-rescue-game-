@@ -1406,6 +1406,22 @@ html, body {
   animation: rescueBannerPulse 0.9s steps(2) infinite;
 }
 
+.hud-tip.pick-wrong {
+  background: linear-gradient(180deg, #540d1d 0%, #2b060f 100%);
+  border-color: #ff4769;
+  color: #ffd1db;
+  box-shadow: 0 0 16px rgba(255, 56, 89, 0.72);
+  animation: rescueBannerPulse 0.75s steps(2) infinite;
+}
+
+.hud-tip.pick-correct {
+  background: linear-gradient(180deg, #0d4524 0%, #062412 100%);
+  border-color: #5cff9a;
+  color: #c8ffdc;
+  box-shadow: 0 0 16px rgba(92, 255, 154, 0.72);
+  animation: rescueBannerPulse 0.75s steps(2) infinite;
+}
+
 /* Compact / Medium / Spacious dynamic HUD sizing based on selected player count */
 .prisoner-list.hud-spacious {
   justify-content: flex-start;
@@ -1605,6 +1621,24 @@ html, body {
 
 .portrait-btn.state-hotseat .portrait-hotseat-stamp {
   display: block;
+}
+
+.portrait-btn.pick-wrong-target {
+  border-color: #ff4769;
+  box-shadow: 0 0 16px rgba(255, 56, 89, 0.85), 0 3px 0 #4d0716;
+  animation: criticalBorder 0.65s steps(2) infinite;
+}
+
+.portrait-btn.pick-correct-target {
+  border-color: #5cff9a;
+  box-shadow: 0 0 16px rgba(92, 255, 154, 0.85), 0 3px 0 #07381a;
+  animation: hotSeatBorderPulse 0.65s steps(2) infinite;
+}
+
+.portrait-btn.pick-correct-target .portrait-hit-cue {
+  background: rgba(24, 179, 86, 0.42);
+  color: #ffffff;
+  text-shadow: 2px 2px 0 #062b14;
 }
 
 .prisoner-state-text.hotseat {
@@ -2048,14 +2082,17 @@ html, body {
   transform: translateY(2px);
 }
 
-.hud-heal-btn {
-  border-color: #36c971;
-  color: #7dffb0;
+.hud-skip-btn {
+  border-color: #ff9f1c;
+  color: #ffe26a;
+  font-family: var(--font-arcade);
+  font-size: 16px;
 }
 
-.hud-heal-btn:hover {
-  border-color: #9effc4;
-  background: #143623;
+.hud-skip-btn:hover {
+  border-color: #fff3a1;
+  background: #3d2108;
+  color: #ffffff;
 }
 
 /* ================= STAGE 2: BEACH RESCUE COUNTDOWN SCREEN ================= */

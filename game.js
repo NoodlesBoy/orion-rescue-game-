@@ -9,20 +9,20 @@ const STAGE_W = 1008;
 const STAGE_H = 756;
 const MAX_HP = 9;
 
-// Open Cannibal Tropical Island sandy clearing walkable bounds (1008x756 stage_island_bg.jpg)
+// Open Cannibal Tropical Island sandy clearing walkable bounds (keep lower beach clear of the boat on water!)
 const CAGE = {
-  floorBackY: 534,
-  floorFrontY: 676,
-  backMinX: 118,
-  backMaxX: 886,
-  frontMinX: 78,
-  frontMaxX: 928,
+  floorBackY: 572,
+  floorFrontY: 706,
+  backMinX: 96,
+  backMaxX: 910,
+  frontMinX: 74,
+  frontMaxX: 932,
 };
 
-// Stage 1 Locked Wooden Rescue Boat anchored at the shoreline center
+// Stage 1 Locked Wooden Rescue Boat floating cleanly ON THE OCEAN WATER in the bay
 const STAGE1_BOAT = {
   x: 504,
-  y: 492,
+  y: 416,
 };
 
 // 9 Demo Questions about Samsung Galaxy S26 Specifications
@@ -296,7 +296,7 @@ const state = {
   hoveredCharId: -1,
   seenTutorial: new Set(),
   boatQuiz: {
-    activeCharId: -1,
+    pendingMode: 'idle', // 'idle' | 'pick_wrong' | 'pick_correct'
     hoveringBoat: false,
     quizOpen: false,
     questionIdx: 0,
@@ -403,7 +403,7 @@ function loadAllAssets() {
     });
   }
   for (const r of ROSTER) {
-    loadImagePersistent(`./assets/anims/${r.slug}_atlas.png?v=30`, (img) => {
+    loadImagePersistent(`./assets/anims/${r.slug}_atlas.png?v=31`, (img) => {
       assets.atlases[r.id] = img;
     });
   }
@@ -1278,10 +1278,6 @@ function syncChapter1Preview() {
       .map((r) => `<img src="${r.portraitSrc}" alt="${r.tag}" title="${r.tag}" />`)
       .join('');
   }
-  const healBtn = document.getElementById('btn-heal-all');
-  if (healBtn) {
-    healBtn.title = `Hồi đầy ${MAX_HP}/${MAX_HP} máu cho cả ${active.length} người`;
-  }
 }
 
 // ============================================================================
@@ -1628,7 +1624,7 @@ stageCtx.imageSmoothingEnabled = false;
 
 function resetChapter1State() {
   state.screenShake = 0;
-  state.boatQuiz.activeCharId = -1;
+  state.boatQuiz.pendingMode = 'idle';
   state.boatQuiz.hoveringBoat = false;
   state.boatQuiz.quizOpen = false;
   state.boatQuiz.questionIdx = 0;
@@ -1645,12 +1641,14 @@ function resetChapter1State() {
   const activeRoster = getActiveRoster();
   const n = activeRoster.length;
   state.chars = activeRoster.map((r, idx) => {
-    let sx = r.startX;
-    let sy = clamp(r.startY + 24, CAGE.floorBackY + 12, CAGE.floorFrontY - 12);
-    if (n < ROSTER.length) {
-      sx = n === 1 ? 504 : Math.round(lerp(168, 840, idx / (n - 1)));
-      sy = n >= 4 ? (idx % 2 === 1 ? 566 : 644) : 624;
-    }
+    // Spread characters cleanly across left & right beach zones so the boat on water is never obscured!
+    const sideLeft = idx % 2 === 0;
+    const halfIdx = Math.floor(idx / 2);
+    const halfTotal = Math.max(1, Math.ceil(n / 2));
+    const sx = sideLeft
+      ? Math.round(lerp(118, 378, halfTotal === 1 ? 0.5 : halfIdx / (halfTotal - 1)))
+      : Math.round(lerp(632, 892, halfTotal === 1 ? 0.5 : halfIdx / (halfTotal - 1)));
+    const sy = Math.round(lerp(592, 692, (idx % 3) / 2));
     return {
       ...r,
       hp: MAX_HP,
@@ -1661,10 +1659,7 @@ function resetChapter1State() {
       targetY: sy,
       vx: 0,
       vy: 0,
-      facing: idx < Math.ceil(n / 2) ? 1 : -1,
-      // Actions:
-      // 'walk_roam' | 'idle_pose' | 'walk_to_talk' | 'talk' | 'walk_to_rps' | 'rps' | 'hit' | 'ko'
-      // 'boat_celebrate' | 'walk_to_boat' | 'boarded_boat'
+      facing: sideLeft ? 1 : -1,
       action: 'idle_pose',
       actionTimer: 0.3 + idx * 0.25,
       animTime: idx * 0.45,
@@ -1684,10 +1679,7 @@ function resetChapter1State() {
     };
   });
 
-  if (n >= 1) {
-    state.boatQuiz.activeCharId = state.chars[0].id;
-    assignRoamTarget(state.chars[0]);
-  }
+  if (n >= 1) assignRoamTarget(state.chars[0]);
   if (n >= 2) assignRoamTarget(state.chars[1]);
   if (n >= 4) assignRoamTarget(state.chars[Math.floor(n / 2)]);
   if (n >= 6) assignRoamTarget(state.chars[n - 1]);
@@ -1752,7 +1744,7 @@ function buildHudDom() {
       if (state.hoveredCharId === ch.id) state.hoveredCharId = -1;
     });
     btn.addEventListener('click', () => {
-      selectBoatAnswerer(ch.id, btn);
+      onStage1PortraitClick(ch.id, btn);
     });
 
     const meta = document.createElement('div');
@@ -1782,25 +1774,35 @@ function refreshHudRow(id, popLostHeart = false) {
   const heartsWrap = document.getElementById(`hud-hearts-${id}`);
   if (!img || !btn || !heartsWrap) return;
 
-  const isSelected = state.boatQuiz.activeCharId === ch.id;
+  const mode = state.boatQuiz.pendingMode;
   img.src = ch.hp <= 6 ? ch.portraitInjuredSrc : ch.portraitSrc;
-  btn.classList.toggle('state-critical', !isSelected && ch.hp > 0 && ch.hp <= 3);
+  btn.classList.toggle('state-critical', mode === 'idle' && ch.hp > 0 && ch.hp <= 3);
   btn.classList.toggle('state-ko', ch.hp === 0);
-  btn.classList.toggle('state-hotseat', isSelected && ch.hp > 0 && !state.boatQuiz.unlocked);
+  btn.classList.toggle('state-hotseat', false);
+  btn.classList.toggle('pick-wrong-target', mode === 'pick_wrong' && ch.hp > 0);
+  btn.classList.toggle('pick-correct-target', mode === 'pick_correct' && ch.hp > 0);
 
   if (cue) {
-    cue.textContent = ch.hp === 0 ? 'K.O.' : isSelected ? '★ ĐÃ CHỌN' : '⛵ CHỌN';
+    cue.textContent =
+      ch.hp === 0
+        ? 'K.O.'
+        : mode === 'pick_wrong'
+          ? '⚡ -1 MÁU'
+          : mode === 'pick_correct'
+            ? '✔ ĐÚNG!'
+            : '⛵';
   }
   btn.title =
     ch.hp === 0
-      ? `${ch.tag} đã gục (0/${ch.maxHp} máu) — bấm Hồi Máu để tiếp tục!`
-      : `Chọn ${ch.tag} trả lời câu hỏi rồi ấn vào chiếc thuyền!`;
+      ? `${ch.tag} đã gục (0/${ch.maxHp} máu)`
+      : mode === 'pick_wrong'
+        ? `Ấn để trừ 1 máu ${ch.tag} (trả lời sai)!`
+        : mode === 'pick_correct'
+          ? `Ấn để chọn ${ch.tag} trả lời đúng (người khác -1 máu)!`
+          : `Ấn vào chiếc thuyền trên mặt nước để mở câu hỏi!`;
 
   if (state.boatQuiz.unlocked) {
     stateTxt.textContent = 'LÊN THUYỀN ★';
-    stateTxt.className = 'prisoner-state-text hotseat';
-  } else if (isSelected && ch.hp > 0) {
-    stateTxt.textContent = 'TRẢ LỜI ★';
     stateTxt.className = 'prisoner-state-text hotseat';
   } else if (ch.hp >= 7) {
     stateTxt.textContent = 'KHỎE';
@@ -1838,17 +1840,20 @@ function refreshHudRow(id, popLostHeart = false) {
 
 function syncBoatQuizUi() {
   const tip = document.getElementById('hud-tip');
-  const active = state.boatQuiz.activeCharId !== -1 ? getCharById(state.boatQuiz.activeCharId) : null;
+  const bq = state.boatQuiz;
   if (tip) {
-    if (state.boatQuiz.unlocked) {
+    tip.classList.remove('hotseat-active', 'pick-wrong', 'pick-correct');
+    if (bq.unlocked) {
       tip.textContent = '⛵ ĐÃ MỞ KHÓA THUYỀN! LÊN THUYỀN THÔI!';
       tip.classList.add('hotseat-active');
-    } else if (active && active.hp > 0) {
-      tip.textContent = `⛵ ${active.tag} • Ấn thuyền (${state.boatQuiz.answeredCount}/9)`;
-      tip.classList.add('hotseat-active');
+    } else if (bq.pendingMode === 'pick_wrong') {
+      tip.textContent = '⚡ Chọn nhân vật bị trừ 1 máu!';
+      tip.classList.add('pick-wrong');
+    } else if (bq.pendingMode === 'pick_correct') {
+      tip.textContent = '✔ Chọn người trả lời ĐÚNG!';
+      tip.classList.add('pick-correct');
     } else {
-      tip.textContent = `⛵ Chọn người & ấn thuyền (${state.boatQuiz.answeredCount}/9)`;
-      tip.classList.remove('hotseat-active');
+      tip.textContent = `⛵ Ấn vào thuyền để hỏi (${bq.answeredCount}/${S26_QUESTIONS.length})`;
     }
   }
   state.chars.forEach((ch) => refreshHudRow(ch.id, false));
@@ -1868,10 +1873,10 @@ const STAGE_TUTORIALS = {
     badge: '📖 HƯỚNG DẪN CHƠI • STAGE 1',
     title: 'THOÁT KHỎI ĐẢO HOANG',
     steps: [
-      'Mỗi nhân vật bắt đầu với <strong>9 máu</strong> (≤ 6 máu: bị thương, ≤ 3 máu: nguy kịch).',
-      'Chọn <strong>ảnh đại diện</strong> nhân vật bên phải sẽ trả lời, sau đó ấn vào <strong>chiếc thuyền bị khóa</strong> ở bờ biển để mở câu hỏi <strong>Galaxy S26</strong>.',
-      'Trả lời <strong>ĐÚNG (✓)</strong>: các nhân vật còn lại bị sét đánh <strong>-1 máu</strong>. Trả lời <strong>SAI (✕)</strong>: chỉ người trả lời bị sét đánh <strong>-1 máu</strong>.',
-      'Ấn lại vào <strong>chiếc thuyền</strong> để mở tiếp các câu hỏi. Hoàn thành đủ <strong>9/9 câu hỏi</strong> để mở khóa thuyền và đưa cả đội thoát khỏi đảo hoang!',
+      'Mỗi nhân vật có <strong>9 máu</strong> (≤ 6 máu: bị thương, ≤ 3 máu: nguy kịch).',
+      'Ấn trực tiếp vào <strong>chiếc thuyền trên mặt nước</strong> để mở câu hỏi <strong>Galaxy S26</strong> (9 câu).',
+      'Chọn <strong>KHÔNG CHÍNH XÁC (✕)</strong> → quay lại chọn người trả lời sai để sét đánh <strong>-1 máu</strong>. Chọn <strong>CHÍNH XÁC (✓)</strong> → quay lại chọn người trả lời đúng (những người còn lại bị sét đánh <strong>-1 máu</strong>).',
+      'Nếu không ai trả lời đúng, bấm nút <strong>&gt;</strong> ở góc dưới phải để <strong>trừ 1 máu tất cả</strong> và chuyển câu tiếp theo. Đủ <strong>9/9 câu</strong> sẽ mở khóa thuyền thoát đảo!',
     ],
   },
   2: {
@@ -1915,10 +1920,17 @@ function closeStageTutorial(silent = false) {
 // ============================================================================
 // STAGE 1 — LOCKED BOAT & 9-QUESTION SAMSUNG GALAXY S26 UNLOCK LOOP
 // ============================================================================
-function selectBoatAnswerer(id, portraitBtnEl = null) {
+function onStage1PortraitClick(id, portraitBtnEl = null) {
   if (state.boatQuiz.quizOpen || state.boatQuiz.unlocked) return;
   const ch = getCharById(id);
   if (!ch) return;
+
+  const mode = state.boatQuiz.pendingMode;
+  if (mode === 'idle') {
+    audio.playClick();
+    ch.bubble = { text: 'Ấn vào thuyền mở câu hỏi! ⛵', timer: 1.8, style: 'rps' };
+    return;
+  }
 
   if (ch.hp <= 0) {
     audio.playLocked();
@@ -1926,47 +1938,90 @@ function selectBoatAnswerer(id, portraitBtnEl = null) {
     return;
   }
 
-  state.boatQuiz.activeCharId = ch.id;
-  ch.bubble = { text: 'Để mình trả lời mở thuyền! ⛵', timer: 1.9, style: 'rps' };
-  audio.ensureContext();
-  audio.playClick();
-  if (portraitBtnEl) {
-    const pos = getElementViewportCenter(portraitBtnEl);
-    spawnUiBurst(pos.x + 40, pos.y, ['#ffd54f', '#2cf6ff', '#ffffff', ch.color], 16);
+  if (mode === 'pick_wrong') {
+    // Only the selected wrong-answerer gets struck by lightning (-1 HP)!
+    state.boatQuiz.pendingMode = 'idle';
+    damagePrisoner(ch.id, portraitBtnEl, false, true);
+    advanceBoatQuestionProgress();
+  } else if (mode === 'pick_correct') {
+    // Selected winner keeps HP & celebrates; ALL OTHER alive characters get struck by lightning (-1 HP)!
+    state.boatQuiz.pendingMode = 'idle';
+    audio.playVictoryFanfare();
+    if (portraitBtnEl) {
+      const pos = getElementViewportCenter(portraitBtnEl);
+      spawnUiBurst(pos.x + 40, pos.y, ['#5cff9a', '#ffe26a', '#2cf6ff', '#ffffff'], 24);
+    }
+    for (let i = 0; i < 16; i++) {
+      state.stageParticles.push({
+        x: ch.x + (Math.random() - 0.5) * 70,
+        y: ch.y - 60 - Math.random() * 140,
+        vx: (Math.random() - 0.5) * 80,
+        vy: -80 - Math.random() * 90,
+        size: 6,
+        color: i % 2 === 0 ? '#5cff9a' : '#ffe26a',
+        life: 0.9,
+        maxLife: 0.9,
+        gravity: 60,
+      });
+    }
+    state.floatingTexts.push({
+      x: ch.x,
+      y: ch.y - ch.baseH * getDepthScale(ch.y) * 0.88,
+      vy: -60,
+      text: 'ĐÚNG! ★',
+      color: '#5cff9a',
+      scale: 1.25,
+      life: 1.25,
+      maxLife: 1.25,
+    });
+    ch.bubble = { text: 'Chuẩn luôn!! ★', timer: 2.0, style: 'happy' };
+
+    const others = state.chars.filter((c) => c.id !== ch.id && c.hp > 0);
+    others.forEach((other, idx) => {
+      damagePrisoner(other.id, null, true, idx === 0);
+    });
+    advanceBoatQuestionProgress();
   }
-  syncBoatQuizUi();
+}
+
+function handleSkipAllDamage(triggerBtnEl = null) {
+  if (state.boatQuiz.unlocked) return;
+  if (state.boatQuiz.quizOpen) closeQuizOverlay(true);
+  state.boatQuiz.pendingMode = 'idle';
+
+  if (triggerBtnEl) {
+    triggerButtonFX(triggerBtnEl, ['#ff9f1c', '#ff3859', '#ffe26a', '#ffffff']);
+  }
+
+  // Nobody answered right -> ALL alive characters lose 1 HP (lightning strike!) & advance to next question!
+  const alive = state.chars.filter((c) => c.hp > 0);
+  alive.forEach((ch, idx) => {
+    damagePrisoner(ch.id, null, true, idx === 0);
+  });
+  advanceBoatQuestionProgress();
 }
 
 function isPointOnStage1Boat(sx, sy) {
   if (state.boatQuiz.quizOpen || state.boatQuiz.unlocked) return false;
   const cx = STAGE1_BOAT.x;
   const cy = STAGE1_BOAT.y;
-  return sx >= cx - 135 && sx <= cx + 135 && sy >= cy - 110 && sy <= cy + 65;
-}
-
-function renderQuizContestantHearts(ch) {
-  const wrap = document.getElementById('quiz-contestant-hearts');
-  if (!wrap || !ch) return;
-  let html = '';
-  for (let i = 0; i < ch.maxHp; i++) {
-    const filled = i < ch.hp;
-    html += `<span class="heart-slot ${filled ? 'heart-full' : 'heart-lost'}">${heartSvg(filled)}</span>`;
-  }
-  html += `<span class="hp-fraction ${ch.hp <= 3 ? 'low' : ''}">${ch.hp}/${ch.maxHp}</span>`;
-  wrap.innerHTML = html;
+  return sx >= cx - 125 && sx <= cx + 125 && sy >= cy - 105 && sy <= cy + 55;
 }
 
 function openQuizForBoat() {
   if (state.boatQuiz.quizOpen || state.boatQuiz.unlocked) return;
   if (state.boatQuiz.answeredCount >= S26_QUESTIONS.length) return;
 
-  // Ensure an alive character is selected to answer
-  let ch = state.boatQuiz.activeCharId !== -1 ? getCharById(state.boatQuiz.activeCharId) : null;
-  if (!ch || ch.hp <= 0) {
-    ch = state.chars.find((c) => c.hp > 0) || state.chars[0];
-    if (ch) state.boatQuiz.activeCharId = ch.id;
+  if (state.boatQuiz.pendingMode !== 'idle') {
+    audio.playLocked();
+    const tip = document.getElementById('hud-tip');
+    if (tip) {
+      tip.classList.remove('card-shake');
+      void tip.offsetWidth;
+      tip.classList.add('card-shake');
+    }
+    return;
   }
-  if (!ch) return;
 
   const qIdx = state.boatQuiz.questionIdx % S26_QUESTIONS.length;
   const q = S26_QUESTIONS[qIdx];
@@ -1974,8 +2029,6 @@ function openQuizForBoat() {
   const overlay = document.getElementById('quiz-overlay');
   const badge = document.getElementById('quiz-badge');
   const topic = document.getElementById('quiz-topic');
-  const img = document.getElementById('quiz-contestant-img');
-  const name = document.getElementById('quiz-contestant-name');
   const qText = document.getElementById('quiz-question-text');
   const ansBox = document.getElementById('quiz-answer-box');
   const ansText = document.getElementById('quiz-answer-text');
@@ -1983,15 +2036,6 @@ function openQuizForBoat() {
 
   if (badge) badge.textContent = `CÂU HỎI ${state.boatQuiz.answeredCount + 1} / ${S26_QUESTIONS.length} • GALAXY S26`;
   if (topic) topic.textContent = q.topic;
-  if (img) {
-    img.src = ch.hp <= 6 ? ch.portraitInjuredSrc : ch.portraitSrc;
-    img.alt = ch.tag;
-  }
-  if (name) {
-    name.textContent = ch.tag;
-    name.style.color = ch.color;
-  }
-  renderQuizContestantHearts(ch);
   if (qText) qText.textContent = q.question;
   if (ansText) ansText.textContent = q.answer;
   if (ansBox) ansBox.classList.add('hidden');
@@ -2004,7 +2048,7 @@ function openQuizForBoat() {
 
   audio.ensureContext();
   audio.playCardDeal();
-  spawnUiBurst(STAGE1_BOAT.x, STAGE1_BOAT.y - 30, ['#ffd54f', '#2cf6ff', '#ffffff'], 24);
+  spawnUiBurst(STAGE1_BOAT.x, STAGE1_BOAT.y - 20, ['#ffd54f', '#2cf6ff', '#ffffff'], 24);
 }
 
 function closeQuizOverlay(silent = false) {
@@ -2077,63 +2121,26 @@ function triggerBoatUnlockedCelebration() {
 
 function handleQuizWrong(triggerBtnEl = null) {
   if (!state.boatQuiz.quizOpen) return;
-  const ch = state.boatQuiz.activeCharId !== -1 ? getCharById(state.boatQuiz.activeCharId) : null;
-
   if (triggerBtnEl) {
     triggerButtonFX(triggerBtnEl, ['#ff3859', '#ff8da1', '#ffd54f', '#ffffff']);
   }
+  audio.playClick();
   closeQuizOverlay(true);
-
-  // Wrong answer -> ONLY the answering character is struck by lightning (-1 HP)!
-  if (ch && ch.hp > 0) {
-    damagePrisoner(ch.id, null, false, true);
-  }
-  advanceBoatQuestionProgress();
+  // Return to Stage 1 main screen to pick WHICH character loses 1 HP!
+  state.boatQuiz.pendingMode = 'pick_wrong';
+  syncBoatQuizUi();
 }
 
 function handleQuizCorrect(triggerBtnEl = null) {
   if (!state.boatQuiz.quizOpen) return;
-  const ch = state.boatQuiz.activeCharId !== -1 ? getCharById(state.boatQuiz.activeCharId) : null;
-
   if (triggerBtnEl) {
     triggerButtonFX(triggerBtnEl, ['#5cff9a', '#ffe26a', '#2cf6ff', '#ffffff']);
   }
+  audio.playStart();
   closeQuizOverlay(true);
-
-  audio.playVictoryFanfare();
-  if (ch) {
-    for (let i = 0; i < 16; i++) {
-      state.stageParticles.push({
-        x: ch.x + (Math.random() - 0.5) * 70,
-        y: ch.y - 60 - Math.random() * 140,
-        vx: (Math.random() - 0.5) * 80,
-        vy: -80 - Math.random() * 90,
-        size: 6,
-        color: i % 2 === 0 ? '#5cff9a' : '#ffe26a',
-        life: 0.9,
-        maxLife: 0.9,
-        gravity: 60,
-      });
-    }
-    state.floatingTexts.push({
-      x: ch.x,
-      y: ch.y - ch.baseH * getDepthScale(ch.y) * 0.88,
-      vy: -60,
-      text: 'ĐÚNG! ★',
-      color: '#5cff9a',
-      scale: 1.25,
-      life: 1.25,
-      maxLife: 1.25,
-    });
-  }
-
-  // Correct answer -> ALL OTHER active characters get struck by lightning (-1 HP)!
-  const others = state.chars.filter((c) => (!ch || c.id !== ch.id) && c.hp > 0);
-  others.forEach((other, idx) => {
-    damagePrisoner(other.id, null, true, idx === 0);
-  });
-
-  advanceBoatQuestionProgress();
+  // Return to Stage 1 main screen to pick WHO answered correctly (all others lose 1 HP)!
+  state.boatQuiz.pendingMode = 'pick_correct';
+  syncBoatQuizUi();
 }
 
 // ============================================================================
@@ -2401,14 +2408,22 @@ function pickRandom(arr) {
 // 2.5D NAVIGATION & MISSION ASSIGNMENT (ROAM / ESCAPE / TALK / RPS)
 // ============================================================================
 function pickOpenFloorPoint(excludeId = -1, preferFront = false) {
-  let best = { x: 500, y: 580 };
+  let best = { x: 240, y: 635 };
   let bestScore = -1;
-  for (let attempt = 0; attempt < 16; attempt++) {
+  for (let attempt = 0; attempt < 18; attempt++) {
     const y = preferFront
-      ? lerp(586, CAGE.floorFrontY - 2, Math.random())
-      : lerp(CAGE.floorBackY + 4, CAGE.floorFrontY - 4, Math.random());
+      ? lerp(632, CAGE.floorFrontY - 4, Math.random())
+      : lerp(CAGE.floorBackY + 8, CAGE.floorFrontY - 6, Math.random());
     const { minX, maxX } = getFloorXBounds(y);
-    const x = lerp(minX + 18, maxX - 18, Math.random());
+    // Keep characters mostly along left & right beach sides (and lower foreground) so center water boat stays completely clear!
+    let x;
+    if (y < 632 && Math.random() < 0.85) {
+      x = Math.random() < 0.5
+        ? lerp(minX + 18, 376, Math.random())
+        : lerp(632, maxX - 18, Math.random());
+    } else {
+      x = lerp(minX + 18, maxX - 18, Math.random());
+    }
 
     let minDist = 999;
     for (const o of state.chars) {
@@ -3065,15 +3080,20 @@ function drawPrisoner(ctx, ch) {
   const drawX = ch.x + dx;
   const drawY = ch.y + dy;
 
-  // Spotlight ring under character when hovered in HUD OR selected as active answerer!
-  const isSelected = state.boatQuiz.activeCharId === ch.id && !state.boatQuiz.unlocked;
-  if (state.hoveredCharId === ch.id || isSelected) {
+  // Spotlight ring under character when hovered in HUD
+  if (state.hoveredCharId === ch.id && !state.boatQuiz.unlocked) {
+    const mode = state.boatQuiz.pendingMode;
     ctx.save();
-    ctx.fillStyle = isSelected ? 'rgba(255, 213, 79, 0.34)' : 'rgba(92, 255, 194, 0.30)';
+    ctx.fillStyle =
+      mode === 'pick_wrong'
+        ? 'rgba(255, 56, 89, 0.38)'
+        : mode === 'pick_correct'
+          ? 'rgba(92, 255, 154, 0.38)'
+          : 'rgba(92, 255, 194, 0.28)';
     ctx.beginPath();
     ctx.ellipse(ch.x, ch.y - 2, 46 * depthScale, 13, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = isSelected ? '#ffd54f' : '#5ef4ff';
+    ctx.strokeStyle = mode === 'pick_wrong' ? '#ff4769' : mode === 'pick_correct' ? '#5cff9a' : '#5ef4ff';
     ctx.lineWidth = 3;
     ctx.stroke();
     ctx.restore();
@@ -3121,8 +3141,15 @@ function drawStage1Boat(ctx) {
 
   ctx.save();
 
-  // 1) Shoreline water ripple & golden/cyan beacon aura around the boat
-  const auraGrad = ctx.createRadialGradient(cx, cy + 12, 16, cx, cy + 12, 145);
+  // 1) Animated water ripples & beacon aura under the boat floating on the ocean!
+  const waveP = (state.time * 1.4) % 1;
+  ctx.strokeStyle = `rgba(218, 250, 255, ${(0.55 * (1 - waveP)).toFixed(2)})`;
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.ellipse(cx, cy + 20, 92 + waveP * 42, 16 + waveP * 10, 0, 0, Math.PI * 2);
+  ctx.stroke();
+
+  const auraGrad = ctx.createRadialGradient(cx, cy + 10, 14, cx, cy + 10, 130);
   auraGrad.addColorStop(
     0,
     bq.unlocked
@@ -3134,20 +3161,20 @@ function drawStage1Boat(ctx) {
   auraGrad.addColorStop(1, 'rgba(44, 246, 255, 0)');
   ctx.fillStyle = auraGrad;
   ctx.beginPath();
-  ctx.ellipse(cx, cy + 12, 150, 38, 0, 0, Math.PI * 2);
+  ctx.ellipse(cx, cy + 12, 134, 32, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // Soft shoreline shadow under hull
-  ctx.fillStyle = 'rgba(18, 28, 36, 0.45)';
+  // Soft water shadow under hull
+  ctx.fillStyle = 'rgba(10, 24, 38, 0.46)';
   ctx.beginPath();
-  ctx.ellipse(cx, cy + 28, 118, 22, 0, 0, Math.PI * 2);
+  ctx.ellipse(cx, cy + 24, 98, 18, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // 2) Wooden Rescue Boat Sprite (same Hi-Bit 2D Arcade boat as Stage 2!)
-  const boatH = 178;
+  // 2) Wooden Rescue Boat Sprite floating on the ocean water!
+  const boatH = 148;
   const boatW = assets.stage2Boat
     ? Math.round((assets.stage2Boat.naturalWidth / assets.stage2Boat.naturalHeight) * boatH)
-    : 242;
+    : 202;
   const bx = Math.round(cx - boatW / 2);
   const by = Math.round(cy - boatH * 0.62);
 
@@ -4383,8 +4410,10 @@ function wireEvents() {
     }, 140);
   });
 
-  const btnHealAll = document.getElementById('btn-heal-all');
-  btnHealAll.addEventListener('click', () => healAllPrisoners(btnHealAll));
+  const btnSkipAllDmg = document.getElementById('btn-skip-all-dmg');
+  if (btnSkipAllDmg) {
+    btnSkipAllDmg.addEventListener('click', () => handleSkipAllDamage(btnSkipAllDmg));
+  }
 
   const btnKoRevive = document.getElementById('btn-ko-revive');
   btnKoRevive.addEventListener('click', () => healAllPrisoners(btnKoRevive));

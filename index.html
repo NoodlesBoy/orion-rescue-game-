@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=30" />
+  <link rel="stylesheet" href="./style.css?v=31" />
 </head>
 <body>
   <div id="arcade-shell">
@@ -240,16 +240,16 @@
               <div class="hud-title-main">THOÁT KHỎI ĐẢO HOANG</div>
             </header>
 
-            <div id="hud-tip" class="hud-tip" title="Chọn người trả lời rồi ấn vào chiếc thuyền ở bờ biển để mở câu hỏi">
-              ⛵ Chọn người &amp; ấn thuyền mở câu hỏi!
+            <div id="hud-tip" class="hud-tip" title="Ấn vào chiếc thuyền trên mặt nước để mở câu hỏi">
+              ⛵ Ấn vào thuyền để mở câu hỏi!
             </div>
 
             <!-- 9 Character Portrait + 9-Heart Rows (populated cleanly by game.js) -->
             <div id="prisoner-list" class="prisoner-list"></div>
 
             <footer class="hud-footer">
-              <button id="btn-heal-all" class="hud-util-btn hud-heal-btn" type="button" title="Hồi đầy 9/9 máu cho tất cả">
-                ♥ HỒI MÁU
+              <button id="btn-skip-all-dmg" class="hud-util-btn hud-skip-btn" type="button" title="Không ai trả lời đúng — Trừ 1 máu tất cả & chuyển câu tiếp theo">
+                &gt;
               </button>
               <button id="btn-ch1-sound" class="hud-util-btn sound-toggle-btn" type="button" title="Bật / Tắt âm thanh">
                 <span class="sound-icon">🔊</span>
@@ -318,17 +318,6 @@
             <span id="quiz-topic" class="quiz-topic">THÔNG SỐ S26</span>
           </div>
 
-          <div class="quiz-contestant-bar">
-            <div class="quiz-contestant-avatar">
-              <img id="quiz-contestant-img" src="" alt="" />
-            </div>
-            <div class="quiz-contestant-info">
-              <div class="quiz-contestant-label">⛵ NGƯỜI TRẢ LỜI MỞ KHÓA THUYỀN</div>
-              <div id="quiz-contestant-name" class="quiz-contestant-name">NHÂN VẬT</div>
-            </div>
-            <div id="quiz-contestant-hearts" class="hearts-line quiz-contestant-hearts"></div>
-          </div>
-
           <div class="quiz-question-box">
             <p id="quiz-question-text" class="quiz-question-text">Câu hỏi thông số Galaxy S26...</p>
           </div>
@@ -344,13 +333,13 @@
           </div>
 
           <div class="quiz-verdict-actions">
-            <button id="btn-quiz-wrong" class="quiz-verdict-btn quiz-btn-wrong" type="button" title="Trả lời sai — Chỉ nhân vật này mất 1 máu">
+            <button id="btn-quiz-wrong" class="quiz-verdict-btn quiz-btn-wrong" type="button" title="Không chính xác — Quay về chọn nhân vật bị trừ 1 máu">
               <span class="quiz-verdict-icon">✕</span>
-              <span class="quiz-verdict-label">SAI (-1 MÁU)</span>
+              <span class="quiz-verdict-label">KHÔNG CHÍNH XÁC</span>
             </button>
-            <button id="btn-quiz-correct" class="quiz-verdict-btn quiz-btn-correct" type="button" title="Trả lời đúng — Các nhân vật còn lại mất 1 máu">
+            <button id="btn-quiz-correct" class="quiz-verdict-btn quiz-btn-correct" type="button" title="Chính xác — Quay về chọn người trả lời đúng (người khác -1 máu)">
               <span class="quiz-verdict-icon">✓</span>
-              <span class="quiz-verdict-label">ĐÚNG (ĐỐI THỦ -1 MÁU)</span>
+              <span class="quiz-verdict-label">CHÍNH XÁC</span>
             </button>
           </div>
         </div>
@@ -358,6 +347,6 @@
     </div>
   </div>
 
-  <script type="module" src="./game.js?v=30"></script>
+  <script type="module" src="./game.js?v=31"></script>
 </body>
 </html>
