@@ -309,6 +309,7 @@ const state = {
     segGlow: [0, 0, 0], // Smooth 0..1 glow progress per third for sweeping light animation
     igniteTimers: [],
     finalePending: false,
+    connectProgress: 0, // 0..1.35: dotted pixel constellation lines gradually connect after Stage 3!
     finale: {
       active: false,
       phase: 'idle', // 'idle' | 'swirl' | 'reveal'
@@ -1370,6 +1371,78 @@ const ORION_PART_STARS = {
   3: ['elbow', 'clubBotL', 'clubTopL', 'clubTopR', 'clubRight', 'bowGrip', 'bow2', 'bow1', 'bow0', 'bow4', 'bow5', 'bow6'],
 };
 
+// Iconic Orion hunter dotted constellation lines (drawn progressively when returning from Stage 3!)
+const ORION_CONNECT_LINES = [
+  ['alnitak', 'alnilam'],
+  ['alnilam', 'mintaka'],
+  ['alnitak', 'saiph'],
+  ['mintaka', 'rigel'],
+  ['alnitak', 'betelgeuse'],
+  ['mintaka', 'bellatrix'],
+  ['betelgeuse', 'bellatrix'],
+  ['betelgeuse', 'meissa'],
+  ['meissa', 'bellatrix'],
+  ['betelgeuse', 'elbow'],
+  ['elbow', 'clubBotL'],
+  ['clubBotL', 'clubTopL'],
+  ['clubTopL', 'clubTopR'],
+  ['clubTopR', 'clubRight'],
+  ['clubRight', 'clubBotL'],
+  ['clubRight', 'elbow'],
+  ['bellatrix', 'bowGrip'],
+  ['bow0', 'bow1'],
+  ['bow1', 'bow2'],
+  ['bow2', 'bowGrip'],
+  ['bowGrip', 'bow4'],
+  ['bow4', 'bow5'],
+  ['bow5', 'bow6'],
+];
+
+function drawOrionDottedLines(ctx, progress) {
+  if (progress <= 0) return;
+  const total = ORION_CONNECT_LINES.length;
+  const clampedP = clamp(progress, 0, 1);
+
+  ctx.save();
+  ORION_CONNECT_LINES.forEach(([kA, kB], idx) => {
+    const segStart = (idx / total) * 0.78;
+    const segLen = 0.22;
+    const t = clamp((clampedP - segStart) / segLen, 0, 1);
+    if (t <= 0) return;
+
+    const a = getOrionPt(kA);
+    const b = getOrionPt(kB);
+    const dist = Math.hypot(b.x - a.x, b.y - a.y);
+    const step = 7; // Crisp dotted pixel spacing matching reference Orion star-chart!
+    const count = Math.max(2, Math.floor(dist / step));
+    const maxDot = Math.floor(count * t);
+
+    for (let i = 1; i <= maxDot; i++) {
+      const f = i / count;
+      const dx = Math.round(lerp(a.x, b.x, f) / 2) * 2;
+      const dy = Math.round(lerp(a.y, b.y, f) / 2) * 2;
+      const shimmer = 0.72 + 0.28 * Math.sin(state.time * 5.2 + idx * 0.9 + i * 0.5);
+      // Soft pixel cyan glow dot + crisp white pixel core
+      ctx.fillStyle = `rgba(124, 242, 255, ${(0.35 * shimmer).toFixed(2)})`;
+      ctx.fillRect(dx - 2, dy - 2, 5, 5);
+      ctx.fillStyle = `rgba(255, 255, 255, ${(0.92 * shimmer).toFixed(2)})`;
+      ctx.fillRect(dx - 1, dy - 1, 3, 3);
+    }
+
+    // Bright leading pixel spark while actively tracing this line!
+    if (t > 0.02 && t < 0.98) {
+      const lx = Math.round(lerp(a.x, b.x, t) / 2) * 2;
+      const ly = Math.round(lerp(a.y, b.y, t) / 2) * 2;
+      ctx.fillStyle = '#ffe26a';
+      ctx.fillRect(lx - 4, ly - 1, 9, 3);
+      ctx.fillRect(lx - 1, ly - 4, 3, 9);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(lx - 2, ly - 2, 5, 5);
+    }
+  });
+  ctx.restore();
+}
+
 function getOrionPt(starKey) {
   const s = ORION_STARS[starKey];
   return { x: ORION_CX + s.x * ORION_SX, y: ORION_CY + s.y * ORION_SY };
@@ -1656,10 +1729,20 @@ function drawChaptersScene(dt) {
 
   // Giant prominent Orion Constellation right in the center sky (lights up 1/3 -> 2/3 -> 3/3!)
   if (!state.orion.finale.active) {
+    // Draw progressive Hi-Bit dotted starlight lines connecting Orion once Stage 3 is completed!
+    if (state.orion.connectProgress > 0) {
+      drawOrionDottedLines(chaptersCtx, state.orion.connectProgress);
+    }
     drawOrionConstellation(chaptersCtx, dt);
-    // Once all 3/3 Orion stars have fully lit up after Stage 3, launch the rapid Star Vortex -> Giant ORION climax!
+    // Once all 3/3 Orion stars have lit up after Stage 3: first connect the dotted constellation lines, then launch Star Vortex -> Giant ORION!
     if (state.orion.finalePending && state.orion.lit >= 3 && state.orion.segGlow[2] >= 0.96) {
-      startOrionGrandFinale();
+      if (state.orion.connectProgress === 0) {
+        audio.playConstellationIgnite(2);
+      }
+      state.orion.connectProgress += dt * 0.28; // ~3.5s tracing all dotted lines + ~1.25s admiration hold
+      if (state.orion.connectProgress >= 1.35) {
+        startOrionGrandFinale();
+      }
     }
   }
 
@@ -4318,6 +4401,7 @@ function finishStage3AndReturn(btnEl = null) {
     state.orion.pending = Math.max(state.orion.pending, 3 - state.orion.lit);
   }
   state.orion.finalePending = true;
+  state.orion.connectProgress = 0;
 
   audio.playStart();
   if (btnEl) {
