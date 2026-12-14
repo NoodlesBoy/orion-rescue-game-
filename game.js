@@ -4731,7 +4731,7 @@ function drawOrionGrandFinale(ctx, dt) {
     }
 
     // GIANT HI-BIT PIXEL ART "ORION" RIGHT IN THE DEAD CENTER!
-    const popScale = rt < 0.45 ? lerp(0.25, 1.0, easeOutCubic(rt / 0.45)) : 1.0;
+    const popScale = rt < 0.45 ? lerp(0.25, 1.0, 1 - Math.pow(1 - rt / 0.45, 3)) : 1.0;
     const cell = Math.max(2, Math.round(6 * popScale)); // 6px per cell on 336x189 = 24px per cell on 1344x756 -> 1032px wide GIANT ORION!
     const floatY = Math.round(Math.sin(rt * 2.6) * 2);
     drawGiantPixelOrionWord(pctx, cx, cy + floatY, cell, rt);
