@@ -25,61 +25,79 @@ const STAGE1_BOAT = {
   y: 416,
 };
 
-// 9 Demo Questions about Samsung Galaxy S26 Specifications
+// 9 Official Kick-Off Questions about Orion (On3 / On4) Specifications
 const S26_QUESTIONS = [
   {
     id: 1,
-    topic: 'MÀN HÌNH',
-    question: 'Samsung Galaxy S26 phiên bản tiêu chuẩn có kích thước màn hình bao nhiêu inch và tần số quét tối đa là bao nhiêu?',
-    answer: '6.3 inch, tấm nền Dynamic LTPO AMOLED 2X, tần số quét thích ứng 120Hz.',
+    topic: 'DỰ ÁN ORION',
+    question: 'Dự án Orion có bao nhiêu sản phẩm?',
+    options: { A: '3', B: '4', C: '5', D: '2' },
+    correctKey: 'B',
+    answer: 'B. 4',
   },
   {
     id: 2,
-    topic: 'ĐỘ SÁNG MÀN HÌNH',
-    question: 'Độ sáng tối đa (peak brightness) trên màn hình Samsung Galaxy S26 đạt bao nhiêu nits?',
-    answer: 'Đạt tối đa 2.600 nits.',
+    topic: 'MÀN HÌNH ON3',
+    question: 'Kích thước màn hình của On3 là bao nhiêu?',
+    options: { A: '6.5"', B: '6.7"', C: '5.5"', D: '5.7"' },
+    correctKey: 'A',
+    answer: 'A. 6.5"',
   },
   {
     id: 3,
-    topic: 'VI XỬ LÝ (CHIPSET)',
-    question: 'Galaxy S26 bản bán tại Việt Nam / Toàn cầu sử dụng con chip nào và sản xuất trên tiến trình mấy nm?',
-    answer: 'Exynos 2600 (tiến trình 2nm). Bản Mỹ/Canada/Trung Quốc dùng Snapdragon 8 Elite Gen 5 (3nm).',
+    topic: 'MÀN HÌNH ON4',
+    question: 'Kích thước màn hình của On4 là bao nhiêu?',
+    options: { A: '7.0"', B: '6.7"', C: '6.9"', D: '6.8"' },
+    correctKey: 'C',
+    answer: 'C. 6.9"',
   },
   {
     id: 4,
-    topic: 'DUNG LƯỢNG PIN',
-    question: 'Dung lượng viên pin trên Samsung Galaxy S26 tiêu chuẩn là bao nhiêu mAh?',
-    answer: '4.300 mAh (nâng cấp so với thế hệ trước, hỗ trợ sạc nhanh có dây và không dây).',
+    topic: 'THIẾT KẾ ON4',
+    question: 'Độ mỏng của On4 là bao nhiêu?',
+    options: { A: '8.1mm', B: '8.4mm', C: '6.9mm', D: '7.9mm' },
+    correctKey: 'D',
+    answer: 'D. 7.9mm',
   },
   {
     id: 5,
-    topic: 'CAMERA CHÍNH',
-    question: 'Camera chính góc rộng mặt sau của Galaxy S26 có độ phân giải bao nhiêu MP và quay video tối đa chuẩn nào?',
-    answer: '50 MP (f/1.8, chống rung quang học OIS), hỗ trợ quay video tối đa 8K.',
+    topic: 'PIN ON3',
+    question: 'Pin của On3 là bao nhiêu?',
+    options: { A: '5400mAh', B: '5240mAh', C: '5000mAh', D: '5700mAh' },
+    correctKey: 'B',
+    answer: 'B. 5240mAh',
   },
   {
     id: 6,
-    topic: 'CAMERA TELE & GÓC RỘNG',
-    question: 'Cụm camera Tele và camera góc siêu rộng (Ultrawide) của Galaxy S26 có thông số độ phân giải & zoom quang là bao nhiêu?',
-    answer: 'Camera Tele 10 MP (zoom quang 3x, OIS) và camera góc siêu rộng 12 MP (góc nhìn 120°).',
+    topic: 'PIN ON4',
+    question: 'Pin của On4 là bao nhiêu?',
+    options: { A: '5000mAh', B: '5700mAh', C: '5400mAh', D: '6000mAh' },
+    correctKey: 'B',
+    answer: 'B. 5700mAh',
   },
   {
     id: 7,
-    topic: 'RAM & BỘ NHỚ TRONG',
-    question: 'Samsung Galaxy S26 tiêu chuẩn sở hữu dung lượng RAM bao nhiêu GB và các mức bộ nhớ trong nào?',
-    answer: 'RAM 12GB, tùy chọn bộ nhớ trong 256GB hoặc 512GB.',
+    topic: 'CAMERA SELFIE ON3',
+    question: 'Camera selfie của On3 là bao nhiêu?',
+    options: { A: '12MP', B: '13MP', C: '50MP', D: '16MP' },
+    correctKey: 'D',
+    answer: 'D. 16MP',
   },
   {
     id: 8,
-    topic: 'ĐỘ BỀN & KHÁNG NƯỚC',
-    question: 'Galaxy S26 đạt chuẩn kháng bụi/nước nào và được bảo vệ bởi loại kính cường lực gì?',
-    answer: 'Chuẩn IP68 (kháng nước 1.5m trong 30 phút), kính Corning Gorilla Glass Victus 2 & khung Armor Aluminum 2.',
+    topic: 'SẠC SIÊU NHANH ON3',
+    question: 'Sạc siêu nhanh trên On3 là bao nhiêu?',
+    options: { A: '60W', B: '45W', C: '100W', D: '80W' },
+    correctKey: 'A',
+    answer: 'A. 60W',
   },
   {
     id: 9,
-    topic: 'TRỌNG LƯỢNG & PHẦN MỀM',
-    question: 'Samsung Galaxy S26 nặng bao nhiêu gram và chạy sẵn hệ điều hành Android mấy khi xuất xưởng?',
-    answer: 'Nặng 167 gram, chạy sẵn Android 16 (One UI) và hỗ trợ tới 7 bản cập nhật Android lớn.',
+    topic: 'SẠC SIÊU NHANH ON4',
+    question: 'Sạc siêu nhanh trên On4 là bao nhiêu?',
+    options: { A: '45W', B: '60W', C: '80W', D: '100W' },
+    correctKey: 'B',
+    answer: 'B. 60W',
   },
 ];
 
@@ -1874,23 +1892,26 @@ function updateTeamBanners() {
 // ============================================================================
 const STAGE_TUTORIALS = {
   1: {
-    badge: '📖 HƯỚNG DẪN CHƠI • STAGE 1',
+    badge: '📖 LUẬT CHƠI • VÒNG 1 (GIẢI CỨU TEAMLEAD)',
     title: 'HOANG ĐẢO SẤM SÉT',
     steps: [
-      'Mỗi nhân vật có <strong>9 máu</strong> (≤ 6 máu: bị thương, ≤ 3 máu: nguy kịch).',
-      'Ấn trực tiếp vào <strong>chiếc thuyền trên mặt nước</strong> để mở câu hỏi <strong>Galaxy S26</strong> (9 câu).',
-      'Chọn <strong>KHÔNG CHÍNH XÁC (✕)</strong> → quay lại chọn người trả lời sai để sét đánh <strong>-1 máu</strong>. Chọn <strong>CHÍNH XÁC (✓)</strong> → quay lại chọn người trả lời đúng (những người còn lại bị sét đánh <strong>-1 máu</strong>).',
-      'Nếu không ai trả lời đúng, bấm nút <strong>&gt;</strong> ở góc dưới phải để <strong>trừ 1 máu tất cả</strong> và chuyển câu tiếp theo. Đủ <strong>9/9 câu</strong> sẽ mở khóa thuyền thoát đảo!',
+      'Các <strong>Teamlead</strong> bị đưa đến đảo hoang, mỗi anh có <strong>9 máu</strong>.',
+      'Nhiệm vụ của các bạn <strong>PS</strong>: giải cứu <strong>Teamlead</strong> của đội mình.',
+      '<strong>Giơ tay và hô to tên Teamlead</strong> để giành quyền trả lời.',
+      '<strong>Trả lời đúng</strong>: Teamlead của đội được an toàn; các Teamlead còn lại bị sét đánh, <strong>trừ 1 máu</strong>.',
+      '<strong>Trả lời sai</strong>: Teamlead của đội bị sét đánh, <strong>trừ 1 máu</strong>; các Teamlead còn lại an toàn.',
+      'Sau <strong>9 câu hỏi</strong>, các Teamlead lên thuyền đến hòn đảo tiếp theo.',
     ],
   },
   2: {
-    badge: '📖 HƯỚNG DẪN CHƠI • STAGE 2',
+    badge: '📖 LUẬT CHƠI • VÒNG 2 (GIẢI CỨU RFM)',
     title: 'VỊNH MẶT NẠ',
     steps: [
-      '<strong>3 nhân vật bí ẩn</strong> đang bị trói vào cọc và trùm bao trên bờ biển.',
-      'Ấn trực tiếp vào <strong>đồng hồ đếm ngược 01:30</strong> ở chính giữa phía trên để bắt đầu cuộc giải cứu.',
-      'Các <strong>Team Lead</strong> sẽ chèo thuyền vào bờ; khi <strong>mũi thuyền tiến tới đỉnh cọc</strong>, cả đội sẽ xuống thuyền đi bộ tới giải cứu.',
-      'Khi đồng hồ về <strong>00:00</strong>, ấn trực tiếp vào <strong>từng nhân vật</strong> để tháo bao, lộ diện tên và giải cứu từng người!',
+      'Các anh <strong>RFM</strong> bị trói ở một đảo hoang khác.',
+      'Nhiệm vụ: <strong>Teamlead cùng 5 bạn PS</strong> giải cứu RFM.',
+      '<strong>Teamlead mô tả hình ảnh</strong> của anh RFM, các bạn <strong>PS vẽ lại</strong> theo mô tả.',
+      'Mỗi bạn PS chỉ được <strong>vẽ 1 nét</strong> trong mỗi lượt vẽ.',
+      'Đội <strong>vẽ giống nhất</strong> giành chiến thắng và giải cứu được RFM.',
     ],
   },
 };
@@ -2034,13 +2055,26 @@ function openQuizForBoat() {
   const badge = document.getElementById('quiz-badge');
   const topic = document.getElementById('quiz-topic');
   const qText = document.getElementById('quiz-question-text');
+  const optionsGrid = document.getElementById('quiz-options-grid');
   const ansBox = document.getElementById('quiz-answer-box');
   const ansText = document.getElementById('quiz-answer-text');
   const toggleBtn = document.getElementById('btn-quiz-toggle-ans');
 
-  if (badge) badge.textContent = `CÂU HỎI ${state.boatQuiz.answeredCount + 1} / ${S26_QUESTIONS.length} • GALAXY S26`;
+  if (badge) badge.textContent = `CÂU HỎI ${state.boatQuiz.answeredCount + 1} / ${S26_QUESTIONS.length} • THÔNG SỐ ORION`;
   if (topic) topic.textContent = q.topic;
   if (qText) qText.textContent = q.question;
+  if (optionsGrid && q.options) {
+    optionsGrid.innerHTML = ['A', 'B', 'C', 'D']
+      .map(
+        (key) => `
+        <div class="quiz-option-card" data-opt-key="${key}">
+          <span class="quiz-option-key">${key}</span>
+          <span class="quiz-option-val">${q.options[key]}</span>
+        </div>`
+      )
+      .join('');
+    optionsGrid.dataset.correctKey = q.correctKey || '';
+  }
   if (ansText) ansText.textContent = q.answer;
   if (ansBox) ansBox.classList.add('hidden');
   if (toggleBtn) toggleBtn.textContent = '👁 HIỂN THỊ ĐÁP ÁN';
@@ -4469,9 +4503,16 @@ function wireEvents() {
   if (btnQuizToggleAns) {
     btnQuizToggleAns.addEventListener('click', () => {
       const ansBox = document.getElementById('quiz-answer-box');
+      const optionsGrid = document.getElementById('quiz-options-grid');
       if (!ansBox) return;
       const nowHidden = ansBox.classList.toggle('hidden');
       btnQuizToggleAns.textContent = nowHidden ? '👁 HIỂN THỊ ĐÁP ÁN' : '🙈 ẨN ĐÁP ÁN';
+      if (optionsGrid) {
+        const correctKey = optionsGrid.dataset.correctKey || '';
+        optionsGrid.querySelectorAll('.quiz-option-card').forEach((card) => {
+          card.classList.toggle('quiz-option-correct', !nowHidden && card.dataset.optKey === correctKey);
+        });
+      }
       audio.playClick();
     });
   }
