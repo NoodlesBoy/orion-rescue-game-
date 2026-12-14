@@ -93,7 +93,7 @@ const ROSTER = [
   {
     id: 0,
     slug: 'quoc',
-    tag: 'Quốc',
+    tag: 'Mr. Quốc',
     role: 'KÍNH RÂM BẤT BẠI',
     color: '#5ecbff',
     skin: '#e7b690',
@@ -106,7 +106,7 @@ const ROSTER = [
   {
     id: 1,
     slug: 'tu',
-    tag: 'Tú',
+    tag: 'Mr. Tú',
     role: 'GỌNG KÍNH CẤP S',
     color: '#ff6b8b',
     skin: '#f1c2a0',
@@ -119,7 +119,7 @@ const ROSTER = [
   {
     id: 2,
     slug: 'tan',
-    tag: 'Tân',
+    tag: 'Mr. Tân',
     role: 'ÁNH SÁNG R1',
     color: '#ffd94a',
     skin: '#ebb893',
@@ -132,7 +132,7 @@ const ROSTER = [
   {
     id: 3,
     slug: 'tung',
-    tag: 'Tùng',
+    tag: 'Mr. Tùng',
     role: 'CHIẾN BINH POLO',
     color: '#4de37e',
     skin: '#e8b38c',
@@ -145,7 +145,7 @@ const ROSTER = [
   {
     id: 4,
     slug: 'chung',
-    tag: 'Chung',
+    tag: 'Mr. Chung',
     role: 'BÌNH TĨNH CẤP S',
     color: '#c084ff',
     skin: '#ecc09e',
@@ -158,7 +158,7 @@ const ROSTER = [
   {
     id: 5,
     slug: 'hieu',
-    tag: 'Hiếu',
+    tag: 'Mr. Hiếu',
     role: 'TỐC ĐỘ R1',
     color: '#4de8ff',
     skin: '#efbda0',
@@ -171,7 +171,7 @@ const ROSTER = [
   {
     id: 6,
     slug: 'hoa',
-    tag: 'Hoà',
+    tag: 'Mr. Hoà',
     role: 'NỤ CƯỜI SẮT ĐÁ',
     color: '#ff9654',
     skin: '#e6b18b',
@@ -184,7 +184,7 @@ const ROSTER = [
   {
     id: 7,
     slug: 'tuan',
-    tag: 'Tuấn',
+    tag: 'Mr. Tuấn',
     role: 'HẬU PHƯƠNG VỮNG',
     color: '#7daeff',
     skin: '#e9b796',
@@ -197,7 +197,7 @@ const ROSTER = [
   {
     id: 8,
     slug: 'hoan',
-    tag: 'Hoàn',
+    tag: 'Mr. Hoàn',
     role: 'CHIẾN LƯỢC GIA',
     color: '#ff85d8',
     skin: '#f0c09f',
@@ -349,6 +349,7 @@ const assets = {
   stage2Bg: null,
   stage2Boat: null,
   stage2Captives: {},
+  sitSprites: {}, // sitSprites[id] = dedicated Hi-Bit seated sprite PNG for Tribal Throne
   atlases: {}, // atlases[id] = single HTMLImageElement holding all 12 frames for character id
 };
 
@@ -400,6 +401,9 @@ function loadAllAssets() {
   for (const r of ROSTER) {
     loadImagePersistent(`./assets/anims/${r.slug}_atlas.png?v=8`, (img) => {
       assets.atlases[r.id] = img;
+    });
+    loadImagePersistent(`./assets/anims/${r.slug}_sit.png?v=29`, (img) => {
+      assets.sitSprites[r.id] = img;
     });
   }
 }
@@ -1775,7 +1779,7 @@ function refreshHudRow(id, popLostHeart = false) {
   if (!img || !btn || !heartsWrap) return;
 
   const isOnHotSeat = state.hotSeat.charId === ch.id;
-  img.src = ch.hp < ch.maxHp ? ch.portraitInjuredSrc : ch.portraitSrc;
+  img.src = ch.hp <= 6 ? ch.portraitInjuredSrc : ch.portraitSrc;
   btn.classList.toggle('state-critical', !isOnHotSeat && ch.hp > 0 && ch.hp <= 3);
   btn.classList.toggle('state-ko', ch.hp === 0);
   btn.classList.toggle('state-hotseat', isOnHotSeat && ch.hp > 0);
@@ -1793,7 +1797,7 @@ function refreshHudRow(id, popLostHeart = false) {
   if (isOnHotSeat && ch.hp > 0) {
     stateTxt.textContent = 'GHẾ NÓNG ★';
     stateTxt.className = 'prisoner-state-text hotseat';
-  } else if (ch.hp === ch.maxHp) {
+  } else if (ch.hp >= 7) {
     stateTxt.textContent = 'KHỎE';
     stateTxt.className = 'prisoner-state-text';
   } else if (ch.hp >= 4) {
@@ -1810,7 +1814,7 @@ function refreshHudRow(id, popLostHeart = false) {
   let html = '';
   for (let i = 0; i < ch.maxHp; i++) {
     const filled = i < ch.hp;
-    const isCriticalLast = ch.hp > 0 && ch.hp <= 2 && i < ch.hp;
+    const isCriticalLast = ch.hp > 0 && ch.hp <= 3 && i < ch.hp;
     const isJustLost = popLostHeart && i === ch.hp;
     const cls = [
       'heart-slot',
@@ -1963,7 +1967,7 @@ function openQuizForHotSeat() {
   if (badge) badge.textContent = `CÂU HỎI ${qIdx + 1} / ${S26_QUESTIONS.length} • GALAXY S26`;
   if (topic) topic.textContent = q.topic;
   if (img) {
-    img.src = ch.hp < ch.maxHp ? ch.portraitInjuredSrc : ch.portraitSrc;
+    img.src = ch.hp <= 6 ? ch.portraitInjuredSrc : ch.portraitSrc;
     img.alt = ch.tag;
   }
   if (name) {
@@ -2414,7 +2418,7 @@ function schedulePairSocial(mode) {
 }
 
 function beginTalkTogether(a, b) {
-  const injuredTalk = a.hp <= 5 || b.hp <= 5;
+  const injuredTalk = a.hp <= 6 || b.hp <= 6;
   const script = pickRandom(injuredTalk ? INJURED_TALK_SCRIPTS : TALK_SCRIPTS);
   a.action = 'talk';
   b.action = 'talk';
@@ -2473,7 +2477,7 @@ function moveTowardsTarget(ch, dt) {
     return true;
   }
 
-  const baseSpeed = isHotSeatMove ? 175 : ch.hp >= 6 ? 76 : ch.hp >= 4 ? 50 : 30;
+  const baseSpeed = isHotSeatMove ? 175 : ch.hp >= 7 ? 76 : ch.hp >= 4 ? 50 : 30;
   let vx = (dx / dist) * baseSpeed;
   let vy = (dy / dist) * baseSpeed * (isHotSeatMove ? 1 : 0.65);
 
@@ -2509,7 +2513,7 @@ function moveTowardsTarget(ch, dt) {
   // Little footstep dust puffs while walking!
   ch.dustTimer -= dt;
   if (ch.dustTimer <= 0) {
-    ch.dustTimer = isHotSeatMove ? 0.18 : ch.hp >= 6 ? 0.24 : 0.42;
+    ch.dustTimer = isHotSeatMove ? 0.18 : ch.hp >= 7 ? 0.24 : 0.42;
     spawnFootDust(ch.x, ch.y, ch.facing);
   }
   return false;
@@ -2641,13 +2645,13 @@ function updateChapter1(dt) {
       if (ch.bubble.timer <= 0) ch.bubble = null;
     }
 
-    // Injured ambient sweat & groans (9-HP scale: injured <= 5, critical <= 2)
-    if (ch.hp > 0 && ch.hp <= 5) {
+    // Injured ambient sweat & groans (9-HP scale: injured <= 6, critical <= 3)
+    if (ch.hp > 0 && ch.hp <= 6) {
       ch.sweatTimer -= dt;
       if (ch.sweatTimer <= 0) {
-        ch.sweatTimer = ch.hp <= 2 ? 0.7 + Math.random() * 0.6 : 1.5 + Math.random() * 1.2;
+        ch.sweatTimer = ch.hp <= 3 ? 0.7 + Math.random() * 0.6 : 1.5 + Math.random() * 1.2;
         spawnSweatDrop(ch.x + (Math.random() < 0.5 ? -20 : 20), ch.y - ch.baseH * 0.8);
-        if (ch.hp <= 2 && !ch.bubble && Math.random() < 0.35) {
+        if (ch.hp <= 3 && !ch.bubble && Math.random() < 0.35) {
           ch.bubble = { text: pickRandom(CRITICAL_LINES), timer: 1.7, style: 'hurt' };
         }
       }
@@ -2737,7 +2741,7 @@ function updateChapter1(dt) {
       const arrived = moveTowardsTarget(ch, dt);
       if (arrived || ch.actionTimer <= 0) {
         ch.action = 'idle_pose';
-        ch.actionTimer = ch.hp <= 2 ? 2.6 + Math.random() * 1.6 : 1.8 + Math.random() * 1.8;
+        ch.actionTimer = ch.hp <= 3 ? 2.6 + Math.random() * 1.6 : 1.8 + Math.random() * 1.8;
       }
     } else if (ch.action === 'idle_pose') {
       ch.actionTimer -= dt;
@@ -2771,7 +2775,7 @@ function updateChapter1(dt) {
       if (ch.talkRole === 1 && ch.talkStep === 0 && ch.actionTimer < 2.2) {
         ch.talkStep = 1;
         const partner = getCharById(ch.partnerId);
-        const injuredStyle = ch.hp <= 5 || (partner && partner.hp <= 5);
+        const injuredStyle = ch.hp <= 6 || (partner && partner.hp <= 6);
         ch.bubble = { text: ch.talkLines[1], timer: 2.0, style: injuredStyle ? 'hurt' : 'talk' };
       }
       if (ch.actionTimer <= 0) {
@@ -2893,18 +2897,18 @@ function selectAnimationFrame(ch) {
   }
 
   if (isWalking) {
-    if (ch.hp >= 6) {
+    if (ch.hp >= 7) {
       // Halved from 9.5 -> 4.75 FPS for crisp, readable beat-'em-up stride!
       const idx = Math.floor(t * 4.75) % 4;
       const bounce = idx % 2 === 1 ? -3 : 0;
       return { frame: `walk${idx}`, facing: ch.facing, dx: 0, dy: bounce };
     }
-    // Injured limp walk (halved: 2.9 FPS light, 1.9 FPS critical; strictly 4x3 sheet frames!)
+    // Injured limp walk (<=6 injured, <=3 critical)
     const fps = ch.hp >= 4 ? 2.9 : 1.9;
     const idx = Math.floor(t * fps) % 2;
     const frame = idx === 0 ? 'hurt_walk0' : 'hurt_walk1';
     const limpDip = idx === 0 ? 2 : -1;
-    const shiver = ch.hp <= 2 ? Math.sin(state.time * 24 + ch.id) * 1.8 : 0;
+    const shiver = ch.hp <= 3 ? Math.sin(state.time * 24 + ch.id) * 1.8 : 0;
     return { frame, facing: ch.facing, dx: shiver, dy: limpDip };
   }
 
@@ -2925,7 +2929,7 @@ function selectAnimationFrame(ch) {
   }
 
   if (ch.action === 'talk') {
-    if (ch.hp <= 5) {
+    if (ch.hp <= 6) {
       const frame = ch.bubble && Math.floor(t * 2.25) % 2 === 0 ? 'hurt_walk1' : 'hurt_walk0';
       return { frame, facing: ch.facing, dx: 0, dy: 0 };
     }
@@ -2960,8 +2964,8 @@ function selectAnimationFrame(ch) {
     return { frame: 'talk', facing: ch.facing, dx: 0, dy: 0 };
   }
 
-  // Calm idle_pose (strictly 4x3 sheet frames, halved switch frequency!)
-  if (ch.hp >= 6) {
+  // Calm idle_pose (strictly 4x3 sheet frames; >=7 healthy, 4..6 injured, <=3 critical!)
+  if (ch.hp >= 7) {
     const frame = Math.floor(t * 0.95) % 2 === 0 ? 'walk1' : 'idle_alt';
     return { frame, facing: ch.facing, dx: 0, dy: 0 };
   }
@@ -3104,16 +3108,23 @@ function drawPrisoner(ctx, ch) {
     ctx.filter = `brightness(${br}) contrast(1.45) saturate(${sat})`;
   } else if (isHotSeatHovered) {
     ctx.filter = 'brightness(1.18) drop-shadow(0 0 10px rgba(94, 244, 255, 0.85))';
-  } else if (ch.hp > 0 && ch.hp <= 2 && Math.sin(state.time * 8) > 0.45) {
+  } else if (ch.hp > 0 && ch.hp <= 3 && Math.sin(state.time * 8) > 0.45) {
     ctx.filter = 'brightness(1.08) sepia(0.26) hue-rotate(-40deg) saturate(1.8)';
   }
 
-  // When seated on the Tribal Throne, gently squash-settle into the woven rattan cushion!
-  if (isSeatedOnThrone) {
-    const settleY = 0.88 + Math.sin(state.time * 3.0) * 0.015;
-    ctx.translate(drawX, drawY);
-    ctx.scale(1.05, settleY);
-    drawSpriteFrame(ctx, ch.id, pose.frame, 0, 0, targetH, pose.facing);
+  // When seated on the Tribal Throne, draw the dedicated Hi-Bit SEATED sprite at natural 1:1 proportions (NO squashing!)
+  if (isSeatedOnThrone && assets.sitSprites[ch.id]) {
+    const sitImg = assets.sitSprites[ch.id];
+    const sitH = Math.round(targetH * 0.96);
+    const sitW = Math.round((sitImg.naturalWidth / sitImg.naturalHeight) * sitH);
+    const breathY = Math.round(Math.sin(state.time * 3.0) * 1.5);
+    ctx.drawImage(
+      sitImg,
+      Math.round(drawX - sitW / 2),
+      Math.round(drawY - sitH + 22 + breathY),
+      sitW,
+      sitH
+    );
   } else {
     drawSpriteFrame(ctx, ch.id, pose.frame, drawX, drawY, targetH, pose.facing);
   }
@@ -3273,8 +3284,8 @@ function drawCharacterStatusAndRps(ctx, ch) {
   const depthScale = getDepthScale(ch.y);
   const headTopY = ch.y - ch.baseH * depthScale * (ch.hp === 0 ? 0.78 : 1.0);
 
-  // 1) Orbiting golden dizzy stars (<=2 HP = 1 star; 0 HP K.O. = 3 stars + white surrender flag!)
-  if (ch.hp <= 2) {
+  // 1) Orbiting golden dizzy stars (<=3 HP critical = 1 star; 0 HP K.O. = 3 stars + white surrender flag!)
+  if (ch.hp <= 3) {
     const starCount = ch.hp === 0 ? 3 : 1;
     const orbitY = headTopY - 4;
     const rx = ch.hp === 0 ? 38 : 24;
@@ -3491,9 +3502,9 @@ const stage2Ctx = stage2Canvas ? stage2Canvas.getContext('2d') : null;
 if (stage2Ctx) stage2Ctx.imageSmoothingEnabled = false;
 
 const STAGE2_CAPTIVES = [
-  { slug: 'thang', name: 'A THẮNG', sport: 'TENNIS', x: 342, y: 706, h: 282, color: '#5ecbff' },
-  { slug: 'hung',  name: 'A HƯNG',  sport: 'PICKLEBALL', x: 672, y: 716, h: 282, color: '#ffe26a' },
-  { slug: 'long',  name: 'A LONG',  sport: 'BÓNG RỔ', x: 1002, y: 706, h: 214, color: '#ff6b8b' },
+  { slug: 'thang', name: 'MR. THẮNG', sport: 'TENNIS', x: 342, y: 706, h: 282, color: '#5ecbff' },
+  { slug: 'hung',  name: 'MR. HƯNG',  sport: 'PICKLEBALL', x: 672, y: 716, h: 282, color: '#ffe26a' },
+  { slug: 'long',  name: 'MR. LONG',  sport: 'BÓNG RỔ', x: 1002, y: 706, h: 214, color: '#ff6b8b' },
 ];
 
 const STAGE2_MUFFLED_LINES = [
