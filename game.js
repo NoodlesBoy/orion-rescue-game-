@@ -1353,7 +1353,7 @@ function syncOrionProgressUi() {
     }
   }
 
-  // Stage 2: locked (shows 🔒, hides title) until 1/3 Orion; unlocked reveals "GIẢI CỨU RFM"!
+  // Stage 2: locked (shows 🔒, hides title) until 1/3 Orion; unlocked reveals "VỊNH MẶT NẠ"!
   const card2 = document.getElementById('stage-card-2');
   const rib2 = document.getElementById('stage-ribbon-2');
   const cta2 = document.getElementById('stage-cta-2');
@@ -1875,7 +1875,7 @@ function updateTeamBanners() {
 const STAGE_TUTORIALS = {
   1: {
     badge: '📖 HƯỚNG DẪN CHƠI • STAGE 1',
-    title: 'THOÁT KHỎI ĐẢO HOANG',
+    title: 'HOANG ĐẢO SẤM SÉT',
     steps: [
       'Mỗi nhân vật có <strong>9 máu</strong> (≤ 6 máu: bị thương, ≤ 3 máu: nguy kịch).',
       'Ấn trực tiếp vào <strong>chiếc thuyền trên mặt nước</strong> để mở câu hỏi <strong>Galaxy S26</strong> (9 câu).',
@@ -1885,7 +1885,7 @@ const STAGE_TUTORIALS = {
   },
   2: {
     badge: '📖 HƯỚNG DẪN CHƠI • STAGE 2',
-    title: 'GIẢI CỨU RFM',
+    title: 'VỊNH MẶT NẠ',
     steps: [
       '<strong>3 nhân vật bí ẩn</strong> đang bị trói vào cọc và trùm bao trên bờ biển.',
       'Ấn trực tiếp vào <strong>đồng hồ đếm ngược 01:30</strong> ở chính giữa phía trên để bắt đầu cuộc giải cứu.',
@@ -4199,14 +4199,14 @@ function openChapterModal(chapterNum) {
   if (chapterNum === 2) {
     const unlocked = state.orion.lit >= 1;
     badge.textContent = unlocked ? 'STAGE 2 • ĐÃ MỞ KHÓA' : 'STAGE 2 • CHƯA MỞ KHÓA';
-    title.textContent = unlocked ? 'GIẢI CỨU RFM' : '🔒 ???';
+    title.textContent = unlocked ? 'VỊNH MẶT NẠ' : '🔒 ???';
     body.textContent = unlocked
-      ? 'Stage 2 — Giải Cứu RFM đã mở khóa! Sẵn sàng chèo thuyền giải cứu A Thắng, A Hưng & A Long!'
+      ? 'Stage 2 — Vịnh Mặt Nạ đã mở khóa! Sẵn sàng chèo thuyền giải cứu A Thắng, A Hưng & A Long!'
       : 'Hoàn thành Stage 1 rồi quay lại Stage Select để mở khóa Stage 2!';
   } else {
     const unlocked = state.orion.lit >= 2;
     badge.textContent = unlocked ? 'STAGE 3 • ĐÃ MỞ KHÓA' : 'STAGE 3 • CHƯA MỞ KHÓA';
-    title.textContent = unlocked ? 'PHÁO ĐÀI ORION' : '🔒 ???';
+    title.textContent = unlocked ? 'PHÁO ĐÀI TRÊN KHÔNG' : '🔒 ???';
     body.textContent = unlocked
       ? `Stage 3 đã mở khóa! Trận quyết chiến cuối cùng đang được chuẩn bị cho ${getActiveRoster().length} đồng đội!`
       : 'Hoàn thành Stage 2 để mở khóa Stage 3!';
