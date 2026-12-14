@@ -309,6 +309,9 @@ const state = {
     remaining: 90,
     running: false,
     disembarked: false,
+    disembarkRemaining: 40,
+    beachedBoatY: 432,
+    beachedScale: 0.62,
     arrived: false,
     freedSlugs: new Set(),
     hoveredCaptive: null,
@@ -1883,10 +1886,10 @@ const STAGE_TUTORIALS = {
     badge: '📖 HƯỚNG DẪN CHƠI • STAGE 2',
     title: 'GIẢI CỨU RFM',
     steps: [
-      '<strong>Mr. Thắng</strong> (Tennis), <strong>Mr. Hưng</strong> (Pickleball) và <strong>Mr. Long</strong> (Bóng rổ) đang bị trói và trùm bao trên bờ biển.',
+      '<strong>3 nhân vật bí ẩn</strong> đang bị trói vào cọc và trùm bao trên bờ biển.',
       'Ấn trực tiếp vào <strong>đồng hồ đếm ngược 01:30</strong> ở chính giữa phía trên để bắt đầu cuộc giải cứu.',
-      'Các <strong>Team Lead</strong> sẽ chèo thuyền vào bờ; đến mốc <strong>00:40</strong> cả đội nhảy xuống thuyền chạy bộ tới giải cứu.',
-      'Khi đồng hồ về <strong>00:00</strong>, ấn trực tiếp vào <strong>từng nhân vật</strong> bị trói để tháo bao và giải cứu từng người!',
+      'Các <strong>Team Lead</strong> sẽ chèo thuyền vào bờ; khi <strong>mũi thuyền tiến tới đỉnh cọc</strong>, cả đội sẽ xuống thuyền đi bộ tới giải cứu.',
+      'Khi đồng hồ về <strong>00:00</strong>, ấn trực tiếp vào <strong>từng nhân vật</strong> để tháo bao, lộ diện tên và giải cứu từng người!',
     ],
   },
 };
@@ -3582,11 +3585,28 @@ function syncStage2Hud() {
   }
 }
 
+// Highest top edge Y of the 3 wooden stakes (706 - 282 + 8 = 432)
+const STAGE2_STAKE_TOP_Y = 432;
+
+function getStage2BoatApproach(remaining) {
+  const s2 = state.stage2;
+  const p = clamp(1 - remaining / s2.duration, 0, 1);
+  const persp = Math.pow(p, 1.25);
+  const boatY = lerp(332, 510, persp);
+  const scale = lerp(0.18, 0.96, persp);
+  const boatH = 216 * scale;
+  const bowY = boatY + boatH * 0.38; // Bottom-most tip of the boat's front bow!
+  return { boatY, scale, boatH, bowY, persp };
+}
+
 function resetStage2State() {
   const s2 = state.stage2;
   s2.remaining = s2.duration;
   s2.running = false;
   s2.disembarked = false;
+  s2.disembarkRemaining = 40;
+  s2.beachedBoatY = 432;
+  s2.beachedScale = 0.62;
   s2.arrived = false;
   s2.freedSlugs.clear();
   s2.hoveredCaptive = null;
@@ -3601,18 +3621,17 @@ function resetStage2State() {
   syncStage2Hud();
 }
 
-function spawnStage2DisembarkCrew() {
+function spawnStage2DisembarkCrew(boatY = 432) {
   const s2 = state.stage2;
   const crew = getActiveRoster();
   const n = crew.length;
   const boatX = VIEW_W / 2;
-  const boatY = 516;
 
-  // At 0:40 remaining, Team Leads hop off the beached boat and run across the beach toward the captives!
+  // The instant the boat bow reaches the top of the tallest stake, Team Leads hop off & walk/run across the beach!
   s2.crewRunners = crew.map((hero, idx) => {
     const spreadFrac = n === 1 ? 0.5 : idx / (n - 1);
-    const startX = boatX + (spreadFrac - 0.5) * 145;
-    const startY = boatY + 6 + (idx % 2) * 12;
+    const startX = boatX + (spreadFrac - 0.5) * 120;
+    const startY = boatY + 26 + (idx % 2) * 10;
     const destX = n === 1 ? 520 : lerp(210, 1134, spreadFrac);
     const destY = 626 + (idx % 3) * 24;
     return {
@@ -3740,20 +3759,26 @@ function updateStage2(dt) {
       s2.rowPhase += dt * 5.8;
     }
 
-    // At 0:40 remaining, Team Leads disembark from the boat and run on foot across the beach!
-    if (!s2.disembarked && s2.remaining <= 40) {
-      s2.disembarked = true;
-      spawnStage2DisembarkCrew();
-      audio.playStart();
-      spawnUiBurst(VIEW_W / 2, 516, ['#2cf6ff', '#ffe26a', '#ffffff'], 24);
-      s2.bubbles.push({
-        x: VIEW_W / 2,
-        y: 454,
-        text: 'Xuống thuyền chạy bộ nào!! 🏃',
-        style: 'rps',
-        timer: 2.6,
-      });
-      syncStage2Hud();
+    // The moment the boat's front bow reaches the top edge of the wooden stakes, Team Leads disembark and walk/run on foot!
+    if (!s2.disembarked) {
+      const appr = getStage2BoatApproach(s2.remaining);
+      if (appr.bowY >= STAGE2_STAKE_TOP_Y) {
+        s2.disembarked = true;
+        s2.disembarkRemaining = Math.max(1, s2.remaining);
+        s2.beachedBoatY = appr.boatY;
+        s2.beachedScale = appr.scale;
+        spawnStage2DisembarkCrew(appr.boatY);
+        audio.playStart();
+        spawnUiBurst(VIEW_W / 2, appr.bowY, ['#2cf6ff', '#ffe26a', '#ffffff'], 24);
+        s2.bubbles.push({
+          x: VIEW_W / 2,
+          y: appr.boatY - 56,
+          text: 'Xuống thuyền đi bộ tới nào!! 🏃',
+          style: 'rps',
+          timer: 2.6,
+        });
+        syncStage2Hud();
+      }
     }
 
     const wholeSec = Math.ceil(s2.remaining);
@@ -3819,8 +3844,8 @@ function updateStage2(dt) {
       if (r.hopTimer > 0) r.hopTimer = Math.max(0, r.hopTimer - dt);
 
       if (!s2.arrived) {
-        // From 0:40 down to 0:00, steadily run from the shoreline toward the 3 tied captives!
-        const runP = clamp((40 - s2.remaining) / 40, 0, 1);
+        // Steadily walk/run on foot from disembark point to the 3 captives over the remaining time!
+        const runP = clamp((s2.disembarkRemaining - s2.remaining) / Math.max(1, s2.disembarkRemaining), 0, 1);
         const desiredX = lerp(r.startX, r.targetX, runP) + Math.sin(r.animTime * 2.4 + r.id) * 10;
         const desiredY = lerp(r.startY, r.targetY, runP);
         const dx = desiredX - r.x;
@@ -3895,13 +3920,12 @@ function updateStage2(dt) {
 
 function drawStage2RescueBoat(ctx) {
   const s2 = state.stage2;
-  // Boat completes its rowing journey from 1:30 -> 0:40 (first 50s), then stays beached at shore!
-  const boatP = clamp((s2.duration - s2.remaining) / 50, 0, 1);
-  const persp = Math.pow(boatP, 1.35);
-  const scale = lerp(0.18, 0.96, persp);
-  const boatX = VIEW_W / 2 + (s2.disembarked ? 0 : Math.sin(s2.rowPhase * 0.5) * lerp(3, 14, persp));
-  const bobY = s2.disembarked ? Math.sin(state.time * 2.2) * 2 : Math.sin(s2.rowPhase) * lerp(1.5, 5.5, persp);
-  const boatY = lerp(332, 516, persp) + bobY;
+  const appr = getStage2BoatApproach(s2.remaining);
+  const scale = s2.disembarked ? s2.beachedScale : appr.scale;
+  const baseBoatY = s2.disembarked ? s2.beachedBoatY : appr.boatY;
+  const boatX = VIEW_W / 2 + (s2.disembarked ? 0 : Math.sin(s2.rowPhase * 0.5) * lerp(3, 14, appr.persp));
+  const bobY = s2.disembarked ? Math.sin(state.time * 2.2) * 2 : Math.sin(s2.rowPhase) * lerp(1.5, 5.5, appr.persp);
+  const boatY = baseBoatY + bobY;
 
   ctx.save();
 
@@ -4113,21 +4137,23 @@ function drawStage2Scene(dt) {
       ctx.fillText(promptTxt, cap.x, py + ph / 2 + 1);
     }
 
-    // Crisp Hi-Bit Nameplate under each hero
-    const tag = `${cap.name} • ${cap.sport}`;
-    ctx.font = 'bold 15px "Chakra Petch", sans-serif';
-    const tw = Math.ceil(ctx.measureText(tag).width) + 20;
-    const th = 24;
-    const tx = Math.round(cap.x - tw / 2);
-    const ty = Math.round(cap.y + 12);
-    ctx.fillStyle = '#0c0814';
-    ctx.fillRect(tx - 2, ty - 2, tw + 4, th + 4);
-    ctx.fillStyle = isFreed ? '#5cff9a' : cap.color;
-    ctx.fillRect(tx, ty, tw, th);
-    ctx.fillStyle = '#120a18';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(tag, cap.x, ty + th / 2 + 1);
+    // Only reveal the hero's name AFTER being rescued (NO name while tied, and NO sport suffix!)
+    if (isFreed) {
+      const tag = cap.name;
+      ctx.font = 'bold 16px "Chakra Petch", sans-serif';
+      const tw = Math.ceil(ctx.measureText(tag).width) + 22;
+      const th = 26;
+      const tx = Math.round(cap.x - tw / 2);
+      const ty = Math.round(cap.y + 12);
+      ctx.fillStyle = '#0c0814';
+      ctx.fillRect(tx - 2, ty - 2, tw + 4, th + 4);
+      ctx.fillStyle = '#5cff9a';
+      ctx.fillRect(tx, ty, tw, th);
+      ctx.fillStyle = '#120a18';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(tag, cap.x, ty + th / 2 + 1);
+    }
   });
 
   // LAYER 4: Stage 2 Embers, Flying Ropes & Rescue Confetti
