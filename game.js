@@ -4641,7 +4641,7 @@ function drawOrionGrandFinale(ctx, dt) {
 
     // Accelerating pixel star vortex pulling inward to merge at center!
     const omega = lerp(1.8, 16.0, p * p);
-    const collapse = easeInCubic(p);
+    const collapse = p * p * p;
 
     for (const st of f.swirlStars) {
       st.angle += omega * st.speedMul * dt;
