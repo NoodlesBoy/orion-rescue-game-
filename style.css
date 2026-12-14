@@ -2196,6 +2196,100 @@ html, body {
   display: none;
 }
 
+/* ================= FIRST-TIME STAGE TUTORIAL OVERLAY ================= */
+.tutorial-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 82;
+  background: radial-gradient(circle at center, rgba(16, 12, 42, 0.88) 0%, rgba(4, 4, 14, 0.96) 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  animation: fadeOverlayIn 0.2s ease-out;
+}
+
+.tutorial-overlay.hidden {
+  display: none;
+}
+
+.tutorial-box {
+  width: 740px;
+  max-width: 92%;
+  background: linear-gradient(180deg, #191438 0%, #0d0a22 100%);
+  border: 4px solid #6ef4ff;
+  box-shadow:
+    0 12px 0 #05030d,
+    0 0 0 5px #05030d,
+    0 0 44px rgba(44, 246, 255, 0.34);
+  padding: 28px 34px 30px;
+  text-align: center;
+  animation: popIn 0.22s steps(4);
+}
+
+.tutorial-badge {
+  display: inline-block;
+  font-family: var(--font-vn-bold);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #071b29;
+  background: linear-gradient(180deg, #7cf2ff 0%, #24c6f0 100%);
+  border: 2px solid #d9fdff;
+  padding: 5px 16px;
+  margin-bottom: 12px;
+  box-shadow: 0 3px 0 #000;
+}
+
+.tutorial-title {
+  font-family: var(--font-vn-bold);
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #ffe26a;
+  text-shadow: 3px 3px 0 #7a1b39, 5px 5px 0 #000;
+  margin-bottom: 18px;
+}
+
+.tutorial-list {
+  list-style: none;
+  margin: 0 0 24px;
+  padding: 16px 22px;
+  text-align: left;
+  background: rgba(8, 7, 22, 0.78);
+  border: 3px solid #3c3266;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tutorial-list li {
+  font-family: var(--font-vn-bold);
+  font-size: 19px;
+  line-height: 1.42;
+  color: #eef3ff;
+  padding-left: 28px;
+  position: relative;
+}
+
+.tutorial-list li::before {
+  content: '▸';
+  position: absolute;
+  left: 4px;
+  top: 0;
+  color: #ffe26a;
+  font-size: 20px;
+}
+
+.tutorial-list li strong {
+  color: #7cf2ff;
+}
+
+.tutorial-actions {
+  display: flex;
+  justify-content: center;
+}
+
 /* ================= KEYFRAMES ================= */
 @keyframes titleFloat {
   0%, 100% { transform: translateY(0px); }

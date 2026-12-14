@@ -9,20 +9,20 @@ const STAGE_W = 1008;
 const STAGE_H = 756;
 const MAX_HP = 9;
 
-// Open Tropical Deserted Island sandy clearing walkable bounds (1008x756 stage_island_bg.jpg)
+// Open Cannibal Tropical Island sandy clearing walkable bounds (1008x756 stage_island_bg.jpg)
 const CAGE = {
-  floorBackY: 510,
-  floorFrontY: 616,
+  floorBackY: 534,
+  floorFrontY: 676,
   backMinX: 118,
   backMaxX: 886,
   frontMinX: 78,
   frontMaxX: 928,
 };
 
-// Foreground Tribal Island Chief's Throne ("Ghế Nóng") center stage position
-const HOT_SEAT = {
+// Stage 1 Locked Wooden Rescue Boat anchored at the shoreline center
+const STAGE1_BOAT = {
   x: 504,
-  y: 716,
+  y: 492,
 };
 
 // 9 Demo Questions about Samsung Galaxy S26 Specifications
@@ -209,22 +209,29 @@ const ROSTER = [
   },
 ];
 
-// Dialogue banks (Vietnamese witty retro arcade banter — Cannibal Tropical Island / Jumanji theme!)
+// Dialogue banks (Vietnamese witty retro arcade banter — Unlocking the Escape Boat on Cannibal Island!)
 const TALK_SCRIPTS = [
-  ['Cái vạc kia đang sôi kìa!', 'Đừng để thổ dân bắt nha!'],
-  ['Núi lửa sắp phun rồi!', 'Chạy nhanh còn kịp không?!'],
-  ['Trong rừng có mắt đỏ kìa!', 'Suỵt... đừng nhìn vào đó!'],
-  ['Ai dám lên Ngai Vàng ngồi?', 'Lên trả lời S26 cứu cả đội!'],
-  ['Đảo này nóng quá trời...', 'Trả lời sai là ăn sét đó!'],
-  ['Thuyền đâu rồi anh em?', 'Vượt Stage 1 mới có thuyền!'],
-  ['Trưa nay ăn gì trên đảo?', 'Coi chừng tụi mình bị ăn á!'],
-  ['Tượng Tiki nhìn ghê quá...', 'Đi chỗ khác chơi oẳn tù tì!'],
+  ['Chiếc thuyền kia bị khóa rồi!', 'Trả lời 9 câu S26 để mở khóa!'],
+  ['Cái vạc đang sôi sùng sục!', 'Mở khóa thuyền nhanh còn chạy!'],
+  ['Ấn vào thuyền lấy câu hỏi đi!', 'Mở xong cả đội chèo ra khơi!'],
+  ['Núi lửa sắp phun trào rồi!', 'Ráng mở khóa thuyền mau lên!'],
+  ['Trong rừng có mắt đỏ kìa!', 'Mở khóa thuyền mới thoát được!'],
+  ['Còn mấy câu nữa mở thuyền?', 'Cố lên sắp đủ 9 câu rồi!'],
+  ['Đừng để thổ dân bắt nha!', 'Cùng nhau mở khóa con thuyền!'],
+  ['S26 thông số nhớ kỹ chưa?', 'Trả lời đúng mới mở thuyền đó!'],
 ];
 
 const INJURED_TALK_SCRIPTS = [
-  ['Khét lẹt cả người rồi...', 'Ráng né sét chút đi ông!'],
-  ['Trời ơi cháy tóc rồi nè!', 'Trả lời đúng S26 mới thoát!'],
-  ['Đen thui hết mặt rồi...', 'Cố cầm cự nha đồng đội!'],
+  ['Khét lẹt cả người rồi...', 'Ráng mở khóa thuyền mau lên!'],
+  ['Trời ơi cháy tóc rồi nè!', 'Mở xong thuyền mình chuồn thôi!'],
+  ['Đen thui hết mặt rồi...', 'Cố trả lời S26 mở thuyền nha!'],
+];
+
+const BOAT_CELEBRATE_LINES = [
+  'Mở khóa thuyền rồi!! ★',
+  'Lên thuyền thoát đảo thôi!!',
+  'Tuyệt vời quá anh em!!',
+  'Chèo ra khơi nào!! ⛵',
 ];
 
 const CRITICAL_LINES = [
@@ -266,12 +273,8 @@ function clampToCageFloor(x, y) {
 }
 
 function getDepthScale(y) {
-  if (y > CAGE.floorFrontY) {
-    const ft = clamp((y - CAGE.floorFrontY) / (HOT_SEAT.y - CAGE.floorFrontY), 0, 1);
-    return lerp(1.03, 1.16, ft);
-  }
   const t = clamp((y - CAGE.floorBackY) / (CAGE.floorFrontY - CAGE.floorBackY), 0, 1);
-  return lerp(0.92, 1.03, t);
+  return lerp(0.92, 1.06, t);
 }
 
 // ============================================================================
@@ -291,11 +294,15 @@ const state = {
   clearedStages: new Set(),        // Stages marked CLEARED on Stage Select (1, 2, 3)
   pendingClearedStages: new Set(), // Newly completed stages waiting to stamp CLEARED upon returning to Stage Select
   hoveredCharId: -1,
-  hotSeat: {
-    charId: -1,
-    hoveringChar: false,
+  seenTutorial: new Set(),
+  boatQuiz: {
+    activeCharId: -1,
+    hoveringBoat: false,
     quizOpen: false,
     questionIdx: 0,
+    answeredCount: 0,
+    unlocked: false,
+    celebrateFireworkTimer: 0,
   },
   stage2: {
     duration: 90,
@@ -345,11 +352,9 @@ const ATLAS_META = {"0":{"standH":229,"frames":{"walk0":{"x":0,"y":0,"w":119,"h"
 const assets = {
   menuBg: null,
   stageBg: null,
-  tribalThrone: null,
   stage2Bg: null,
   stage2Boat: null,
   stage2Captives: {},
-  sitSprites: {}, // sitSprites[id] = dedicated Hi-Bit seated sprite PNG for Tribal Throne
   atlases: {}, // atlases[id] = single HTMLImageElement holding all 12 frames for character id
 };
 
@@ -386,7 +391,6 @@ function loadAllAssets() {
   // Independent parallel image loads — ZERO blocking, ZERO waterfall, ZERO meta fetch!
   loadImagePersistent('./assets/menu_bg.jpg?v=11', (img) => { assets.menuBg = img; });
   loadImagePersistent('./assets/stage_island_bg.jpg?v=22', (img) => { assets.stageBg = img; });
-  loadImagePersistent('./assets/tribal_throne.png?v=20', (img) => { assets.tribalThrone = img; });
   loadImagePersistent('./assets/stage2_beach_bg.jpg?v=24', (img) => { assets.stage2Bg = img; });
   loadImagePersistent('./assets/stage2_boat.png?v=24', (img) => { assets.stage2Boat = img; });
   for (const slug of ['thang', 'hung', 'long']) {
@@ -399,11 +403,8 @@ function loadAllAssets() {
     });
   }
   for (const r of ROSTER) {
-    loadImagePersistent(`./assets/anims/${r.slug}_atlas.png?v=8`, (img) => {
+    loadImagePersistent(`./assets/anims/${r.slug}_atlas.png?v=30`, (img) => {
       assets.atlases[r.id] = img;
-    });
-    loadImagePersistent(`./assets/anims/${r.slug}_sit.png?v=29`, (img) => {
-      assets.sitSprites[r.id] = img;
     });
   }
 }
@@ -1627,10 +1628,13 @@ stageCtx.imageSmoothingEnabled = false;
 
 function resetChapter1State() {
   state.screenShake = 0;
-  state.hotSeat.charId = -1;
-  state.hotSeat.hoveringChar = false;
-  state.hotSeat.quizOpen = false;
-  state.hotSeat.questionIdx = 0;
+  state.boatQuiz.activeCharId = -1;
+  state.boatQuiz.hoveringBoat = false;
+  state.boatQuiz.quizOpen = false;
+  state.boatQuiz.questionIdx = 0;
+  state.boatQuiz.answeredCount = 0;
+  state.boatQuiz.unlocked = false;
+  state.boatQuiz.celebrateFireworkTimer = 0;
   closeQuizOverlay(true);
   state.stageParticles = [];
   state.lightningBolts = [];
@@ -1642,10 +1646,10 @@ function resetChapter1State() {
   const n = activeRoster.length;
   state.chars = activeRoster.map((r, idx) => {
     let sx = r.startX;
-    let sy = Math.min(r.startY, CAGE.floorFrontY - 6);
+    let sy = clamp(r.startY + 24, CAGE.floorBackY + 12, CAGE.floorFrontY - 12);
     if (n < ROSTER.length) {
       sx = n === 1 ? 504 : Math.round(lerp(168, 840, idx / (n - 1)));
-      sy = n >= 4 ? (idx % 2 === 1 ? 548 : 604) : 596;
+      sy = n >= 4 ? (idx % 2 === 1 ? 566 : 644) : 624;
     }
     return {
       ...r,
@@ -1660,14 +1664,13 @@ function resetChapter1State() {
       facing: idx < Math.ceil(n / 2) ? 1 : -1,
       // Actions:
       // 'walk_roam' | 'idle_pose' | 'walk_to_talk' | 'talk' | 'walk_to_rps' | 'rps' | 'hit' | 'ko'
-      // 'walk_to_hot_seat' | 'hot_seat' | 'return_from_hot_seat'
+      // 'boat_celebrate' | 'walk_to_boat' | 'boarded_boat'
       action: 'idle_pose',
       actionTimer: 0.3 + idx * 0.25,
       animTime: idx * 0.45,
       hitFlash: 0,
       hitShake: 0,
       charredTimer: 0,
-      sitProgress: 0,
       knockVx: 0,
       partnerId: -1,
       arrivedAtMeet: false,
@@ -1681,8 +1684,10 @@ function resetChapter1State() {
     };
   });
 
-  // Immediately kick off lively movement across the holding cell room for any squad size (1..9)!
-  if (n >= 1) assignRoamTarget(state.chars[0]);
+  if (n >= 1) {
+    state.boatQuiz.activeCharId = state.chars[0].id;
+    assignRoamTarget(state.chars[0]);
+  }
   if (n >= 2) assignRoamTarget(state.chars[1]);
   if (n >= 4) assignRoamTarget(state.chars[Math.floor(n / 2)]);
   if (n >= 6) assignRoamTarget(state.chars[n - 1]);
@@ -1692,9 +1697,8 @@ function resetChapter1State() {
 
   syncChapter1Preview();
   buildHudDom();
-  syncHotSeatUi();
+  syncBoatQuizUi();
   updateTeamBanners();
-  setActivityPill(`STAGE 1 (${n} THÀNH VIÊN) • ẤN ẢNH ĐẠI DIỆN BÊN PHẢI ĐỂ LÊN GHẾ NÓNG!`);
 }
 
 function setActivityPill(_text) {
@@ -1731,13 +1735,13 @@ function buildHudDom() {
     btn.type = 'button';
     btn.className = 'portrait-btn';
     btn.id = `hud-portrait-${ch.id}`;
-    btn.title = `Ấn để đưa ${ch.tag} lên Ghế Nóng!`;
+    btn.title = `Chọn ${ch.tag} trả lời câu hỏi mở khóa thuyền!`;
     btn.innerHTML = `
       <img id="hud-img-${ch.id}" src="${ch.portraitSrc}" alt="${ch.tag}" />
-      <div class="portrait-hit-cue" id="hud-cue-${ch.id}">🔥 LÊN GHẾ</div>
+      <div class="portrait-hit-cue" id="hud-cue-${ch.id}">⛵ CHỌN</div>
       <div class="portrait-flash"></div>
       <div class="portrait-ko-stamp">K.O.</div>
-      <div class="portrait-hotseat-stamp">GHẾ NÓNG</div>
+      <div class="portrait-hotseat-stamp">TRẢ LỜI</div>
     `;
 
     btn.addEventListener('mouseenter', () => {
@@ -1748,7 +1752,7 @@ function buildHudDom() {
       if (state.hoveredCharId === ch.id) state.hoveredCharId = -1;
     });
     btn.addEventListener('click', () => {
-      sendToHotSeat(ch.id, btn);
+      selectBoatAnswerer(ch.id, btn);
     });
 
     const meta = document.createElement('div');
@@ -1778,24 +1782,25 @@ function refreshHudRow(id, popLostHeart = false) {
   const heartsWrap = document.getElementById(`hud-hearts-${id}`);
   if (!img || !btn || !heartsWrap) return;
 
-  const isOnHotSeat = state.hotSeat.charId === ch.id;
+  const isSelected = state.boatQuiz.activeCharId === ch.id;
   img.src = ch.hp <= 6 ? ch.portraitInjuredSrc : ch.portraitSrc;
-  btn.classList.toggle('state-critical', !isOnHotSeat && ch.hp > 0 && ch.hp <= 3);
+  btn.classList.toggle('state-critical', !isSelected && ch.hp > 0 && ch.hp <= 3);
   btn.classList.toggle('state-ko', ch.hp === 0);
-  btn.classList.toggle('state-hotseat', isOnHotSeat && ch.hp > 0);
+  btn.classList.toggle('state-hotseat', isSelected && ch.hp > 0 && !state.boatQuiz.unlocked);
 
   if (cue) {
-    cue.textContent = ch.hp === 0 ? 'K.O.' : isOnHotSeat ? '🔥 ĐANG NGỒI' : '🔥 LÊN GHẾ';
+    cue.textContent = ch.hp === 0 ? 'K.O.' : isSelected ? '★ ĐÃ CHỌN' : '⛵ CHỌN';
   }
   btn.title =
     ch.hp === 0
       ? `${ch.tag} đã gục (0/${ch.maxHp} máu) — bấm Hồi Máu để tiếp tục!`
-      : isOnHotSeat
-        ? `${ch.tag} đang ngồi Ghế Nóng — hãy ấn vào nhân vật trên sân khấu để mở câu hỏi!`
-        : `Ấn để đưa ${ch.tag} lên Ghế Nóng!`;
+      : `Chọn ${ch.tag} trả lời câu hỏi rồi ấn vào chiếc thuyền!`;
 
-  if (isOnHotSeat && ch.hp > 0) {
-    stateTxt.textContent = 'GHẾ NÓNG ★';
+  if (state.boatQuiz.unlocked) {
+    stateTxt.textContent = 'LÊN THUYỀN ★';
+    stateTxt.className = 'prisoner-state-text hotseat';
+  } else if (isSelected && ch.hp > 0) {
+    stateTxt.textContent = 'TRẢ LỜI ★';
     stateTxt.className = 'prisoner-state-text hotseat';
   } else if (ch.hp >= 7) {
     stateTxt.textContent = 'KHỎE';
@@ -1831,15 +1836,18 @@ function refreshHudRow(id, popLostHeart = false) {
   heartsWrap.innerHTML = html;
 }
 
-function syncHotSeatUi() {
+function syncBoatQuizUi() {
   const tip = document.getElementById('hud-tip');
-  const seated = state.hotSeat.charId !== -1 ? getCharById(state.hotSeat.charId) : null;
+  const active = state.boatQuiz.activeCharId !== -1 ? getCharById(state.boatQuiz.activeCharId) : null;
   if (tip) {
-    if (seated && seated.hp > 0) {
-      tip.textContent = `❓ Ấn vào ${seated.tag} trên Ghế Nóng!`;
+    if (state.boatQuiz.unlocked) {
+      tip.textContent = '⛵ ĐÃ MỞ KHÓA THUYỀN! LÊN THUYỀN THÔI!';
+      tip.classList.add('hotseat-active');
+    } else if (active && active.hp > 0) {
+      tip.textContent = `⛵ ${active.tag} • Ấn thuyền (${state.boatQuiz.answeredCount}/9)`;
       tip.classList.add('hotseat-active');
     } else {
-      tip.textContent = '🔥 Ấn ảnh đại diện để lên Ghế Nóng!';
+      tip.textContent = `⛵ Chọn người & ấn thuyền (${state.boatQuiz.answeredCount}/9)`;
       tip.classList.remove('hotseat-active');
     }
   }
@@ -1853,85 +1861,87 @@ function updateTeamBanners() {
 }
 
 // ============================================================================
-// HOT SEAT ("GHẾ NÓNG") & 9-QUESTION SAMSUNG GALAXY S26 QUIZ LOOP
+// FIRST-TIME STAGE TUTORIAL OVERLAY (STAGE 1 & STAGE 2)
 // ============================================================================
-function sendToHotSeat(id, portraitBtnEl = null) {
-  if (state.hotSeat.quizOpen) return;
+const STAGE_TUTORIALS = {
+  1: {
+    badge: '📖 HƯỚNG DẪN CHƠI • STAGE 1',
+    title: 'THOÁT KHỎI ĐẢO HOANG',
+    steps: [
+      'Mỗi nhân vật bắt đầu với <strong>9 máu</strong> (≤ 6 máu: bị thương, ≤ 3 máu: nguy kịch).',
+      'Chọn <strong>ảnh đại diện</strong> nhân vật bên phải sẽ trả lời, sau đó ấn vào <strong>chiếc thuyền bị khóa</strong> ở bờ biển để mở câu hỏi <strong>Galaxy S26</strong>.',
+      'Trả lời <strong>ĐÚNG (✓)</strong>: các nhân vật còn lại bị sét đánh <strong>-1 máu</strong>. Trả lời <strong>SAI (✕)</strong>: chỉ người trả lời bị sét đánh <strong>-1 máu</strong>.',
+      'Ấn lại vào <strong>chiếc thuyền</strong> để mở tiếp các câu hỏi. Hoàn thành đủ <strong>9/9 câu hỏi</strong> để mở khóa thuyền và đưa cả đội thoát khỏi đảo hoang!',
+    ],
+  },
+  2: {
+    badge: '📖 HƯỚNG DẪN CHƠI • STAGE 2',
+    title: 'GIẢI CỨU RFM',
+    steps: [
+      '<strong>Mr. Thắng</strong> (Tennis), <strong>Mr. Hưng</strong> (Pickleball) và <strong>Mr. Long</strong> (Bóng rổ) đang bị trói và trùm bao trên bờ biển.',
+      'Ấn trực tiếp vào <strong>đồng hồ đếm ngược 01:30</strong> ở chính giữa phía trên để bắt đầu cuộc giải cứu.',
+      'Các <strong>Team Lead</strong> sẽ chèo thuyền vào bờ; đến mốc <strong>00:40</strong> cả đội nhảy xuống thuyền chạy bộ tới giải cứu.',
+      'Khi đồng hồ về <strong>00:00</strong>, ấn trực tiếp vào <strong>từng nhân vật</strong> bị trói để tháo bao và giải cứu từng người!',
+    ],
+  },
+};
+
+function showStageTutorialIfFirstTime(stageNum) {
+  if (state.seenTutorial.has(stageNum)) return;
+  const spec = STAGE_TUTORIALS[stageNum];
+  if (!spec) return;
+  state.seenTutorial.add(stageNum);
+
+  const overlay = document.getElementById('stage-tutorial-overlay');
+  const badge = document.getElementById('tutorial-badge');
+  const title = document.getElementById('tutorial-title');
+  const list = document.getElementById('tutorial-list');
+  if (!overlay) return;
+
+  if (badge) badge.textContent = spec.badge;
+  if (title) title.textContent = spec.title;
+  if (list) {
+    list.innerHTML = spec.steps.map((s) => `<li>${s}</li>`).join('');
+  }
+  overlay.classList.remove('hidden');
+}
+
+function closeStageTutorial(silent = false) {
+  const overlay = document.getElementById('stage-tutorial-overlay');
+  if (overlay) overlay.classList.add('hidden');
+  if (!silent) audio.playClick();
+}
+
+// ============================================================================
+// STAGE 1 — LOCKED BOAT & 9-QUESTION SAMSUNG GALAXY S26 UNLOCK LOOP
+// ============================================================================
+function selectBoatAnswerer(id, portraitBtnEl = null) {
+  if (state.boatQuiz.quizOpen || state.boatQuiz.unlocked) return;
   const ch = getCharById(id);
   if (!ch) return;
 
   if (ch.hp <= 0) {
     audio.playLocked();
     ch.hitShake = 0.25;
-    ch.bubble = { text: 'Xỉu rồi, hồi máu đi!', timer: 1.6, style: 'hurt' };
-    setActivityPill(`${ch.tag} ĐÃ GỤC (0/${ch.maxHp} MÁU) — BẤM ♥ HỒI MÁU HOẶC CHỌN NGƯỜI KHÁC!`);
     return;
   }
 
-  // If this character is already sitting on the Hot Seat, nudge the host to click them on stage!
-  if (state.hotSeat.charId === ch.id) {
-    audio.playClick();
-    if (ch.action === 'hot_seat') {
-      spawnMetalSparks(ch.x, ch.y - ch.baseH * 0.82, 8);
-      ch.bubble = { text: 'Ấn vào mình để mở câu hỏi!', timer: 2.0, style: 'rps' };
-      setActivityPill(`❓ HÃY ẤN TRỰC TIẾP VÀO ${ch.tag} TRÊN GHẾ NÓNG ĐỂ MỞ BẢNG CÂU HỎI!`);
-    }
-    return;
-  }
-
-  // If someone else was on the Hot Seat, send them smoothly back to the holding cell
-  if (state.hotSeat.charId !== -1) {
-    const prev = getCharById(state.hotSeat.charId);
-    if (prev && prev.hp > 0) {
-      returnFromHotSeat(prev, false);
-    }
-  }
-
-  releasePartner(ch, 'Lên Ghế Nóng rồi kìa!');
-  state.hotSeat.charId = ch.id;
-  state.hotSeat.hoveringChar = false;
-  ch.action = 'walk_to_hot_seat';
-  ch.targetX = HOT_SEAT.x;
-  ch.targetY = HOT_SEAT.y;
-  ch.actionTimer = 6.0;
-  ch.bubble = { text: 'Lên Ghế Nóng nào! 🔥', timer: 2.0, style: 'rps' };
-
+  state.boatQuiz.activeCharId = ch.id;
+  ch.bubble = { text: 'Để mình trả lời mở thuyền! ⛵', timer: 1.9, style: 'rps' };
   audio.ensureContext();
-  audio.playStart();
+  audio.playClick();
   if (portraitBtnEl) {
     const pos = getElementViewportCenter(portraitBtnEl);
-    spawnUiBurst(pos.x + 40, pos.y, ['#ffd54f', '#2cf6ff', '#ffffff', ch.color], 22);
+    spawnUiBurst(pos.x + 40, pos.y, ['#ffd54f', '#2cf6ff', '#ffffff', ch.color], 16);
   }
-  syncHotSeatUi();
-  setActivityPill(`🔥 ${ch.tag} ĐANG BƯỚC LÊN GHẾ NÓNG CHƯƠNG TRÌNH...`);
+  syncBoatQuizUi();
 }
 
-function returnFromHotSeat(ch, celebrate = false) {
-  if (!ch) return;
-  if (state.hotSeat.charId === ch.id) {
-    state.hotSeat.charId = -1;
-    state.hotSeat.hoveringChar = false;
-  }
-  const pt = pickOpenFloorPoint(ch.id, false);
-  ch.action = 'hop_off_hot_seat';
-  ch.sitProgress = 0;
-  ch.targetX = pt.x;
-  ch.targetY = pt.y;
-  ch.actionTimer = 0.34;
-  if (celebrate) {
-    ch.bubble = { text: 'Chuẩn luôn! Về bãi đảo! ★', timer: 2.4, style: 'happy' };
-  }
-  syncHotSeatUi();
-}
-
-function isPointOnHotSeatChar(sx, sy) {
-  if (state.hotSeat.charId === -1 || state.hotSeat.quizOpen) return false;
-  const ch = getCharById(state.hotSeat.charId);
-  if (!ch || ch.hp <= 0 || ch.action !== 'hot_seat') return false;
-  const halfW = 74;
-  const topY = ch.y - ch.baseH * getDepthScale(ch.y) - 18;
-  const botY = ch.y + 42;
-  return sx >= ch.x - halfW && sx <= ch.x + halfW && sy >= topY && sy <= botY;
+function isPointOnStage1Boat(sx, sy) {
+  if (state.boatQuiz.quizOpen || state.boatQuiz.unlocked) return false;
+  const cx = STAGE1_BOAT.x;
+  const cy = STAGE1_BOAT.y;
+  return sx >= cx - 135 && sx <= cx + 135 && sy >= cy - 110 && sy <= cy + 65;
 }
 
 function renderQuizContestantHearts(ch) {
@@ -1946,12 +1956,19 @@ function renderQuizContestantHearts(ch) {
   wrap.innerHTML = html;
 }
 
-function openQuizForHotSeat() {
-  if (state.hotSeat.quizOpen || state.hotSeat.charId === -1) return;
-  const ch = getCharById(state.hotSeat.charId);
-  if (!ch || ch.hp <= 0 || ch.action !== 'hot_seat') return;
+function openQuizForBoat() {
+  if (state.boatQuiz.quizOpen || state.boatQuiz.unlocked) return;
+  if (state.boatQuiz.answeredCount >= S26_QUESTIONS.length) return;
 
-  const qIdx = state.hotSeat.questionIdx % S26_QUESTIONS.length;
+  // Ensure an alive character is selected to answer
+  let ch = state.boatQuiz.activeCharId !== -1 ? getCharById(state.boatQuiz.activeCharId) : null;
+  if (!ch || ch.hp <= 0) {
+    ch = state.chars.find((c) => c.hp > 0) || state.chars[0];
+    if (ch) state.boatQuiz.activeCharId = ch.id;
+  }
+  if (!ch) return;
+
+  const qIdx = state.boatQuiz.questionIdx % S26_QUESTIONS.length;
   const q = S26_QUESTIONS[qIdx];
 
   const overlay = document.getElementById('quiz-overlay');
@@ -1964,7 +1981,7 @@ function openQuizForHotSeat() {
   const ansText = document.getElementById('quiz-answer-text');
   const toggleBtn = document.getElementById('btn-quiz-toggle-ans');
 
-  if (badge) badge.textContent = `CÂU HỎI ${qIdx + 1} / ${S26_QUESTIONS.length} • GALAXY S26`;
+  if (badge) badge.textContent = `CÂU HỎI ${state.boatQuiz.answeredCount + 1} / ${S26_QUESTIONS.length} • GALAXY S26`;
   if (topic) topic.textContent = q.topic;
   if (img) {
     img.src = ch.hp <= 6 ? ch.portraitInjuredSrc : ch.portraitSrc;
@@ -1980,99 +1997,143 @@ function openQuizForHotSeat() {
   if (ansBox) ansBox.classList.add('hidden');
   if (toggleBtn) toggleBtn.textContent = '👁 HIỂN THỊ ĐÁP ÁN';
 
-  state.hotSeat.quizOpen = true;
-  state.hotSeat.hoveringChar = false;
+  state.boatQuiz.quizOpen = true;
+  state.boatQuiz.hoveringBoat = false;
   stageCanvas.style.cursor = 'default';
   if (overlay) overlay.classList.remove('hidden');
 
   audio.ensureContext();
   audio.playCardDeal();
-  spawnUiBurst(HOT_SEAT.x, HOT_SEAT.y - 140, ['#ffd54f', '#2cf6ff', '#ffffff'], 24);
+  spawnUiBurst(STAGE1_BOAT.x, STAGE1_BOAT.y - 30, ['#ffd54f', '#2cf6ff', '#ffffff'], 24);
 }
 
 function closeQuizOverlay(silent = false) {
-  state.hotSeat.quizOpen = false;
+  state.boatQuiz.quizOpen = false;
   const overlay = document.getElementById('quiz-overlay');
   if (overlay) overlay.classList.add('hidden');
   if (!silent) audio.playClick();
 }
 
+function advanceBoatQuestionProgress() {
+  state.boatQuiz.questionIdx = (state.boatQuiz.questionIdx + 1) % S26_QUESTIONS.length;
+  state.boatQuiz.answeredCount += 1;
+
+  // Sparkle unlock feedback on the boat!
+  spawnMetalSparks(STAGE1_BOAT.x, STAGE1_BOAT.y - 26, 12);
+
+  if (state.boatQuiz.answeredCount >= S26_QUESTIONS.length) {
+    triggerBoatUnlockedCelebration();
+  } else {
+    syncBoatQuizUi();
+  }
+}
+
+function triggerBoatUnlockedCelebration() {
+  if (state.boatQuiz.unlocked) return;
+  state.boatQuiz.unlocked = true;
+  state.boatQuiz.hoveringBoat = false;
+  state.boatQuiz.celebrateFireworkTimer = 0;
+  stageCanvas.style.cursor = 'default';
+
+  // Mark Stage 1 cleared & queue +1/3 Orion
+  state.pendingClearedStages.add(1);
+  if (state.orion.lit + state.orion.pending < 3) {
+    state.orion.pending += 1;
+  }
+
+  audio.playVictoryFanfare();
+  spawnUiBurst(STAGE1_BOAT.x, STAGE1_BOAT.y - 30, ['#5cff9a', '#ffe26a', '#2cf6ff', '#ff5978', '#ffffff'], 46);
+  state.floatingTexts.push({
+    x: STAGE1_BOAT.x,
+    y: STAGE1_BOAT.y - 75,
+    vy: -42,
+    text: 'MỞ KHÓA THUYỀN! ★',
+    color: '#5cff9a',
+    scale: 1.25,
+    life: 2.2,
+    maxLife: 2.2,
+  });
+
+  // All characters celebrate happily for ~1.7s, then run together to board the unlocked boat!
+  state.chars.forEach((ch, idx) => {
+    ch.partnerId = -1;
+    ch.rps = null;
+    ch.arrivedAtMeet = false;
+    ch.charredTimer = 0;
+    if (ch.hp <= 0) ch.hp = 1; // Revive so everyone can celebrate & escape together!
+    ch.action = 'boat_celebrate';
+    ch.actionTimer = 1.65 + (idx % 3) * 0.22;
+    ch.targetX = STAGE1_BOAT.x + (Math.random() - 0.5) * 66;
+    ch.targetY = STAGE1_BOAT.y + 34;
+    ch.bubble = {
+      text: BOAT_CELEBRATE_LINES[idx % BOAT_CELEBRATE_LINES.length],
+      timer: 2.6,
+      style: 'happy',
+    };
+  });
+
+  syncBoatQuizUi();
+}
+
 function handleQuizWrong(triggerBtnEl = null) {
-  if (!state.hotSeat.quizOpen || state.hotSeat.charId === -1) return;
-  const ch = getCharById(state.hotSeat.charId);
-  if (!ch) return;
+  if (!state.boatQuiz.quizOpen) return;
+  const ch = state.boatQuiz.activeCharId !== -1 ? getCharById(state.boatQuiz.activeCharId) : null;
 
   if (triggerBtnEl) {
     triggerButtonFX(triggerBtnEl, ['#ff3859', '#ff8da1', '#ffd54f', '#ffffff']);
   }
-  state.hotSeat.questionIdx = (state.hotSeat.questionIdx + 1) % S26_QUESTIONS.length;
   closeQuizOverlay(true);
 
-  // Wrong answer -> ONLY this contestant loses 1 HP!
-  damagePrisoner(ch.id, null, false);
-  if (ch.hp === 0) {
-    // Knocked out on the Hot Seat -> return to island sand as K.O. so player can pick next character
-    state.hotSeat.charId = -1;
-    state.hotSeat.hoveringChar = false;
-    const pt = pickOpenFloorPoint(ch.id, false);
-    ch.x = pt.x;
-    ch.y = pt.y;
-    setActivityPill(`💀 ${ch.tag} ĐÃ HẾT MÁU (0/${ch.maxHp}) — HÃY CHỌN NHÂN VẬT TIẾP THEO!`);
-  } else {
-    setActivityPill(`❌ ${ch.tag} TRẢ LỜI SAI (-1 MÁU, CÒN ${ch.hp}/${ch.maxHp}) — ẤN VÀO ${ch.tag} ĐỂ HỎI TIẾP HOẶC CHỌN NGƯỜI KHÁC!`);
+  // Wrong answer -> ONLY the answering character is struck by lightning (-1 HP)!
+  if (ch && ch.hp > 0) {
+    damagePrisoner(ch.id, null, false, true);
   }
-  syncHotSeatUi();
+  advanceBoatQuestionProgress();
 }
 
 function handleQuizCorrect(triggerBtnEl = null) {
-  if (!state.hotSeat.quizOpen || state.hotSeat.charId === -1) return;
-  const ch = getCharById(state.hotSeat.charId);
-  if (!ch) return;
+  if (!state.boatQuiz.quizOpen) return;
+  const ch = state.boatQuiz.activeCharId !== -1 ? getCharById(state.boatQuiz.activeCharId) : null;
 
   if (triggerBtnEl) {
     triggerButtonFX(triggerBtnEl, ['#5cff9a', '#ffe26a', '#2cf6ff', '#ffffff']);
   }
-  state.hotSeat.questionIdx = (state.hotSeat.questionIdx + 1) % S26_QUESTIONS.length;
   closeQuizOverlay(true);
 
-  // Correct answer -> Contestant keeps full HP & leaves Throne; ALL OTHER characters lose 1 HP!
   audio.playVictoryFanfare();
-  for (let i = 0; i < 18; i++) {
-    state.stageParticles.push({
-      x: ch.x + (Math.random() - 0.5) * 70,
-      y: ch.y - 60 - Math.random() * 160,
-      vx: (Math.random() - 0.5) * 80,
-      vy: -80 - Math.random() * 90,
-      size: 6,
-      color: i % 2 === 0 ? '#5cff9a' : '#ffe26a',
-      life: 0.9,
-      maxLife: 0.9,
-      gravity: 60,
+  if (ch) {
+    for (let i = 0; i < 16; i++) {
+      state.stageParticles.push({
+        x: ch.x + (Math.random() - 0.5) * 70,
+        y: ch.y - 60 - Math.random() * 140,
+        vx: (Math.random() - 0.5) * 80,
+        vy: -80 - Math.random() * 90,
+        size: 6,
+        color: i % 2 === 0 ? '#5cff9a' : '#ffe26a',
+        life: 0.9,
+        maxLife: 0.9,
+        gravity: 60,
+      });
+    }
+    state.floatingTexts.push({
+      x: ch.x,
+      y: ch.y - ch.baseH * getDepthScale(ch.y) * 0.88,
+      vy: -60,
+      text: 'ĐÚNG! ★',
+      color: '#5cff9a',
+      scale: 1.25,
+      life: 1.25,
+      maxLife: 1.25,
     });
   }
-  state.floatingTexts.push({
-    x: ch.x,
-    y: ch.y - ch.baseH * getDepthScale(ch.y) * 0.88,
-    vy: -60,
-    text: 'ĐÚNG! ★',
-    color: '#5cff9a',
-    scale: 1.25,
-    life: 1.25,
-    maxLife: 1.25,
-  });
 
-  // Damage every other active character by 1 HP!
-  const others = state.chars.filter((c) => c.id !== ch.id && c.hp > 0);
+  // Correct answer -> ALL OTHER active characters get struck by lightning (-1 HP)!
+  const others = state.chars.filter((c) => (!ch || c.id !== ch.id) && c.hp > 0);
   others.forEach((other, idx) => {
     damagePrisoner(other.id, null, true, idx === 0);
   });
 
-  returnFromHotSeat(ch, true);
-  setActivityPill(
-    others.length > 0
-      ? `✔ ${ch.tag} TRẢ LỜI ĐÚNG! ${others.length} ĐỐI THỦ CÒN LẠI ĐỀU MẤT 1 MÁU — CHỌN NGƯỜI TIẾP THEO!`
-      : `✔ ${ch.tag} TRẢ LỜI ĐÚNG! ĐANG VỀ BÃI ĐẢO — CHỌN NGƯỜI TIẾP THEO!`
-  );
+  advanceBoatQuestionProgress();
 }
 
 // ============================================================================
@@ -2085,7 +2146,7 @@ function releasePartner(ch, partnerNote = 'Ơ?! Ai đánh vậy!') {
       partner.partnerId = -1;
       partner.rps = null;
       partner.arrivedAtMeet = false;
-      if (partner.hp > 0 && state.hotSeat.charId !== partner.id) {
+      if (partner.hp > 0 && !state.boatQuiz.unlocked) {
         partner.action = 'idle_pose';
         partner.actionTimer = 1.2;
         partner.bubble = { text: partnerNote, timer: 1.9, style: 'shock' };
@@ -2239,7 +2300,7 @@ function healAllPrisoners(triggerBtnEl = null) {
     ch.hitShake = 0;
     ch.knockVx = 0;
     ch.bubble = { text: 'Khỏe lại rồi!', timer: 1.6, style: 'happy' };
-    if (state.hotSeat.charId !== ch.id) {
+    if (!state.boatQuiz.unlocked) {
       assignRoamTarget(ch);
     }
     refreshHudRow(ch.id, false);
@@ -2351,7 +2412,7 @@ function pickOpenFloorPoint(excludeId = -1, preferFront = false) {
 
     let minDist = 999;
     for (const o of state.chars) {
-      if (o.id === excludeId || state.hotSeat.charId === o.id) continue;
+      if (o.id === excludeId || o.action === 'boarded_boat') continue;
       const d = Math.hypot((o.x - x) * 0.75, (o.y - y) * 2.2);
       if (d < minDist) minDist = d;
     }
@@ -2374,7 +2435,7 @@ function assignRoamTarget(ch) {
 
 function isAvailableForSocial(ch, minHp) {
   return (
-    state.hotSeat.charId !== ch.id &&
+    !state.boatQuiz.unlocked &&
     ch.hp >= minHp &&
     ch.partnerId === -1 &&
     (ch.action === 'idle_pose' || ch.action === 'walk_roam')
@@ -2467,9 +2528,8 @@ function moveTowardsTarget(ch, dt) {
   const dx = ch.targetX - ch.x;
   const dy = ch.targetY - ch.y;
   const dist = Math.hypot(dx, dy);
-  const isHotSeatMove =
-    ch.action === 'walk_to_hot_seat' || ch.action === 'return_from_hot_seat';
-  if (dist < (isHotSeatMove ? 12 : 7)) {
+  const isBoatRun = ch.action === 'walk_to_boat';
+  if (dist < (isBoatRun ? 16 : 7)) {
     ch.x = ch.targetX;
     ch.y = ch.targetY;
     ch.vx = 0;
@@ -2477,14 +2537,14 @@ function moveTowardsTarget(ch, dt) {
     return true;
   }
 
-  const baseSpeed = isHotSeatMove ? 175 : ch.hp >= 7 ? 76 : ch.hp >= 4 ? 50 : 30;
+  const baseSpeed = isBoatRun ? 155 : ch.hp >= 7 ? 76 : ch.hp >= 4 ? 50 : 30;
   let vx = (dx / dist) * baseSpeed;
-  let vy = (dy / dist) * baseSpeed * (isHotSeatMove ? 1 : 0.65);
+  let vy = (dy / dist) * baseSpeed * (isBoatRun ? 0.9 : 0.65);
 
-  // Soft steering separation from other characters inside the holding cell
-  if (!isHotSeatMove) {
+  // Soft steering separation from other characters inside the beach clearing
+  if (!isBoatRun) {
     for (const o of state.chars) {
-      if (o.id === ch.id || o.id === ch.partnerId || state.hotSeat.charId === o.id) continue;
+      if (o.id === ch.id || o.id === ch.partnerId || o.action === 'boarded_boat') continue;
       const ox = ch.x - o.x;
       const oy = (ch.y - o.y) * 2.1;
       const od = Math.hypot(ox, oy);
@@ -2499,7 +2559,7 @@ function moveTowardsTarget(ch, dt) {
 
   if (Math.abs(vx) > 6) ch.facing = vx >= 0 ? 1 : -1;
 
-  if (isHotSeatMove) {
+  if (isBoatRun) {
     ch.x += vx * dt;
     ch.y += vy * dt;
   } else {
@@ -2513,7 +2573,7 @@ function moveTowardsTarget(ch, dt) {
   // Little footstep dust puffs while walking!
   ch.dustTimer -= dt;
   if (ch.dustTimer <= 0) {
-    ch.dustTimer = isHotSeatMove ? 0.18 : ch.hp >= 7 ? 0.24 : 0.42;
+    ch.dustTimer = isBoatRun ? 0.16 : ch.hp >= 7 ? 0.24 : 0.42;
     spawnFootDust(ch.x, ch.y, ch.facing);
   }
   return false;
@@ -2628,13 +2688,9 @@ function updateChapter1(dt) {
       }
     }
     if (Math.abs(ch.knockVx) > 2) {
-      if (state.hotSeat.charId === ch.id) {
-        ch.x = clamp(ch.x + ch.knockVx * dt, HOT_SEAT.x - 24, HOT_SEAT.x + 24);
-      } else {
-        const next = clampToCageFloor(ch.x + ch.knockVx * dt, ch.y);
-        ch.x = next.x;
-        ch.y = next.y;
-      }
+      const next = clampToCageFloor(ch.x + ch.knockVx * dt, ch.y);
+      ch.x = next.x;
+      ch.y = next.y;
       ch.knockVx *= Math.pow(0.05, dt);
     } else {
       ch.knockVx = 0;
@@ -2657,67 +2713,28 @@ function updateChapter1(dt) {
       }
     }
 
-    // Hot Seat ("Ghế Nóng") choreography: walk to Throne -> hop up & sit onto rattan cushion -> seated -> hop off back to sand!
-    if (ch.action === 'walk_to_hot_seat') {
+    // Boat Unlocked Celebration -> Walk Together to the Boat -> Board the Boat!
+    if (ch.action === 'boat_celebrate') {
+      ch.actionTimer -= dt;
+      if (ch.actionTimer <= 0) {
+        ch.action = 'walk_to_boat';
+        ch.actionTimer = 8.0;
+      }
+      continue;
+    }
+
+    if (ch.action === 'walk_to_boat') {
       ch.actionTimer -= dt;
       const arrived = moveTowardsTarget(ch, dt);
       if (arrived || ch.actionTimer <= 0) {
-        ch.x = HOT_SEAT.x;
-        ch.y = HOT_SEAT.y;
-        ch.vx = 0;
-        ch.vy = 0;
-        ch.facing = 1;
-        ch.action = 'sit_onto_hot_seat';
-        ch.sitProgress = 0;
-        ch.actionTimer = 0.42;
+        ch.action = 'boarded_boat';
+        ch.bubble = null;
+        spawnMetalSparks(STAGE1_BOAT.x, STAGE1_BOAT.y - 10, 8);
       }
       continue;
     }
 
-    if (ch.action === 'sit_onto_hot_seat') {
-      ch.sitProgress = Math.min(1, ch.sitProgress + dt / 0.42);
-      ch.x = HOT_SEAT.x;
-      ch.y = lerp(HOT_SEAT.y, HOT_SEAT.y - 34, easeInOutCubic(ch.sitProgress));
-      ch.facing = 1;
-      if (ch.sitProgress >= 1) {
-        ch.y = HOT_SEAT.y - 34;
-        ch.action = 'hot_seat';
-        ch.bubble = { text: 'Ấn vào mình để mở câu hỏi! ❓', timer: 2.6, style: 'rps' };
-        audio.playCardReveal();
-        spawnMetalSparks(HOT_SEAT.x, HOT_SEAT.y - 120, 12);
-        syncHotSeatUi();
-      }
-      continue;
-    }
-
-    if (ch.action === 'hot_seat') {
-      ch.x += (HOT_SEAT.x - ch.x) * Math.min(1, dt * 8);
-      ch.y = HOT_SEAT.y - 34;
-      ch.facing = 1;
-      continue;
-    }
-
-    if (ch.action === 'hop_off_hot_seat') {
-      ch.sitProgress = Math.min(1, ch.sitProgress + dt / 0.34);
-      ch.y = lerp(HOT_SEAT.y - 34, HOT_SEAT.y, easeInOutCubic(ch.sitProgress));
-      if (ch.sitProgress >= 1) {
-        ch.y = HOT_SEAT.y;
-        ch.action = 'return_from_hot_seat';
-        ch.actionTimer = 6.0;
-      }
-      continue;
-    }
-
-    if (ch.action === 'return_from_hot_seat') {
-      ch.actionTimer -= dt;
-      const arrived = moveTowardsTarget(ch, dt);
-      if (arrived || ch.actionTimer <= 0) {
-        const clamped = clampToCageFloor(ch.x, ch.y);
-        ch.x = clamped.x;
-        ch.y = clamped.y;
-        ch.action = 'idle_pose';
-        ch.actionTimer = 1.4;
-      }
+    if (ch.action === 'boarded_boat') {
       continue;
     }
 
@@ -2726,12 +2743,7 @@ function updateChapter1(dt) {
     if (ch.action === 'hit') {
       ch.actionTimer -= dt;
       if (ch.actionTimer <= 0) {
-        if (state.hotSeat.charId === ch.id && ch.hp > 0) {
-          ch.action = 'hot_seat';
-          ch.facing = 1;
-        } else {
-          assignRoamTarget(ch);
-        }
+        assignRoamTarget(ch);
       }
       continue;
     }
@@ -2838,6 +2850,15 @@ function updateChapter1(dt) {
     p.y += p.vy * dt;
   }
 
+  // Periodic celebratory fireworks once the boat is unlocked!
+  if (state.boatQuiz.unlocked) {
+    state.boatQuiz.celebrateFireworkTimer += dt;
+    if (state.boatQuiz.celebrateFireworkTimer > 1.6) {
+      state.boatQuiz.celebrateFireworkTimer = 0;
+      spawnUiBurst(240 + Math.random() * 520, 140 + Math.random() * 180, ['#5cff9a', '#ffe26a', '#2cf6ff', '#ff5978', '#ffffff'], 20);
+    }
+  }
+
   // Update lightning bolts
   for (let i = state.lightningBolts.length - 1; i >= 0; i--) {
     state.lightningBolts[i].life -= dt;
@@ -2864,23 +2885,13 @@ function selectAnimationFrame(ch) {
   const t = ch.animTime;
   const isWalking =
     ch.action === 'walk_roam' ||
-    ch.action === 'walk_to_hot_seat' ||
-    ch.action === 'return_from_hot_seat' ||
+    ch.action === 'walk_to_boat' ||
     ((ch.action === 'walk_to_talk' || ch.action === 'walk_to_rps') && !ch.arrivedAtMeet);
 
-  if (ch.action === 'sit_onto_hot_seat' || ch.action === 'hop_off_hot_seat') {
-    const arc = Math.sin(ch.sitProgress * Math.PI) * 32;
-    return { frame: 'idle_alt', facing: 1, dx: 0, dy: -arc };
-  }
-
-  if (ch.action === 'hot_seat') {
-    const hoverBob = state.hotSeat.hoveringChar ? -4 : Math.sin(state.time * 3.0) * 1.5;
-    if (ch.hp <= 4) {
-      const frame = Math.floor(t * 1.4) % 2 === 0 ? 'hurt_walk0' : 'hurt_walk1';
-      return { frame, facing: 1, dx: 0, dy: hoverBob };
-    }
-    const frame = Math.floor(t * 1.2) % 2 === 0 ? 'idle_alt' : 'talk';
-    return { frame, facing: 1, dx: 0, dy: hoverBob };
+  if (ch.action === 'boat_celebrate') {
+    const hop = Math.abs(Math.sin(state.time * 8.5 + ch.id)) * 18;
+    const frame = Math.floor(state.time * 4 + ch.id) % 2 === 0 ? 'rps' : 'idle_alt';
+    return { frame, facing: ch.facing, dx: 0, dy: -hop };
   }
 
   if (ch.action === 'ko' || ch.hp === 0) {
@@ -3007,29 +3018,18 @@ function drawChapter1Stage() {
     ctx.fillRect(Math.round(s.x), Math.round(s.y), r, r);
   }
 
-  // LAYER 2: Y-Sorted Characters inside the holding cell (behind Hot Seat)
-  const insideChars = state.chars
-    .filter((c) => c.y <= 635)
+  // LAYER 2: Locked Wooden Escape Boat at the Shoreline (Click to open S26 Questions!)
+  drawStage1Boat(ctx);
+
+  // LAYER 3: Y-Sorted Characters walking on the beach clearing (in front of the boat!)
+  const beachChars = state.chars
+    .filter((c) => c.action !== 'boarded_boat')
     .sort((a, b) => a.y - b.y);
-  for (const ch of insideChars) {
+  for (const ch of beachChars) {
     drawPrisoner(ctx, ch);
   }
 
-  // LAYER 3: Game Show Hot Seat ("GHẾ NÓNG") Studio Spotlight & Chair Backrest
-  drawHotSeatBack(ctx);
-
-  // LAYER 4: Contestant stepping forward / seated on the Hot Seat!
-  const foregroundChars = state.chars
-    .filter((c) => c.y > 635)
-    .sort((a, b) => a.y - b.y);
-  for (const ch of foregroundChars) {
-    drawPrisoner(ctx, ch);
-  }
-
-  // LAYER 5: Hot Seat Front Rim Plaque & Click-for-Question Prompt Pill
-  drawHotSeatFront(ctx);
-
-  // LAYER 6: Stage Particles
+  // LAYER 4: Stage Particles
   for (const p of state.stageParticles) {
     const alpha = Math.max(0, Math.min(1, p.life / (p.maxLife * 0.65)));
     ctx.globalAlpha = alpha;
@@ -3040,13 +3040,12 @@ function drawChapter1Stage() {
   }
   ctx.globalAlpha = 1;
 
-  // LAYER 6.5: Dramatic Hi-Bit Pixel Lightning Bolts striking damaged characters!
+  // LAYER 5: Dramatic Hi-Bit Pixel Lightning Bolts striking damaged characters!
   drawLightningBolts(ctx);
 
-  // LAYER 7: Dizzy Stars, K.O. Surrender Flags, RPS Cards, Speech Bubbles & Floating Damage
-  const visibleChars = [...insideChars, ...foregroundChars];
-  for (const ch of visibleChars) drawCharacterStatusAndRps(ctx, ch);
-  drawAllCharacterBubbles(ctx, visibleChars);
+  // LAYER 6: Dizzy Stars, K.O. Surrender Flags, RPS Cards, Speech Bubbles & Floating Damage
+  for (const ch of beachChars) drawCharacterStatusAndRps(ctx, ch);
+  drawAllCharacterBubbles(ctx, beachChars);
   drawFloatingTexts(ctx);
 
   ctx.restore();
@@ -3066,15 +3065,15 @@ function drawPrisoner(ctx, ch) {
   const drawX = ch.x + dx;
   const drawY = ch.y + dy;
 
-  // Hover spotlight ring under character when hovering their right-side portrait or Hot Seat!
-  const isHotSeatHovered = state.hotSeat.charId === ch.id && state.hotSeat.hoveringChar;
-  if (state.hoveredCharId === ch.id || isHotSeatHovered) {
+  // Spotlight ring under character when hovered in HUD OR selected as active answerer!
+  const isSelected = state.boatQuiz.activeCharId === ch.id && !state.boatQuiz.unlocked;
+  if (state.hoveredCharId === ch.id || isSelected) {
     ctx.save();
-    ctx.fillStyle = isHotSeatHovered ? 'rgba(92, 255, 194, 0.36)' : 'rgba(255, 213, 79, 0.34)';
+    ctx.fillStyle = isSelected ? 'rgba(255, 213, 79, 0.34)' : 'rgba(92, 255, 194, 0.30)';
     ctx.beginPath();
-    ctx.ellipse(ch.x, ch.y - 2, 50 * depthScale, 14, 0, 0, Math.PI * 2);
+    ctx.ellipse(ch.x, ch.y - 2, 46 * depthScale, 13, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = isHotSeatHovered ? '#5ef4ff' : '#ffd54f';
+    ctx.strokeStyle = isSelected ? '#ffd54f' : '#5ef4ff';
     ctx.lineWidth = 3;
     ctx.stroke();
     ctx.restore();
@@ -3095,40 +3094,120 @@ function drawPrisoner(ctx, ch) {
   ctx.fill();
 
   ctx.save();
-  const isSeatedOnThrone = ch.action === 'hot_seat';
   if (ch.action === 'ko') {
     ctx.filter = ch.charredTimer > 0 ? 'brightness(0.28) contrast(1.4) saturate(0.2)' : 'brightness(0.84) saturate(0.86)';
   } else if (ch.hitFlash > 0.16) {
     ctx.filter = 'brightness(3.0) contrast(1.6)';
   } else if (ch.charredTimer > 0) {
-    // Charred / blackened from lightning strike ("mặt bị đen")!
     const soot = Math.min(1, ch.charredTimer / 0.35);
     const br = lerp(1.0, 0.25, soot).toFixed(2);
     const sat = lerp(1.0, 0.16, soot).toFixed(2);
     ctx.filter = `brightness(${br}) contrast(1.45) saturate(${sat})`;
-  } else if (isHotSeatHovered) {
-    ctx.filter = 'brightness(1.18) drop-shadow(0 0 10px rgba(94, 244, 255, 0.85))';
   } else if (ch.hp > 0 && ch.hp <= 3 && Math.sin(state.time * 8) > 0.45) {
     ctx.filter = 'brightness(1.08) sepia(0.26) hue-rotate(-40deg) saturate(1.8)';
   }
 
-  // When seated on the Tribal Throne, draw the dedicated Hi-Bit SEATED sprite at natural 1:1 proportions (NO squashing!)
-  if (isSeatedOnThrone && assets.sitSprites[ch.id]) {
-    const sitImg = assets.sitSprites[ch.id];
-    const sitH = Math.round(targetH * 0.96);
-    const sitW = Math.round((sitImg.naturalWidth / sitImg.naturalHeight) * sitH);
-    const breathY = Math.round(Math.sin(state.time * 3.0) * 1.5);
-    ctx.drawImage(
-      sitImg,
-      Math.round(drawX - sitW / 2),
-      Math.round(drawY - sitH + 22 + breathY),
-      sitW,
-      sitH
-    );
-  } else {
-    drawSpriteFrame(ctx, ch.id, pose.frame, drawX, drawY, targetH, pose.facing);
-  }
+  drawSpriteFrame(ctx, ch.id, pose.frame, drawX, drawY, targetH, pose.facing);
   ctx.filter = 'none';
+  ctx.restore();
+}
+
+function drawStage1Boat(ctx) {
+  const cx = STAGE1_BOAT.x;
+  const bob = Math.sin(state.time * 2.6) * 3;
+  const cy = STAGE1_BOAT.y + bob;
+  const bq = state.boatQuiz;
+  const pulse = 0.7 + 0.3 * Math.sin(state.time * 4.5);
+
+  ctx.save();
+
+  // 1) Shoreline water ripple & golden/cyan beacon aura around the boat
+  const auraGrad = ctx.createRadialGradient(cx, cy + 12, 16, cx, cy + 12, 145);
+  auraGrad.addColorStop(
+    0,
+    bq.unlocked
+      ? `rgba(92, 255, 154, ${(0.42 * pulse).toFixed(2)})`
+      : bq.hoveringBoat
+        ? 'rgba(94, 244, 255, 0.48)'
+        : `rgba(255, 213, 79, ${(0.30 * pulse).toFixed(2)})`
+  );
+  auraGrad.addColorStop(1, 'rgba(44, 246, 255, 0)');
+  ctx.fillStyle = auraGrad;
+  ctx.beginPath();
+  ctx.ellipse(cx, cy + 12, 150, 38, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Soft shoreline shadow under hull
+  ctx.fillStyle = 'rgba(18, 28, 36, 0.45)';
+  ctx.beginPath();
+  ctx.ellipse(cx, cy + 28, 118, 22, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 2) Wooden Rescue Boat Sprite (same Hi-Bit 2D Arcade boat as Stage 2!)
+  const boatH = 178;
+  const boatW = assets.stage2Boat
+    ? Math.round((assets.stage2Boat.naturalWidth / assets.stage2Boat.naturalHeight) * boatH)
+    : 242;
+  const bx = Math.round(cx - boatW / 2);
+  const by = Math.round(cy - boatH * 0.62);
+
+  if (assets.stage2Boat) {
+    ctx.save();
+    if (bq.hoveringBoat && !bq.unlocked) {
+      ctx.filter = 'brightness(1.16) drop-shadow(0 0 14px rgba(94, 244, 255, 0.9))';
+    } else if (bq.unlocked) {
+      ctx.filter = 'brightness(1.08) drop-shadow(0 0 12px rgba(92, 255, 154, 0.7))';
+    }
+    ctx.drawImage(assets.stage2Boat, bx, by, boatW, boatH);
+    ctx.restore();
+  }
+
+  // 3) Draw any characters who have already boarded the unlocked boat sitting happily INSIDE!
+  const boarded = state.chars.filter((c) => c.action === 'boarded_boat');
+  if (boarded.length > 0) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(bx + boatW * 0.20, by - boatH * 0.45, boatW * 0.60, boatH * 1.06);
+    ctx.clip();
+    boarded.forEach((hero, idx) => {
+      const frac = boarded.length === 1 ? 0.5 : idx / (boarded.length - 1);
+      const spread = Math.min(boatW * 0.36, boarded.length * 22);
+      const hx = cx + (frac - 0.5) * spread;
+      const hy = by + boatH * 0.66 - Math.abs(Math.sin(state.time * 6 + idx)) * 6;
+      drawSpriteFrame(ctx, hero.id, 'idle_alt', hx, hy, 96, frac < 0.5 ? 1 : -1);
+    });
+    ctx.restore();
+
+    if (assets.stage2Boat) {
+      const srcSplit = Math.round(assets.stage2Boat.naturalHeight * 0.58);
+      const srcRemH = assets.stage2Boat.naturalHeight - srcSplit;
+      ctx.drawImage(
+        assets.stage2Boat,
+        0, srcSplit, assets.stage2Boat.naturalWidth, srcRemH,
+        bx, by + Math.round(boatH * 0.58), boatW, Math.round(boatH * 0.42)
+      );
+    }
+  }
+
+  // 4) Crisp Interactive Prompt Badge floating above the Boat!
+  const badgeY = Math.round(by - 14 + Math.sin(state.time * 4.2) * 4);
+  const tagText = bq.unlocked
+    ? '⛵ THUYỀN ĐÃ MỞ KHÓA! LÊN THUYỀN THÔI! ★'
+    : `🔒 MỞ KHÓA THUYỀN (${bq.answeredCount}/${S26_QUESTIONS.length}) • ẤN ĐỂ HỎI`;
+  ctx.font = 'bold 16px "Chakra Petch", sans-serif';
+  const tw = Math.ceil(ctx.measureText(tagText).width) + 26;
+  const th = 28;
+  const tx = Math.round(cx - tw / 2);
+
+  ctx.fillStyle = '#090612';
+  ctx.fillRect(tx - 3, badgeY - 3, tw + 6, th + 6);
+  ctx.fillStyle = bq.unlocked ? '#5cff9a' : bq.hoveringBoat ? '#5ef4ff' : '#ffd54f';
+  ctx.fillRect(tx, badgeY, tw, th);
+  ctx.fillStyle = '#12081a';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(tagText, cx, badgeY + th / 2 + 1);
+
   ctx.restore();
 }
 
@@ -3182,101 +3261,6 @@ function drawLightningBolts(ctx) {
     ctx.arc(bolt.tx, bolt.ty, impactR, 0, Math.PI * 2);
     ctx.fill();
   }
-  ctx.restore();
-}
-
-function drawHotSeatBack(ctx) {
-  const cx = HOT_SEAT.x;
-  const cy = HOT_SEAT.y;
-  const seated = state.hotSeat.charId !== -1 ? getCharById(state.hotSeat.charId) : null;
-  const active = Boolean(seated && seated.action === 'hot_seat');
-  const pulse = 0.72 + 0.28 * Math.sin(state.time * 4.2);
-
-  ctx.save();
-
-  // 1) Warm tropical tiki-gold ground aura on the island sand under the Tribal Throne
-  const auraGrad = ctx.createRadialGradient(cx, cy + 4, 14, cx, cy + 4, 145);
-  auraGrad.addColorStop(
-    0,
-    active
-      ? `rgba(255, 214, 92, ${(0.42 * pulse).toFixed(2)})`
-      : 'rgba(255, 186, 76, 0.22)'
-  );
-  auraGrad.addColorStop(0.65, active ? 'rgba(44, 246, 255, 0.14)' : 'rgba(255, 140, 40, 0.06)');
-  auraGrad.addColorStop(1, 'rgba(255, 140, 40, 0)');
-  ctx.fillStyle = auraGrad;
-  ctx.beginPath();
-  ctx.ellipse(cx, cy + 6, 148, 34, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Soft sand contact shadow under the carved wooden throne base
-  ctx.fillStyle = 'rgba(34, 18, 6, 0.46)';
-  ctx.beginPath();
-  ctx.ellipse(cx, cy + 12, 118, 22, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  // 2) Hi-Bit 2D Pixel Arcade Tribal Island Chief's Throne Sprite ("Ngai Vàng Thổ Dân Đảo")
-  if (assets.tribalThrone) {
-    const throneH = 296;
-    const throneW = Math.round((assets.tribalThrone.naturalWidth / assets.tribalThrone.naturalHeight) * throneH);
-    const tx = Math.round(cx - throneW / 2);
-    const ty = Math.round(cy - throneH + 18);
-    if (active && state.hotSeat.hoveringChar) {
-      ctx.filter = 'brightness(1.14) drop-shadow(0 0 14px rgba(94, 244, 255, 0.85))';
-    } else if (active) {
-      ctx.filter = 'brightness(1.06) drop-shadow(0 0 10px rgba(255, 213, 79, 0.55))';
-    }
-    ctx.drawImage(assets.tribalThrone, tx, ty, throneW, throneH);
-    ctx.filter = 'none';
-  }
-
-  ctx.restore();
-}
-
-function drawHotSeatFront(ctx) {
-  const cx = HOT_SEAT.x;
-  const cy = HOT_SEAT.y;
-  const seated = state.hotSeat.charId !== -1 ? getCharById(state.hotSeat.charId) : null;
-  const ready = Boolean(seated && seated.action === 'hot_seat' && !state.hotSeat.quizOpen);
-
-  ctx.save();
-
-  // Crisp Hi-Bit wooden/gold tribal plaque at the foot of the Throne
-  const pw = 148;
-  const ph = 24;
-  const px = Math.round(cx - pw / 2);
-  const py = Math.round(cy + 12);
-  ctx.fillStyle = '#1b0d06';
-  ctx.fillRect(px - 3, py - 3, pw + 6, ph + 6);
-  ctx.fillStyle = ready ? '#ffd54f' : '#c48a3a';
-  ctx.fillRect(px, py, pw, ph);
-  ctx.fillStyle = ready ? '#3d1c08' : '#2a1306';
-  ctx.fillRect(px + 3, py + 3, pw - 6, ph - 6);
-
-  ctx.font = 'bold 14px "Chakra Petch", sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillStyle = ready ? '#fff3a1' : '#e0b977';
-  ctx.fillText('🔥 GHẾ NÓNG 🔥', cx, py + ph / 2 + 1);
-
-  // When a character is seated on the Tribal Throne, show a crisp clickable prompt above the Tiki crest!
-  if (ready) {
-    const bob = Math.sin(state.time * 4.5) * 4;
-    const tagText = `❓ ẤN VÀO ${seated.tag.toUpperCase()} ĐỂ MỞ CÂU HỎI`;
-    ctx.font = 'bold 16px "Chakra Petch", sans-serif';
-    const tw = Math.ceil(ctx.measureText(tagText).width) + 24;
-    const th = 28;
-    const tx = Math.round(cx - tw / 2);
-    const ty = Math.round(cy - 318 + bob);
-
-    ctx.fillStyle = '#090612';
-    ctx.fillRect(tx - 3, ty - 3, tw + 6, th + 6);
-    ctx.fillStyle = state.hotSeat.hoveringChar ? '#5ef4ff' : '#ffd54f';
-    ctx.fillRect(tx, ty, tw, th);
-    ctx.fillStyle = '#12081a';
-    ctx.fillText(tagText, cx, ty + th / 2 + 1);
-  }
-
   ctx.restore();
 }
 
@@ -4270,7 +4254,12 @@ function wireEvents() {
     } else if (e.key === 'Enter' && state.screen === 'select' && !state.wipe.active) {
       confirmPlayerSelection();
     } else if (e.key === 'Escape') {
-      if (state.hotSeat.quizOpen) {
+      const tutOverlay = document.getElementById('stage-tutorial-overlay');
+      if (tutOverlay && !tutOverlay.classList.contains('hidden')) {
+        closeStageTutorial(false);
+        return;
+      }
+      if (state.boatQuiz.quizOpen) {
         closeQuizOverlay(false);
         return;
       }
@@ -4301,6 +4290,7 @@ function wireEvents() {
           switchScreenWithWipe('chapter1', () => {
             resetChapter1State();
             audio.startBgm('chapter1');
+            showStageTutorialIfFirstTime(1);
           });
         }, 180);
       } else if (chNum === 2) {
@@ -4312,6 +4302,7 @@ function wireEvents() {
             switchScreenWithWipe('stage2', () => {
               resetStage2State();
               audio.startBgm('chapter1');
+              showStageTutorialIfFirstTime(2);
             });
           }, 180);
         } else {
@@ -4359,13 +4350,24 @@ function wireEvents() {
       switchScreenWithWipe('chapter1', () => {
         resetChapter1State();
         audio.startBgm('chapter1');
+        showStageTutorialIfFirstTime(1);
       });
     }, 150);
   });
 
+  const btnTutorialOk = document.getElementById('btn-tutorial-ok');
+  if (btnTutorialOk) {
+    btnTutorialOk.addEventListener('click', () => {
+      audio.playStart();
+      triggerButtonFX(btnTutorialOk, ['#5cff9a', '#ffe26a', '#7cf2ff', '#ffffff']);
+      setTimeout(() => closeStageTutorial(true), 120);
+    });
+  }
+
   const btnCh1Back = document.getElementById('btn-ch1-back');
   btnCh1Back.addEventListener('click', () => {
-    if (state.hotSeat.quizOpen) closeQuizOverlay(true);
+    if (state.boatQuiz.quizOpen) closeQuizOverlay(true);
+    closeStageTutorial(true);
     // Khi ấn Trở Lại là mặc định hoàn thành trò chơi -> đánh dấu CLEARED & thắp sáng +1/3 chòm sao Orion!
     state.pendingClearedStages.add(1);
     if (state.orion.lit + state.orion.pending < 3) {
@@ -4491,21 +4493,21 @@ function wireEvents() {
 
   stageCanvas.addEventListener('mousemove', (e) => {
     const { sx, sy } = getStageCoords(e);
-    const overHotSeatChar = isPointOnHotSeatChar(sx, sy);
-    if (overHotSeatChar && !state.hotSeat.hoveringChar) audio.playHover();
-    state.hotSeat.hoveringChar = overHotSeatChar;
-    stageCanvas.style.cursor = overHotSeatChar ? 'pointer' : 'default';
+    const overBoat = isPointOnStage1Boat(sx, sy);
+    if (overBoat && !state.boatQuiz.hoveringBoat) audio.playHover();
+    state.boatQuiz.hoveringBoat = overBoat;
+    stageCanvas.style.cursor = overBoat ? 'pointer' : 'default';
   });
 
   stageCanvas.addEventListener('mouseleave', () => {
-    state.hotSeat.hoveringChar = false;
+    state.boatQuiz.hoveringBoat = false;
     stageCanvas.style.cursor = 'default';
   });
 
   stageCanvas.addEventListener('click', (e) => {
     const { sx, sy } = getStageCoords(e);
-    if (isPointOnHotSeatChar(sx, sy)) {
-      openQuizForHotSeat();
+    if (isPointOnStage1Boat(sx, sy)) {
+      openQuizForBoat();
     }
   });
 }

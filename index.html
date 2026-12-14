@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=28" />
+  <link rel="stylesheet" href="./style.css?v=30" />
 </head>
 <body>
   <div id="arcade-shell">
@@ -240,8 +240,8 @@
               <div class="hud-title-main">THOÁT KHỎI ĐẢO HOANG</div>
             </header>
 
-            <div id="hud-tip" class="hud-tip" title="Ấn vào ảnh đại diện để đưa nhân vật lên Ghế Nóng">
-              🔥 Ấn ảnh đại diện để lên Ghế Nóng!
+            <div id="hud-tip" class="hud-tip" title="Chọn người trả lời rồi ấn vào chiếc thuyền ở bờ biển để mở câu hỏi">
+              ⛵ Chọn người &amp; ấn thuyền mở câu hỏi!
             </div>
 
             <!-- 9 Character Portrait + 9-Heart Rows (populated cleanly by game.js) -->
@@ -292,8 +292,22 @@
         </div>
       </section>
 
-      <!-- ================= HOT SEAT S26 QUESTION BOARD OVERLAY ================= -->
-      <div id="quiz-overlay" class="quiz-overlay hidden" role="dialog" aria-modal="true" aria-label="Bảng câu hỏi Ghế Nóng">
+      <!-- ================= FIRST-TIME STAGE TUTORIAL OVERLAY ================= -->
+      <div id="stage-tutorial-overlay" class="tutorial-overlay hidden" role="dialog" aria-modal="true" aria-label="Hướng dẫn chơi">
+        <div class="tutorial-box">
+          <div id="tutorial-badge" class="tutorial-badge">📖 HƯỚNG DẪN CHƠI • STAGE 1</div>
+          <h2 id="tutorial-title" class="tutorial-title">THOÁT KHỎI ĐẢO HOANG</h2>
+          <ul id="tutorial-list" class="tutorial-list"></ul>
+          <div class="tutorial-actions">
+            <button id="btn-tutorial-ok" class="arcade-btn arcade-btn-primary arcade-btn-compact" type="button">
+              ▶ ĐÃ HIỂU • BẮT ĐẦU!
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= BOAT UNLOCK S26 QUESTION BOARD OVERLAY ================= -->
+      <div id="quiz-overlay" class="quiz-overlay hidden" role="dialog" aria-modal="true" aria-label="Bảng câu hỏi mở khóa thuyền">
         <div class="quiz-board">
           <button id="btn-quiz-close" class="quiz-close-btn" type="button" title="Đóng bảng câu hỏi">
             ✕
@@ -309,7 +323,7 @@
               <img id="quiz-contestant-img" src="" alt="" />
             </div>
             <div class="quiz-contestant-info">
-              <div class="quiz-contestant-label">🔥 ĐANG NGỒI GHẾ NÓNG</div>
+              <div class="quiz-contestant-label">⛵ NGƯỜI TRẢ LỜI MỞ KHÓA THUYỀN</div>
               <div id="quiz-contestant-name" class="quiz-contestant-name">NHÂN VẬT</div>
             </div>
             <div id="quiz-contestant-hearts" class="hearts-line quiz-contestant-hearts"></div>
@@ -344,6 +358,6 @@
     </div>
   </div>
 
-  <script type="module" src="./game.js?v=29"></script>
+  <script type="module" src="./game.js?v=30"></script>
 </body>
 </html>
