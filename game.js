@@ -1952,7 +1952,7 @@ const STAGE_TUTORIALS = {
   },
   3: {
     badge: '📖 LUẬT CHƠI • VÒNG 3 (GIẢI CỨU NFM)',
-    title: 'PHÁO ĐÀI TRÊN KHÔNG',
+    title: 'VÙNG ĐẤT ẢO ẢNH',
     steps: [
       'Nhiệm vụ: các anh <strong>Teamlead</strong> giải cứu anh <strong>NFM</strong>.',
       'Màn hình lần lượt hiện <strong>3 hình nền địa danh</strong> (Đài phun nước, Sư tử phun nước, Tháp nghiêng Pisa).',
@@ -4272,7 +4272,7 @@ function syncSoundButtons() {
 }
 
 // ============================================================================
-// STAGE 3 — PHÁO ĐÀI TRÊN KHÔNG (3 PIXEL LANDMARKS) + ORION STAR VORTEX FINALE
+// STAGE 3 — VÙNG ĐẤT ẢO ẢNH (3 PIXEL LANDMARKS) + ORION STAR VORTEX FINALE
 // ============================================================================
 const stage3Canvas = document.getElementById('stage3-canvas');
 const stage3Ctx = stage3Canvas ? stage3Canvas.getContext('2d') : null;
@@ -4765,7 +4765,7 @@ function openChapterModal(chapterNum) {
   } else {
     const unlocked = state.orion.lit >= 2;
     badge.textContent = unlocked ? 'STAGE 3 • ĐÃ MỞ KHÓA' : 'STAGE 3 • CHƯA MỞ KHÓA';
-    title.textContent = unlocked ? 'PHÁO ĐÀI TRÊN KHÔNG' : '🔒 ???';
+    title.textContent = unlocked ? 'VÙNG ĐẤT ẢO ẢNH' : '🔒 ???';
     body.textContent = unlocked
       ? `Stage 3 đã mở khóa! Trận quyết chiến cuối cùng đang được chuẩn bị cho ${getActiveRoster().length} đồng đội!`
       : 'Hoàn thành Stage 2 để mở khóa Stage 3!';
