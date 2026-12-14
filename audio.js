@@ -6,7 +6,7 @@ class ArcadeAudio {
     this.bgmTimer = null;
     this.bgmStep = 0;
     this.bgmMode = null;
-    this.introTrack = new Audio('./assets/intro_music.m4a?v=33');
+    this.introTrack = new Audio('./assets/intro_music.m4a?v=34');
     this.introTrack.preload = 'auto';
     this.introTrack.volume = 0.78;
   }
