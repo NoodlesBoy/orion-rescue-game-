@@ -1040,14 +1040,33 @@ html, body {
 }
 
 .map-node:hover {
-  transform: translate(-50%, -56%) scale(1.05);
-  filter: brightness(1.12);
+  transform: translate(-50%, -50%) scale(1.05);
+  filter: brightness(1.14);
   z-index: 25;
+}
+
+.map-node:focus,
+.map-node:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
 }
 
 .map-node:active,
 .map-node.btn-pressed {
-  transform: translate(-50%, -48%) scale(0.97) !important;
+  transform: translate(-50%, -50%) scale(1.03) !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+.map-node:active .map-pad-ring,
+.map-node.btn-pressed .map-pad-ring {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 255, 210, 0.88) 0%,
+    rgba(255, 216, 80, 0.45) 55%,
+    transparent 78%
+  ) !important;
+  box-shadow: 0 0 34px rgba(255, 240, 140, 0.98) !important;
 }
 
 .map-node.card-shake {
@@ -1098,19 +1117,6 @@ html, body {
   0% { transform: translate(-50%, -50%) rotate(-24deg) scale(2.3); opacity: 0; }
   65% { transform: translate(-50%, -50%) rotate(-10deg) scale(0.92); opacity: 1; }
   100% { transform: translate(-50%, -50%) rotate(-12deg) scale(1); opacity: 1; }
-}
-
-.chapter-card:active,
-.chapter-card.btn-pressed {
-  transform: translateY(3px) scale(0.98) !important;
-  box-shadow:
-    0 2px 0 #07050d,
-    0 0 0 4px #07050d,
-    0 0 36px rgba(255, 255, 255, 0.7) !important;
-}
-
-.chapter-card.card-shake {
-  animation: cardShake 0.32s steps(4);
 }
 
 .chapter-ribbon {
