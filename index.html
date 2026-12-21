@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=38" />
+  <link rel="stylesheet" href="./style.css?v=44" />
 </head>
 <body>
   <div id="arcade-shell">
@@ -66,8 +66,41 @@
           </button>
         </div>
 
+        <div class="region-selector-bar" role="tablist" aria-label="Chọn vùng tổ chức">
+          <span class="region-bar-label">VÙNG TỔ CHỨC:</span>
+          <div class="region-tabs">
+            <button class="region-tab is-active" data-region="R1" type="button" role="tab" aria-selected="true">
+              <span class="region-code">R1</span>
+              <span class="region-meta">9 NHÂN VẬT</span>
+            </button>
+            <button class="region-tab" data-region="R2" type="button" role="tab" aria-selected="false">
+              <span class="region-code">R2</span>
+              <span class="region-meta">TRỐNG</span>
+            </button>
+            <button class="region-tab" data-region="R3" type="button" role="tab" aria-selected="false">
+              <span class="region-code">R3</span>
+              <span class="region-meta">TRỐNG</span>
+            </button>
+            <button class="region-tab" data-region="R4" type="button" role="tab" aria-selected="false">
+              <span class="region-code">R4</span>
+              <span class="region-meta">TRỐNG</span>
+            </button>
+          </div>
+        </div>
+
         <div class="select-body">
           <div id="player-select-grid" class="player-select-grid" aria-label="Danh sách 9 thành viên"></div>
+          <div id="region-empty-state" class="region-empty-state hidden" aria-live="polite">
+            <div class="region-empty-icon">🛸</div>
+            <div id="region-empty-title" class="region-empty-title">VÙNG R2 • CHƯA CÓ NHÂN VẬT</div>
+            <p id="region-empty-desc" class="region-empty-desc">
+              Danh sách nhân vật cho vùng này tạm thời đang trống.<br />
+              Vui lòng chọn <strong>Vùng R1</strong> để tiếp tục đội hình sẵn có!
+            </p>
+            <button id="btn-back-to-r1" class="arcade-btn arcade-btn-small" type="button">
+              ◀ QUAY VỀ VÙNG R1
+            </button>
+          </div>
 
           <aside class="select-showcase" aria-label="Xem trước nhân vật">
             <div class="showcase-eyebrow">★ XEM TRƯỚC NHÂN VẬT ★</div>
@@ -380,6 +413,6 @@
     </div>
   </div>
 
-  <script type="module" src="./game.js?v=43"></script>
+  <script type="module" src="./game.js?v=44"></script>
 </body>
 </html>

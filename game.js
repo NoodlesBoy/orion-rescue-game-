@@ -301,6 +301,7 @@ function getDepthScale(y) {
 const state = {
   screen: 'menu', // 'menu' | 'select' | 'chapters' | 'chapter1'
   time: 0,
+  selectedRegion: 'R1', // 'R1' (9 heroes) | 'R2' | 'R3' | 'R4' (empty)
   selectedIds: new Set(), // Default: NO characters selected until the player picks!
   selectPreviewId: 0,
   orion: {
@@ -1162,6 +1163,19 @@ function drawSelectScene(dt) {
   if (selectPreviewCtx) {
     const pw = selectPreviewCanvas.width;
     const ph = selectPreviewCanvas.height;
+    if (state.selectedRegion !== 'R1') {
+      selectPreviewCtx.clearRect(0, 0, pw, ph);
+      const pedY = ph - 32;
+      selectPreviewCtx.save();
+      selectPreviewCtx.strokeStyle = '#4e588c';
+      selectPreviewCtx.lineWidth = 3;
+      selectPreviewCtx.setLineDash([8, 8]);
+      selectPreviewCtx.beginPath();
+      selectPreviewCtx.ellipse(pw / 2, pedY, 70, 16, 0, 0, Math.PI * 2);
+      selectPreviewCtx.stroke();
+      selectPreviewCtx.restore();
+      return;
+    }
     const hero = ROSTER[state.selectPreviewId] || ROSTER[0];
     const isIn = state.selectedIds.has(hero.id);
 
@@ -1278,6 +1292,29 @@ function buildPlayerSelectGrid() {
 }
 
 function refreshPlayerSelectUi() {
+  const isR1 = state.selectedRegion === 'R1';
+  const grid = document.getElementById('player-select-grid');
+  const emptyEl = document.getElementById('region-empty-state');
+  const emptyTitle = document.getElementById('region-empty-title');
+  const emptyDesc = document.getElementById('region-empty-desc');
+  const btnAll = document.getElementById('btn-select-all');
+  const btnNone = document.getElementById('btn-select-none');
+
+  document.querySelectorAll('.region-tab').forEach((tab) => {
+    const active = tab.dataset.region === state.selectedRegion;
+    tab.classList.toggle('is-active', active);
+    tab.setAttribute('aria-selected', active ? 'true' : 'false');
+  });
+
+  if (grid) grid.classList.toggle('hidden', !isR1);
+  if (emptyEl) emptyEl.classList.toggle('hidden', isR1);
+  if (!isR1 && emptyTitle && emptyDesc) {
+    emptyTitle.textContent = `VÙNG ${state.selectedRegion} • CHƯA CÓ NHÂN VẬT`;
+    emptyDesc.innerHTML = `Danh sách nhân vật cho vùng <strong>${state.selectedRegion}</strong> tạm thời đang trống.<br />Vui lòng chọn <strong>Vùng R1</strong> để tiếp tục đội hình sẵn có!`;
+  }
+  if (btnAll) btnAll.disabled = !isR1;
+  if (btnNone) btnNone.disabled = !isR1;
+
   ROSTER.forEach((hero) => {
     const card = document.getElementById(`select-card-${hero.id}`);
     const seal = document.getElementById(`select-seal-${hero.id}`);
@@ -1300,17 +1337,29 @@ function refreshPlayerSelectUi() {
   const warnEl = document.getElementById('select-warning');
   const confirmBtn = document.getElementById('btn-select-confirm');
 
-  if (nameEl) {
-    nameEl.textContent = focused.tag;
-    nameEl.style.color = focusedIn ? focused.color : '#a49ec4';
-  }
-  if (roleEl) roleEl.textContent = focused.role;
-  if (statusEl) {
-    statusEl.textContent = focusedIn ? '✓ ĐANG THAM GIA' : '○ KHÔNG THAM GIA';
-    statusEl.classList.toggle('is-out', !focusedIn);
+  if (!isR1) {
+    if (nameEl) {
+      nameEl.textContent = `VÙNG ${state.selectedRegion}`;
+      nameEl.style.color = '#ffe26a';
+    }
+    if (roleEl) roleEl.textContent = 'CHƯA CÓ NHÂN VẬT';
+    if (statusEl) {
+      statusEl.textContent = '○ ĐANG BỎ TRỐNG';
+      statusEl.classList.add('is-out');
+    }
+  } else {
+    if (nameEl) {
+      nameEl.textContent = focused.tag;
+      nameEl.style.color = focusedIn ? focused.color : '#a49ec4';
+    }
+    if (roleEl) roleEl.textContent = focused.role;
+    if (statusEl) {
+      statusEl.textContent = focusedIn ? '✓ ĐANG THAM GIA' : '○ KHÔNG THAM GIA';
+      statusEl.classList.toggle('is-out', !focusedIn);
+    }
   }
   const n = state.selectedIds.size;
-  if (countEl) countEl.textContent = `ĐÃ CHỌN: ${n} / ${ROSTER.length} THÀNH VIÊN`;
+  if (countEl) countEl.textContent = `ĐÃ CHỌN (R1): ${n} / ${ROSTER.length} THÀNH VIÊN`;
   if (warnEl && n > 0) warnEl.classList.add('hidden');
   if (confirmBtn) confirmBtn.classList.toggle('is-disabled', n === 0);
 }
@@ -4901,9 +4950,29 @@ function wireEvents() {
     });
   }
 
+  document.querySelectorAll('.region-tab').forEach((tab) => {
+    tab.addEventListener('click', () => {
+      state.selectedRegion = tab.dataset.region || 'R1';
+      audio.playClick();
+      triggerButtonFX(tab, state.selectedRegion === 'R1' ? ['#2cf6ff', '#5cff9a', '#ffffff'] : ['#ffe26a', '#9c8ce6']);
+      refreshPlayerSelectUi();
+    });
+  });
+
+  const btnBackToR1 = document.getElementById('btn-back-to-r1');
+  if (btnBackToR1) {
+    btnBackToR1.addEventListener('click', () => {
+      state.selectedRegion = 'R1';
+      audio.playClick();
+      triggerButtonFX(btnBackToR1, ['#2cf6ff', '#5cff9a', '#ffffff']);
+      refreshPlayerSelectUi();
+    });
+  }
+
   const btnSelectAll = document.getElementById('btn-select-all');
   if (btnSelectAll) {
     btnSelectAll.addEventListener('click', () => {
+      if (state.selectedRegion !== 'R1') return;
       ROSTER.forEach((r) => state.selectedIds.add(r.id));
       audio.playStart();
       triggerButtonFX(btnSelectAll, ['#5cff9a', '#ffe26a', '#ffffff']);
@@ -4915,6 +4984,7 @@ function wireEvents() {
   const btnSelectNone = document.getElementById('btn-select-none');
   if (btnSelectNone) {
     btnSelectNone.addEventListener('click', () => {
+      if (state.selectedRegion !== 'R1') return;
       state.selectedIds.clear();
       audio.playSelectToggle(false);
       triggerButtonFX(btnSelectNone, ['#ff6b8b', '#ffffff']);
