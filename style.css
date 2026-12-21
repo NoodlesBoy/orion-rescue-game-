@@ -908,113 +908,192 @@ html, body {
     6px 6px 0 #000;
 }
 
-/* Open Cosmic Sky Zone showcasing the giant Orion Constellation */
-.orion-sky-stage {
-  position: relative;
+/* Crash Bandicoot-style Island Map Layer & Interactive Stage Nodes */
+.chapters-map-layer {
+  position: absolute;
+  inset: 0;
   z-index: 20;
-  flex: 1;
-  min-height: 0;
   pointer-events: none;
 }
 
-.chapters-grid {
-  position: relative;
-  z-index: 20;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
-  padding: 8px 30px 22px;
-  align-items: stretch;
-}
-
-.chapter-card {
-  position: relative;
+.map-node {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  cursor: pointer;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  height: auto !important;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  text-align: left;
-  height: 204px;
-  cursor: pointer;
-  background: linear-gradient(180deg, rgba(24, 20, 48, 0.94) 0%, rgba(12, 10, 26, 0.97) 100%);
-  border: 4px solid #6b6199;
-  padding: 12px 14px;
+  align-items: center;
   color: #fff;
   font-family: inherit;
-  box-shadow:
-    0 6px 0 #07050d,
-    0 0 0 4px #07050d;
-  transition: transform 0.1s steps(3), border-color 0.12s, box-shadow 0.1s steps(3), filter 0.12s;
   outline: none;
+  transition: transform 0.12s steps(3), filter 0.12s;
 }
 
-.chapter-card-top {
+.map-node-1 {
+  left: 30.8%;
+  top: 82.0%;
+}
+
+.map-node-2 {
+  left: 68.2%;
+  top: 64.5%;
+}
+
+.map-node-3 {
+  left: 50.0%;
+  top: 33.2%;
+}
+
+.map-pad-ring {
+  position: relative;
+  width: 112px;
+  height: 46px;
+  border-radius: 50%;
+  border: 4px solid rgba(255, 213, 79, 0.92);
+  background: radial-gradient(ellipse at center, rgba(255, 226, 106, 0.34) 0%, rgba(255, 136, 0, 0.12) 70%, transparent 100%);
+  box-shadow: 0 0 18px rgba(255, 206, 68, 0.7), inset 0 0 12px rgba(255, 255, 255, 0.45);
   display: flex;
-  align-items: stretch;
-  gap: 12px;
-  flex: 1;
-  min-height: 0;
+  align-items: center;
+  justify-content: center;
+  animation: padPulse 1.6s ease-in-out infinite;
 }
 
-.chapter-unlocked {
-  border-color: #ffd54f;
-  background: linear-gradient(180deg, rgba(35, 28, 68, 0.95) 0%, rgba(16, 13, 36, 0.98) 100%);
-  box-shadow:
-    0 6px 0 #07050d,
-    0 0 0 4px #07050d,
-    0 0 26px rgba(255, 200, 61, 0.24);
+.map-pad-core {
+  font-family: var(--font-arcade);
+  font-size: 15px;
+  color: #ffffff;
+  text-shadow: 2px 2px 0 #07050d, 0 0 10px #ffe26a;
 }
 
-.chapter-card:hover {
-  transform: translateY(-6px) scale(1.015);
-  border-color: #ffffff;
-  filter: brightness(1.08);
-  box-shadow:
-    0 12px 0 #07050d,
-    0 0 0 4px #07050d,
-    0 0 28px rgba(44, 246, 255, 0.35);
+.chapter-locked .map-pad-ring {
+  border-color: rgba(132, 126, 174, 0.8);
+  background: radial-gradient(ellipse at center, rgba(40, 36, 74, 0.45) 0%, rgba(16, 14, 34, 0.25) 100%);
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.7);
+  animation: none;
 }
 
-.chapter-unlocked:hover {
-  border-color: #fff59d;
-  box-shadow:
-    0 12px 0 #07050d,
-    0 0 0 4px #07050d,
-    0 0 34px rgba(255, 202, 58, 0.55);
-}
-
-/* Cleared Stage Visual Badge, Emerald Border & Angled Arcade Stamp */
-.chapter-cleared {
+.chapter-cleared .map-pad-ring {
   border-color: #5cff9a !important;
-  background: linear-gradient(180deg, rgba(18, 48, 36, 0.95) 0%, rgba(9, 24, 20, 0.98) 100%) !important;
+  background: radial-gradient(ellipse at center, rgba(92, 255, 154, 0.42) 0%, rgba(18, 120, 62, 0.18) 100%) !important;
+  box-shadow: 0 0 22px rgba(92, 255, 154, 0.85), inset 0 0 12px rgba(255, 255, 255, 0.5) !important;
+}
+
+.map-wood-plaque {
+  position: relative;
+  margin-top: 6px;
+  min-width: 196px;
+  padding: 10px 12px 8px;
+  text-align: center;
+  /* Crash Bandicoot wooden plank signboard */
+  background: repeating-linear-gradient(
+      0deg,
+      rgba(0, 0, 0, 0.12) 0px,
+      rgba(0, 0, 0, 0.12) 2px,
+      transparent 2px,
+      transparent 10px
+    ),
+    linear-gradient(180deg, #8b4f24 0%, #6b3816 55%, #4d250d 100%);
+  border: 3px solid #2b1305;
   box-shadow:
-    0 6px 0 #07050d,
-    0 0 0 4px #07050d,
-    0 0 28px rgba(92, 255, 154, 0.34) !important;
+    0 5px 0 #07050d,
+    0 0 0 2px #f6c368,
+    inset 0 2px 0 rgba(255, 224, 160, 0.35);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
 }
 
-.chapter-cleared:hover {
-  border-color: #c8ffdc !important;
-  box-shadow:
-    0 12px 0 #07050d,
-    0 0 0 4px #07050d,
-    0 0 36px rgba(92, 255, 154, 0.58) !important;
+.map-plaque-side {
+  position: absolute;
+  left: calc(100% + 14px);
+  top: 50%;
+  margin-top: 0;
+  transform: translateY(-50%);
 }
 
-.chapter-cleared .chapter-ribbon {
-  background: linear-gradient(180deg, #75ffa8 0%, #22cc62 100%) !important;
-  color: #052210 !important;
-  border-color: #e6ffef !important;
-  box-shadow: 0 3px 0 #000, 0 0 14px rgba(92, 255, 154, 0.65);
+.chapter-locked .map-wood-plaque {
+  background: linear-gradient(180deg, #2d2642 0%, #191529 100%);
+  border-color: #090710;
+  box-shadow: 0 5px 0 #07050d, 0 0 0 2px #6b6199;
 }
 
-.chapter-cleared .chapter-label {
-  color: #75ffa8 !important;
+.chapter-cleared .map-wood-plaque {
+  background: linear-gradient(180deg, #1b4d34 0%, #0e2e20 100%) !important;
+  border-color: #071c12 !important;
+  box-shadow: 0 5px 0 #07050d, 0 0 0 2px #5cff9a, 0 0 22px rgba(92, 255, 154, 0.45) !important;
 }
 
-.chapter-cleared .chapter-cta {
-  background: linear-gradient(180deg, #6effa3 0%, #24c960 62%, #138c40 100%) !important;
-  color: #052210 !important;
-  border-color: #d9ffe7 !important;
+.map-node .chapter-ribbon {
+  position: static;
+  margin-bottom: 2px;
+  font-size: 9px;
+  padding: 2px 8px;
+}
+
+.map-node .chapter-label {
+  font-family: var(--font-arcade);
+  font-size: 9px;
+  color: #ffe26a;
+  text-shadow: 2px 2px 0 #07050d;
+}
+
+.map-node .chapter-name {
+  font-family: var(--font-vn-bold);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: #ffffff;
+  text-shadow: 2px 2px 0 #07050d;
+  white-space: nowrap;
+}
+
+.map-node .chapter-locked-badge {
+  font-family: var(--font-arcade);
+  font-size: 14px;
+  color: #a9a2d4;
+  margin: 2px 0;
+}
+
+.map-node .chapter-cta {
+  width: 100%;
+  margin-top: 3px;
+  padding: 4px 8px;
+  font-size: 9px;
+}
+
+.map-node:hover {
+  transform: translate(-50%, -56%) scale(1.05);
+  filter: brightness(1.12);
+  z-index: 25;
+}
+
+.map-node:active,
+.map-node.btn-pressed {
+  transform: translate(-50%, -48%) scale(0.97) !important;
+}
+
+.map-node.card-shake {
+  animation: mapNodeShake 0.32s steps(4);
+}
+
+@keyframes padPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+
+@keyframes mapNodeShake {
+  0% { transform: translate(-50%, -50%); }
+  25% { transform: translate(calc(-50% - 8px), -50%); }
+  50% { transform: translate(calc(-50% + 8px), -50%); }
+  75% { transform: translate(calc(-50% - 5px), -50%); }
+  100% { transform: translate(-50%, -50%); }
 }
 
 .stage-cleared-stamp {

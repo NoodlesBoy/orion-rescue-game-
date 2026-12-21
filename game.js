@@ -388,6 +388,7 @@ const ATLAS_META = {"0":{"standH":229,"frames":{"walk0":{"x":0,"y":0,"w":119,"h"
 
 const assets = {
   menuBg: null,
+  stageSelectMap: null,
   stageBg: null,
   stage2Bg: null,
   stage2Boat: null,
@@ -428,6 +429,7 @@ function loadImagePersistent(src, onSuccess, attempt = 0) {
 function loadAllAssets() {
   // Independent parallel image loads — ZERO blocking, ZERO waterfall, ZERO meta fetch!
   loadImagePersistent('./assets/menu_bg.jpg?v=11', (img) => { assets.menuBg = img; });
+  loadImagePersistent('./assets/stage_select_island_map.jpg?v=45', (img) => { assets.stageSelectMap = img; });
   loadImagePersistent('./assets/stage_island_bg.jpg?v=22', (img) => { assets.stageBg = img; });
   loadImagePersistent('./assets/stage2_beach_bg.jpg?v=24', (img) => { assets.stage2Bg = img; });
   loadImagePersistent('./assets/stage2_boat.png?v=24', (img) => { assets.stage2Boat = img; });
@@ -1378,10 +1380,10 @@ function syncChapter1Preview() {
 // ORION CONSTELLATION MAP (3 THIRDS: BELT+LEGS -> TORSO+SHOULDERS -> CLUB+BOW)
 // Exact astronomical geometry matching the Orion reference star chart!
 // ============================================================================
-const ORION_CX = 678;
-const ORION_CY = 296;
-const ORION_SX = 236;
-const ORION_SY = 176;
+const ORION_CX = 248;
+const ORION_CY = 228;
+const ORION_SX = 146;
+const ORION_SY = 108;
 
 const ORION_STARS = {
   // Part 1 (1/3): Belt, Sword M42 Nebula & Legs (Saiph + brilliant Rigel)
@@ -1760,15 +1762,15 @@ function drawOrionConstellation(ctx, dt) {
 
 function drawChaptersScene(dt) {
   chaptersCtx.clearRect(0, 0, VIEW_W, VIEW_H);
-  if (assets.menuBg) {
+  if (assets.stageSelectMap) {
+    chaptersCtx.drawImage(assets.stageSelectMap, 0, 0, VIEW_W, VIEW_H);
+  } else if (assets.menuBg) {
     chaptersCtx.drawImage(assets.menuBg, 0, 0, VIEW_W, VIEW_H);
   }
-  chaptersCtx.fillStyle = 'rgba(7, 9, 26, 0.62)';
-  chaptersCtx.fillRect(0, 0, VIEW_W, VIEW_H);
 
-  // Twinkling deep-space background stars
+  // Twinkling deep-space background stars in the upper cosmic sky
   for (const s of state.menuStars) {
-    const sy = s.y % VIEW_H;
+    const sy = s.y % 270;
     const a = 0.16 + 0.58 * Math.abs(Math.sin(state.time * s.speed + s.phase));
     chaptersCtx.globalAlpha = a;
     chaptersCtx.fillStyle = s.tint;
