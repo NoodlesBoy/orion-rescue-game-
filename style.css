@@ -984,88 +984,25 @@ html, body {
   box-shadow: 0 0 22px rgba(92, 255, 154, 0.85), inset 0 0 12px rgba(255, 255, 255, 0.5) !important;
 }
 
-.map-wood-plaque {
-  position: relative;
+.map-node-caption {
   margin-top: 6px;
-  min-width: 196px;
-  padding: 10px 12px 8px;
-  text-align: center;
-  /* Crash Bandicoot wooden plank signboard */
-  background: repeating-linear-gradient(
-      0deg,
-      rgba(0, 0, 0, 0.12) 0px,
-      rgba(0, 0, 0, 0.12) 2px,
-      transparent 2px,
-      transparent 10px
-    ),
-    linear-gradient(180deg, #8b4f24 0%, #6b3816 55%, #4d250d 100%);
-  border: 3px solid #2b1305;
-  box-shadow:
-    0 5px 0 #07050d,
-    0 0 0 2px #f6c368,
-    inset 0 2px 0 rgba(255, 224, 160, 0.35);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3px;
-}
-
-.map-plaque-side {
-  position: absolute;
-  left: calc(100% + 14px);
-  top: 50%;
-  margin-top: 0;
-  transform: translateY(-50%);
-}
-
-.chapter-locked .map-wood-plaque {
-  background: linear-gradient(180deg, #2d2642 0%, #191529 100%);
-  border-color: #090710;
-  box-shadow: 0 5px 0 #07050d, 0 0 0 2px #6b6199;
-}
-
-.chapter-cleared .map-wood-plaque {
-  background: linear-gradient(180deg, #1b4d34 0%, #0e2e20 100%) !important;
-  border-color: #071c12 !important;
-  box-shadow: 0 5px 0 #07050d, 0 0 0 2px #5cff9a, 0 0 22px rgba(92, 255, 154, 0.45) !important;
-}
-
-.map-node .chapter-ribbon {
-  position: static;
-  margin-bottom: 2px;
-  font-size: 9px;
-  padding: 2px 8px;
-}
-
-.map-node .chapter-label {
-  font-family: var(--font-arcade);
-  font-size: 9px;
-  color: #ffe26a;
-  text-shadow: 2px 2px 0 #07050d;
-}
-
-.map-node .chapter-name {
   font-family: var(--font-vn-bold);
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 700;
-  line-height: 1.15;
-  color: #ffffff;
-  text-shadow: 2px 2px 0 #07050d;
+  letter-spacing: 0.05em;
+  color: #fff6c2;
+  text-shadow:
+    -2px -2px 0 #07050d,
+     2px -2px 0 #07050d,
+    -2px  2px 0 #07050d,
+     2px  2px 0 #07050d,
+     0    4px 6px rgba(0, 0, 0, 0.9);
   white-space: nowrap;
+  pointer-events: none;
 }
 
-.map-node .chapter-locked-badge {
-  font-family: var(--font-arcade);
-  font-size: 14px;
-  color: #a9a2d4;
-  margin: 2px 0;
-}
-
-.map-node .chapter-cta {
-  width: 100%;
-  margin-top: 3px;
-  padding: 4px 8px;
-  font-size: 9px;
+.chapter-cleared .map-node-caption {
+  color: #9effc4;
 }
 
 .map-node:hover {

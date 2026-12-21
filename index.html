@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=45" />
+  <link rel="stylesheet" href="./style.css?v=46" />
 </head>
 <body>
   <div id="arcade-shell">
@@ -153,56 +153,33 @@
           </button>
         </div>
 
-        <!-- Crash Bandicoot-style Island World Map: 3 interactive stage pads + hanging wooden plaques -->
+        <!-- Crash Bandicoot-style Island World Map: 3 clean glowing interactive stage pads (NO bulky signboards!) -->
         <div class="chapters-map-layer">
           <!-- STAGE 1: BÃI BIỂN (Bottom-Left Beach Pad) -->
-          <button id="stage-card-1" class="chapter-card map-node map-node-1 chapter-unlocked" data-chapter="1" type="button">
+          <button id="stage-card-1" class="chapter-card map-node map-node-1 chapter-unlocked" data-chapter="1" type="button" title="Stage 1 — Hoang Đảo Sấm Sét">
             <div class="map-pad-ring" aria-hidden="true">
               <span class="map-pad-core">1</span>
-            </div>
-            <div class="map-wood-plaque">
-              <div id="stage-ribbon-1" class="chapter-ribbon">SẴN SÀNG</div>
-              <div class="chapter-label">STAGE 1 • BÃI BIỂN</div>
-              <div class="chapter-name">HOANG ĐẢO SẤM SÉT</div>
-              <div id="stage-cta-1" class="chapter-cta">
-                <span class="cta-pulse">▶ VÀO STAGE 1</span>
-              </div>
               <div class="stage-cleared-stamp">CLEARED</div>
             </div>
+            <div class="map-node-caption">HOANG ĐẢO SẤM SÉT</div>
           </button>
 
           <!-- STAGE 2: LÀNG THỔ DÂN (Mid-Right Tribal Village Pad) -->
-          <button id="stage-card-2" class="chapter-card map-node map-node-2 chapter-locked" data-chapter="2" type="button">
+          <button id="stage-card-2" class="chapter-card map-node map-node-2 chapter-locked" data-chapter="2" type="button" title="Stage 2 — Vịnh Mặt Nạ">
             <div class="map-pad-ring" aria-hidden="true">
-              <span class="map-pad-core">2</span>
-            </div>
-            <div class="map-wood-plaque">
-              <div id="stage-ribbon-2" class="chapter-ribbon ribbon-locked">CHƯA MỞ KHÓA</div>
-              <div class="chapter-label">STAGE 2 • LÀNG THỔ DÂN</div>
-              <div id="stage-name-2" class="chapter-name stage-unlocked-text">VỊNH MẶT NẠ</div>
-              <div class="chapter-locked-badge stage-locked-text" aria-label="Chưa mở khóa">🔒 ???</div>
-              <div id="stage-cta-2" class="chapter-cta cta-locked">
-                <span>🔒 CHƯA MỞ KHÓA</span>
-              </div>
+              <span id="stage-icon-2" class="map-pad-core">🔒</span>
               <div class="stage-cleared-stamp">CLEARED</div>
             </div>
+            <div id="stage-name-2" class="map-node-caption stage-unlocked-text">VỊNH MẶT NẠ</div>
           </button>
 
           <!-- STAGE 3: ĐỈNH NÚI (Upper-Center Mountain Summit Pad) -->
-          <button id="stage-card-3" class="chapter-card map-node map-node-3 chapter-locked chapter-boss" data-chapter="3" type="button">
+          <button id="stage-card-3" class="chapter-card map-node map-node-3 chapter-locked chapter-boss" data-chapter="3" type="button" title="Stage 3 — Vùng Đất Ảo Ảnh">
             <div class="map-pad-ring" aria-hidden="true">
               <span id="stage-icon-3" class="map-pad-core">🔒</span>
-            </div>
-            <div class="map-wood-plaque map-plaque-side">
-              <div id="stage-ribbon-3" class="chapter-ribbon ribbon-boss">CHƯA MỞ KHÓA</div>
-              <div class="chapter-label">STAGE 3 • ĐỈNH NÚI</div>
-              <div id="stage-name-3" class="chapter-name stage-unlocked-text">VÙNG ĐẤT ẢO ẢNH</div>
-              <div class="chapter-locked-badge stage-locked-text" aria-label="Chưa mở khóa">🔒 ???</div>
-              <div id="stage-cta-3" class="chapter-cta cta-locked">
-                <span>🔒 CHƯA MỞ KHÓA</span>
-              </div>
               <div class="stage-cleared-stamp">CLEARED</div>
             </div>
+            <div id="stage-name-3" class="map-node-caption stage-unlocked-text">VÙNG ĐẤT ẢO ẢNH</div>
           </button>
         </div>
 
@@ -390,6 +367,6 @@
     </div>
   </div>
 
-  <script type="module" src="./game.js?v=45"></script>
+  <script type="module" src="./game.js?v=46"></script>
 </body>
 </html>

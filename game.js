@@ -1520,6 +1520,7 @@ function syncOrionProgressUi() {
   // Stage 2: locked (shows 🔒, hides title) until 1/3 Orion; unlocked reveals "VỊNH MẶT NẠ"!
   const card2 = document.getElementById('stage-card-2');
   const rib2 = document.getElementById('stage-ribbon-2');
+  const icon2 = document.getElementById('stage-icon-2');
   const cta2 = document.getElementById('stage-cta-2');
   if (card2) {
     const open2 = lit >= 1;
@@ -1527,6 +1528,7 @@ function syncOrionProgressUi() {
     card2.classList.toggle('chapter-unlocked', open2 || cleared2);
     card2.classList.toggle('chapter-locked', !open2 && !cleared2);
     card2.classList.toggle('chapter-cleared', cleared2);
+    if (icon2) icon2.textContent = (open2 || cleared2) ? '2' : '🔒';
     if (rib2) {
       rib2.textContent = cleared2 ? '✔ CLEARED' : open2 ? 'ĐÃ MỞ KHÓA' : 'CHƯA MỞ KHÓA';
       rib2.classList.toggle('ribbon-locked', !open2 && !cleared2);
