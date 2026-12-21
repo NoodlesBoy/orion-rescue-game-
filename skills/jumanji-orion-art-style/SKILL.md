@@ -1,89 +1,138 @@
 ---
 name: jumanji-orion-art-style
-description: Chuẩn phong cách hình ảnh Hi-Bit 2D Pixel Art Arcade cho dự án game Jumanji / Hành Trình Giải Cứu Orion. Dùng skill này mỗi khi vẽ thêm nhân vật (theo ảnh thật), chân dung, sprite sheet, bối cảnh Stage (16:9), địa danh hoặc icon để giữ 100% đồng bộ phong cách với toàn bộ game.
+description: Chuẩn thiết kế nhân vật và Sprite Sheet Animation phong cách Hi-Bit 2D Pixel Art Arcade cho dự án game Jumanji / Orion. Dùng skill này mỗi khi vẽ nhân vật mới (theo ảnh thật), bộ 12 frame animation (walk, idle, talk, escape, rps, hurt, ko) và 2 ảnh chân dung HUD (normal & injured) để giữ 100% đồng bộ phong cách với toàn bộ game.
 ---
 
-# Jumanji / Orion — Chuẩn Phong Cách Hình Ảnh (Hi-Bit 2D Pixel Art Arcade)
+# Jumanji / Orion — Chuẩn Thiết Kế Nhân Vật & Sprite Sheet Animation (Hi-Bit 2D Pixel Art)
 
-Skill này khóa chặt phong cách đồ họa chủ đạo của dự án **Jumanji / Hành Trình Giải Cứu Orion** để bất kỳ ai (hoặc AI agent nào) tạo thêm nhân vật cho các vùng **R2, R3, R4**, thêm bối cảnh mới hoặc icon đều giữ nguyên chất lượng và ngôn ngữ hình ảnh thống nhất.
-
----
-
-## 1. Phong Cách Chủ Đạo (Locked Art Direction)
-- **Thẩm mỹ gốc**: **Modern Hi-Bit 2D Pixel Art Arcade**, lấy cảm hứng từ *Scott Pilgrim vs The World: The Game*, *Owlboy* và *Metal Slug* HD.
-- **Kỹ thuật nét**:
-  - Cụm pixel sắc nét (**crisp pixel clusters**), tuyệt đối dùng **nearest-neighbor** khi scale.
-  - Viền ngoài tối đậm (**bold dark outline** `#070514` hoặc `#090612`, độ dày 1–2 pixel).
-  - Đánh khối sáng tối theo mảng cel-shaded pixel 3–4 sắc độ rõ ràng (shadow / midtone / highlight), dùng dithering nhẹ có kiểm soát.
-- **Cấm tuyệt đối (Negative Rules)**:
-  - KHÔNG vẽ vector trơn mượt, gradient mờ kiểu web hiện đại, anime mượt không pixel, 3D render, hay ảnh chân thực (photorealism).
-  - KHÔNG tự ý thêm chữ UI, watermark, thanh máu, hay khung viền thừa vào ảnh nền hoặc sprite.
+Skill này tập trung **100% vào thiết kế nhân vật, chân dung HUD và Sprite Sheet Animation** cho dự án **Jumanji / Hành Trình Giải Cứu Orion** (dùng để tạo đồng bộ nhân vật cho các vùng **R1, R2, R3, R4**).
 
 ---
 
-## 2. Bảng Màu Chủ Đạo (Official Palette)
-| Nhóm màu | Mã Hex tham chiếu | Mục đích sử dụng |
-|---|---|---|
-| **Viền & Bóng tối** | `#070514`, `#090612`, `#14194d` | Viền nhân vật, bóng đổ nền, chiều sâu không gian |
-| **Vũ trụ Orion** | `#0d0a1a`, `#18142b`, `#2cf6ff`, `#7cf2ff` | Bầu trời đêm, hiệu ứng sao băng, viền neon HUD |
-| **Vàng Arcade** | `#ffffff` → `#fff5a8` → `#ffe26a` → `#ff7b00` | Tiêu đề, huy hiệu, ánh sáng chiến thắng |
-| **Áo đồng phục Team** | `#181b26`, `#2d3142`, cổ `#d8dee9` | Áo polo đen đồng phục của toàn bộ nhân vật |
-| **Nguy hiểm / Sát thương** | `#ff2e55`, `#ff6b8b`, `#ff9e00` | Đảo núi lửa, tia sét, trạng thái bị thương |
+## 1. Phong Cách & Tỉ Lệ Nhân Vật (Locked Character Spec)
+- **Thẩm mỹ gốc**: **Modern Hi-Bit 2D Pixel Art Arcade** (*Scott Pilgrim vs The World: The Game* / *Owlboy*).
+- **Kỹ thuật vẽ**:
+  - Cụm pixel sắc nét (**crisp pixel clusters**), scale bằng **nearest-neighbor** (không làm mờ/anti-alias).
+  - Viền ngoài tối đậm (**bold dark outline** `#070514`, dày 1–2 px).
+  - Tô bóng cel-shaded 3–4 sắc độ rõ ràng (shadow / midtone / highlight).
+- **Tỉ lệ nhân vật**:
+  - Chiều cao chuẩn đứng thẳng (`standH`): **~228–232 px** (trong sprite sheet gốc trước khi pack).
+  - Đầu hơi to phong cách arcade beat-'em-up (~1/3 chiều cao), vai rộng vừa phải, bàn tay và giày sneaker rõ khối.
+  - Giữ đúng đặc điểm nhận diện từ ảnh thật (kiểu tóc, kính râm/kính cận, khuôn mặt, vóc dáng).
+- **Đồng phục & Phân biệt màu**:
+  - **Áo polo màu đen** (`#181b26`, highlight `#2d3142`, viền cổ `#d8dee9`) — bắt buộc đồng nhất ở **tất cả** các frame và chân dung.
+  - **Quần & Giày sneaker**: Mỗi nhân vật PHẢI dùng một màu quần (ví dụ: xám than, rêu olive, kaki be, nâu đất, xanh navy tối, đỏ đô...) và màu giày khác nhau để dễ phân biệt khi đứng chung đội hình, tuyệt đối **không để màu quần lem lên áo**.
+- **Cấm tuyệt đối**: Không vẽ vector trơn, 3D render, anime mượt, bóng đổ xuống sàn trên nền chroma-key, chữ hay watermark.
 
 ---
 
-## 3. Quy Chuẩn Cho Từng Loại Asset
+## 2. Bộ Asset Bắt Buộc Cho Mỗi Nhân Vật Mới
 
-### A. Nhân vật mới (từ ảnh chụp thật — cho Vùng R2, R3, R4)
-1. **Tỉ lệ & Dáng**: Tỉ lệ arcade beat-'em-up 2D hơi chibi khỏe khoắn (đầu chiếm ~1/3 chiều cao tổng, vai rộng vừa phải, bàn tay & giày rõ nét).
-2. **Nhận diện khuôn mặt**: Giữ đúng đặc điểm nhận diện từ ảnh gốc (kiểu tóc, kính râm/kính cận, râu/nụ cười, dáng người cao/thấp).
-3. **Đồng phục bắt buộc**:
-   - Mặc **áo polo màu đen** (`#181b26`, có cổ bẻ rõ nét).
-   - **QUAN TRỌNG**: Màu **quần** và **giày sneaker** của mỗi nhân vật phải **khác biệt rõ rệt** với các nhân vật còn lại (tránh trùng màu quần xanh jean giống nhau) và **không được lem màu lên áo polo đen**.
-4. **Nền tách sprite**: Vẽ trên nền đơn sắc tương phản cao (`#00FF00` xanh lá thuần hoặc `#FF00FF` hồng cánh sen thuần, không đổ bóng lên nền) để dễ tách nền trong suốt `.png`.
-5. **Chân dung HUD (`portrait`)**: Kích thước vuông `1:1`, cận mặt + cổ áo polo đen, nhìn chếch 3/4 hoặc thẳng, biểu cảm tự tin (`normal`) và biểu cảm nhăn nhó/xước nhẹ (`injured`).
-
-### B. Bối cảnh Stage & Địa danh (`16:9` — `1344×756`)
-- **Tỷ lệ khung hình**: `16:9` ngang (`1344×756` hoặc tương đương 16:9 HD pixel art).
-- **Bố cục an toàn**:
-  - Đối với **nền Stage có nhân vật đứng**: Giữ khoảng **35%–45% phía dưới** thông thoáng, ít vật cản để đặt nhân vật đi lại.
-  - Đối với **ảnh Địa danh / Kỳ quan** (như Đài phun nước, Sư tử phun nước, Tháp Pisa): Chủ thể chính phải chiếm **65%–75% khung hình**, căn giữa với khoảng thở đủ ở cả 4 cạnh, **không bao giờ bị cắt hay lẹm đỉnh/đáy**.
-
-### C. Icon / Huy hiệu (`1:1`)
-- Vuông `1:1`, mọi chi tiết quan trọng và chữ nằm gọn trong **vùng tròn an toàn 70% ở tâm** (tránh bị cắt góc khi dùng làm avatar nhóm WhatsApp/Zalo hoặc badge trong game).
+Mỗi nhân vật (định danh bằng `{slug}`, ví dụ `nam`, `linh`, `minh`) cần đủ **3 file đầu ra**:
+1. `{slug}_portrait.png` — Chân dung HUD bình thường (`1:1`, nền tối `#141126`).
+2. `{slug}_portrait_injured.png` — Chân dung HUD bị thương (`1:1`, biểu cảm nhăn nhó, giọt mồ hôi, băng cá nhân/trầy nhẹ).
+3. `{slug}_atlas.png` — **Sprite Sheet ngang gồm đúng 12 frame** tách nền trong suốt (`RGBA`) xếp từ trái sang phải theo thứ tự chuẩn của game.
 
 ---
 
-## 4. Prompt Mẫu Copy-Paste Để Tạo Ảnh Chuẩn Style
+## 3. Danh Sách Chính Xác 12 Frame Animation (`ANIM_FRAME_KEYS`)
 
-### Mẫu 1: Vẽ nhân vật mới theo ảnh thật (Full-body Sprite)
+Khi vẽ **Sprite Sheet** (12 ô bằng nhau xếp lưới `4 cột × 3 hàng` trên nền xanh lá `#00FF00` phẳng trước khi cắt ghép thành 1 dải ngang `{slug}_atlas.png`), các frame phải thể hiện đúng 12 trạng thái sau:
+
+| STT | Key trong game | Mô tả động tác & tư thế | Mục đích sử dụng trong game |
+|---|---|---|---|
+| 1 | `walk0` | Bước chân trái lên, tay đánh tự nhiên (hướng 3/4 phải) | Chu kỳ đi bộ / chạy trên đảo & màn chọn nhân vật |
+| 2 | `walk1` | Chân thu qua trụ (passing pose), người nhích lên 2–3 px | Chu kỳ đi bộ |
+| 3 | `walk2` | Bước chân phải lên, đổi tay ngược lại | Chu kỳ đi bộ |
+| 4 | `walk3` | Chân thu qua trụ (passing pose) hoàn thành vòng lặp | Chu kỳ đi bộ |
+| 5 | `idle_alt` | Đứng thẳng tự tin, hơi nhún nhịp thở / vươn vai | Đứng nghỉ / chờ lượt / tạo dáng trên bệ xem trước |
+| 6 | `talk` | Một tay giơ lên ra hiệu nói chuyện, miệng mở nhẹ | Tương tác trò chuyện giữa các nhân vật |
+| 7 | `escape1` | Tay vung cao / vẫy gọi cầu cứu hoặc ăn mừng (nhịp 1) | Hoạt ảnh hò reo, mở khóa thuyền, cầu cứu |
+| 8 | `escape2` | Đổi góc tay vẫy / nhún người (nhịp 2, thân hơi thấp hơn) | Kết hợp `escape1` tạo vòng lặp vẫy tay/ăn mừng |
+| 9 | `rps` | Đưa tay ra phía trước nắm đấm / vung tay (oẳn tù tì / quyết tâm) | Mini-animation oẳn tù tì & cổ vũ |
+| 10 | `hurt_walk0` | Khom người ôm bụng/vai, bước khập khiễng (nhịp 1) | Đi bộ khi bị thương (`HP ≤ 6`) hoặc nguy kịch (`HP ≤ 3`) |
+| 11 | `hurt_walk1` | Khom người bước chân còn lại, vẻ mặt mệt mỏi (nhịp 2) | Kết hợp `hurt_walk0` thành dáng đi bị thương |
+| 12 | `ko` | Ngã nằm ngang/gục xuống đất, mắt choáng (`X X` hoặc nhắm nghiền) | Trạng thái gục hẳn khi hết máu (`HP = 0`) |
+
+> **Lưu ý quan trọng về tỉ lệ giữa các frame:**
+> - Giữ kích thước đầu và thân **đồng đều 100%** giữa toàn bộ 11 frame đứng/đi (`walk0..hurt_walk1`) — không để frame đầu bị to hay nhỏ hơn các frame sau.
+> - Frame `ko` nằm ngang nên chiều cao thấp hơn (~175 px) nhưng tổng chiều dài cơ thể vẫn khớp tỉ lệ nhân vật.
+> - Tất cả sprite đều quay mặt **hướng 3/4 sang phải** (khi nhân vật đi sang trái, engine game sẽ tự lật ngang `scale(-1, 1)`).
+
+---
+
+## 4. Prompt Mẫu Copy-Paste Tạo Nhân Vật & Sprite Sheet
+
+### Bước 1: Tạo Master Sprite Đứng Chuẩn (từ ảnh thật để chốt khuôn mặt)
 ```text
 Modern Hi-Bit 2D Pixel Art Arcade full-body character sprite in the exact style of Scott Pilgrim vs The World: The Game and Owlboy.
 Based on the uploaded reference photo, capture the person's exact hairstyle, glasses/facial features, and likeness in crisp 2D arcade proportions (head ~1/3 height, bold #070514 pixel outlines, clean 3-tone cel-shaded pixel clusters).
-Outfit: Black polo shirt (#181b26) with crisp collar, paired with [CHỌN MÀU QUẦN KHÁC BIỆT, vd: olive cargo pants / burgundy chinos / khaki shorts] and [MÀU GIÀY SNEAKER, vd: white-red retro sneakers].
-Pose: Standing confident three-quarter arcade idle stance facing slightly right.
+Outfit: Black polo shirt (#181b26) with crisp collar, paired with [MÀU QUẦN RIÊNG BIỆT, vd: olive cargo pants] and [MÀU GIÀY SNEAKER, vd: white-red retro sneakers].
+Pose: Standing confident three-quarter arcade idle stance facing right.
 Background: Solid flat #00FF00 chroma-key green background with NO floor shadow, NO text, NO UI, NO other characters.
 ```
 
-### Mẫu 2: Vẽ Chân Dung HUD (`portrait` 1:1)
+### Bước 2: Tạo Sprite Sheet 12 Animation (lưới 4×3 dựa trên Master Sprite)
 ```text
-1:1 square Modern Hi-Bit 2D Pixel Art Arcade character portrait icon (Scott Pilgrim vs The World style), matching the uploaded reference photo's exact face, hair, and glasses.
-Wearing a black polo shirt (#181b26). Crisp pixel clusters, bold #070514 dark outline, vibrant 16-bit shading.
-Expression: [Confident smile / Injured with band-aid and sweat drop].
-Background: Solid dark cosmic indigo (#141126), NO text, NO frame border, NO watermark.
+Using the exact same character design, proportions, face, black polo shirt (#181b26), [MÀU QUẦN], and [MÀU GIÀY] from the approved master character sprite, generate a clean 4-column x 3-row (12-frame) Modern Hi-Bit 2D Pixel Art Arcade sprite sheet on a solid flat #00FF00 chroma-key green background.
+Keep the character's head size, body scale, and pixel outline thickness (#070514) 100% consistent across every single cell, with NO grid lines, NO labels, NO text, NO floor shadows, and generous empty green spacing between cells so frames do not touch.
+
+Row 1 (4 frames - Walk Cycle facing right):
+- Cell 1: walk0 (left leg forward stride, arms swinging)
+- Cell 2: walk1 (passing stride, upright)
+- Cell 3: walk2 (right leg forward stride, opposite arm forward)
+- Cell 4: walk3 (passing stride completing walk loop)
+
+Row 2 (4 frames - Idle, Talk & Action facing right):
+- Cell 5: idle_alt (confident standing idle pose)
+- Cell 6: talk (talking pose with one hand gesturing, mouth slightly open)
+- Cell 7: escape1 (both arms raised cheering / waving up)
+- Cell 8: escape2 (arms lowered slightly / crouching bounce celebrating)
+
+Row 3 (4 frames - RPS, Injured Walk & K.O.):
+- Cell 9: rps (fist-pump / rock-paper-scissors forward hand pose)
+- Cell 10: hurt_walk0 (hunched bruised limping walk step 1, grimacing)
+- Cell 11: hurt_walk1 (hunched bruised limping walk step 2, fatigued)
+- Cell 12: ko (knocked out lying flat horizontally on the ground, dizzy expression)
 ```
 
-### Mẫu 3: Vẽ Bối Cảnh Stage 16:9 (`1344×756`)
+### Bước 3: Tạo 2 Chân Dung HUD (`portrait` 1:1)
 ```text
-16:9 widescreen (1344x756) Modern Hi-Bit 2D Pixel Art Arcade background illustration (Scott Pilgrim vs The World / Owlboy HD pixel art aesthetic, crisp pixel clusters, bold dark outlines, vibrant palette, NO text, NO UI, NO watermarks, NO characters).
-Subject: [MÔ TẢ BỐI CẢNH / ĐỊA DANH].
-Composition: Keep the main focal structure completely uncropped with comfortable margins on all 4 sides, and keep the lower foreground floor open and unobstructed for 2D arcade characters to walk on.
+1:1 square Modern Hi-Bit 2D Pixel Art Arcade character portrait icon (Scott Pilgrim vs The World style), matching the exact character face, hair, glasses, and black polo shirt (#181b26) from the reference.
+Crisp pixel clusters, bold #070514 dark outline, vibrant 16-bit shading.
+Expression: [Normal: confident friendly smile / Injured: wincing with a small band-aid on cheek and blue sweat drop].
+Background: Solid dark cosmic indigo (#141126), NO text, NO frame border, NO watermark.
 ```
 
 ---
 
-## 5. Checklist Kiểm Tra Nhanh Trước Khi Đưa Vào Game (QA)
-- [ ] Nhìn gần thấy rõ từng cụm pixel sắc nét (không bị mờ/nhòe kiểu AI tranh sơn dầu hay vector).
-- [ ] Nhân vật mặc đúng **áo polo đen**, màu quần & giày tách biệt rõ ràng, không lem màu áo.
-- [ ] Không có chữ rác, watermark hay thanh UI dính trong ảnh.
-- [ ] Ảnh địa danh/vật thể không bị cắt mất đỉnh hoặc chân đế.
+## 5. Hướng Dẫn Đóng Gói Thành `{slug}_atlas.png` Đưa Vào Game
+1. **Tách nền xanh `#00FF00`**: Chroma-key sạch nền xanh thành kênh alpha trong suốt (`RGBA`), khử viền xanh (defringe) quanh mép pixel tối `#070514`.
+2. **Cắt từng frame & chuẩn hóa chiều cao**: Trim sát bounding box từng frame, chuẩn hóa chiều cao đứng `standH ≈ 228–232 px` (sử dụng **nearest-neighbor**).
+3. **Ghép dải ngang 12 frame**: Xếp 12 frame thành 1 hàng ngang duy nhất (`walk0` → `walk1` → `walk2` → `walk3` → `idle_alt` → `talk` → `escape1` → `escape2` → `rps` → `hurt_walk0` → `hurt_walk1` → `ko`), cách nhau `2 px` trong suốt, lưu thành `assets/anims/{slug}_atlas.png`.
+4. **Khai báo tọa độ**: Đo `x, y, w, h` và `anchorX` (tâm chân nhân vật theo trục ngang `0..1`) của 12 frame để điền vào `ATLAS_META` và thêm nhân vật vào `ROSTER` trong `game.js`.
+
+---
+
+## 6. Checklist QA Nhân Vật Trước Khi Đưa Vào Game
+- [ ] Cả 12 frame có cùng kích thước đầu & tỉ lệ cơ thể (không có frame nào bị phóng to bất thường).
+- [ ] Áo polo giữ nguyên màu đen `#181b26` trên mọi frame, màu quần & giày không bị lem lên áo.
+- [ ] Nền tách sạch hoàn toàn, không còn viền xanh `#00FF00` hay bóng sàn dính chân.
+- [ ] 2 ảnh portrait (`normal` & `injured`) đồng bộ khuôn mặt và kiểu tóc với sprite toàn thân.
+
+---
+
+## 7. Ảnh Tham Khảo Chuẩn Đính Kèm (`references/`)
+
+Khi gửi skill này cho người khác hoặc AI agent tạo nhân vật mới, hãy đính kèm thư mục `references/` làm ảnh mẫu đối chiếu (style & layout reference):
+
+- **Sprite Sheet 12 frame mẫu (Mr. Quốc)**: `references/quoc_atlas.png`
+- **Chân dung HUD bình thường & bị thương (Mr. Quốc)**: `references/quoc_portrait.png`, `references/quoc_portrait_injured.png`
+- **Sprite Sheet & Chân dung mẫu #2 (Mr. Tùng — minh họa khác màu quần/giày cùng đồng phục polo đen)**: `references/tung_atlas.png`, `references/tung_portrait.png`
+
+![Sprite Sheet 12 Frame Mẫu - Mr. Quốc](references/quoc_atlas.png)
+![Chân dung bình thường](references/quoc_portrait.png)
+![Chân dung bị thương](references/quoc_portrait_injured.png)
+![Sprite Sheet Mẫu #2 - Mr. Tùng](references/tung_atlas.png)
+![Chân dung Mẫu #2](references/tung_portrait.png)
+
