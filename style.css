@@ -936,52 +936,83 @@ html, body {
 }
 
 .map-node-1 {
-  left: 30.0%;
-  top: 82.8%;
+  left: 30.5%;
+  top: 82.2%;
 }
 
 .map-node-2 {
-  left: 65.8%;
-  top: 66.2%;
+  left: 66.8%;
+  top: 67.2%;
 }
 
 .map-node-3 {
-  left: 50.2%;
-  top: 34.0%;
+  left: 50.1%;
+  top: 34.7%;
 }
 
 .map-pad-ring {
   position: relative;
-  width: 104px;
-  height: 44px;
+  width: 108px;
+  height: 46px;
   border-radius: 50%;
-  border: 4px solid rgba(255, 213, 79, 0.92);
-  background: radial-gradient(ellipse at center, rgba(255, 226, 106, 0.34) 0%, rgba(255, 136, 0, 0.12) 70%, transparent 100%);
-  box-shadow: 0 0 18px rgba(255, 206, 68, 0.7), inset 0 0 12px rgba(255, 255, 255, 0.45);
+  border: none;
+  background: transparent;
+  box-shadow: none;
   display: flex;
   align-items: center;
   justify-content: center;
-  animation: padPulse 1.6s ease-in-out infinite;
+  transition: background 0.16s, box-shadow 0.16s, transform 0.12s steps(2);
 }
 
 .map-pad-core {
   font-family: var(--font-arcade);
-  font-size: 15px;
+  font-size: 20px;
+  line-height: 1;
   color: #ffffff;
-  text-shadow: 2px 2px 0 #07050d, 0 0 10px #ffe26a;
+  text-shadow:
+    -2px -2px 0 #07050d,
+     2px -2px 0 #07050d,
+    -2px  2px 0 #07050d,
+     2px  2px 0 #07050d,
+     0    0 12px rgba(255, 226, 106, 0.95);
 }
 
-.chapter-locked .map-pad-ring {
-  border-color: rgba(132, 126, 174, 0.8);
-  background: radial-gradient(ellipse at center, rgba(40, 36, 74, 0.45) 0%, rgba(16, 14, 34, 0.25) 100%);
-  box-shadow: 0 0 10px rgba(0, 0, 0, 0.7);
+.chapter-locked .map-pad-ring,
+.chapter-cleared .map-pad-ring {
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
   animation: none;
 }
 
-.chapter-cleared .map-pad-ring {
-  border-color: #5cff9a !important;
-  background: radial-gradient(ellipse at center, rgba(92, 255, 154, 0.42) 0%, rgba(18, 120, 62, 0.18) 100%) !important;
-  box-shadow: 0 0 22px rgba(92, 255, 154, 0.85), inset 0 0 12px rgba(255, 255, 255, 0.5) !important;
+.map-node.chapter-unlocked:hover .map-pad-ring {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 245, 168, 0.72) 0%,
+    rgba(255, 196, 46, 0.36) 52%,
+    transparent 78%
+  ) !important;
+  box-shadow: 0 0 28px rgba(255, 226, 106, 0.92) !important;
+}
+
+.map-node.chapter-cleared:hover .map-pad-ring {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(130, 255, 180, 0.72) 0%,
+    rgba(36, 204, 104, 0.34) 52%,
+    transparent 78%
+  ) !important;
+  box-shadow: 0 0 28px rgba(92, 255, 154, 0.92) !important;
+}
+
+.map-node.chapter-locked:hover .map-pad-ring {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(164, 152, 235, 0.45) 0%,
+    rgba(90, 80, 150, 0.18) 55%,
+    transparent 78%
+  ) !important;
+  box-shadow: 0 0 18px rgba(156, 140, 230, 0.65) !important;
 }
 
 .map-node-caption {

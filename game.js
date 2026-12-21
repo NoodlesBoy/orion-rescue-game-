@@ -1556,7 +1556,7 @@ function syncOrionProgressUi() {
     if (rib3) {
       rib3.textContent = cleared3 ? '✔ CLEARED' : open3 ? 'BOSS MỞ KHÓA' : 'CHƯA MỞ KHÓA';
     }
-    if (icon3) icon3.textContent = cleared3 ? '👑' : open3 ? '⚡' : '🔒';
+    if (icon3) icon3.textContent = (open3 || cleared3) ? '3' : '🔒';
     if (cta3) {
       cta3.classList.toggle('cta-locked', !open3 && !cleared3);
       cta3.innerHTML = cleared3
