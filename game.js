@@ -377,9 +377,24 @@ const state = {
     crewRunners: [],
     bubbleTimer: 1.0,
     celebrateTimer: 0,
+    cluePhase: 'idle', // 'idle' | 'text' | 'mirage_to_merlion' | 'merlion' | 'mirage' | 'human'
+    clueIndex: 0,
+    clueMirageT: 0,
+    clueMirageMotes: [],
   },
   stage3: {
-    phase: 'landmark_0', // 'landmark_0' | 'landmark_1' | 'landmark_2' | 'done'
+    phase: 'approach', // 'approach' | 'team_line' | 'shaman_line_1' | 'pause_beat' | 'shaman_line_2' | 'done'
+    phaseTime: 0,
+    approachProgress: 0,
+    camZoom: 1,
+    camX: 672,
+    camY: 378,
+    targetZoom: 1,
+    targetCamX: 672,
+    targetCamY: 378,
+    actors: [],
+    motes: [],
+    dust: [],
     flashAlpha: 0,
     completed: false,
   },
@@ -418,8 +433,21 @@ const assets = {
   stageBg: null,
   stage2Bg: null,
   stage2Boat: null,
+  stage2Cauldron: null,
+  stage2CauldronPot: null,
+  stage2LogsStatic: null,
+  stage2FireSheet: null,
+  stage2VeggiesSheet: null,
+  stage2HoodedSheet: null,
+  stage2MerlionHuman: null,
+  stage2PisaHuman: null,
+  stage2HanoiMetro: null,
+  stage2HanoiHuman: null,
   stage2Captives: {},
   stage3Landmarks: [null, null, null],
+  stage3ShamanBg: null,
+  stage3ThayMyIdle: null,
+  stage3ThayMyCast: null,
   atlases: {}, // atlases[id] = single HTMLImageElement holding all 12 frames for character id
 };
 
@@ -457,11 +485,22 @@ function loadAllAssets() {
   loadImagePersistent('./assets/menu_bg.jpg?v=11', (img) => { assets.menuBg = img; });
   loadImagePersistent('./assets/stage_select_island_map.jpg?v=45', (img) => { assets.stageSelectMap = img; });
   loadImagePersistent('./assets/stage_island_bg.jpg?v=50', (img) => { assets.stageBg = img; });
-  loadImagePersistent('./assets/stage2_beach_bg.jpg?v=24', (img) => { assets.stage2Bg = img; });
+  loadImagePersistent('./assets/stage2_village_bg.jpg?v=54', (img) => { assets.stage2Bg = img; });
+  loadImagePersistent('./assets/stage2_cauldron_pot.png?v=57', (img) => { assets.stage2CauldronPot = img; });
+  loadImagePersistent('./assets/stage2_logs_static.png?v=59', (img) => { assets.stage2LogsStatic = img; });
+  loadImagePersistent('./assets/stage2_flames_only_sheet.png?v=59', (img) => { assets.stage2FireSheet = img; });
+  loadImagePersistent('./assets/stage2_hooded_sit_sheet.png?v=55', (img) => { assets.stage2HoodedSheet = img; });
+  loadImagePersistent('./assets/stage2_merlion_human.jpg?v=63', (img) => { assets.stage2MerlionHuman = img; });
+  loadImagePersistent('./assets/stage2_pisa_human.jpg?v=65', (img) => { assets.stage2PisaHuman = img; });
+  loadImagePersistent('./assets/stage2_hanoi_metro.jpg?v=66', (img) => { assets.stage2HanoiMetro = img; });
+  loadImagePersistent('./assets/stage2_hanoi_human.jpg?v=66', (img) => { assets.stage2HanoiHuman = img; });
   loadImagePersistent('./assets/stage2_boat.png?v=24', (img) => { assets.stage2Boat = img; });
   loadImagePersistent('./assets/stage3_fountain.jpg?v=37', (img) => { assets.stage3Landmarks[0] = img; });
   loadImagePersistent('./assets/stage3_merlion.jpg?v=37', (img) => { assets.stage3Landmarks[1] = img; });
   loadImagePersistent('./assets/stage3_pisa.jpg?v=37', (img) => { assets.stage3Landmarks[2] = img; });
+  loadImagePersistent('./assets/stage3_shaman_bg.jpg?v=67', (img) => { assets.stage3ShamanBg = img; });
+  loadImagePersistent('./assets/stage3_thay_my_idle.png?v=69', (img) => { assets.stage3ThayMyIdle = img; });
+  loadImagePersistent('./assets/stage3_thay_my_cast.png?v=69', (img) => { assets.stage3ThayMyCast = img; });
   for (const slug of ['thang', 'hung', 'long', 'r4_luan', 'r4_nghi']) {
     assets.stage2Captives[slug] = { tied: null, free: null };
     loadImagePersistent(`./assets/stage2_${slug}_tied.png?v=26`, (img) => {
@@ -2115,22 +2154,11 @@ const STAGE_TUTORIALS = {
     badge: '📖 LUẬT CHƠI • VÒNG 2 (GIẢI CỨU RFM)',
     title: 'VỊNH MẶT NẠ',
     steps: [
-      'Các anh <strong>RFM</strong> bị trói ở một đảo hoang khác.',
+      'Các anh <strong>RFM</strong> đang bị bỏ vào nồi nước sôi ở làng thổ dân.',
       'Nhiệm vụ: <strong>Teamlead cùng 5 bạn PS</strong> giải cứu RFM.',
       '<strong>Teamlead mô tả hình ảnh</strong> của anh RFM, các bạn <strong>PS vẽ lại</strong> theo mô tả.',
       'Mỗi bạn PS chỉ được <strong>vẽ 1 nét</strong> trong mỗi lượt vẽ.',
       'Đội <strong>vẽ giống nhất</strong> giành chiến thắng và giải cứu được RFM.',
-    ],
-  },
-  3: {
-    badge: '📖 LUẬT CHƠI • VÒNG 3 (GIẢI CỨU NFM)',
-    title: 'VÙNG ĐẤT ẢO ẢNH',
-    steps: [
-      'Nhiệm vụ: các anh <strong>Teamlead</strong> giải cứu anh <strong>NFM</strong>.',
-      'Màn hình lần lượt hiện <strong>3 hình nền địa danh</strong> (Đài phun nước, Sư tử phun nước, Tháp nghiêng Pisa).',
-      'Các anh <strong>Teamlead tạo dáng</strong> cùng hình ảnh trên màn hình.',
-      'Các bạn <strong>PS được phát máy</strong> để chụp ảnh cùng Teamlead.',
-      'Đội có hình ảnh tạo dáng <strong>sáng tạo nhất</strong> giành chiến thắng!',
     ],
   },
 };
@@ -3727,13 +3755,13 @@ if (stage2Ctx) stage2Ctx.imageSmoothingEnabled = false;
 
 const STAGE2_CAPTIVES_BY_REGION = {
   R1: [
-    { slug: 'thang', name: 'MR. THẮNG', sport: 'TENNIS', x: 342, y: 706, h: 282, color: '#5ecbff' },
-    { slug: 'hung',  name: 'MR. HƯNG',  sport: 'PICKLEBALL', x: 672, y: 716, h: 282, color: '#ffe26a' },
-    { slug: 'long',  name: 'MR. LONG',  sport: 'BÓNG RỔ', x: 1002, y: 706, h: 214, color: '#ff6b8b' },
+    { slug: 'thang', name: 'MR. THẮNG', sport: 'TENNIS', x: 240, y: 706, h: 282, color: '#5ecbff' },
+    { slug: 'hung',  name: 'MR. HƯNG',  sport: 'PICKLEBALL', x: 672, y: 716, h: 312, color: '#ffe26a' },
+    { slug: 'long',  name: 'MR. LONG',  sport: 'BÓNG RỔ', x: 1104, y: 706, h: 214, color: '#ff6b8b' },
   ],
   R4: [
-    { slug: 'r4_luan', name: 'MR. LUÂN', sport: 'RFM R4', x: 472, y: 712, h: 278, color: '#5ecbff' },
-    { slug: 'r4_nghi', name: 'MR. NGHỊ', sport: 'RFM R4', x: 872, y: 712, h: 278, color: '#ffe26a' },
+    { slug: 'r4_luan', name: 'MR. LUÂN', sport: 'RFM R4', x: 382, y: 712, h: 278, color: '#5ecbff' },
+    { slug: 'r4_nghi', name: 'MR. NGHỊ', sport: 'RFM R4', x: 962, y: 712, h: 278, color: '#ffe26a' },
   ],
 };
 
@@ -3742,12 +3770,12 @@ function getStage2Captives() {
 }
 
 const STAGE2_MUFFLED_LINES = [
-  'Ưm... ưm!!',
-  'Cứu anh với!!',
-  'Ngộp quá!!',
-  'Chèo nhanh lên!!',
-  'Sắp tới chưa?!',
-  'Tháo bao ra!!',
+  'Nóng quá mấy đứa ơi!! 🔥',
+  'Sắp chín thành súp rồi!!',
+  'Cứu anh ra khỏi nồi!!',
+  'Đừng bỏ thêm cà rốt nữa!!',
+  'Nước sôi sùng sục rồi!!',
+  'Chạy nhanh vào làng đi!!',
 ];
 
 const STAGE2_BOAT_SHOUTS = [
@@ -3791,11 +3819,11 @@ function syncStage2Hud() {
     if (allFreed) {
       const _caps = getStage2Captives(); timerLabel.textContent = `★ ĐÃ GIẢI CỨU THÀNH CÔNG CẢ ${_caps.length} ANH! ★`; if (banner) { const _names = _caps.map((c) => c.name).join(', '); banner.textContent = `★ THUYỀN CỨU HỘ ĐÃ CẬP BẾN! ${_names} ĐÃ ĐƯỢC GIẢI CỨU! ★`; }
     } else if (s2.arrived) {
-      timerLabel.textContent = '🔓 ẤN VÀO TỪNG NHÂN VẬT ĐỂ THÁO BAO!';
+      timerLabel.textContent = '🔓 ẤN VÀO TỪNG NỒI ĐỂ CỨU ANH!';
     } else if (s2.running) {
       timerLabel.textContent = s2.disembarked
-        ? '🏃 CÁC TEAM LEAD ĐANG CHẠY TỚI!'
-        : '⛵ CÁC TEAM LEAD ĐANG ĐẾN...';
+        ? '🏃 CÁC TEAM LEAD ĐANG CHẠY VÀO LÀNG...'
+        : '🏃 CÁC TEAM LEAD ĐANG CHẠY VÀO LÀNG...';
     } else {
       timerLabel.textContent = '⛵ CÁC TEAM LEAD ĐANG ĐẾN (ẤN ĐỂ BẮT ĐẦU)';
     }
@@ -3823,10 +3851,10 @@ function resetStage2State() {
   const s2 = state.stage2;
   s2.remaining = s2.duration;
   s2.running = false;
-  s2.disembarked = false;
-  s2.disembarkRemaining = 40;
+  s2.disembarked = true;
+  s2.disembarkRemaining = s2.duration;
   s2.beachedBoatY = 432;
-  s2.beachedScale = 0.62;
+  s2.beachedScale = 0.45;
   s2.arrived = false;
   s2.freedSlugs.clear();
   s2.hoveredCaptive = null;
@@ -3835,8 +3863,18 @@ function resetStage2State() {
   s2.particles = [];
   s2.bubbles = [];
   s2.crewRunners = [];
+  spawnStage2DisembarkCrew(434);
   s2.bubbleTimer = 1.0;
   s2.celebrateTimer = 0;
+  s2.cluePhase = 'idle';
+  s2.clueIndex = 0;
+  s2.clueMirageT = 0;
+  s2.clueMirageMotes = [];
+  const clueOv = document.getElementById('stage2-clue-overlay');
+  if (clueOv) {
+    clueOv.classList.add('hidden');
+    clueOv.classList.remove('is-mirage-mode');
+  }
   if (stage2Canvas) stage2Canvas.style.cursor = 'default';
   syncStage2Hud();
 }
@@ -3850,10 +3888,10 @@ function spawnStage2DisembarkCrew(boatY = 432) {
   // The instant the boat bow reaches the top of the tallest stake, Team Leads hop off & walk/run across the beach!
   s2.crewRunners = crew.map((hero, idx) => {
     const spreadFrac = n === 1 ? 0.5 : idx / (n - 1);
-    const startX = boatX + (spreadFrac - 0.5) * 120;
-    const startY = boatY + 26 + (idx % 2) * 10;
-    const destX = n === 1 ? 520 : lerp(210, 1134, spreadFrac);
-    const destY = 626 + (idx % 3) * 24;
+    const startX = boatX + (spreadFrac - 0.5) * 84;
+    const startY = 434 + (idx % 2) * 8;
+    const destX = n === 1 ? 520 : lerp(220, 1124, spreadFrac);
+    const destY = 550 + (idx % 2) * 24;
     return {
       id: hero.id,
       x: startX,
@@ -3888,8 +3926,8 @@ function onStage2CountdownFinished() {
   getStage2Captives().forEach((cap) => {
     s2.bubbles.push({
       x: cap.x,
-      y: cap.y - (cap.h || 276) - 10,
-      text: 'Tháo bao cho anh với!! 🔓',
+      y: cap.y - 392,
+      text: 'Cứu anh ra khỏi nồi!! 🔓',
       style: 'rps',
       timer: 4.5,
     });
@@ -3929,7 +3967,7 @@ function freeStage2Captive(slug) {
   const idx = getStage2Captives().indexOf(cap);
   s2.bubbles.push({
     x: cap.x,
-    y: cap.y - (cap.h || 276) - 10,
+    y: cap.y - 392,
     text: STAGE2_CHEER_LINES[idx % STAGE2_CHEER_LINES.length],
     style: 'happy',
     timer: 5.0,
@@ -3952,6 +3990,291 @@ function getStage2CaptiveAt(sx, sy) {
     }
   }
   return null;
+}
+
+function getStage2CauldronAt(sx, sy) {
+  const s2 = state.stage2;
+  if (s2.running || s2.arrived || s2.remaining < s2.duration - 0.05) return null;
+  for (const cap of getStage2Captives()) {
+    if (sx >= cap.x - 148 && sx <= cap.x + 148 && sy >= cap.y - 310 && sy <= cap.y + 24) {
+      return cap.slug;
+    }
+  }
+  return null;
+}
+
+const stage2MirageCanvas = document.getElementById('stage2-mirage-canvas');
+const stage2MirageCtx = stage2MirageCanvas ? stage2MirageCanvas.getContext('2d') : null;
+if (stage2MirageCtx) stage2MirageCtx.imageSmoothingEnabled = false;
+
+const STAGE2_CLUE_SEQUENCE = [
+  {
+    badge: '🦁 GỢI Ý GIẢI CỨU • VỊNH MẶT NẠ',
+    quote: '"Để cứu được RFM thì phải có nước dãi của sư tử"',
+    getLandmark: () => assets.stage3Landmarks[1], // Merlion
+    getHuman: () => assets.stage2MerlionHuman,
+  },
+  {
+    badge: '🗼 GỢI Ý GIẢI CỨU • VỊNH MẶT NẠ',
+    quote: '"Để cứu được RFM thì phải đẩy được công tắc thế giới"',
+    getLandmark: () => assets.stage3Landmarks[2], // Tháp nghiêng Pisa
+    getHuman: () => assets.stage2PisaHuman,
+  },
+  {
+    badge: '🚇 GỢI Ý GIẢI CỨU • VỊNH MẶT NẠ',
+    quote: '"Để cứu được RFM thì phải nuốt được cây thiết bảng ngàn tấn"',
+    getLandmark: () => assets.stage2HanoiMetro, // Đường sắt trên cao Hà Nội
+    getHuman: () => assets.stage2HanoiHuman,
+  },
+];
+
+function getActiveStage2Clue() {
+  const idx = state.stage2.clueIndex % STAGE2_CLUE_SEQUENCE.length;
+  return STAGE2_CLUE_SEQUENCE[idx];
+}
+
+function openStage2ClueSequence() {
+  const s2 = state.stage2;
+  const ov = document.getElementById('stage2-clue-overlay');
+  const box = document.getElementById('stage2-clue-box');
+  const stage = document.getElementById('stage2-mirage-stage');
+  const badgeEl = document.getElementById('stage2-clue-badge');
+  const quoteEl = document.getElementById('stage2-clue-quote');
+  if (!ov || !box || !stage) return;
+
+  const clue = getActiveStage2Clue();
+  if (badgeEl) badgeEl.textContent = clue.badge;
+  if (quoteEl) quoteEl.textContent = clue.quote;
+
+  s2.cluePhase = 'text';
+  s2.clueMirageT = 0;
+  s2.clueMirageMotes = [];
+  ov.classList.remove('hidden', 'is-mirage-mode');
+  box.classList.remove('hidden', 'is-mirage-out');
+  stage.classList.add('hidden');
+  audio.playCardReveal();
+}
+
+function closeStage2ClueSequence() {
+  const s2 = state.stage2;
+  const ov = document.getElementById('stage2-clue-overlay');
+  const box = document.getElementById('stage2-clue-box');
+  const stage = document.getElementById('stage2-mirage-stage');
+  s2.cluePhase = 'idle';
+  s2.clueIndex = (s2.clueIndex + 1) % STAGE2_CLUE_SEQUENCE.length;
+  s2.clueMirageT = 0;
+  s2.clueMirageMotes = [];
+  if (ov) ov.classList.add('hidden');
+  if (ov) ov.classList.remove('is-mirage-mode');
+  if (box) box.classList.remove('hidden', 'is-mirage-out');
+  if (stage) stage.classList.add('hidden');
+  audio.playClick();
+}
+
+function spawnStage2MirageMotes() {
+  return Array.from({ length: 72 }, () => ({
+    x: Math.random() * VIEW_W,
+    y: Math.random() * VIEW_H,
+    vx: (Math.random() - 0.5) * 90,
+    vy: -30 - Math.random() * 75,
+    size: Math.random() < 0.5 ? 6 : 10,
+    phase: Math.random() * Math.PI * 2,
+    color: ['#6ef4ff', '#ffe26a', '#ff79c6', '#ffffff'][Math.floor(Math.random() * 4)],
+  }));
+}
+
+function advanceStage2ClueSequence() {
+  const s2 = state.stage2;
+  const ov = document.getElementById('stage2-clue-overlay');
+  const box = document.getElementById('stage2-clue-box');
+  const stage = document.getElementById('stage2-mirage-stage');
+  const hint = document.getElementById('stage2-mirage-hint');
+  if (!ov || !box || !stage) return;
+
+  if (s2.cluePhase === 'text') {
+    s2.cluePhase = 'mirage_to_merlion';
+    s2.clueMirageT = 0;
+    s2.clueMirageMotes = spawnStage2MirageMotes();
+    ov.classList.add('is-mirage-mode');
+    box.classList.add('is-mirage-out');
+    stage.classList.remove('hidden');
+    if (hint) hint.classList.add('hidden');
+    audio.playCardReveal();
+  } else if (s2.cluePhase === 'mirage_to_merlion') {
+    if (s2.clueMirageT > 0.35) {
+      s2.cluePhase = 'merlion';
+      s2.clueMirageT = 1;
+      box.classList.add('hidden');
+      box.classList.remove('is-mirage-out');
+      if (hint) {
+        hint.textContent = '✦ NHẤN MÀN HÌNH ĐỂ TIẾP TỤC ✦';
+        hint.classList.remove('hidden');
+      }
+      audio.playClick();
+    }
+  } else if (s2.cluePhase === 'merlion') {
+    s2.cluePhase = 'mirage';
+    s2.clueMirageT = 0;
+    s2.clueMirageMotes = spawnStage2MirageMotes();
+    if (hint) hint.classList.add('hidden');
+    audio.playCardReveal();
+  } else if (s2.cluePhase === 'mirage') {
+    if (s2.clueMirageT > 0.35) {
+      s2.cluePhase = 'human';
+      s2.clueMirageT = 1;
+      if (hint) {
+        hint.textContent = '✦ NHẤN MÀN HÌNH ĐỂ QUAY LẠI ✦';
+        hint.classList.remove('hidden');
+      }
+      audio.playClick();
+    }
+  } else if (s2.cluePhase === 'human') {
+    closeStage2ClueSequence();
+  }
+}
+
+function drawFittedPixelImage(ctx, img, dxOffset = 0, dyOffset = 0) {
+  if (!img || !img.naturalWidth) return;
+  const scale = Math.min(VIEW_W / img.naturalWidth, VIEW_H / img.naturalHeight);
+  const drawW = Math.round(img.naturalWidth * scale);
+  const drawH = Math.round(img.naturalHeight * scale);
+  const drawX = Math.round((VIEW_W - drawW) / 2 + dxOffset);
+  const drawY = Math.round((VIEW_H - drawH) / 2 + dyOffset);
+  ctx.drawImage(img, drawX, drawY, drawW, drawH);
+}
+
+function drawStage2MirageCanvas(dt) {
+  const s2 = state.stage2;
+  if (!stage2MirageCtx || s2.cluePhase === 'idle' || s2.cluePhase === 'text') return;
+
+  const ctx = stage2MirageCtx;
+  ctx.imageSmoothingEnabled = false;
+  ctx.fillStyle = '#050610';
+  ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+
+  const clue = getActiveStage2Clue();
+  const imgA = clue.getLandmark();
+  const imgB = clue.getHuman();
+
+  if (s2.cluePhase === 'merlion') {
+    drawFittedPixelImage(ctx, imgA);
+    return;
+  }
+
+  if (s2.cluePhase === 'human') {
+    drawFittedPixelImage(ctx, imgB || imgA);
+    return;
+  }
+
+  // Phase === 'mirage_to_merlion' OR 'mirage': Hi-Bit 2D Pixel Mirage / Illusion Transition!
+  const isToMerlion = s2.cluePhase === 'mirage_to_merlion';
+  const MIRAGE_DUR = isToMerlion ? 1.35 : 1.65;
+  s2.clueMirageT = Math.min(1, s2.clueMirageT + dt / MIRAGE_DUR);
+  const p = s2.clueMirageT;
+  const bell = Math.sin(p * Math.PI); // 0 -> 1 -> 0 distortion envelope
+  const amp = Math.round(bell * 52);  // horizontal chunky pixel wave amplitude
+  const blend = isToMerlion ? clamp((p - 0.14) / 0.56, 0, 1) : clamp((p - 0.24) / 0.52, 0, 1);
+  const stripH = 6; // chunky 6px Hi-Bit scanline strips
+
+  const drawWavyStripImage = (img, alpha, phaseShift, extraAmp) => {
+    if (!img || !img.naturalWidth || alpha <= 0.01) return;
+    const scale = Math.min(VIEW_W / img.naturalWidth, VIEW_H / img.naturalHeight);
+    const drawW = Math.round(img.naturalWidth * scale);
+    const drawH = Math.round(img.naturalHeight * scale);
+    const baseX = Math.round((VIEW_W - drawW) / 2);
+    const baseY = Math.round((VIEW_H - drawH) / 2);
+
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    for (let y = 0; y < drawH; y += stripH) {
+      const sh = Math.min(stripH, drawH - y);
+      const wave =
+        Math.sin(y * 0.042 + state.time * 16 + phaseShift) * (amp + extraAmp) +
+        Math.cos(y * 0.095 - state.time * 22) * (amp * 0.35);
+      // Quantize wave to 4px pixel grid for crisp Hi-Bit look
+      const qWave = Math.round(wave / 4) * 4;
+      const srcY = (y / drawH) * img.naturalHeight;
+      const srcH = (sh / drawH) * img.naturalHeight;
+      ctx.drawImage(img, 0, srcY, img.naturalWidth, srcH, baseX + qWave, baseY + y, drawW, sh);
+    }
+    ctx.restore();
+  };
+
+  if (isToMerlion) {
+    // Text box dissolves out above while Stage 3 Merlion emerges through pixel mirage waves!
+    drawWavyStripImage(imgA, blend, 2.2, 6);
+    if (bell > 0.12) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      drawWavyStripImage(imgA, bell * 0.36 * blend, 0.4, 16);
+      ctx.restore();
+    }
+  } else {
+    // Outgoing Merlion statue rippling into mirage haze
+    drawWavyStripImage(imgA, 1 - blend, 0, 0);
+
+    // Chromatic pixel mirage ghost echoes at peak distortion
+    if (bell > 0.12) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      drawWavyStripImage(blend < 0.5 ? imgA : (imgB || imgA), bell * 0.32, 1.9, 14);
+      ctx.restore();
+    }
+
+    // Incoming Human-Pyramid Merlion emerging cleanly out of the mirage waves
+    drawWavyStripImage(imgB || imgA, blend, 3.14, 0);
+  }
+
+  // Shimmering horizontal pixel mirage sweep band + glowing pixel motes
+  if (bell > 0.05) {
+    const bandY = Math.round(lerp(-90, VIEW_H + 90, p) / 4) * 4;
+    ctx.save();
+    ctx.fillStyle = `rgba(110, 244, 255, ${(bell * 0.24).toFixed(3)})`;
+    ctx.fillRect(0, bandY - 28, VIEW_W, 56);
+    ctx.fillStyle = `rgba(255, 226, 106, ${(bell * 0.42).toFixed(3)})`;
+    ctx.fillRect(0, bandY - 6, VIEW_W, 12);
+    ctx.restore();
+
+    for (const m of s2.clueMirageMotes) {
+      m.x += m.vx * dt;
+      m.y += m.vy * dt;
+      if (m.y < -20) m.y = VIEW_H + 10;
+      const twinkle = 0.5 + 0.5 * Math.sin(state.time * 18 + m.phase);
+      const alpha = bell * twinkle;
+      if (alpha > 0.05) {
+        const px = Math.round(m.x / 4) * 4;
+        const py = Math.round(m.y / 4) * 4;
+        ctx.fillStyle = m.color;
+        ctx.globalAlpha = alpha;
+        ctx.fillRect(px, py, m.size, m.size);
+        ctx.fillRect(px - m.size, py + Math.floor(m.size / 3), m.size * 3, Math.max(2, Math.floor(m.size / 3)));
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  if (p >= 1) {
+    if (isToMerlion) {
+      s2.cluePhase = 'merlion';
+      const box = document.getElementById('stage2-clue-box');
+      if (box) {
+        box.classList.add('hidden');
+        box.classList.remove('is-mirage-out');
+      }
+      const hint = document.getElementById('stage2-mirage-hint');
+      if (hint) {
+        hint.textContent = '✦ NHẤN MÀN HÌNH ĐỂ TIẾP TỤC ✦';
+        hint.classList.remove('hidden');
+      }
+    } else {
+      s2.cluePhase = 'human';
+      const hint = document.getElementById('stage2-mirage-hint');
+      if (hint) {
+        hint.textContent = '✦ NHẤN MÀN HÌNH ĐỂ QUAY LẠI ✦';
+        hint.classList.remove('hidden');
+      }
+    }
+  }
 }
 
 function updateStage2(dt) {
@@ -4024,7 +4347,7 @@ function updateStage2(dt) {
         const cap = pickRandom(getStage2Captives());
         s2.bubbles.push({
           x: cap.x,
-          y: cap.y - (cap.h || 276) - 6,
+          y: cap.y - 392,
           text: pickRandom(STAGE2_MUFFLED_LINES),
           style: 'shock',
           timer: 2.1,
@@ -4245,35 +4568,63 @@ function drawStage2RescueBoat(ctx) {
   ctx.restore();
 }
 
+// 4-frame pure pixel flames anchored by exact bottom-base center (sitting on top of 100% static wood logs!)
+const STAGE2_FIRE_BOXES = [
+  { x: 32,   y: 232, w: 278, h: 337, ax: 141.5, ay: 337 },
+  { x: 373,  y: 187, w: 266, h: 382, ax: 131.8, ay: 382 },
+  { x: 705,  y: 242, w: 278, h: 327, ax: 134.6, ay: 327 },
+  { x: 1041, y: 246, w: 263, h: 323, ax: 131.7, ay: 323 },
+];
+
+const STAGE2_HOOD_BOXES = [
+  // Row 0 (Frame 0: gripping cauldron rim & shivering)
+  { x: 42,   y: 65,  w: 252, h: 261 }, // Col 0: thang (white tennis)
+  { x: 378,  y: 66,  w: 252, h: 259 }, // Col 1: hung (black/cyan pickleball)
+  { x: 714,  y: 65,  w: 252, h: 261 }, // Col 2: long (red/gold basketball)
+  { x: 1050, y: 66,  w: 252, h: 259 }, // Col 3: r4 (black polo)
+  // Row 1 (Frame 1: throwing both hands up in panic!)
+  { x: 15,   y: 431, w: 306, h: 249 }, // Col 0
+  { x: 350,  y: 431, w: 307, h: 250 }, // Col 1
+  { x: 687,  y: 431, w: 306, h: 249 }, // Col 2
+  { x: 1022, y: 431, w: 307, h: 250 }, // Col 3
+];
+
+function getHoodColForSlug(slug) {
+  if (slug === 'thang') return 0;
+  if (slug === 'hung') return 1;
+  if (slug === 'long') return 2;
+  return 3; // R4 RFM Luân & RFM Nghị (black polo)
+}
+
 function drawStage2Scene(dt) {
   if (!stage2Ctx) return;
   const ctx = stage2Ctx;
   const s2 = state.stage2;
-
+  ctx.imageSmoothingEnabled = false;
   ctx.clearRect(0, 0, VIEW_W, VIEW_H);
 
-  // LAYER 1: Stage 2 Cannibal Island Shoreline Background (1344x756)
+  // LAYER 1: Stage 2 Tribal Native Village Clearing Background (1344x756)
   if (assets.stage2Bg) {
     ctx.drawImage(assets.stage2Bg, 0, 0, VIEW_W, VIEW_H);
   } else {
-    ctx.fillStyle = '#1d2d3d';
+    ctx.fillStyle = '#1b1426';
     ctx.fillRect(0, 0, VIEW_W, VIEW_H);
   }
 
-  // Animated shimmering pixel sunlight glints across the ocean bay
-  for (let i = 0; i < 16; i++) {
-    const gx = 280 + ((i * 53 + Math.floor(state.time * 14)) % 780);
-    const gy = 328 + (i % 6) * 28;
-    const ga = 0.22 + 0.35 * Math.abs(Math.sin(state.time * 3.1 + i * 1.4));
-    ctx.fillStyle = `rgba(255, 224, 152, ${ga.toFixed(2)})`;
-    ctx.fillRect(gx, gy, 14 + (i % 3) * 6, 3);
-  }
+  // Flickering warm village torchlight glow on left & right torches
+  const torchPulse = 0.78 + 0.22 * Math.sin(state.time * 9.2);
+  [[146, 396], [412, 376], [936, 376], [1222, 396]].forEach(([tx, ty]) => {
+    const tg = ctx.createRadialGradient(tx, ty, 4, tx, ty, 54 * torchPulse);
+    tg.addColorStop(0, 'rgba(255, 224, 110, 0.36)');
+    tg.addColorStop(1, 'rgba(255, 110, 20, 0)');
+    ctx.fillStyle = tg;
+    ctx.beginPath();
+    ctx.arc(tx, ty, 54 * torchPulse, 0, Math.PI * 2);
+    ctx.fill();
+  });
 
-  // LAYER 2: Team Leads Rowing Closer (1:30 -> 0:40), then empty beached boat!
-  drawStage2RescueBoat(ctx);
-
-  // LAYER 2.5: From 0:40 onward, Team Leads run on foot across the sandy beach!
-  if (s2.disembarked && s2.crewRunners.length > 0) {
+  // LAYER 2: Team Leads running down the Tribal Village path from the jungle archway!
+  if (s2.crewRunners.length > 0) {
     const sortedRunners = [...s2.crewRunners].sort((a, b) => a.y - b.y);
     for (const r of sortedRunners) {
       const dist = Math.hypot(r.targetX - r.x, r.targetY - r.y);
@@ -4282,71 +4633,188 @@ function drawStage2Scene(dt) {
         ? `walk${Math.floor(r.animTime * 7.2) % 4}`
         : (Math.floor(r.animTime * 2.5) % 2 === 0 ? 'idle_alt' : 'talk');
       const hop = r.hopTimer > 0
-        ? Math.sin((r.hopTimer / 0.28) * Math.PI) * 28
+        ? Math.sin((r.hopTimer / 0.28) * Math.PI) * 26
         : (isRunning ? Math.abs(Math.sin(r.animTime * 11)) * 5 : 0);
-      const runScale = lerp(0.68, 1.0, clamp((r.y - 516) / 140, 0, 1));
+      const runScale = lerp(0.42, 0.94, clamp((r.y - 430) / 145, 0, 1));
 
-      ctx.fillStyle = 'rgba(26, 14, 6, 0.42)';
+      ctx.fillStyle = 'rgba(22, 12, 6, 0.42)';
       ctx.beginPath();
-      ctx.ellipse(r.x, r.y - 2, 30 * runScale, 8 * runScale, 0, 0, Math.PI * 2);
+      ctx.ellipse(r.x, r.y - 2, 28 * runScale, 7 * runScale, 0, 0, Math.PI * 2);
       ctx.fill();
 
       drawSpriteFrame(ctx, r.id, frame, r.x, r.y - hop, 196 * runScale, r.facing);
     }
   }
 
-  // LAYER 3: 3 Foreground Captives (Click each one after 00:00 to unmask & free them!)
+  // LAYER 3: Foreground Boiling Black Cauldrons + 4-Frame Animated Campfire + Pixel Veggies + Animated Hooded RFMs!
   getStage2Captives().forEach((cap, idx) => {
     const isFreed = s2.freedSlugs.has(cap.slug);
     const isClickable = s2.arrived && !isFreed;
     const isHovered = isClickable && s2.hoveredCaptive === cap.slug;
     const pair = assets.stage2Captives[cap.slug];
-    const img = pair ? (isFreed ? pair.free : pair.tied) : null;
+    const freeImg = pair ? (pair.free || pair.tied) : null;
 
-    // Hover / ready-to-free spotlight ring on the sand
+    const potW = 296;
+    const potH = assets.stage2CauldronPot
+      ? Math.round((assets.stage2CauldronPot.naturalHeight / assets.stage2CauldronPot.naturalWidth) * potW)
+      : 254;
+    const potLeft = Math.round(cap.x - potW / 2);
+    const potTop = Math.round(cap.y - potH - 22);
+    const splitFrac = 0.255; // Top 25.5% = back rim & dark cauldron interior; bottom 74.5% = curved front rim & unbroken belly!
+    const rimY = potTop + Math.round(potH * 0.24);
+
+    // 1) Warm campfire floor glow & click-ready ring on the village dirt
+    const fireGlow = 0.68 + 0.32 * Math.sin(state.time * 9 + idx * 1.9);
+    const fg = ctx.createRadialGradient(cap.x, cap.y + 8, 14, cap.x, cap.y + 8, 158);
+    fg.addColorStop(0, isFreed ? 'rgba(92, 255, 154, 0.32)' : `rgba(255, 132, 24, ${(0.45 * fireGlow).toFixed(2)})`);
+    fg.addColorStop(1, 'rgba(255, 90, 0, 0)');
+    ctx.fillStyle = fg;
+    ctx.beginPath();
+    ctx.ellipse(cap.x, cap.y + 8, 158, 38, 0, 0, Math.PI * 2);
+    ctx.fill();
+
     if (isClickable) {
       ctx.save();
       const pulse = 0.55 + 0.45 * Math.sin(state.time * 6 + idx);
-      ctx.fillStyle = isHovered ? 'rgba(92, 255, 194, 0.42)' : `rgba(255, 213, 79, ${(0.28 * pulse).toFixed(2)})`;
-      ctx.beginPath();
-      ctx.ellipse(cap.x, cap.y + 4, (cap.slug === 'long' ? 62 : 72), 18, 0, 0, Math.PI * 2);
-      ctx.fill();
       ctx.strokeStyle = isHovered ? '#5ef4ff' : '#ffd54f';
       ctx.lineWidth = isHovered ? 4 : 3;
+      ctx.globalAlpha = isHovered ? 1 : 0.72 * pulse;
+      ctx.beginPath();
+      ctx.ellipse(cap.x, cap.y + 8, 146, 32, 0, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
     }
 
-    // Ground contact shadow on volcanic beach sand
-    ctx.fillStyle = 'rgba(26, 14, 6, 0.45)';
-    ctx.beginPath();
-    ctx.ellipse(cap.x, cap.y + 4, cap.slug === 'long' ? 52 : 62, 15, 0, 0, Math.PI * 2);
-    ctx.fill();
+    // 2) 100% STATIC wood-log pile underneath + 4-Frame Pure Pixel Flames dancing smoothly on top!
+    if (assets.stage2LogsStatic) {
+      const logScale = 0.92;
+      const logW = Math.round(assets.stage2LogsStatic.naturalWidth * logScale);
+      const logH = Math.round(assets.stage2LogsStatic.naturalHeight * logScale);
+      ctx.drawImage(
+        assets.stage2LogsStatic,
+        Math.round(cap.x - logW / 2),
+        Math.round(cap.y + 34 - logH),
+        logW,
+        logH
+      );
+    }
+    if (!isFreed && assets.stage2FireSheet) {
+      const fireFrameIdx = Math.floor(state.time * 7.5 + idx) % 4;
+      const fb = STAGE2_FIRE_BOXES[fireFrameIdx];
+      const fireScale = 0.78;
+      const fireW = Math.round(fb.w * fireScale);
+      const fireH = Math.round(fb.h * fireScale);
+      const fireX = Math.round(cap.x - fb.ax * fireScale);
+      const fireBaseY = cap.y + 12;
+      const fireY = Math.round(fireBaseY - fb.ay * fireScale);
+      ctx.drawImage(assets.stage2FireSheet, fb.x, fb.y, fb.w, fb.h, fireX, fireY, fireW, fireH);
+    }
 
-    if (img) {
-      const targetH = cap.h || 276;
-      const targetW = Math.round((img.naturalWidth / img.naturalHeight) * targetH);
-      const wiggleX = isFreed ? 0 : Math.sin(state.time * 6.5 + idx * 2.1) * 2.2;
-      const hopY = isFreed ? -Math.abs(Math.sin(state.time * 6.8 + idx * 1.5)) * 12 : (isHovered ? -5 : 0);
-      const dx = Math.round(cap.x - targetW / 2 + wiggleX);
-      const dy = Math.round(cap.y - targetH + 8 + hopY);
+    // 3) Draw BACK TOP RIM & DARK INTERIOR of the intact black iron cauldron
+    if (assets.stage2CauldronPot) {
+      const srcSplit = Math.round(assets.stage2CauldronPot.naturalHeight * splitFrac);
+      const dstSplit = Math.round(potH * splitFrac);
       ctx.save();
-      if (isHovered) {
-        ctx.filter = 'brightness(1.16) drop-shadow(0 0 12px rgba(94, 244, 255, 0.85))';
-      }
-      ctx.drawImage(img, dx, dy, targetW, targetH);
+      if (isHovered) ctx.filter = 'brightness(1.16) drop-shadow(0 0 10px rgba(94, 244, 255, 0.85))';
+      ctx.drawImage(
+        assets.stage2CauldronPot,
+        0, 0, assets.stage2CauldronPot.naturalWidth, srcSplit,
+        potLeft, potTop, potW, dstSplit
+      );
       ctx.restore();
     }
 
-    // Click-to-unmask prompt badge above each still-tied captive once 00:00 hits!
+    // 4) Draw ANIMATED 2-FRAME HOODED RFM clipped to the EXACT CURVED INNER OVAL of the cauldron rim!
+    if (!isFreed && assets.stage2HoodedSheet) {
+      const col = getHoodColForSlug(cap.slug);
+      const animFrame = Math.floor(state.time * 1.4 + idx * 0.7) % 2;
+      const hb = STAGE2_HOOD_BOXES[animFrame * 4 + col];
+      const hoodScale = cap.slug === 'long' ? 0.48 : 0.54;
+      const dw = Math.round(hb.w * hoodScale);
+      const dh = Math.round(hb.h * hoodScale);
+      const shiverX = Math.sin(state.time * 4.2 + idx * 2.1) * 1.2;
+      const bobY = Math.sin(state.time * 2.6 + idx * 1.4) * 2.0 + (isHovered ? -5 : 0);
+      const dx = Math.round(cap.x - dw / 2 + shiverX);
+      const dy = Math.round(rimY - dh + 46 + bobY);
+
+      // Build an open-topped clip shape whose bottom follows the EXACT curved inner lip of the cauldron!
+      const rimCenterY = potTop + potH * 0.145;
+      const rimRx = potW * 0.345;
+      const rimRy = potH * 0.112;
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(cap.x - rimRx, potTop - 220);
+      ctx.lineTo(cap.x + rimRx, potTop - 220);
+      ctx.lineTo(cap.x + rimRx, rimCenterY);
+      ctx.ellipse(cap.x, rimCenterY, rimRx, rimRy, 0, 0, Math.PI, false);
+      ctx.closePath();
+      ctx.clip();
+      ctx.drawImage(assets.stage2HoodedSheet, hb.x, hb.y, hb.w, hb.h, dx, dy, dw, dh);
+      ctx.restore();
+    }
+
+    // 5) Draw FRONT CURVED LIP, HANDLES & UNBROKEN ROUND BELLY of the black iron cauldron cleanly IN FRONT of the RFM!
+    if (assets.stage2CauldronPot) {
+      const srcSplit = Math.round(assets.stage2CauldronPot.naturalHeight * splitFrac);
+      const srcRemH = assets.stage2CauldronPot.naturalHeight - srcSplit;
+      const dstSplit = Math.round(potH * splitFrac);
+      const dstRemH = potH - dstSplit;
+      ctx.save();
+      if (isHovered) ctx.filter = 'brightness(1.16) drop-shadow(0 0 12px rgba(94, 244, 255, 0.85))';
+      ctx.drawImage(
+        assets.stage2CauldronPot,
+        0, srcSplit, assets.stage2CauldronPot.naturalWidth, srcRemH,
+        potLeft, potTop + dstSplit, potW, dstRemH
+      );
+      ctx.restore();
+    }
+
+    // 5.5) Foreground dancing pixel flames licking naturally in front of the bottom curve of the pot (full unclipped flames!)
+    if (!isFreed && assets.stage2FireSheet) {
+      const frontIdx = (Math.floor(state.time * 7.5 + idx) + 2) % 4;
+      const ffb = STAGE2_FIRE_BOXES[frontIdx];
+      const fScale = 0.44;
+      const fw = Math.round(ffb.w * fScale);
+      const fh = Math.round(ffb.h * fScale);
+      const fx = Math.round(cap.x - ffb.ax * fScale);
+      const fy = Math.round(cap.y + 18 - ffb.ay * fScale);
+      ctx.drawImage(assets.stage2FireSheet, ffb.x, ffb.y, ffb.w, ffb.h, fx, fy, fw, fh);
+    }
+
+    // 6) Rising cartoon pixel steam wisps & bubbles from inside the hot cauldron (just like Tom & Jerry!)
+    if (!isFreed) {
+      for (let st = 0; st < 4; st++) {
+        const sp = (state.time * 0.9 + st * 0.25 + idx * 0.19) % 1;
+        const sx = Math.round(cap.x + (st - 1.5) * 34 + Math.sin(sp * 7 + st + idx) * 8);
+        const sy = Math.round(rimY - 6 - sp * 78);
+        const sz = Math.round(6 + sp * 8);
+        ctx.fillStyle = `rgba(238, 248, 255, ${(0.36 * (1 - sp)).toFixed(2)})`;
+        ctx.fillRect(sx - Math.floor(sz / 2), sy - Math.floor(sz / 2), sz, sz);
+      }
+    }
+
+    // 9) If FREED: RFM jumps happily OUT & IN FRONT of the pot celebrating, revealing their clean name!
+    if (isFreed && freeImg) {
+      const targetH = cap.h || 268;
+      const targetW = Math.round((freeImg.naturalWidth / freeImg.naturalHeight) * targetH);
+      const hopY = -Math.abs(Math.sin(state.time * 6.8 + idx * 1.5)) * 16;
+      const dx = Math.round(cap.x - targetW / 2);
+      const dy = Math.round(cap.y - targetH + 10 + hopY);
+      ctx.save();
+      ctx.filter = 'drop-shadow(0 0 12px rgba(92, 255, 154, 0.72))';
+      ctx.drawImage(freeImg, dx, dy, targetW, targetH);
+      ctx.restore();
+    }
+
+    // Click-to-rescue prompt badge above each cauldron once 00:00 hits!
     if (isClickable) {
       const bob = Math.sin(state.time * 5 + idx) * 4;
-      const promptTxt = '🔓 ẤN THÁO BAO';
+      const promptTxt = '🔓 ẤN CỨU KHỎI NỒI';
       ctx.font = 'bold 14px "Chakra Petch", sans-serif';
       const pw = Math.ceil(ctx.measureText(promptTxt).width) + 18;
       const ph = 24;
       const px = Math.round(cap.x - pw / 2);
-      const py = Math.round(cap.y - (cap.h || 276) - 24 + bob);
+      const py = Math.round(potTop - 132 + bob);
       ctx.fillStyle = '#090612';
       ctx.fillRect(px - 2, py - 2, pw + 4, ph + 4);
       ctx.fillStyle = isHovered ? '#5ef4ff' : '#ffd54f';
@@ -4357,45 +4825,39 @@ function drawStage2Scene(dt) {
       ctx.fillText(promptTxt, cap.x, py + ph / 2 + 1);
     }
 
-    // Only reveal the hero's name AFTER being rescued (NO name while tied, and NO sport suffix!)
+    // Reveal clean RFM name ONLY AFTER rescued!
     if (isFreed) {
       const tag = cap.name;
       ctx.font = 'bold 16px "Chakra Petch", sans-serif';
       const tw = Math.ceil(ctx.measureText(tag).width) + 22;
       const th = 26;
       const tx = Math.round(cap.x - tw / 2);
-      const ty = Math.round(cap.y + 12);
+      const ty = Math.round(cap.y + 10);
       ctx.fillStyle = '#0c0814';
       ctx.fillRect(tx - 2, ty - 2, tw + 4, th + 4);
       ctx.fillStyle = '#5cff9a';
       ctx.fillRect(tx, ty, tw, th);
-      ctx.fillStyle = '#120a18';
+      ctx.fillStyle = '#0b0816';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(tag, cap.x, ty + th / 2 + 1);
     }
   });
 
-  // LAYER 4: Stage 2 Embers, Flying Ropes & Rescue Confetti
+  // LAYER 4: Stage 2 particles (dust, rescue bursts, fire embers)
   for (const p of s2.particles) {
-    const a = Math.max(0, Math.min(1, p.life / (p.maxLife * 0.65)));
+    const a = clamp(p.life / p.maxLife, 0, 1);
     ctx.globalAlpha = a;
-    ctx.fillStyle = '#120b16';
-    ctx.fillRect(Math.round(p.x - 1), Math.round(p.y - 1), p.size + 2, p.size + 2);
     ctx.fillStyle = p.color;
     ctx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
   }
   ctx.globalAlpha = 1;
 
-  // LAYER 5: Muffled Captive / Rowing Boat / Rescue Cheer Speech Bubbles
+  // LAYER 5: Crisp pixel speech bubbles
   for (const b of s2.bubbles) {
     drawPixelSpeechBubble(ctx, b.x, b.y, b.text, b.style, VIEW_W);
   }
 }
-
-// ============================================================================
-// UI EVENT WIRING
-// ============================================================================
 function syncSoundButtons() {
   document.querySelectorAll('.sound-toggle-btn').forEach((btn) => {
     const icon = btn.querySelector('.sound-icon');
@@ -4415,31 +4877,166 @@ function syncSoundButtons() {
 const stage3Canvas = document.getElementById('stage3-canvas');
 const stage3Ctx = stage3Canvas ? stage3Canvas.getContext('2d') : null;
 
-const STAGE3_LANDMARK_NAMES = [
-  'ĐÀI PHUN NƯỚC',
-  'SƯ TỬ PHUN NƯỚC',
-  'THÁP NGHIÊNG PISA',
+const STAGE3_SHAMAN_POS = { x: 978, y: 556, h: 278 };
+const STAGE3_BRAZIERS = [
+  { x: 789, y: 458 },
+  { x: 1184, y: 458 },
 ];
+
+const STAGE3_DIALOGUES = {
+  team_line: {
+    speaker: '⚔️ ĐỘI GIẢI CỨU (TEAM LEAD & RFM)',
+    isShaman: false,
+    text: 'Chúng tôi đã gom đủ tất cả các bảo vật, Thầy Mỹ hãy giúp chúng tôi làm phép để quay trở về. Cả buổi Kick-Off đang đợi chúng tôi',
+    nextHint: '✦ NHẤN MÀN HÌNH ĐỂ TIẾP TỤC ✦',
+  },
+  shaman_line_1: {
+    speaker: '🪶 THẦY MỸ • PHÁP SƯ ĐỈNH NÚI',
+    isShaman: true,
+    text: 'Muốn được trở về, thì bảo vật là chưa đủ. Các ngươi còn phải tìm câu thần chú phù hợp nữa.\nTa đang để câu thần chú ở ngay dưới ghế các bạn PS đó, các bạn hãy lấy mảnh giấy đó lên đi',
+    nextHint: '✦ NHẤN MÀN HÌNH ĐỂ TIẾP TỤC ✦',
+  },
+  shaman_line_2: {
+    speaker: '🪶 THẦY MỸ • PHÁP SƯ ĐỈNH NÚI',
+    isShaman: true,
+    text: 'Các Team Lead, hãy xuống vị trí của team mình, ghép các mảnh giấy đó thành 1 câu hoàn chỉnh và hô to câu đó lên',
+    nextHint: '✦ NHẤN MÀN HÌNH ĐỂ TIẾP TỤC ✦',
+  },
+  shaman_spell_found: {
+    speaker: '✨ THẦY MỸ • CÂU THẦN CHÚ ĐÃ ĐƯỢC TÌM THẤY',
+    isShaman: true,
+    text: 'Tuyệt vời! Ta đã tìm ra câu thần chú rồi:\n"ORION LÀ CHOCOPIE, CHOCOPIE LÀ ORION"\nTất cả các bạn PS hãy cùng đọc thật to câu thần chú này lên nào!!',
+    nextHint: '✦ NHẤN MÀN HÌNH ĐỂ THẦY MỸ LÀM LỄ MỞ CỔNG ✦',
+  },
+};
+
+function spawnStage3Actors() {
+  const teamleads = getActiveRoster();
+  const rfms = getStage2Captives();
+  const actors = [];
+
+  // Stage 2 RFMs lead the front-right row facing Thầy Mỹ
+  rfms.forEach((cap, idx) => {
+    const frac = rfms.length === 1 ? 0.5 : idx / (rfms.length - 1);
+    const destX = rfms.length === 1 ? 610 : lerp(475, 670, frac);
+    const destY = 668 + (idx % 2) * 18;
+    actors.push({
+      kind: 'rfm',
+      slug: cap.slug,
+      startX: -120 - idx * 85,
+      x: -120 - idx * 85,
+      y: destY,
+      destX,
+      destY,
+      h: Math.round((cap.h || 260) * 0.72),
+      delay: idx * 0.08,
+      animOffset: idx * 0.4,
+    });
+  });
+
+  // Stage 1 Teamleads follow in 2 clean staggered rows behind/beside the RFMs
+  const tlCount = teamleads.length;
+  teamleads.forEach((hero, idx) => {
+    const row = idx % 2;
+    const rowIdx = Math.floor(idx / 2);
+    const rowTotal = Math.ceil((tlCount - row) / 2);
+    const frac = rowTotal <= 1 ? 0.5 : rowIdx / (rowTotal - 1);
+    const destX = lerp(95, 430, frac) + row * 28;
+    const destY = row === 0 ? 596 : 656;
+    actors.push({
+      kind: 'tld',
+      id: hero.id,
+      startX: -180 - idx * 62,
+      x: -180 - idx * 62,
+      y: destY,
+      destX,
+      destY,
+      delay: 0.14 + idx * 0.06,
+      animOffset: idx * 0.35,
+    });
+  });
+
+  return actors;
+}
 
 function syncStage3Ui() {
   const s3 = state.stage3;
   const hint = document.getElementById('stage3-click-hint');
-  if (!hint) return;
-  if (s3.phase === 'landmark_0' || s3.phase === 'landmark_1' || s3.phase === 'landmark_2') {
-    const idx = Number(s3.phase.split('_')[1]);
-    hint.classList.remove('hidden');
-    hint.textContent = idx < 2
-      ? `✦ ${STAGE3_LANDMARK_NAMES[idx]} (${idx + 1}/3) • NHẤN MÀN HÌNH ĐỂ TIẾP TỤC ✦`
-      : `✦ ${STAGE3_LANDMARK_NAMES[idx]} (3/3) • NHẤN MÀN HÌNH ĐỂ HOÀN THÀNH ✦`;
+  const box = document.getElementById('stage3-dialogue-box');
+  const speakerEl = document.getElementById('stage3-dialogue-speaker');
+  const textEl = document.getElementById('stage3-dialogue-text');
+  const nextEl = document.getElementById('stage3-dialogue-next');
+
+  const dlg = STAGE3_DIALOGUES[s3.phase];
+  if (dlg && box) {
+    box.classList.remove('hidden');
+    box.classList.toggle('is-shaman', !!dlg.isShaman);
+    if (speakerEl) speakerEl.textContent = dlg.speaker;
+    if (textEl) textEl.textContent = dlg.text;
+    if (nextEl) nextEl.textContent = dlg.nextHint;
+    if (hint) hint.classList.add('hidden');
   } else {
-    hint.classList.add('hidden');
+    if (box) box.classList.add('hidden');
+    if (hint) {
+      if (s3.phase === 'pause_beat') {
+        hint.classList.remove('hidden');
+        hint.textContent = '✦ NHẤN MÀN HÌNH ĐỂ NGHE TIẾP ✦';
+      } else if (s3.phase === 'approach') {
+        hint.classList.remove('hidden');
+        hint.textContent = '✦ ĐỘI GIẢI CỨU ĐANG TIẾN ĐẾN ĐÀN LỄ THẦY MỸ... ✦';
+      } else if (s3.phase === 'ritual_ascend') {
+        hint.classList.add('hidden');
+      } else {
+        hint.classList.add('hidden');
+      }
+    }
+  }
+}
+
+function setStage3CameraTarget(phase) {
+  const s3 = state.stage3;
+  if (phase === 'shaman_line_1' || phase === 'pause_beat' || phase === 'shaman_line_2' || phase === 'shaman_spell_found') {
+    // Dramatic close-up pan & zoom onto Thầy Mỹ on the mountain altar!
+    s3.targetZoom = 1.56;
+    s3.targetCamX = 955;
+    s3.targetCamY = 448;
+  } else if (phase === 'ritual_ascend') {
+    // Camera pulls upward toward the starry twilight sky as Thầy Mỹ casts the return portal spell!
+    s3.targetZoom = 1.24;
+    s3.targetCamX = 910;
+    s3.targetCamY = 185;
+  } else if (phase === 'team_line') {
+    // Slight focus toward the arriving Teamleads & RFMs facing Thầy Mỹ
+    s3.targetZoom = 1.08;
+    s3.targetCamX = 630;
+    s3.targetCamY = 398;
+  } else {
+    s3.targetZoom = 1.0;
+    s3.targetCamX = VIEW_W / 2;
+    s3.targetCamY = VIEW_H / 2;
   }
 }
 
 function resetStage3State() {
   const s3 = state.stage3;
-  s3.phase = 'landmark_0';
-  s3.flashAlpha = 0.35;
+  s3.phase = 'approach';
+  s3.phaseTime = 0;
+  s3.approachProgress = 0;
+  s3.camZoom = 1.0;
+  s3.camX = VIEW_W / 2;
+  s3.camY = VIEW_H / 2;
+  setStage3CameraTarget('approach');
+  s3.actors = spawnStage3Actors();
+  s3.motes = Array.from({ length: 34 }, () => ({
+    x: 760 + Math.random() * 440,
+    y: 260 + Math.random() * 320,
+    vy: -16 - Math.random() * 26,
+    phase: Math.random() * Math.PI * 2,
+    size: Math.random() < 0.65 ? 4 : 6,
+    color: Math.random() < 0.5 ? '#6ef4ff' : '#ffe26a',
+  }));
+  s3.dust = [];
+  s3.flashAlpha = 0.3;
   s3.completed = false;
   syncStage3Ui();
 }
@@ -4475,25 +5072,129 @@ function advanceStage3Phase() {
   const tut = document.getElementById('stage-tutorial-overlay');
   if (tut && !tut.classList.contains('hidden')) return;
 
-  if (s3.phase === 'landmark_0') {
-    s3.phase = 'landmark_1';
-    s3.flashAlpha = 0.72;
+  if (s3.phase === 'approach') {
+    // Snap actors to final positions and immediately open Team dialogue
+    for (const a of s3.actors) a.x = a.destX;
+    s3.approachProgress = 1;
+    s3.phase = 'team_line';
+    s3.phaseTime = 0;
+    setStage3CameraTarget('team_line');
+    audio.playCardReveal();
+    syncStage3Ui();
+  } else if (s3.phase === 'team_line') {
+    s3.phase = 'shaman_line_1';
+    s3.phaseTime = 0;
+    setStage3CameraTarget('shaman_line_1');
+    audio.playCardReveal();
+    syncStage3Ui();
+  } else if (s3.phase === 'shaman_line_1') {
+    // "dừng lại 1 nhịp" — hold dramatically on Thầy Mỹ so PS audience grabs papers under their chairs!
+    s3.phase = 'pause_beat';
+    s3.phaseTime = 0;
+    setStage3CameraTarget('pause_beat');
     audio.playClick();
     syncStage3Ui();
-  } else if (s3.phase === 'landmark_1') {
-    s3.phase = 'landmark_2';
-    s3.flashAlpha = 0.72;
-    audio.playClick();
+  } else if (s3.phase === 'pause_beat') {
+    s3.phase = 'shaman_line_2';
+    s3.phaseTime = 0;
+    setStage3CameraTarget('shaman_line_2');
+    audio.playCardReveal();
     syncStage3Ui();
-  } else if (s3.phase === 'landmark_2') {
-    finishStage3AndReturn(null);
+  } else if (s3.phase === 'shaman_line_2') {
+    s3.phase = 'shaman_spell_found';
+    s3.phaseTime = 0;
+    setStage3CameraTarget('shaman_spell_found');
+    audio.playVictoryFanfare();
+    syncStage3Ui();
+  } else if (s3.phase === 'shaman_spell_found') {
+    // Thầy Mỹ turns back to the altar to perform the ritual, camera pans skyward -> Stage Select Orion finale!
+    s3.phase = 'ritual_ascend';
+    s3.phaseTime = 0;
+    s3.flashAlpha = 0.45;
+    setStage3CameraTarget('ritual_ascend');
+    audio.playStart();
+    syncStage3Ui();
+  } else if (s3.phase === 'ritual_ascend') {
+    if (s3.phaseTime > 0.7) {
+      finishStage3AndReturn(null);
+    }
   }
 }
 
 function updateStage3(dt) {
   const s3 = state.stage3;
+  s3.phaseTime += dt;
   if (s3.flashAlpha > 0) {
     s3.flashAlpha = Math.max(0, s3.flashAlpha - dt * 2.1);
+  }
+
+  // Smooth camera pan & zoom interpolation (slower majestic upward pan during ritual_ascend!)
+  const camRate = s3.phase === 'ritual_ascend' ? 1.35 : 4.2;
+  const camLerp = 1 - Math.exp(-dt * camRate);
+  s3.camZoom = lerp(s3.camZoom, s3.targetZoom, camLerp);
+  s3.camX = lerp(s3.camX, s3.targetCamX, camLerp);
+  s3.camY = lerp(s3.camY, s3.targetCamY, camLerp);
+
+  if (s3.phase === 'ritual_ascend') {
+    // Boost upward mystical pixel motes shooting from the altar into the starry sky
+    for (const m of s3.motes) {
+      m.y += m.vy * 3.2 * dt;
+      if (m.y < -40) {
+        m.y = 540 + Math.random() * 40;
+        m.x = 760 + Math.random() * 440;
+      }
+    }
+    if (s3.phaseTime >= 3.3 && !s3.completed) {
+      finishStage3AndReturn(null);
+    }
+  }
+
+  // Sprint Stage 1 Teamleads + Stage 2 RFMs in from the left with energetic running dust!
+  if (s3.phase === 'approach') {
+    const MARCH_DUR = 2.65;
+    s3.approachProgress = Math.min(1, s3.phaseTime / MARCH_DUR);
+    for (const a of s3.actors) {
+      const localT = clamp((s3.phaseTime - a.delay) / Math.max(0.55, MARCH_DUR - a.delay), 0, 1);
+      const eased = easeInOutCubic(localT);
+      const prevX = a.x;
+      a.x = lerp(a.startX, a.destX, eased);
+      // Spawn crisp pixel footstep dust squares while sprinting
+      if (a.x > 0 && a.x - prevX > 0.6 && Math.random() < dt * 14) {
+        s3.dust.push({
+          x: a.x - 16 + (Math.random() - 0.5) * 14,
+          y: a.y - 4 - Math.random() * 8,
+          vx: -28 - Math.random() * 36,
+          vy: -14 - Math.random() * 22,
+          size: Math.random() < 0.5 ? 4 : 6,
+          life: 0.42,
+          maxLife: 0.42,
+        });
+      }
+    }
+    if (s3.approachProgress >= 1) {
+      s3.phase = 'team_line';
+      s3.phaseTime = 0;
+      setStage3CameraTarget('team_line');
+      audio.playCardReveal();
+      syncStage3Ui();
+    }
+  }
+
+  for (let i = s3.dust.length - 1; i >= 0; i--) {
+    const d = s3.dust[i];
+    d.x += d.vx * dt;
+    d.y += d.vy * dt;
+    d.life -= dt;
+    if (d.life <= 0) s3.dust.splice(i, 1);
+  }
+
+  // Crisp pixel mystical motes rising around Thầy Mỹ's ritual altar
+  for (const m of s3.motes) {
+    m.y += m.vy * dt;
+    if (m.y < 190) {
+      m.y = 540 + Math.random() * 40;
+      m.x = 760 + Math.random() * 440;
+    }
   }
 }
 
@@ -4502,21 +5203,139 @@ function drawStage3Scene(dt) {
   const ctx = stage3Ctx;
   const s3 = state.stage3;
   ctx.imageSmoothingEnabled = false;
-  ctx.clearRect(0, 0, VIEW_W, VIEW_H);
-
-  const idx = s3.phase === 'landmark_1' ? 1 : s3.phase === 'landmark_2' ? 2 : 0;
-  const img = assets.stage3Landmarks[idx];
-  ctx.fillStyle = '#0b1024';
+  ctx.fillStyle = '#090b1a';
   ctx.fillRect(0, 0, VIEW_W, VIEW_H);
 
-  if (img) {
-    const scale = Math.min(VIEW_W / img.naturalWidth, VIEW_H / img.naturalHeight);
-    const dw = Math.round(img.naturalWidth * scale);
-    const dh = Math.round(img.naturalHeight * scale);
-    const dx = Math.round((VIEW_W - dw) / 2);
-    const dy = Math.round((VIEW_H - dh) / 2);
-    ctx.drawImage(img, dx, dy, dw, dh);
+  ctx.save();
+  // Apply smooth cinematic camera zoom/pan
+  ctx.translate(VIEW_W / 2, VIEW_H / 2);
+  ctx.scale(s3.camZoom, s3.camZoom);
+  ctx.translate(-s3.camX, -s3.camY);
+
+  // 1) Mountain Summit Shaman Sanctuary pixel-art background
+  if (assets.stage3ShamanBg) {
+    ctx.drawImage(assets.stage3ShamanBg, 0, 0, VIEW_W, VIEW_H);
   }
+
+  // 2) Live 4-frame pixel flame sprites centered inside both stone ceremonial brazier bowls (100% sprite!)
+  if (assets.stage2FireSheet && assets.stage2FireSheet.naturalWidth) {
+    const fSheet = assets.stage2FireSheet;
+    const fCount = 4;
+    const fW = Math.floor(fSheet.naturalWidth / fCount);
+    const fH = fSheet.naturalHeight;
+    STAGE3_BRAZIERS.forEach((bz, idx) => {
+      const fIdx = Math.floor(state.time * 7.5 + idx * 2) % fCount;
+      const drawW = 68;
+      const drawH = Math.round(drawW * (fH / fW));
+      // Visible flame base sits at y = 568/756 of the cell height (187px transparent bottom pad)
+      const drawY = Math.round(bz.y - drawH * (568 / 756) + 4);
+      ctx.drawImage(fSheet, fIdx * fW, 0, fW, fH, Math.round(bz.x - drawW / 2), drawY, drawW, drawH);
+    });
+  }
+
+  // 3) Thầy Mỹ (NFM Mỹ Tribal Shaman) ritual sprite on the stone dais!
+  const isShamanFocus = s3.phase === 'shaman_line_1' || s3.phase === 'pause_beat' || s3.phase === 'shaman_line_2' || s3.phase === 'shaman_spell_found' || s3.phase === 'ritual_ascend';
+  const ritualSpeed = s3.phase === 'ritual_ascend' ? 4.2 : (isShamanFocus ? 2.4 : 1.5);
+  const useCastFrame = Math.floor(state.time * ritualSpeed) % 2 === 1;
+  const shamanImg = (useCastFrame && assets.stage3ThayMyCast) ? assets.stage3ThayMyCast : assets.stage3ThayMyIdle;
+  if (shamanImg && shamanImg.naturalWidth) {
+    const drawH = STAGE3_SHAMAN_POS.h;
+    const drawW = Math.round(drawH * (shamanImg.naturalWidth / shamanImg.naturalHeight));
+    const bob = useCastFrame ? (s3.phase === 'ritual_ascend' ? -5 : -3) : 0;
+    // During ritual_ascend, Thầy Mỹ turns back toward the sacred altar (+1) to cast the portal spell; otherwise faces left (-1) toward the heroes!
+    const facingX = s3.phase === 'ritual_ascend' ? 1 : -1;
+    ctx.save();
+    ctx.translate(STAGE3_SHAMAN_POS.x, STAGE3_SHAMAN_POS.y + bob);
+    ctx.scale(facingX, 1);
+    ctx.drawImage(shamanImg, -Math.round(drawW / 2), -drawH, drawW, drawH);
+    ctx.restore();
+  }
+
+  // Pixelated ritual energy pillars rising straight into the starry sky during ritual_ascend (100% crisp pixel blocks, no vector!)
+  if (s3.phase === 'ritual_ascend') {
+    const p = clamp(s3.phaseTime / 3.3, 0, 1);
+    const beamAlpha = Math.sin(p * Math.PI) * 0.65;
+    const pulseW = 16 + Math.floor(Math.sin(state.time * 18) * 4) * 2;
+    ctx.save();
+    ctx.fillStyle = '#6ef4ff';
+    ctx.globalAlpha = beamAlpha * 0.45;
+    ctx.fillRect(Math.round((STAGE3_SHAMAN_POS.x - pulseW * 1.6) / 4) * 4, 0, Math.round(pulseW * 3.2 / 4) * 4, STAGE3_SHAMAN_POS.y);
+    ctx.fillStyle = '#ffe26a';
+    ctx.globalAlpha = beamAlpha * 0.75;
+    ctx.fillRect(Math.round((STAGE3_SHAMAN_POS.x - pulseW * 0.5) / 4) * 4, 0, Math.round(pulseW / 4) * 4, STAGE3_SHAMAN_POS.y);
+    ctx.restore();
+  }
+
+  // 4) All Stage 1 Teamleads + Stage 2 RFMs (sorted by Y depth, 100% pixel sprites with energetic run animation!)
+  const sortedActors = [...s3.actors].sort((a, b) => a.y - b.y);
+  const running = s3.phase === 'approach';
+  for (const a of sortedActors) {
+    const isMoving = running && a.x < a.destX - 2;
+    if (a.kind === 'tld') {
+      const atlas = assets.atlases[a.id];
+      const meta = ATLAS_META[a.id];
+      if (!atlas || !meta) continue;
+      let frameKey = 'idle_alt';
+      if (isMoving) {
+        const walkSeq = ['walk0', 'walk1', 'walk2', 'walk3'];
+        frameKey = walkSeq[Math.floor(state.time * 12.5 + a.animOffset * 5) % 4];
+      } else if (s3.phase === 'team_line') {
+        frameKey = Math.floor(state.time * 3.0 + a.animOffset * 2) % 2 === 0 ? 'talk' : 'idle_alt';
+      } else {
+        frameKey = 'idle_alt';
+      }
+      const f = meta.frames[frameKey] || meta.frames.walk0;
+      if (!f) continue;
+      const targetH = 192;
+      const scale = targetH / (meta.standH || 230);
+      const dw = Math.round(f.w * scale);
+      const dh = Math.round(f.h * scale);
+      const runHop = isMoving ? -Math.abs(Math.round(Math.sin(state.time * 16 + a.animOffset * 4) * 10)) : 0;
+      const runTilt = isMoving ? 0.08 : 0;
+      ctx.save();
+      ctx.translate(Math.round(a.x), Math.round(a.y + runHop));
+      if (runTilt) ctx.rotate(runTilt);
+      ctx.drawImage(atlas, f.x, f.y, f.w, f.h, -Math.round(dw * (f.anchorX ?? 0.5)), -dh, dw, dh);
+      ctx.restore();
+    } else if (a.kind === 'rfm') {
+      const capAssets = assets.stage2Captives[a.slug];
+      const img = capAssets && capAssets.free;
+      if (!img || !img.naturalWidth) continue;
+      const dh = a.h || 190;
+      const dw = Math.round(dh * (img.naturalWidth / img.naturalHeight));
+      const runPhase = state.time * 16 + a.animOffset * 4;
+      const runHop = isMoving ? -Math.abs(Math.round(Math.sin(runPhase) * 14)) : 0;
+      const runTilt = isMoving ? 0.09 + Math.sin(runPhase) * 0.06 : 0;
+      const squashX = isMoving ? 1 + Math.sin(runPhase * 2) * 0.04 : 1;
+      const squashY = isMoving ? 1 - Math.sin(runPhase * 2) * 0.04 : 1;
+      ctx.save();
+      ctx.translate(Math.round(a.x), Math.round(a.y + runHop));
+      if (runTilt) ctx.rotate(runTilt);
+      ctx.scale(squashX, squashY);
+      ctx.drawImage(img, -Math.round(dw / 2), -dh, dw, dh);
+      ctx.restore();
+    }
+  }
+
+  // Crisp pixel footstep dust puffs behind sprinting characters
+  for (const d of s3.dust) {
+    const alpha = clamp(d.life / d.maxLife, 0, 1) * 0.75;
+    ctx.fillStyle = '#d8d2c5';
+    ctx.globalAlpha = alpha;
+    ctx.fillRect(Math.round(d.x / 2) * 2, Math.round(d.y / 2) * 2, d.size, d.size);
+  }
+  ctx.globalAlpha = 1;
+
+  // 5) Crisp quantized Hi-Bit mystical pixel motes around the altar
+  for (const m of s3.motes) {
+    const alpha = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(state.time * 5 + m.phase));
+    ctx.fillStyle = m.color;
+    ctx.globalAlpha = alpha;
+    ctx.fillRect(Math.round(m.x / 2) * 2, Math.round(m.y / 2) * 2, m.size, m.size);
+  }
+  ctx.globalAlpha = 1;
+
+  ctx.restore();
 
   if (s3.flashAlpha > 0) {
     ctx.fillStyle = `rgba(255, 255, 255, ${s3.flashAlpha.toFixed(3)})`;
@@ -5268,7 +6087,7 @@ function wireEvents() {
     };
     stage2Canvas.addEventListener('mousemove', (e) => {
       const { sx, sy } = getS2Coords(e);
-      const hitSlug = getStage2CaptiveAt(sx, sy);
+      const hitSlug = getStage2CaptiveAt(sx, sy) || getStage2CauldronAt(sx, sy);
       if (hitSlug && state.stage2.hoveredCaptive !== hitSlug) audio.playHover();
       state.stage2.hoveredCaptive = hitSlug;
       stage2Canvas.style.cursor = hitSlug ? 'pointer' : 'default';
@@ -5279,10 +6098,24 @@ function wireEvents() {
     });
     stage2Canvas.addEventListener('click', (e) => {
       const { sx, sy } = getS2Coords(e);
+      if (!state.stage2.running && !state.stage2.arrived && state.stage2.remaining >= state.stage2.duration - 0.05) {
+        const hitCauldron = getStage2CauldronAt(sx, sy);
+        if (hitCauldron) {
+          openStage2ClueSequence();
+          return;
+        }
+      }
       const hitSlug = getStage2CaptiveAt(sx, sy);
       if (hitSlug) {
         freeStage2Captive(hitSlug);
       }
+    });
+  }
+
+  const stage2ClueOverlay = document.getElementById('stage2-clue-overlay');
+  if (stage2ClueOverlay) {
+    stage2ClueOverlay.addEventListener('click', () => {
+      advanceStage2ClueSequence();
     });
   }
 
@@ -5318,6 +6151,13 @@ function wireEvents() {
 
   if (stage3Canvas) {
     stage3Canvas.addEventListener('click', () => {
+      advanceStage3Phase();
+    });
+  }
+  const stage3DlgBox = document.getElementById('stage3-dialogue-box');
+  if (stage3DlgBox) {
+    stage3DlgBox.addEventListener('click', (e) => {
+      e.stopPropagation();
       advanceStage3Phase();
     });
   }
@@ -5366,6 +6206,7 @@ function gameLoop(ts) {
     } else if (state.screen === 'stage2') {
       updateStage2(dt);
       drawStage2Scene(dt);
+      drawStage2MirageCanvas(dt);
     } else if (state.screen === 'stage3') {
       updateStage3(dt);
       drawStage3Scene(dt);

@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=51" />
+  <link rel="stylesheet" href="./style.css?v=55" />
 </head>
 <body>
   <div id="arcade-shell">
@@ -266,7 +266,7 @@
           </div>
 
           <button id="stage2-timer-box" class="stage2-timer-box" type="button" title="Ấn vào đồng hồ để bắt đầu / tạm dừng đếm ngược">
-            <div class="stage2-timer-label" id="stage2-timer-label">⛵ CÁC TEAM LEAD ĐANG ĐẾN</div>
+            <div class="stage2-timer-label" id="stage2-timer-label">🏃 CÁC TEAM LEAD ĐANG CHẠY VÀO LÀNG</div>
             <div class="stage2-timer-digits" id="stage2-timer-text">01:30</div>
             <div class="stage2-progress-track">
               <div id="stage2-progress-fill" class="stage2-progress-fill"></div>
@@ -305,8 +305,14 @@
           </div>
         </div>
 
+        <div id="stage3-dialogue-box" class="stage3-dialogue-box hidden" role="dialog" aria-live="polite">
+          <div id="stage3-dialogue-speaker" class="stage3-dialogue-speaker">⚔️ ĐỘI GIẢI CỨU</div>
+          <p id="stage3-dialogue-text" class="stage3-dialogue-text"></p>
+          <div id="stage3-dialogue-next" class="stage3-dialogue-next">✦ NHẤN MÀN HÌNH ĐỂ TIẾP TỤC ✦</div>
+        </div>
+
         <div id="stage3-click-hint" class="stage3-click-hint">
-          ✦ NHẤN MÀN HÌNH ĐỂ TIẾP TỤC (1/3) ✦
+          ✦ NHẤN MÀN HÌNH ĐỂ TIẾP TỤC ✦
         </div>
       </section>
 
@@ -321,6 +327,19 @@
               ▶ ĐÃ HIỂU • BẮT ĐẦU!
             </button>
           </div>
+        </div>
+      </div>
+
+      <!-- ================= STAGE 2 PRE-TIMER CAULDRON CLUE & MERLION MIRAGE OVERLAY ================= -->
+      <div id="stage2-clue-overlay" class="tutorial-overlay stage2-clue-overlay hidden" role="dialog" aria-modal="true" aria-label="Gợi ý giải cứu RFM">
+        <div id="stage2-clue-box" class="tutorial-box stage2-clue-box">
+          <div id="stage2-clue-badge" class="tutorial-badge">🦁 GỢI Ý GIẢI CỨU • VỊNH MẶT NẠ</div>
+          <p id="stage2-clue-quote" class="stage2-clue-quote">"Để cứu được RFM thì phải có nước dãi của sư tử"</p>
+          <div class="stage2-clue-prompt">✦ NHẤN MÀN HÌNH ĐỂ TIẾP TỤC ✦</div>
+        </div>
+        <div id="stage2-mirage-stage" class="stage2-mirage-stage hidden">
+          <canvas id="stage2-mirage-canvas" width="1344" height="756"></canvas>
+          <div id="stage2-mirage-hint" class="stage3-click-hint">✦ NHẤN MÀN HÌNH ĐỂ TIẾP TỤC ✦</div>
         </div>
       </div>
 
@@ -381,6 +400,6 @@
     </div>
   </div>
 
-  <script type="module" src="./game.js?v=53"></script>
+  <script type="module" src="./game.js?v=70"></script>
 </body>
 </html>
