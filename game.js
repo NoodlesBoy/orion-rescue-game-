@@ -227,39 +227,42 @@ const ROSTER = [
   },
 ];
 
-// Dialogue banks (Vietnamese witty retro arcade banter — Unlocking the Escape Boat on Cannibal Island!)
+// Dialogue banks (Vietnamese witty retro arcade banter — Confused TLDs roasting each other on the jungle beach!)
 const TALK_SCRIPTS = [
-  ['Chiếc thuyền kia bị khóa rồi!', 'Trả lời 9 câu S26 để mở khóa!'],
-  ['Cái vạc đang sôi sùng sục!', 'Mở khóa thuyền nhanh còn chạy!'],
-  ['Ấn vào cổng cây lấy câu hỏi đi!', 'Mở cổng xong cả đội tiến vào làng!'],
-  ['Núi lửa sắp phun trào rồi!', 'Ráng mở khóa thuyền mau lên!'],
-  ['Trong rừng có mắt đỏ kìa!', 'Mở khóa thuyền mới thoát được!'],
-  ['Còn mấy câu nữa mở thuyền?', 'Cố lên sắp đủ 9 câu rồi!'],
-  ['Đừng để thổ dân bắt nha!', 'Cùng nhau mở khóa con thuyền!'],
-  ['S26 thông số nhớ kỹ chưa?', 'Trả lời đúng mới mở thuyền đó!'],
+  ['Ủa đây là đâu vậy mấy ông?!', 'Tưởng đi Kick Off mà ra hoang đảo!'],
+  ['GPS mất sóng rồi ông ơi!', 'Tại ông dẫn đường lạc đó!'],
+  ['Cổng cây kia dẫn đi đâu thế?', 'Chắc vào làng thổ dân, ông đi trước đi!'],
+  ['Nhớ thông số Orion không ông?', 'Nhớ sơ sơ... sai thì ông chịu sét nha!'],
+  ['Đội PS của tôi gánh còng lưng!', 'Gánh nổi không hay lát ăn sét cả lũ?'],
+  ['Sao mặc polo đen ra đảo vậy?', 'Lúc bị sét đánh đỡ lộ vết khét đó ông!'],
+  ['Ai rủ đi cái tour này thế?!', 'Chắc ông book nhầm vé 1 chiều rồi!'],
+  ['Đứng gần ông dễ ăn sét lây quá!', 'Yên tâm, tôi thuộc bài rồi... hình như thế!'],
+  ['Trong rừng có tiếng gì lạ kìa!', 'Chắc thổ dân chờ ông trả lời sai đó!'],
+  ['Mở cổng rừng mau còn về ăn cơm!', 'Ông trả lời đi chứ đứng chỉ đạo hoài!'],
 ];
 
 const INJURED_TALK_SCRIPTS = [
-  ['Khét lẹt cả người rồi...', 'Ráng mở khóa thuyền mau lên!'],
-  ['Trời ơi cháy tóc rồi nè!', 'Mở xong thuyền mình chuồn thôi!'],
-  ['Đen thui hết mặt rồi...', 'Cố trả lời S26 mở thuyền nha!'],
+  ['Tóc dựng đứng luôn rồi ông ơi!', 'Kiểu tóc mới hợp hoang đảo ghê!'],
+  ['Khét lẹt cả mặt rồi nè...', 'Ai bảo nãy cười tôi lúc bị đánh!'],
+  ['Còn mấy máu nữa vậy trời?!', 'Đủ để ăn thêm vài tia sét nữa nha!'],
+  ['Đội PS ơi cứu anh với!!', 'Đội tôi còn đang ngồi xem anh cháy kìa!'],
 ];
 
 const BOAT_CELEBRATE_LINES = [
-  'Mở khóa thuyền rồi!! ★',
-  'Lên thuyền thoát đảo thôi!!',
-  'Tuyệt vời quá anh em!!',
-  'Chèo ra khơi nào!! ⛵',
+  'Cổng rừng mở rồi!! ★',
+  'Vào làng thổ dân thôi anh em!!',
+  'Đỉnh quá các bạn PS ơi!!',
+  'Thoát kiếp ăn sét rồi!! 🌿',
 ];
 
 const CRITICAL_LINES = [
-  'Khét quá trời ơi...',
-  'Choáng váng quá...',
-  'Sắp xỉu trên đảo...',
-  'Cứu tui với...',
+  'Ủa tôi là ai, đây là đâu...',
+  'Khét như mực nướng rồi...',
+  'Đừng trả lời sai nữa mà...',
+  'Còn cái nịt máu thôi đó...',
 ];
 
-const KO_LINES = ['K.O...', 'Cháy khét...', 'Xỉu ngang...'];
+const KO_LINES = ['Cháy khét lẹt...', 'Hết cứu nổi...', 'Nằm bãi cát luôn...'];
 
 const RPS_MOVES = ['rock', 'paper', 'scissors'];
 const RPS_LABELS = { rock: 'BÚA', paper: 'BAO', scissors: 'KÉO' };
