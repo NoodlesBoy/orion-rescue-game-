@@ -446,6 +446,7 @@ const assets = {
   stage2Captives: {},
   stage3Landmarks: [null, null, null],
   stage3ShamanBg: null,
+  stage3ThayMySheet: null,
   stage3ThayMyIdle: null,
   stage3ThayMyCast: null,
   atlases: {}, // atlases[id] = single HTMLImageElement holding all 12 frames for character id
@@ -498,7 +499,8 @@ function loadAllAssets() {
   loadImagePersistent('./assets/stage3_fountain.jpg?v=37', (img) => { assets.stage3Landmarks[0] = img; });
   loadImagePersistent('./assets/stage3_merlion.jpg?v=37', (img) => { assets.stage3Landmarks[1] = img; });
   loadImagePersistent('./assets/stage3_pisa.jpg?v=37', (img) => { assets.stage3Landmarks[2] = img; });
-  loadImagePersistent('./assets/stage3_shaman_bg.jpg?v=67', (img) => { assets.stage3ShamanBg = img; });
+  loadImagePersistent('./assets/stage3_shaman_bg.jpg?v=73', (img) => { assets.stage3ShamanBg = img; });
+  loadImagePersistent('./assets/stage3_thay_my_sheet.png?v=71', (img) => { assets.stage3ThayMySheet = img; });
   loadImagePersistent('./assets/stage3_thay_my_idle.png?v=69', (img) => { assets.stage3ThayMyIdle = img; });
   loadImagePersistent('./assets/stage3_thay_my_cast.png?v=69', (img) => { assets.stage3ThayMyCast = img; });
   for (const slug of ['thang', 'hung', 'long', 'r4_luan', 'r4_nghi']) {
@@ -4903,10 +4905,11 @@ const STAGE3_DIALOGUES = {
     nextHint: '✦ NHẤN MÀN HÌNH ĐỂ TIẾP TỤC ✦',
   },
   shaman_spell_found: {
-    speaker: '✨ THẦY MỸ • CÂU THẦN CHÚ ĐÃ ĐƯỢC TÌM THẤY',
+    speaker: '',
     isShaman: true,
-    text: 'Tuyệt vời! Ta đã tìm ra câu thần chú rồi:\n"ORION LÀ CHOCOPIE, CHOCOPIE LÀ ORION"\nTất cả các bạn PS hãy cùng đọc thật to câu thần chú này lên nào!!',
-    nextHint: '✦ NHẤN MÀN HÌNH ĐỂ THẦY MỸ LÀM LỄ MỞ CỔNG ✦',
+    isSpellOnly: true,
+    text: 'ORION LÀ CHOCOPIE\nCHOCOPIE LÀ ORION',
+    nextHint: '',
   },
 };
 
@@ -4971,11 +4974,13 @@ function syncStage3Ui() {
   if (dlg && box) {
     box.classList.remove('hidden');
     box.classList.toggle('is-shaman', !!dlg.isShaman);
+    box.classList.toggle('is-spell-only', !!dlg.isSpellOnly);
     if (speakerEl) speakerEl.textContent = dlg.speaker;
     if (textEl) textEl.textContent = dlg.text;
     if (nextEl) nextEl.textContent = dlg.nextHint;
     if (hint) hint.classList.add('hidden');
   } else {
+    if (box) box.classList.remove('is-spell-only');
     if (box) box.classList.add('hidden');
     if (hint) {
       if (s3.phase === 'pause_beat') {
@@ -4996,20 +5001,25 @@ function syncStage3Ui() {
 function setStage3CameraTarget(phase) {
   const s3 = state.stage3;
   if (phase === 'shaman_line_1' || phase === 'pause_beat' || phase === 'shaman_line_2' || phase === 'shaman_spell_found') {
-    // Dramatic close-up pan & zoom onto Thầy Mỹ on the mountain altar!
+    // Dramatic close-up pan & zoom onto Thầy Mỹ on the mountain altar (clamped inside background bounds!)
     s3.targetZoom = 1.56;
-    s3.targetCamX = 955;
-    s3.targetCamY = 448;
+    const halfW = VIEW_W / (2 * s3.targetZoom);
+    const halfH = VIEW_H / (2 * s3.targetZoom);
+    s3.targetCamX = clamp(955, halfW, VIEW_W - halfW);
+    s3.targetCamY = clamp(448, halfH, VIEW_H - halfH);
   } else if (phase === 'ritual_ascend') {
-    // Camera pulls upward toward the starry twilight sky as Thầy Mỹ casts the return portal spell!
-    s3.targetZoom = 1.24;
-    s3.targetCamX = 910;
-    s3.targetCamY = 185;
+    // Smooth majestic pan straight UPWARD into the single seamless tall starry aurora sky (y = -588..756)
+    s3.targetZoom = 1.12;
+    const halfW = VIEW_W / (2 * s3.targetZoom);
+    const halfH = VIEW_H / (2 * s3.targetZoom);
+    s3.targetCamX = clamp(760, halfW, VIEW_W - halfW);
+    s3.targetCamY = -588 + halfH;
   } else if (phase === 'team_line') {
-    // Slight focus toward the arriving Teamleads & RFMs facing Thầy Mỹ
     s3.targetZoom = 1.08;
-    s3.targetCamX = 630;
-    s3.targetCamY = 398;
+    const halfW = VIEW_W / (2 * s3.targetZoom);
+    const halfH = VIEW_H / (2 * s3.targetZoom);
+    s3.targetCamX = clamp(630, halfW, VIEW_W - halfW);
+    s3.targetCamY = clamp(398, halfH, VIEW_H - halfH);
   } else {
     s3.targetZoom = 1.0;
     s3.targetCamX = VIEW_W / 2;
@@ -5128,23 +5138,29 @@ function updateStage3(dt) {
     s3.flashAlpha = Math.max(0, s3.flashAlpha - dt * 2.1);
   }
 
-  // Smooth camera pan & zoom interpolation (slower majestic upward pan during ritual_ascend!)
-  const camRate = s3.phase === 'ritual_ascend' ? 1.35 : 4.2;
+  // Smooth camera pan & zoom interpolation (always clamped horizontally so right/left edges NEVER show black bars!)
+  const camRate = s3.phase === 'ritual_ascend' ? 1.15 : 4.2;
   const camLerp = 1 - Math.exp(-dt * camRate);
   s3.camZoom = lerp(s3.camZoom, s3.targetZoom, camLerp);
-  s3.camX = lerp(s3.camX, s3.targetCamX, camLerp);
-  s3.camY = lerp(s3.camY, s3.targetCamY, camLerp);
+  const halfW = VIEW_W / (2 * s3.camZoom);
+  const halfH = VIEW_H / (2 * s3.camZoom);
+  s3.camX = clamp(lerp(s3.camX, s3.targetCamX, camLerp), halfW, VIEW_W - halfW);
+  if (s3.phase === 'ritual_ascend') {
+    s3.camY = clamp(lerp(s3.camY, s3.targetCamY, camLerp), -588 + halfH, VIEW_H - halfH);
+  } else {
+    s3.camY = clamp(lerp(s3.camY, s3.targetCamY, camLerp), halfH, VIEW_H - halfH);
+  }
 
   if (s3.phase === 'ritual_ascend') {
     // Boost upward mystical pixel motes shooting from the altar into the starry sky
     for (const m of s3.motes) {
-      m.y += m.vy * 3.2 * dt;
-      if (m.y < -40) {
-        m.y = 540 + Math.random() * 40;
+      m.y += m.vy * 3.8 * dt;
+      if (m.y < -650) {
+        m.y = 500 + Math.random() * 60;
         m.x = 760 + Math.random() * 440;
       }
     }
-    if (s3.phaseTime >= 3.3 && !s3.completed) {
+    if (s3.phaseTime >= 3.4 && !s3.completed) {
       finishStage3AndReturn(null);
     }
   }
@@ -5212,9 +5228,9 @@ function drawStage3Scene(dt) {
   ctx.scale(s3.camZoom, s3.camZoom);
   ctx.translate(-s3.camX, -s3.camY);
 
-  // 1) Mountain Summit Shaman Sanctuary pixel-art background
+  // 1) Single unified seamless 1344x1344 tall Stage 3 painting (y = -588..756: starry aurora sky + mountain altar!)
   if (assets.stage3ShamanBg) {
-    ctx.drawImage(assets.stage3ShamanBg, 0, 0, VIEW_W, VIEW_H);
+    ctx.drawImage(assets.stage3ShamanBg, 0, -588, VIEW_W, VIEW_W);
   }
 
   // 2) Live 4-frame pixel flame sprites centered inside both stone ceremonial brazier bowls (100% sprite!)
@@ -5233,37 +5249,53 @@ function drawStage3Scene(dt) {
     });
   }
 
-  // 3) Thầy Mỹ (NFM Mỹ Tribal Shaman) ritual sprite on the stone dais!
+  // 3) Thầy Mỹ (NFM Mỹ Tribal Shaman) real 4-frame ritual animation on the stone dais!
   const isShamanFocus = s3.phase === 'shaman_line_1' || s3.phase === 'pause_beat' || s3.phase === 'shaman_line_2' || s3.phase === 'shaman_spell_found' || s3.phase === 'ritual_ascend';
-  const ritualSpeed = s3.phase === 'ritual_ascend' ? 4.2 : (isShamanFocus ? 2.4 : 1.5);
-  const useCastFrame = Math.floor(state.time * ritualSpeed) % 2 === 1;
-  const shamanImg = (useCastFrame && assets.stage3ThayMyCast) ? assets.stage3ThayMyCast : assets.stage3ThayMyIdle;
-  if (shamanImg && shamanImg.naturalWidth) {
+  const ritualFps = s3.phase === 'ritual_ascend' ? 3.2 : (isShamanFocus ? 2.2 : 1.6);
+  const facingX = s3.phase === 'ritual_ascend' ? 1 : -1;
+
+  // Grounded pixel contact shadow under Thầy Mỹ's feet so he sits naturally on the stone dais
+  ctx.fillStyle = 'rgba(7, 5, 20, 0.52)';
+  ctx.fillRect(STAGE3_SHAMAN_POS.x - 54, STAGE3_SHAMAN_POS.y - 8, 108, 12);
+  ctx.fillRect(STAGE3_SHAMAN_POS.x - 42, STAGE3_SHAMAN_POS.y - 12, 84, 18);
+
+  if (assets.stage3ThayMySheet && assets.stage3ThayMySheet.naturalWidth) {
+    const sh = assets.stage3ThayMySheet;
+    const fCount = 4;
+    const fW = Math.floor(sh.naturalWidth / fCount);
+    const fH = sh.naturalHeight;
+    const fIdx = Math.floor(state.time * ritualFps) % fCount;
+    const drawH = 316;
+    const drawW = Math.round(drawH * (fW / fH));
+    ctx.save();
+    ctx.translate(STAGE3_SHAMAN_POS.x, STAGE3_SHAMAN_POS.y);
+    ctx.scale(facingX, 1);
+    ctx.drawImage(sh, fIdx * fW, 0, fW, fH, -Math.round(drawW / 2), -drawH, drawW, drawH);
+    ctx.restore();
+  } else if (assets.stage3ThayMyIdle && assets.stage3ThayMyIdle.naturalWidth) {
+    const shamanImg = assets.stage3ThayMyIdle;
     const drawH = STAGE3_SHAMAN_POS.h;
     const drawW = Math.round(drawH * (shamanImg.naturalWidth / shamanImg.naturalHeight));
-    const bob = useCastFrame ? (s3.phase === 'ritual_ascend' ? -5 : -3) : 0;
-    // During ritual_ascend, Thầy Mỹ turns back toward the sacred altar (+1) to cast the portal spell; otherwise faces left (-1) toward the heroes!
-    const facingX = s3.phase === 'ritual_ascend' ? 1 : -1;
     ctx.save();
-    ctx.translate(STAGE3_SHAMAN_POS.x, STAGE3_SHAMAN_POS.y + bob);
+    ctx.translate(STAGE3_SHAMAN_POS.x, STAGE3_SHAMAN_POS.y);
     ctx.scale(facingX, 1);
     ctx.drawImage(shamanImg, -Math.round(drawW / 2), -drawH, drawW, drawH);
     ctx.restore();
   }
 
-  // Pixelated ritual energy pillars rising straight into the starry sky during ritual_ascend (100% crisp pixel blocks, no vector!)
+  // Rising Hi-Bit pixel starlight motes bursting from Thầy Mỹ's altar up into the starry night sky during ritual_ascend!
   if (s3.phase === 'ritual_ascend') {
-    const p = clamp(s3.phaseTime / 3.3, 0, 1);
-    const beamAlpha = Math.sin(p * Math.PI) * 0.65;
-    const pulseW = 16 + Math.floor(Math.sin(state.time * 18) * 4) * 2;
-    ctx.save();
-    ctx.fillStyle = '#6ef4ff';
-    ctx.globalAlpha = beamAlpha * 0.45;
-    ctx.fillRect(Math.round((STAGE3_SHAMAN_POS.x - pulseW * 1.6) / 4) * 4, 0, Math.round(pulseW * 3.2 / 4) * 4, STAGE3_SHAMAN_POS.y);
-    ctx.fillStyle = '#ffe26a';
-    ctx.globalAlpha = beamAlpha * 0.75;
-    ctx.fillRect(Math.round((STAGE3_SHAMAN_POS.x - pulseW * 0.5) / 4) * 4, 0, Math.round(pulseW / 4) * 4, STAGE3_SHAMAN_POS.y);
-    ctx.restore();
+    for (let i = 0; i < 24; i++) {
+      const seed = i * 73.1;
+      const travel = ((state.time * 280 + seed * 12) % 980);
+      const mx = STAGE3_SHAMAN_POS.x + Math.sin(seed + state.time * 4) * (28 + travel * 0.14);
+      const my = STAGE3_SHAMAN_POS.y - 90 - travel;
+      const sz = i % 3 === 0 ? 6 : 4;
+      ctx.fillStyle = i % 2 === 0 ? '#6ef4ff' : '#ffe26a';
+      ctx.globalAlpha = clamp(1 - travel / 980, 0.1, 0.9);
+      ctx.fillRect(Math.round(mx / 2) * 2, Math.round(my / 2) * 2, sz, sz);
+    }
+    ctx.globalAlpha = 1;
   }
 
   // 4) All Stage 1 Teamleads + Stage 2 RFMs (sorted by Y depth, 100% pixel sprites with energetic run animation!)

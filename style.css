@@ -2918,6 +2918,30 @@ html, body {
   animation: blinkText 1.5s ease-in-out infinite;
 }
 
+.stage3-dialogue-box.is-spell-only {
+  border-color: #ffe26a;
+  padding: 34px 40px;
+  text-align: center;
+  box-shadow:
+    0 12px 0 #05030d,
+    0 0 0 5px #05030d,
+    0 0 56px rgba(255, 226, 106, 0.52);
+}
+
+.stage3-dialogue-box.is-spell-only .stage3-dialogue-speaker,
+.stage3-dialogue-box.is-spell-only .stage3-dialogue-next {
+  display: none;
+}
+
+.stage3-dialogue-box.is-spell-only .stage3-dialogue-text {
+  font-size: 48px;
+  line-height: 1.32;
+  letter-spacing: 0.04em;
+  color: #ffe26a;
+  text-shadow: 4px 4px 0 #7a1b39, 7px 7px 0 #05040c;
+  margin: 0;
+}
+
 /* ============================================================================
    STAGE 2 PRE-TIMER CAULDRON CLUE & MERLION MIRAGE OVERLAY
    ============================================================================ */
