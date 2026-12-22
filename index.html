@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=49" />
+  <link rel="stylesheet" href="./style.css?v=50" />
 </head>
 <body>
   <div id="arcade-shell">
@@ -235,7 +235,7 @@
             </header>
 
             <div id="hud-tip" class="hud-tip" title="Ấn vào chiếc thuyền trên mặt nước để mở câu hỏi">
-              ⛵ Ấn vào thuyền để mở câu hỏi!
+              🌿 Ấn vào cổng cây để mở câu hỏi!
             </div>
 
             <!-- 9 Character Portrait + 9-Heart Rows (populated cleanly by game.js) -->
@@ -324,49 +324,72 @@
         </div>
       </div>
 
-      <!-- ================= BOAT UNLOCK S26 QUESTION BOARD OVERLAY ================= -->
-      <div id="quiz-overlay" class="quiz-overlay hidden" role="dialog" aria-modal="true" aria-label="Bảng câu hỏi mở khóa thuyền">
-        <div class="quiz-board">
-          <button id="btn-quiz-close" class="quiz-close-btn" type="button" title="Đóng bảng câu hỏi">
-            ✕
-          </button>
-
-          <div class="quiz-top-bar">
-            <span id="quiz-badge" class="quiz-badge">CÂU HỎI 1 / 9 • THÔNG SỐ ORION</span>
-            <span id="quiz-topic" class="quiz-topic">DỰ ÁN ORION</span>
+      <!-- ================= TRIBAL GATE ORION QUESTION PHONE OVERLAY ================= -->
+      <div id="quiz-overlay" class="quiz-overlay hidden" role="dialog" aria-modal="true" aria-label="Bảng câu hỏi mở cổng rừng trên điện thoại">
+        <div class="quiz-phone-shell">
+          <!-- Left Smartphone Bezel: Front Camera Punch-hole & Speaker Slit -->
+          <div class="phone-bezel-left" aria-hidden="true">
+            <span class="phone-speaker"></span>
+            <span class="phone-camera"></span>
           </div>
 
-          <div class="quiz-question-box">
-            <p id="quiz-question-text" class="quiz-question-text">Câu hỏi thông số Orion...</p>
-          </div>
+          <!-- Landscape Smartphone Screen -->
+          <div class="quiz-board phone-screen">
+            <div class="phone-status-bar">
+              <div class="phone-status-left">
+                <span class="phone-signal">📶 5G</span>
+                <span class="phone-os-tag">ORION OS</span>
+              </div>
+              <div class="phone-status-right">
+                <span class="phone-battery">🔋 100%</span>
+                <button id="btn-quiz-close" class="quiz-close-btn" type="button" title="Đóng điện thoại câu hỏi">
+                  ✕
+                </button>
+              </div>
+            </div>
 
-          <div id="quiz-options-grid" class="quiz-options-grid" aria-label="Các phương án trả lời"></div>
+            <div class="quiz-top-bar">
+              <span id="quiz-badge" class="quiz-badge">CÂU HỎI 1 / 9 • THÔNG SỐ ORION</span>
+              <span id="quiz-topic" class="quiz-topic">DỰ ÁN ORION</span>
+            </div>
 
-          <div class="quiz-host-answer-wrap">
-            <button id="btn-quiz-toggle-ans" class="quiz-ans-toggle-btn" type="button">
-              👁 HIỂN THỊ ĐÁP ÁN
-            </button>
-            <div id="quiz-answer-box" class="quiz-answer-box hidden">
-              <span class="quiz-answer-prefix">ĐÁP ÁN:</span>
-              <span id="quiz-answer-text"></span>
+            <div class="quiz-question-box">
+              <p id="quiz-question-text" class="quiz-question-text">Câu hỏi thông số Orion...</p>
+            </div>
+
+            <div id="quiz-options-grid" class="quiz-options-grid" aria-label="Các phương án trả lời"></div>
+
+            <div class="quiz-host-answer-wrap">
+              <button id="btn-quiz-toggle-ans" class="quiz-ans-toggle-btn" type="button">
+                👁 HIỂN THỊ ĐÁP ÁN
+              </button>
+              <div id="quiz-answer-box" class="quiz-answer-box hidden">
+                <span class="quiz-answer-prefix">ĐÁP ÁN:</span>
+                <span id="quiz-answer-text"></span>
+              </div>
+            </div>
+
+            <div class="quiz-verdict-actions">
+              <button id="btn-quiz-wrong" class="quiz-verdict-btn quiz-btn-wrong" type="button" title="Không chính xác — Quay về chọn nhân vật bị trừ 1 máu">
+                <span class="quiz-verdict-icon">✕</span>
+                <span class="quiz-verdict-label">KHÔNG CHÍNH XÁC</span>
+              </button>
+              <button id="btn-quiz-correct" class="quiz-verdict-btn quiz-btn-correct" type="button" title="Chính xác — Quay về chọn người trả lời đúng (người khác -1 máu)">
+                <span class="quiz-verdict-icon">✓</span>
+                <span class="quiz-verdict-label">CHÍNH XÁC</span>
+              </button>
             </div>
           </div>
 
-          <div class="quiz-verdict-actions">
-            <button id="btn-quiz-wrong" class="quiz-verdict-btn quiz-btn-wrong" type="button" title="Không chính xác — Quay về chọn nhân vật bị trừ 1 máu">
-              <span class="quiz-verdict-icon">✕</span>
-              <span class="quiz-verdict-label">KHÔNG CHÍNH XÁC</span>
-            </button>
-            <button id="btn-quiz-correct" class="quiz-verdict-btn quiz-btn-correct" type="button" title="Chính xác — Quay về chọn người trả lời đúng (người khác -1 máu)">
-              <span class="quiz-verdict-icon">✓</span>
-              <span class="quiz-verdict-label">CHÍNH XÁC</span>
-            </button>
+          <!-- Right Smartphone Bezel: Gesture Handle Bar -->
+          <div class="phone-bezel-right" aria-hidden="true">
+            <span class="phone-nav-pill"></span>
           </div>
         </div>
       </div>
     </div>
   </div>
 
-  <script type="module" src="./game.js?v=48"></script>
+  <script type="module" src="./game.js?v=50"></script>
 </body>
 </html>

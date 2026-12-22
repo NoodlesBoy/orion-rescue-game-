@@ -22,7 +22,7 @@ const CAGE = {
 // Stage 1 Locked Wooden Rescue Boat floating cleanly ON THE OCEAN WATER in the bay
 const STAGE1_BOAT = {
   x: 504,
-  y: 416,
+  y: 430,
 };
 
 // 9 Official Kick-Off Questions about Orion (On3 / On4) Specifications
@@ -231,7 +231,7 @@ const ROSTER = [
 const TALK_SCRIPTS = [
   ['Chiếc thuyền kia bị khóa rồi!', 'Trả lời 9 câu S26 để mở khóa!'],
   ['Cái vạc đang sôi sùng sục!', 'Mở khóa thuyền nhanh còn chạy!'],
-  ['Ấn vào thuyền lấy câu hỏi đi!', 'Mở xong cả đội chèo ra khơi!'],
+  ['Ấn vào cổng cây lấy câu hỏi đi!', 'Mở cổng xong cả đội tiến vào làng!'],
   ['Núi lửa sắp phun trào rồi!', 'Ráng mở khóa thuyền mau lên!'],
   ['Trong rừng có mắt đỏ kìa!', 'Mở khóa thuyền mới thoát được!'],
   ['Còn mấy câu nữa mở thuyền?', 'Cố lên sắp đủ 9 câu rồi!'],
@@ -430,7 +430,7 @@ function loadAllAssets() {
   // Independent parallel image loads — ZERO blocking, ZERO waterfall, ZERO meta fetch!
   loadImagePersistent('./assets/menu_bg.jpg?v=11', (img) => { assets.menuBg = img; });
   loadImagePersistent('./assets/stage_select_island_map.jpg?v=45', (img) => { assets.stageSelectMap = img; });
-  loadImagePersistent('./assets/stage_island_bg.jpg?v=22', (img) => { assets.stageBg = img; });
+  loadImagePersistent('./assets/stage_island_bg.jpg?v=50', (img) => { assets.stageBg = img; });
   loadImagePersistent('./assets/stage2_beach_bg.jpg?v=24', (img) => { assets.stage2Bg = img; });
   loadImagePersistent('./assets/stage2_boat.png?v=24', (img) => { assets.stage2Boat = img; });
   loadImagePersistent('./assets/stage3_fountain.jpg?v=37', (img) => { assets.stage3Landmarks[0] = img; });
@@ -2047,7 +2047,7 @@ function syncBoatQuizUi() {
       tip.textContent = '✔ Chọn người trả lời ĐÚNG!';
       tip.classList.add('pick-correct');
     } else {
-      tip.textContent = `⛵ Ấn vào thuyền để hỏi (${bq.answeredCount}/${S26_QUESTIONS.length})`;
+      tip.textContent = `🌿 Ấn vào cổng cây để hỏi (${bq.answeredCount}/${S26_QUESTIONS.length})`;
     }
   }
   state.chars.forEach((ch) => refreshHudRow(ch.id, false));
@@ -2072,7 +2072,7 @@ const STAGE_TUTORIALS = {
       '<strong>Giơ tay và hô to tên Teamlead</strong> để giành quyền trả lời.',
       '<strong>Trả lời đúng</strong>: Teamlead của đội được an toàn; các Teamlead còn lại bị sét đánh, <strong>trừ 1 máu</strong>.',
       '<strong>Trả lời sai</strong>: Teamlead của đội bị sét đánh, <strong>trừ 1 máu</strong>; các Teamlead còn lại an toàn.',
-      'Sau <strong>9 câu hỏi</strong>, các Teamlead lên thuyền đến hòn đảo tiếp theo.',
+      'Sau <strong>9 câu hỏi</strong>, cổng cây mở ra để các Teamlead tiến vào khu làng thổ dân (Stage 2).',
     ],
   },
   2: {
@@ -2136,7 +2136,7 @@ function onStage1PortraitClick(id, portraitBtnEl = null) {
   const mode = state.boatQuiz.pendingMode;
   if (mode === 'idle') {
     audio.playClick();
-    ch.bubble = { text: 'Ấn vào thuyền mở câu hỏi! ⛵', timer: 1.8, style: 'rps' };
+    ch.bubble = { text: 'Ấn vào cổng cây mở câu hỏi! 🌿', timer: 1.8, style: 'rps' };
     return;
   }
 
@@ -2212,8 +2212,7 @@ function handleSkipAllDamage(triggerBtnEl = null) {
 function isPointOnStage1Boat(sx, sy) {
   if (state.boatQuiz.quizOpen || state.boatQuiz.unlocked) return false;
   const cx = STAGE1_BOAT.x;
-  const cy = STAGE1_BOAT.y;
-  return sx >= cx - 125 && sx <= cx + 125 && sy >= cy - 105 && sy <= cy + 55;
+  return sx >= cx - 140 && sx <= cx + 140 && sy >= 270 && sy <= 518;
 }
 
 function openQuizForBoat() {
@@ -2823,46 +2822,34 @@ function updateChapter1(dt) {
     state.screenShake = Math.max(0, state.screenShake - dt * 32);
   }
 
-  // Ambient Cannibal Island Volcano Embers, Blazing Tiki Torches & Bubbling Cauldron Steam
+  // Ambient Jungle Gate Tiki Torch Embers & Tropical Fireflies
   if (Math.random() < dt * 4.4) {
     const pick = Math.random();
-    if (pick < 0.28) {
-      // Bubbling tribal cauldron green-gold steam rising on the left edge
+    if (pick < 0.65) {
+      // Sparks rising directly from the 2 tribal tiki torches flanking the wooden gate!
+      const torchX = pick < 0.32 ? 329 : 678;
+      const torchY = 392;
       state.steamPuffs.push({
-        x: 126 + (Math.random() - 0.5) * 44,
-        y: 416 + (Math.random() - 0.5) * 14,
-        vx: (Math.random() - 0.5) * 14,
-        vy: -26 - Math.random() * 20,
-        r: 4 + Math.random() * 4,
-        tint: 'rgba(182, 235, 112,',
-        life: 1.7,
-        maxLife: 1.7,
-      });
-    } else if (pick < 0.72) {
-      // Blazing torch & cauldron fire embers
-      const torchX = pick < 0.44 ? 50 : pick < 0.58 ? 304 : 942;
-      const torchY = pick < 0.44 ? 320 : pick < 0.58 ? 336 : 334;
-      state.steamPuffs.push({
-        x: torchX + (Math.random() - 0.5) * 22,
-        y: torchY + (Math.random() - 0.5) * 16,
-        vx: (Math.random() - 0.5) * 22,
-        vy: -34 - Math.random() * 28,
+        x: torchX + (Math.random() - 0.5) * 18,
+        y: torchY + (Math.random() - 0.5) * 14,
+        vx: (Math.random() - 0.5) * 18,
+        vy: -32 - Math.random() * 26,
         r: 2.5 + Math.random() * 2.5,
-        tint: 'rgba(255, 142, 42,',
-        life: 1.4,
-        maxLife: 1.4,
+        tint: 'rgba(255, 168, 56,',
+        life: 1.3,
+        maxLife: 1.3,
       });
     } else {
-      // Drifting hot volcanic ash embers across the ominous sky
+      // Drifting golden jungle fireflies across the canopy & path
       state.steamPuffs.push({
-        x: 240 + Math.random() * 640,
-        y: 80 + Math.random() * 260,
-        vx: -18 - Math.random() * 24,
-        vy: 10 + Math.random() * 14,
+        x: 120 + Math.random() * 768,
+        y: 120 + Math.random() * 340,
+        vx: (Math.random() - 0.5) * 20,
+        vy: -10 - Math.random() * 14,
         r: 2 + Math.random() * 2,
-        tint: 'rgba(255, 110, 48,',
-        life: 2.2,
-        maxLife: 2.2,
+        tint: 'rgba(255, 236, 130,',
+        life: 2.0,
+        maxLife: 2.0,
       });
     }
   }
@@ -3355,93 +3342,62 @@ function drawPrisoner(ctx, ch) {
 
 function drawStage1Boat(ctx) {
   const cx = STAGE1_BOAT.x;
-  const bob = Math.sin(state.time * 2.6) * 3;
-  const cy = STAGE1_BOAT.y + bob;
+  const cy = STAGE1_BOAT.y;
   const bq = state.boatQuiz;
-  const pulse = 0.7 + 0.3 * Math.sin(state.time * 4.5);
+  const pulse = 0.65 + 0.35 * Math.sin(state.time * 4.5);
 
   ctx.save();
 
-  // 1) Animated water ripples & beacon aura under the boat floating on the ocean!
-  const waveP = (state.time * 1.4) % 1;
-  ctx.strokeStyle = `rgba(218, 250, 255, ${(0.55 * (1 - waveP)).toFixed(2)})`;
-  ctx.lineWidth = 2.5;
-  ctx.beginPath();
-  ctx.ellipse(cx, cy + 20, 92 + waveP * 42, 16 + waveP * 10, 0, 0, Math.PI * 2);
-  ctx.stroke();
-
-  const auraGrad = ctx.createRadialGradient(cx, cy + 10, 14, cx, cy + 10, 130);
-  auraGrad.addColorStop(
-    0,
-    bq.unlocked
-      ? `rgba(92, 255, 154, ${(0.42 * pulse).toFixed(2)})`
-      : bq.hoveringBoat
-        ? 'rgba(94, 244, 255, 0.48)'
-        : `rgba(255, 213, 79, ${(0.30 * pulse).toFixed(2)})`
-  );
-  auraGrad.addColorStop(1, 'rgba(44, 246, 255, 0)');
-  ctx.fillStyle = auraGrad;
-  ctx.beginPath();
-  ctx.ellipse(cx, cy + 12, 134, 32, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Soft water shadow under hull
-  ctx.fillStyle = 'rgba(10, 24, 38, 0.46)';
-  ctx.beginPath();
-  ctx.ellipse(cx, cy + 24, 98, 18, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  // 2) Wooden Rescue Boat Sprite floating on the ocean water!
-  const boatH = 148;
-  const boatW = assets.stage2Boat
-    ? Math.round((assets.stage2Boat.naturalWidth / assets.stage2Boat.naturalHeight) * boatH)
-    : 202;
-  const bx = Math.round(cx - boatW / 2);
-  const by = Math.round(cy - boatH * 0.62);
-
-  if (assets.stage2Boat) {
-    ctx.save();
-    if (bq.hoveringBoat && !bq.unlocked) {
-      ctx.filter = 'brightness(1.16) drop-shadow(0 0 14px rgba(94, 244, 255, 0.9))';
-    } else if (bq.unlocked) {
-      ctx.filter = 'brightness(1.08) drop-shadow(0 0 12px rgba(92, 255, 154, 0.7))';
-    }
-    ctx.drawImage(assets.stage2Boat, bx, by, boatW, boatH);
-    ctx.restore();
+  // 1) Interactive magical glow over the Tribal Wooden Jungle Gate on the central path!
+  if (bq.unlocked || bq.hoveringBoat) {
+    const glowGrad = ctx.createRadialGradient(cx, cy + 10, 12, cx, cy + 10, 148);
+    glowGrad.addColorStop(
+      0,
+      bq.unlocked
+        ? `rgba(92, 255, 154, ${(0.52 * pulse).toFixed(2)})`
+        : 'rgba(255, 232, 120, 0.52)'
+    );
+    glowGrad.addColorStop(
+      0.55,
+      bq.unlocked
+        ? 'rgba(44, 246, 255, 0.24)'
+        : 'rgba(255, 178, 42, 0.22)'
+    );
+    glowGrad.addColorStop(1, 'rgba(44, 246, 255, 0)');
+    ctx.fillStyle = glowGrad;
+    ctx.fillRect(cx - 148, 270, 296, 255);
   }
 
-  // 3) Draw any characters who have already boarded the unlocked boat sitting happily INSIDE!
-  const boarded = state.chars.filter((c) => c.action === 'boarded_boat');
-  if (boarded.length > 0) {
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(bx + boatW * 0.20, by - boatH * 0.45, boatW * 0.60, boatH * 1.06);
-    ctx.clip();
+  // 2) Crisp pixel lock emblem / unlocked portal rune right on the bamboo gate center
+  const runeY = 442 + Math.round(Math.sin(state.time * 3.8) * 3);
+  if (!bq.unlocked) {
+    ctx.fillStyle = 'rgba(10, 8, 22, 0.78)';
+    ctx.fillRect(cx - 22, runeY - 22, 44, 44);
+    ctx.strokeStyle = bq.hoveringBoat ? '#5ef4ff' : '#ffd54f';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(cx - 22, runeY - 22, 44, 44);
+    ctx.font = 'bold 22px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText('🔒', cx, runeY + 1);
+  } else {
+    // Unlocked glowing emerald portal emblem + characters gathering at the opened jungle gate!
+    const boarded = state.chars.filter((c) => c.action === 'boarded_boat');
     boarded.forEach((hero, idx) => {
       const frac = boarded.length === 1 ? 0.5 : idx / (boarded.length - 1);
-      const spread = Math.min(boatW * 0.36, boarded.length * 22);
+      const spread = Math.min(180, boarded.length * 24);
       const hx = cx + (frac - 0.5) * spread;
-      const hy = by + boatH * 0.66 - Math.abs(Math.sin(state.time * 6 + idx)) * 6;
-      drawSpriteFrame(ctx, hero.id, 'idle_alt', hx, hy, 96, frac < 0.5 ? 1 : -1);
+      const hy = 516 - Math.abs(Math.sin(state.time * 6 + idx)) * 8;
+      drawSpriteFrame(ctx, hero.id, 'escape1', hx, hy, 118, frac < 0.5 ? 1 : -1);
     });
-    ctx.restore();
-
-    if (assets.stage2Boat) {
-      const srcSplit = Math.round(assets.stage2Boat.naturalHeight * 0.58);
-      const srcRemH = assets.stage2Boat.naturalHeight - srcSplit;
-      ctx.drawImage(
-        assets.stage2Boat,
-        0, srcSplit, assets.stage2Boat.naturalWidth, srcRemH,
-        bx, by + Math.round(boatH * 0.58), boatW, Math.round(boatH * 0.42)
-      );
-    }
   }
 
-  // 4) Crisp Interactive Prompt Badge floating above the Boat!
-  const badgeY = Math.round(by - 14 + Math.sin(state.time * 4.2) * 4);
+  // 3) Crisp Interactive Prompt Badge floating neatly above the Tribal Gate crossbar!
+  const badgeY = Math.round(234 + Math.sin(state.time * 4.2) * 4);
   const tagText = bq.unlocked
-    ? '⛵ THUYỀN ĐÃ MỞ KHÓA! LÊN THUYỀN THÔI! ★'
-    : `🔒 MỞ KHÓA THUYỀN (${bq.answeredCount}/${S26_QUESTIONS.length}) • ẤN ĐỂ HỎI`;
+    ? '🌿 CỔNG RỪNG ĐÃ MỞ! TIẾN VÀO LÀNG THỔ DÂN! ★'
+    : `🔒 MỞ CỔNG RỪNG (${bq.answeredCount}/${S26_QUESTIONS.length}) • ẤN ĐỂ HỎI`;
   ctx.font = 'bold 16px "Chakra Petch", sans-serif';
   const tw = Math.ceil(ctx.measureText(tagText).width) + 26;
   const th = 28;

@@ -1876,41 +1876,156 @@ html, body {
   display: none;
 }
 
-.quiz-board {
+/* Landscape Flagship Smartphone Chassis for Orion Quiz */
+.quiz-phone-shell {
   position: relative;
-  width: 860px;
-  max-width: 94%;
-  background: linear-gradient(180deg, #171333 0%, #0d0a21 100%);
-  border: 4px solid #ffd54f;
-  box-shadow:
-    0 12px 0 #05030d,
-    0 0 0 5px #05030d,
-    0 0 48px rgba(255, 198, 56, 0.35),
-    inset 0 0 32px rgba(44, 246, 255, 0.08);
-  padding: 26px 34px 30px;
+  width: 980px;
+  max-width: 95%;
+  background: linear-gradient(160deg, #2e3448 0%, #171a26 42%, #0e1018 100%);
+  border: 4px solid #6b7699;
+  border-radius: 42px;
+  padding: 14px 20px 14px 26px;
   display: flex;
-  flex-direction: column;
-  gap: 18px;
+  align-items: stretch;
+  gap: 14px;
+  box-shadow:
+    0 18px 42px rgba(0, 0, 0, 0.82),
+    0 0 0 4px #06070d,
+    0 0 44px rgba(44, 246, 255, 0.25),
+    inset 0 2px 3px rgba(255, 255, 255, 0.22);
   animation: popIn 0.2s steps(4);
 }
 
-.quiz-close-btn {
+/* Hardware Volume & Power Buttons along top horizontal edge of the smartphone */
+.quiz-phone-shell::before {
+  content: '';
   position: absolute;
-  top: 16px;
-  right: 18px;
-  width: 38px;
-  height: 38px;
+  top: -8px;
+  left: 168px;
+  width: 92px;
+  height: 6px;
+  background: linear-gradient(180deg, #8e9ac0 0%, #454d69 100%);
+  border-radius: 4px 4px 0 0;
+  border: 1px solid #090b12;
+}
+
+.quiz-phone-shell::after {
+  content: '';
+  position: absolute;
+  top: -8px;
+  left: 282px;
+  width: 48px;
+  height: 6px;
+  background: linear-gradient(180deg, #8e9ac0 0%, #454d69 100%);
+  border-radius: 4px 4px 0 0;
+  border: 1px solid #090b12;
+}
+
+.phone-bezel-left {
+  width: 24px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+
+.phone-speaker {
+  width: 5px;
+  height: 56px;
+  border-radius: 4px;
+  background: #0a0c14;
+  border: 1px solid #3c4563;
+}
+
+.phone-camera {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 35%, #5ef4ff 0%, #172a4f 45%, #060812 80%);
+  border: 2px solid #353e5c;
+  box-shadow: 0 0 6px rgba(94, 244, 255, 0.45);
+}
+
+.phone-bezel-right {
+  width: 12px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.phone-nav-pill {
+  width: 5px;
+  height: 92px;
+  border-radius: 4px;
+  background: rgba(165, 180, 224, 0.35);
+}
+
+.quiz-board.phone-screen {
+  position: relative;
+  flex: 1;
+  width: auto;
+  max-width: none;
+  background: linear-gradient(180deg, #131836 0%, #090c1f 100%);
+  border: 3px solid #2b3663;
+  border-radius: 26px;
+  box-shadow:
+    inset 0 0 28px rgba(44, 246, 255, 0.1),
+    0 0 0 2px #05070e;
+  padding: 14px 24px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  animation: none;
+}
+
+.phone-status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 8px;
+  border-bottom: 2px solid rgba(110, 140, 210, 0.25);
+  font-family: var(--font-vn-bold);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  color: #a9c6ff;
+}
+
+.phone-status-left,
+.phone-status-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.phone-os-tag {
+  color: #5ef4ff;
+  font-weight: 700;
+}
+
+.phone-battery {
+  color: #5cff9a;
+  font-weight: 700;
+}
+
+.quiz-close-btn {
+  position: static;
+  width: 32px;
+  height: 32px;
   cursor: pointer;
   background: #1d1738;
   color: #cfc8ee;
-  border: 3px solid #6b6199;
+  border: 2px solid #6b6199;
+  border-radius: 8px;
   font-family: var(--font-vn-bold);
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 700;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 3px 0 #000;
+  box-shadow: 0 2px 0 #000;
   transition: transform 0.08s steps(2), border-color 0.1s, color 0.1s;
 }
 
