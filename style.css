@@ -2104,48 +2104,360 @@ html, body {
 }
 
 /* Hi-Bit 2D Pixel Art Landscape Samsung Galaxy S26 Ultra Frame */
-.quiz-phone-shell {
+.quiz-phone-shell.hibit-s26-shell {
   position: relative;
   width: 1120px;
-  height: 546px;
+  height: 556px;
   max-width: 96%;
-  display: block;
-  filter: drop-shadow(0 16px 28px rgba(0, 0, 0, 0.85)) drop-shadow(0 0 32px rgba(44, 246, 255, 0.22));
-  animation: popIn 0.2s steps(4);
+  padding: 18px 22px 18px 44px;
+  background: linear-gradient(180deg, #98a8cc 0%, #5c6a8d 12%, #3a4361 52%, #242a40 88%, #505b7d 100%);
+  border: 5px solid #070514;
+  box-shadow:
+    inset 0 4px 0 #d9e6ff,
+    inset 0 -4px 0 #141829,
+    inset 4px 0 0 #7b8ab0,
+    inset -4px 0 0 #1f2438,
+    0 14px 0 #05030a,
+    0 0 0 4px #2cf6ff,
+    0 0 38px rgba(44, 246, 255, 0.28);
+  display: flex;
+  align-items: stretch;
+  justify-content: stretch;
+  filter: none;
+  animation: popIn 0.18s steps(4);
 }
 
-.phone-frame-sprite {
+.s26-hw-buttons {
   position: absolute;
-  inset: 0;
+  top: -10px;
+  left: 110px;
+  display: flex;
+  gap: 18px;
+  pointer-events: none;
+}
+
+.s26-hw-vol {
+  width: 92px;
+  height: 8px;
+  background: linear-gradient(180deg, #c8d7f5 0%, #6d7b9e 100%);
+  border: 3px solid #070514;
+  border-bottom: none;
+}
+
+.s26-hw-pwr {
+  width: 44px;
+  height: 8px;
+  background: linear-gradient(180deg, #ffe26a 0%, #d49424 100%);
+  border: 3px solid #070514;
+  border-bottom: none;
+}
+
+.s26-hw-spen {
+  position: absolute;
+  bottom: -10px;
+  right: 78px;
+  width: 68px;
+  height: 8px;
+  background: linear-gradient(180deg, #5d6a8d 0%, #9eb0d6 100%);
+  border: 3px solid #070514;
+  border-top: none;
+  pointer-events: none;
+}
+
+.s26-camera-punch {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 18px;
+  background: #070514;
+  border: 3px solid #2b334f;
+  box-shadow: inset 3px 3px 0 #1c2440, inset -3px -3px 0 #2cf6ff;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.quiz-board.phone-screen.hibit-s26-screen {
+  position: relative;
+  inset: auto;
+  flex: 1;
   width: 100%;
   height: 100%;
-  object-fit: fill;
-  image-rendering: pixelated;
-  pointer-events: none;
-  user-select: none;
-  z-index: 1;
-}
-
-.quiz-board.phone-screen {
-  position: absolute;
-  left: 6.6%;
-  right: 4.2%;
-  top: 7.4%;
-  bottom: 6.4%;
   z-index: 2;
-  width: auto;
-  max-width: none;
-  background: transparent;
-  border: none;
-  border-radius: 0;
-  box-shadow: none;
-  padding: 6px 14px 8px;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(44, 246, 255, 0.03) 0px,
+      rgba(44, 246, 255, 0.03) 2px,
+      transparent 2px,
+      transparent 6px
+    ),
+    radial-gradient(circle at 50% 34%, #181a3d 0%, #0d0e24 68%, #070815 100%);
+  border: 4px solid #070514;
+  box-shadow: inset 0 0 0 3px #232a52, inset 0 0 36px rgba(0, 0, 0, 0.72);
+  padding: 12px 22px 16px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 8px;
-  animation: none;
+  gap: 10px;
   overflow: hidden;
+}
+
+.hibit-status-bar {
+  padding-bottom: 8px;
+  border-bottom: 3px solid #273263;
+  font-size: 13px;
+}
+
+.hibit-signal-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+}
+
+.hibit-signal-bars i {
+  display: block;
+  width: 4px;
+  background: #5ef4ff;
+  box-shadow: 0 0 6px rgba(94, 244, 255, 0.6);
+}
+
+.hibit-signal-bars i:nth-child(1) { height: 4px; }
+.hibit-signal-bars i:nth-child(2) { height: 7px; }
+.hibit-signal-bars i:nth-child(3) { height: 10px; }
+.hibit-signal-bars i:nth-child(4) { height: 12px; }
+
+.privacy-status-pill {
+  font-family: var(--font-vn-bold);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 3px 10px;
+  border: 2px solid #5ef4ff;
+  background: rgba(15, 22, 54, 0.92);
+  color: #7cf2ff;
+  box-shadow: 0 3px 0 #070514;
+  transition: all 0.14s steps(2);
+}
+
+.privacy-status-pill.is-revealed {
+  border-color: #5cff9a;
+  background: rgba(14, 64, 38, 0.92);
+  color: #88ffb4;
+}
+
+.hibit-quiz-topbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.hibit-quiz-topbar .quiz-badge {
+  border: 3px solid #070514;
+  box-shadow: 0 4px 0 #070514, inset 0 2px 0 rgba(255, 255, 255, 0.4);
+  font-size: 13px;
+  padding: 5px 14px;
+}
+
+.hibit-quiz-topbar .quiz-topic {
+  border: 3px solid #ffd54f;
+  background: rgba(44, 32, 10, 0.85);
+  box-shadow: 0 4px 0 #070514;
+  font-size: 13px;
+  padding: 5px 14px;
+}
+
+.quiz-statement-stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: stretch;
+  gap: 12px;
+}
+
+.quiz-board.phone-screen .hibit-statement-box {
+  min-height: 176px;
+  padding: 26px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background:
+    linear-gradient(180deg, rgba(24, 30, 72, 0.94) 0%, rgba(12, 15, 38, 0.98) 100%);
+  border: 4px solid #2cf6ff;
+  box-shadow:
+    inset 0 0 0 3px #070514,
+    inset 0 0 28px rgba(44, 246, 255, 0.14),
+    0 8px 0 #070514;
+}
+
+.quiz-board.phone-screen .hibit-statement-text {
+  margin: 0;
+  font-family: var(--font-vn-bold);
+  font-size: 38px;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  color: #ffffff;
+  text-shadow: 3px 3px 0 #070514;
+}
+
+/* Samsung Galaxy S26 Ultra Privacy Display Inline Answer Shield */
+@keyframes privacyScanSheen {
+  0% { background-position: 0 0, -160% 0; }
+  100% { background-position: 0 0, 220% 0; }
+}
+
+@keyframes privacyRevealFlash {
+  0% { transform: scale(1.16); filter: brightness(1.8); }
+  100% { transform: scale(1); filter: brightness(1); }
+}
+
+.privacy-display-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  min-width: 158px;
+  margin: 0 8px;
+  padding: 4px 20px;
+  cursor: pointer;
+  font-family: var(--font-vn-bold);
+  font-size: 38px;
+  font-weight: 700;
+  line-height: 1.25;
+  border-radius: 0;
+  outline: none;
+  transition: transform 0.08s steps(2), box-shadow 0.12s, border-color 0.12s;
+}
+
+.privacy-display-chip.is-masked {
+  color: #7996cc;
+  background:
+    repeating-linear-gradient(
+      115deg,
+      rgba(94, 244, 255, 0.13) 0px,
+      rgba(94, 244, 255, 0.13) 3px,
+      rgba(4, 6, 16, 0.96) 3px,
+      rgba(4, 6, 16, 0.96) 8px
+    ),
+    linear-gradient(105deg, transparent 30%, rgba(124, 242, 255, 0.34) 50%, transparent 70%);
+  background-color: #050712;
+  background-size: 100% 100%, 240% 100%;
+  animation: privacyScanSheen 2.4s linear infinite;
+  border: 4px solid #5ef4ff;
+  box-shadow:
+    inset 0 0 0 3px #070514,
+    inset 0 0 18px rgba(44, 246, 255, 0.22),
+    0 6px 0 #070514;
+}
+
+.privacy-display-chip.is-masked:hover {
+  transform: translateY(-3px);
+  border-color: #ffe26a;
+  color: #ffe26a;
+  box-shadow:
+    inset 0 0 0 3px #070514,
+    0 9px 0 #070514,
+    0 0 20px rgba(255, 226, 106, 0.45);
+}
+
+.privacy-display-chip.is-masked:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #070514;
+}
+
+.privacy-display-chip.is-masked .privacy-answer-value {
+  display: none;
+}
+
+.privacy-display-chip.is-masked .privacy-mask-layer {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 24px;
+  letter-spacing: 0.12em;
+  text-shadow: 2px 2px 0 #070514;
+}
+
+.privacy-display-chip.is-revealed {
+  color: #fff59d;
+  background: linear-gradient(180deg, #1b6b45 0%, #0f3d29 100%);
+  border: 4px solid #5cff9a;
+  box-shadow:
+    inset 0 3px 0 rgba(255, 255, 255, 0.32),
+    0 6px 0 #070514,
+    0 0 24px rgba(92, 255, 154, 0.55);
+  text-shadow: 3px 3px 0 #070514;
+  animation: privacyRevealFlash 0.22s steps(4);
+}
+
+.privacy-display-chip.is-revealed .privacy-mask-layer {
+  display: none;
+}
+
+.privacy-display-chip.is-revealed .privacy-answer-value {
+  display: inline;
+}
+
+.privacy-hint-line {
+  text-align: center;
+  font-family: var(--font-vn-pixel);
+  font-size: 20px;
+  letter-spacing: 0.06em;
+  color: #9bb8e8;
+  text-shadow: 2px 2px 0 #070514;
+}
+
+.hibit-host-controls {
+  display: flex;
+  justify-content: center;
+}
+
+.quiz-board.phone-screen .hibit-privacy-toggle {
+  cursor: pointer;
+  padding: 8px 22px;
+  font-family: var(--font-vn-bold);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #7cf2ff;
+  background: linear-gradient(180deg, #212a5c 0%, #131838 100%);
+  border: 3px solid #5ef4ff;
+  box-shadow: 0 4px 0 #070514;
+  transition: transform 0.08s steps(2), border-color 0.12s, color 0.12s;
+}
+
+.quiz-board.phone-screen .hibit-privacy-toggle:hover {
+  transform: translateY(-2px);
+  border-color: #ffe26a;
+  color: #ffe26a;
+}
+
+.quiz-board.phone-screen .hibit-privacy-toggle:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #070514;
+}
+
+.quiz-board.phone-screen .hibit-verdict-btn {
+  padding: 12px 18px;
+  border: 4px solid #070514;
+  box-shadow: inset 0 4px 0 rgba(255, 255, 255, 0.32), 0 6px 0 #070514;
+  transition: transform 0.08s steps(2), box-shadow 0.08s steps(2);
+}
+
+.quiz-board.phone-screen .hibit-verdict-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: inset 0 4px 0 rgba(255, 255, 255, 0.45), 0 9px 0 #070514;
+}
+
+.quiz-board.phone-screen .hibit-verdict-btn:active {
+  transform: translateY(3px);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.2), 0 2px 0 #070514;
 }
 
 .phone-status-bar {

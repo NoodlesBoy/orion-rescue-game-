@@ -25,79 +25,70 @@ const STAGE1_BOAT = {
   y: 430,
 };
 
-// 9 Official Kick-Off Questions about Orion (On3 / On4) Specifications
+// 9 Official Kick-Off Statements about Orion (On3 / On4) Specifications (Galaxy S26 Ultra Privacy Display)
 const S26_QUESTIONS = [
   {
     id: 1,
     topic: 'DỰ ÁN ORION',
-    question: 'Dự án Orion có bao nhiêu sản phẩm?',
-    options: { A: '3', B: '4', C: '5', D: '2' },
-    correctKey: 'B',
-    answer: 'B. 4',
+    before: 'Dự án Orion có',
+    answer: '4',
+    after: 'sản phẩm.',
   },
   {
     id: 2,
     topic: 'MÀN HÌNH ON3',
-    question: 'Kích thước màn hình của On3 là bao nhiêu?',
-    options: { A: '6.5"', B: '6.7"', C: '5.5"', D: '5.7"' },
-    correctKey: 'A',
-    answer: 'A. 6.5"',
+    before: 'Kích thước màn hình của On3 là',
+    answer: '6.5"',
+    after: '.',
   },
   {
     id: 3,
     topic: 'MÀN HÌNH ON4',
-    question: 'Kích thước màn hình của On4 là bao nhiêu?',
-    options: { A: '7.0"', B: '6.7"', C: '6.9"', D: '6.8"' },
-    correctKey: 'C',
-    answer: 'C. 6.9"',
+    before: 'Kích thước màn hình của On4 là',
+    answer: '6.9"',
+    after: '.',
   },
   {
     id: 4,
     topic: 'THIẾT KẾ ON4',
-    question: 'Độ mỏng của On4 là bao nhiêu?',
-    options: { A: '8.1mm', B: '8.4mm', C: '6.9mm', D: '7.9mm' },
-    correctKey: 'D',
-    answer: 'D. 7.9mm',
+    before: 'Độ mỏng của On4 là',
+    answer: '7.9mm',
+    after: '.',
   },
   {
     id: 5,
     topic: 'PIN ON3',
-    question: 'Pin của On3 là bao nhiêu?',
-    options: { A: '5400mAh', B: '5240mAh', C: '5000mAh', D: '5700mAh' },
-    correctKey: 'B',
-    answer: 'B. 5240mAh',
+    before: 'Pin của On3 là',
+    answer: '5240mAh',
+    after: '.',
   },
   {
     id: 6,
     topic: 'PIN ON4',
-    question: 'Pin của On4 là bao nhiêu?',
-    options: { A: '5000mAh', B: '5700mAh', C: '5400mAh', D: '6000mAh' },
-    correctKey: 'B',
-    answer: 'B. 5700mAh',
+    before: 'Pin của On4 là',
+    answer: '5700mAh',
+    after: '.',
   },
   {
     id: 7,
     topic: 'CAMERA SELFIE ON3',
-    question: 'Camera selfie của On3 là bao nhiêu?',
-    options: { A: '12MP', B: '13MP', C: '50MP', D: '16MP' },
-    correctKey: 'D',
-    answer: 'D. 16MP',
+    before: 'Camera selfie của On3 là',
+    answer: '16MP',
+    after: '.',
   },
   {
     id: 8,
     topic: 'SẠC SIÊU NHANH ON3',
-    question: 'Sạc siêu nhanh trên On3 là bao nhiêu?',
-    options: { A: '60W', B: '45W', C: '100W', D: '80W' },
-    correctKey: 'A',
-    answer: 'A. 60W',
+    before: 'Sạc siêu nhanh trên On3 là',
+    answer: '60W',
+    after: '.',
   },
   {
     id: 9,
     topic: 'SẠC SIÊU NHANH ON4',
-    question: 'Sạc siêu nhanh trên On4 là bao nhiêu?',
-    options: { A: '45W', B: '60W', C: '80W', D: '100W' },
-    correctKey: 'B',
-    answer: 'B. 60W',
+    before: 'Sạc siêu nhanh trên On4 là',
+    answer: '60W',
+    after: '.',
   },
 ];
 
@@ -2536,6 +2527,28 @@ function isPointOnStage1Boat(sx, sy) {
   return sx >= cx - 140 && sx <= cx + 140 && sy >= 270 && sy <= 518;
 }
 
+function setQuizPrivacyRevealed(revealed) {
+  const chip = document.getElementById('quiz-privacy-chip');
+  const toggleBtn = document.getElementById('btn-quiz-toggle-ans');
+  const statusPill = document.getElementById('privacy-status-pill');
+
+  if (chip) {
+    chip.classList.toggle('is-masked', !revealed);
+    chip.classList.toggle('is-revealed', revealed);
+    chip.setAttribute('aria-pressed', revealed ? 'true' : 'false');
+  }
+  if (toggleBtn) {
+    toggleBtn.textContent = revealed
+      ? '🔒 BẬT PRIVACY DISPLAY • CHE ĐÁP ÁN'
+      : '👁 TẮT PRIVACY DISPLAY • HIỆN ĐÁP ÁN';
+  }
+  if (statusPill) {
+    statusPill.textContent = revealed ? '🔓 PRIVACY DISPLAY: TẮT' : '🛡 PRIVACY DISPLAY: BẬT';
+    statusPill.classList.toggle('is-shielded', !revealed);
+    statusPill.classList.toggle('is-revealed', revealed);
+  }
+}
+
 function openQuizForBoat() {
   if (state.boatQuiz.quizOpen || state.boatQuiz.unlocked) return;
   if (state.boatQuiz.answeredCount >= S26_QUESTIONS.length) return;
@@ -2558,29 +2571,23 @@ function openQuizForBoat() {
   const badge = document.getElementById('quiz-badge');
   const topic = document.getElementById('quiz-topic');
   const qText = document.getElementById('quiz-question-text');
-  const optionsGrid = document.getElementById('quiz-options-grid');
-  const ansBox = document.getElementById('quiz-answer-box');
-  const ansText = document.getElementById('quiz-answer-text');
-  const toggleBtn = document.getElementById('btn-quiz-toggle-ans');
 
   if (badge) badge.textContent = `CÂU HỎI ${state.boatQuiz.answeredCount + 1} / ${S26_QUESTIONS.length} • THÔNG SỐ ORION`;
   if (topic) topic.textContent = q.topic;
-  if (qText) qText.textContent = q.question;
-  if (optionsGrid && q.options) {
-    optionsGrid.innerHTML = ['A', 'B', 'C', 'D']
-      .map(
-        (key) => `
-        <div class="quiz-option-card" data-opt-key="${key}">
-          <span class="quiz-option-key">${key}</span>
-          <span class="quiz-option-val">${q.options[key]}</span>
-        </div>`
-      )
-      .join('');
-    optionsGrid.dataset.correctKey = q.correctKey || '';
+  if (qText) {
+    const afterSpacer = q.after && q.after.startsWith('.') ? '' : ' ';
+    qText.innerHTML = `${q.before} <button id="quiz-privacy-chip" class="privacy-display-chip is-masked" type="button" title="Ấn để tắt / bật Privacy Display"><span class="privacy-mask-layer">🛡 ▓▓▓▓</span><span class="privacy-answer-value">${q.answer}</span></button>${afterSpacer}${q.after || ''}`;
+    const chip = document.getElementById('quiz-privacy-chip');
+    if (chip) {
+      chip.addEventListener('click', () => {
+        const nextRevealed = chip.classList.contains('is-masked');
+        setQuizPrivacyRevealed(nextRevealed);
+        audio.playClick();
+        triggerButtonFX(chip, nextRevealed ? ['#5cff9a', '#ffe26a', '#2cf6ff'] : ['#5ef4ff', '#7f76a8']);
+      });
+    }
   }
-  if (ansText) ansText.textContent = q.answer;
-  if (ansBox) ansBox.classList.add('hidden');
-  if (toggleBtn) toggleBtn.textContent = '👁 HIỂN THỊ ĐÁP ÁN';
+  setQuizPrivacyRevealed(false);
 
   state.boatQuiz.quizOpen = true;
   state.boatQuiz.hoveringBoat = false;
@@ -6437,18 +6444,12 @@ function wireEvents() {
   const btnQuizToggleAns = document.getElementById('btn-quiz-toggle-ans');
   if (btnQuizToggleAns) {
     btnQuizToggleAns.addEventListener('click', () => {
-      const ansBox = document.getElementById('quiz-answer-box');
-      const optionsGrid = document.getElementById('quiz-options-grid');
-      if (!ansBox) return;
-      const nowHidden = ansBox.classList.toggle('hidden');
-      btnQuizToggleAns.textContent = nowHidden ? '👁 HIỂN THỊ ĐÁP ÁN' : '🙈 ẨN ĐÁP ÁN';
-      if (optionsGrid) {
-        const correctKey = optionsGrid.dataset.correctKey || '';
-        optionsGrid.querySelectorAll('.quiz-option-card').forEach((card) => {
-          card.classList.toggle('quiz-option-correct', !nowHidden && card.dataset.optKey === correctKey);
-        });
-      }
+      const chip = document.getElementById('quiz-privacy-chip');
+      if (!chip) return;
+      const nextRevealed = chip.classList.contains('is-masked');
+      setQuizPrivacyRevealed(nextRevealed);
       audio.playClick();
+      triggerButtonFX(chip, nextRevealed ? ['#5cff9a', '#ffe26a', '#2cf6ff'] : ['#5ef4ff', '#7f76a8']);
     });
   }
 
