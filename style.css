@@ -387,6 +387,200 @@ html, body {
   margin-top: 66px;
 }
 
+/* ================= PRE-SELECT ROSTER SETUP SCREEN ================= */
+#screen-preselect {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 22px 40px 24px;
+  background: #0d0a1a;
+}
+
+#preselect-canvas {
+  position: absolute;
+  inset: 0;
+  width: 1344px;
+  height: 756px;
+  image-rendering: pixelated;
+  z-index: 1;
+}
+
+.preselect-host-badge {
+  font-family: var(--font-vn-bold);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #ffe26a;
+  background: rgba(28, 22, 54, 0.9);
+  border: 2px solid #ffd54f;
+  padding: 7px 12px;
+  box-shadow: 0 3px 0 #07050d;
+  white-space: nowrap;
+}
+
+.preselect-step-tag,
+.select-preselect-info {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.preselect-step-tag,
+.select-preselect-badge {
+  font-family: var(--font-vn-bold);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #7cf2ff;
+  background: rgba(20, 48, 86, 0.72);
+  border: 2px solid #2cf6ff;
+  padding: 5px 10px;
+  white-space: nowrap;
+}
+
+.region-edit-btn {
+  cursor: pointer;
+  font-family: var(--font-vn-bold);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  padding: 5px 10px;
+  color: #110c21;
+  background: #ffe26a;
+  border: 2px solid #fff6c2;
+  box-shadow: 0 3px 0 #07050d;
+  transition: transform 0.08s steps(2), background 0.12s;
+  white-space: nowrap;
+}
+
+.region-edit-btn:hover {
+  transform: translateY(-2px);
+  background: #fff29c;
+}
+
+.region-edit-btn:active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 #07050d;
+}
+
+.preselect-body {
+  position: relative;
+  z-index: 20;
+  flex: 1;
+  min-height: 0;
+  margin: 10px 0 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.preselect-section-label {
+  font-family: var(--font-vn-bold);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #ffe26a;
+  text-shadow: 2px 2px 0 #07050d;
+}
+
+.preselect-rfm-section {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  background: rgba(26, 16, 46, 0.88);
+  border: 2px solid #ff9e4a;
+  box-shadow: 0 4px 0 #07050d;
+  flex-shrink: 0;
+}
+
+.preselect-rfm-grid {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  flex: 1;
+}
+
+.preselect-rfm-card {
+  padding: 6px 12px 6px 8px;
+  gap: 10px;
+  min-width: 210px;
+}
+
+.preselect-rfm-card .select-hero-portrait {
+  width: 52px;
+  height: 52px;
+}
+
+.preselect-rfm-card .select-hero-portrait img.is-full-sprite {
+  object-fit: contain;
+  object-position: center top;
+  background: #141126;
+}
+
+.preselect-rfm-card .select-hero-name {
+  font-size: 17px;
+}
+
+.preselect-rfm-card .select-hero-badge {
+  font-size: 11px;
+  padding: 1px 6px;
+}
+
+.preselect-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: minmax(92px, 1fr);
+  gap: 10px;
+  overflow-y: auto;
+  padding: 4px 6px 8px 2px;
+}
+
+.preselect-grid::-webkit-scrollbar,
+.player-select-grid::-webkit-scrollbar {
+  width: 8px;
+}
+
+.preselect-grid::-webkit-scrollbar-track,
+.player-select-grid::-webkit-scrollbar-track {
+  background: rgba(14, 11, 30, 0.7);
+}
+
+.preselect-grid::-webkit-scrollbar-thumb,
+.player-select-grid::-webkit-scrollbar-thumb {
+  background: #48548c;
+  border: 1px solid #7cf2ff;
+}
+
+.preselect-card {
+  padding: 9px 11px;
+  gap: 10px;
+}
+
+.preselect-card .select-hero-portrait {
+  width: 70px;
+  height: 70px;
+}
+
+.preselect-card .select-hero-name {
+  font-size: 19px;
+}
+
+.preselect-card .select-hero-role {
+  font-size: 16px;
+}
+
+.preselect-footer-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
 /* ================= PLAYER SELECT SCREEN ================= */
 #screen-select {
   display: flex;
@@ -553,6 +747,39 @@ html, body {
   grid-template-columns: repeat(3, 1fr);
   grid-template-rows: repeat(3, 1fr);
   gap: 12px;
+  min-height: 0;
+}
+
+.player-select-grid.is-dense {
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: none;
+  grid-auto-rows: minmax(100px, auto);
+  gap: 10px;
+  overflow-y: auto;
+  padding: 2px 6px 6px 2px;
+}
+
+.player-select-grid.is-dense .select-hero-card {
+  padding: 8px 10px;
+  gap: 8px;
+}
+
+.player-select-grid.is-dense .select-hero-portrait {
+  width: 62px;
+  height: 62px;
+}
+
+.player-select-grid.is-dense .select-hero-name {
+  font-size: 17px;
+}
+
+.player-select-grid.is-dense .select-hero-role {
+  font-size: 15px;
+}
+
+.player-select-grid.is-dense .select-hero-badge {
+  font-size: 11px;
+  padding: 2px 6px;
 }
 
 .select-hero-card {

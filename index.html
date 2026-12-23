@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=56" />
+  <link rel="stylesheet" href="./style.css?v=57" />
 </head>
 <body>
   <div id="arcade-shell">
@@ -16,7 +16,7 @@
       <canvas id="fx-canvas" width="1344" height="756"></canvas>
 
       <!-- ================= MAIN MENU & INTRO SCREEN ================= -->
-      <section id="screen-menu" class="screen screen-active intro-waiting" aria-label="Main Menu">
+      <section id="screen-menu" class="screen intro-waiting" aria-label="Main Menu">
         <canvas id="menu-canvas" width="1344" height="756"></canvas>
         <div class="crt-scanlines"></div>
 
@@ -25,6 +25,11 @@
         </div>
 
         <div class="menu-topbar menu-ui-reveal">
+          <div class="menu-topbar-left">
+            <button id="btn-menu-preselect" class="pixel-icon-btn" type="button" title="Quay lại chọn vùng & lọc danh sách nhân vật">
+              <span>⚙ DANH SÁCH</span>
+            </button>
+          </div>
           <div class="menu-topbar-right">
             <button id="btn-menu-sound" class="pixel-icon-btn sound-toggle-btn" type="button" title="Bật / Tắt âm thanh">
               <span class="sound-icon">🔊</span>
@@ -48,6 +53,73 @@
         </div>
       </section>
 
+      <!-- ================= PRE-SELECT ROSTER SETUP SCREEN (BEFORE INTRO) ================= -->
+      <section id="screen-preselect" class="screen screen-active" aria-label="Chuẩn Bị Danh Sách Nhân Vật">
+        <canvas id="preselect-canvas" width="1344" height="756"></canvas>
+        <div class="crt-scanlines"></div>
+
+        <div class="select-header">
+          <div class="preselect-host-badge">⚙ THIẾT LẬP TRƯỚC GIỜ CHƠI</div>
+          <div class="chapters-title-wrap">
+            <h2 class="chapters-title select-title">CHUẨN BỊ DANH SÁCH</h2>
+          </div>
+          <button id="btn-preselect-sound" class="pixel-icon-btn sound-toggle-btn" type="button" title="Bật / Tắt âm thanh">
+            <span class="sound-icon">🔊</span>
+            <span class="sound-label">SFX: BẬT</span>
+          </button>
+        </div>
+
+        <div class="region-selector-bar preselect-region-bar" role="tablist" aria-label="Chọn vùng tổ chức">
+          <span class="region-bar-label">VÙNG TỔ CHỨC:</span>
+          <div class="region-tabs">
+            <button class="region-tab preselect-region-tab is-active" data-region="R1" type="button" role="tab" aria-selected="true">
+              <span class="region-code">R1</span>
+              <span class="region-meta">9 TL • 3 RFM</span>
+            </button>
+            <button class="region-tab preselect-region-tab" data-region="R2" type="button" role="tab" aria-selected="false">
+              <span class="region-code">R2</span>
+              <span class="region-meta">6 TL • 1 RFM</span>
+            </button>
+            <button class="region-tab preselect-region-tab" data-region="R3" type="button" role="tab" aria-selected="false">
+              <span class="region-code">R3</span>
+              <span class="region-meta">16 TL • 3 RFM</span>
+            </button>
+            <button class="region-tab preselect-region-tab" data-region="R4" type="button" role="tab" aria-selected="false">
+              <span class="region-code">R4</span>
+              <span class="region-meta">9 TL • 2 RFM</span>
+            </button>
+          </div>
+          <div class="preselect-step-tag">CHỌN TEAMLEAD &amp; RFM XUẤT HIỆN</div>
+        </div>
+
+        <div class="preselect-body">
+          <div class="preselect-rfm-section">
+            <div class="preselect-section-label">🔥 RFM (VÒNG 2 — GIẢI CỨU RFM):</div>
+            <div id="preselect-rfm-grid" class="preselect-rfm-grid" aria-label="Danh sách RFM trong vùng"></div>
+          </div>
+          <div class="preselect-section-label">⚔️ TEAM LEAD (VÒNG 1 — CHỌN NGƯỜI CHƠI):</div>
+          <div id="preselect-grid" class="preselect-grid" aria-label="Danh sách toàn bộ TeamLead trong vùng"></div>
+        </div>
+
+        <div class="select-footer">
+          <div class="select-quick-btns">
+            <button id="btn-preselect-all" class="arcade-btn arcade-btn-small select-util-btn" type="button">
+              ☑ CHỌN TẤT CẢ
+            </button>
+            <button id="btn-preselect-none" class="arcade-btn arcade-btn-small select-util-btn select-util-clear" type="button">
+              ☐ BỎ CHỌN HẾT
+            </button>
+          </div>
+          <div class="preselect-footer-center">
+            <div id="preselect-count-pill" class="select-count-pill">XUẤT HIỆN (R1): 9 / 9 NHÂN VẬT</div>
+            <div id="preselect-warning" class="select-warning hidden">⚠ Chọn ít nhất 1 nhân vật để bắt đầu game!</div>
+          </div>
+          <button id="btn-preselect-confirm" class="arcade-btn arcade-btn-primary select-confirm-btn" type="button">
+            <span>XÁC NHẬN • VÀO INTRO ▶</span>
+          </button>
+        </div>
+      </section>
+
       <!-- ================= PLAYER SELECT SCREEN ================= -->
       <section id="screen-select" class="screen" aria-label="Chọn Người Chơi">
         <canvas id="select-canvas" width="1344" height="756"></canvas>
@@ -64,28 +136,6 @@
             <span class="sound-icon">🔊</span>
             <span class="sound-label">SFX: BẬT</span>
           </button>
-        </div>
-
-        <div class="region-selector-bar" role="tablist" aria-label="Chọn vùng tổ chức">
-          <span class="region-bar-label">VÙNG TỔ CHỨC:</span>
-          <div class="region-tabs">
-            <button class="region-tab is-active" data-region="R1" type="button" role="tab" aria-selected="true">
-              <span class="region-code">R1</span>
-              <span class="region-meta">9 NHÂN VẬT</span>
-            </button>
-            <button class="region-tab" data-region="R2" type="button" role="tab" aria-selected="false">
-              <span class="region-code">R2</span>
-              <span class="region-meta">TRỐNG</span>
-            </button>
-            <button class="region-tab" data-region="R3" type="button" role="tab" aria-selected="false">
-              <span class="region-code">R3</span>
-              <span class="region-meta">TRỐNG</span>
-            </button>
-            <button class="region-tab" data-region="R4" type="button" role="tab" aria-selected="false">
-              <span class="region-code">R4</span>
-              <span class="region-meta">9 NHÂN VẬT</span>
-            </button>
-          </div>
         </div>
 
         <div class="select-body">
@@ -120,14 +170,6 @@
         </div>
 
         <div class="select-footer">
-          <div class="select-quick-btns">
-            <button id="btn-select-all" class="arcade-btn arcade-btn-small select-util-btn" type="button">
-              ☑ CHỌN TẤT CẢ
-            </button>
-            <button id="btn-select-none" class="arcade-btn arcade-btn-small select-util-btn select-util-clear" type="button">
-              ☐ BỎ CHỌN HẾT
-            </button>
-          </div>
           <div class="select-hint">ẤN VÀO TỪNG THÀNH VIÊN ĐỂ BẬT / TẮT VÀO BUỒNG GIAM</div>
           <button id="btn-select-confirm" class="arcade-btn arcade-btn-primary select-confirm-btn is-disabled" type="button">
             <span>TIẾP TỤC • STAGE SELECT ▶</span>
@@ -400,6 +442,6 @@
     </div>
   </div>
 
-  <script type="module" src="./game.js?v=73"></script>
+  <script type="module" src="./game.js?v=74"></script>
 </body>
 </html>
