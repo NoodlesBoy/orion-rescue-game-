@@ -118,8 +118,8 @@ const ROSTER = [
     startX: 136,
     startY: 626,
     baseH: 228,
-    portraitSrc: './assets/quoc_portrait.png?v=8',
-    portraitInjuredSrc: './assets/quoc_portrait_injured.png?v=8',
+    portraitSrc: './assets/quoc_portrait.png?v=77',
+    portraitInjuredSrc: './assets/quoc_portrait_injured.png?v=77',
   },
   {
     id: 1,
@@ -131,8 +131,8 @@ const ROSTER = [
     startX: 224,
     startY: 548,
     baseH: 228,
-    portraitSrc: './assets/tu_portrait.png?v=8',
-    portraitInjuredSrc: './assets/tu_portrait_injured.png?v=8',
+    portraitSrc: './assets/tu_portrait.png?v=77',
+    portraitInjuredSrc: './assets/tu_portrait_injured.png?v=77',
   },
   {
     id: 2,
@@ -144,8 +144,8 @@ const ROSTER = [
     startX: 318,
     startY: 632,
     baseH: 226,
-    portraitSrc: './assets/tan_portrait.png?v=8',
-    portraitInjuredSrc: './assets/tan_portrait_injured.png?v=8',
+    portraitSrc: './assets/tan_portrait.png?v=77',
+    portraitInjuredSrc: './assets/tan_portrait_injured.png?v=77',
   },
   {
     id: 3,
@@ -157,8 +157,8 @@ const ROSTER = [
     startX: 416,
     startY: 544,
     baseH: 228,
-    portraitSrc: './assets/tung_portrait.png?v=8',
-    portraitInjuredSrc: './assets/tung_portrait_injured.png?v=8',
+    portraitSrc: './assets/tung_portrait.png?v=77',
+    portraitInjuredSrc: './assets/tung_portrait_injured.png?v=77',
   },
   {
     id: 4,
@@ -170,8 +170,8 @@ const ROSTER = [
     startX: 506,
     startY: 626,
     baseH: 230,
-    portraitSrc: './assets/chung_portrait.png?v=8',
-    portraitInjuredSrc: './assets/chung_portrait_injured.png?v=8',
+    portraitSrc: './assets/chung_portrait.png?v=77',
+    portraitInjuredSrc: './assets/chung_portrait_injured.png?v=77',
   },
   {
     id: 5,
@@ -183,8 +183,8 @@ const ROSTER = [
     startX: 604,
     startY: 548,
     baseH: 224,
-    portraitSrc: './assets/hieu_portrait.png?v=8',
-    portraitInjuredSrc: './assets/hieu_portrait_injured.png?v=8',
+    portraitSrc: './assets/hieu_portrait.png?v=77',
+    portraitInjuredSrc: './assets/hieu_portrait_injured.png?v=77',
   },
   {
     id: 6,
@@ -196,8 +196,8 @@ const ROSTER = [
     startX: 696,
     startY: 632,
     baseH: 230,
-    portraitSrc: './assets/hoa_portrait.png?v=8',
-    portraitInjuredSrc: './assets/hoa_portrait_injured.png?v=8',
+    portraitSrc: './assets/hoa_portrait.png?v=77',
+    portraitInjuredSrc: './assets/hoa_portrait_injured.png?v=77',
   },
   {
     id: 7,
@@ -209,8 +209,8 @@ const ROSTER = [
     startX: 794,
     startY: 552,
     baseH: 226,
-    portraitSrc: './assets/tuan_portrait.png?v=8',
-    portraitInjuredSrc: './assets/tuan_portrait_injured.png?v=8',
+    portraitSrc: './assets/tuan_portrait.png?v=77',
+    portraitInjuredSrc: './assets/tuan_portrait_injured.png?v=77',
   },
   {
     id: 8,
@@ -222,8 +222,8 @@ const ROSTER = [
     startX: 876,
     startY: 626,
     baseH: 226,
-    portraitSrc: './assets/hoan_portrait.png?v=8',
-    portraitInjuredSrc: './assets/hoan_portrait_injured.png?v=8',
+    portraitSrc: './assets/hoan_portrait.png?v=77',
+    portraitInjuredSrc: './assets/hoan_portrait_injured.png?v=77',
   },
 ];
 
@@ -484,6 +484,8 @@ Object.assign(ATLAS_META, {"35":{"frames":{"ko":{"y":155,"w":229,"anchorX":0.5,"
 
 Object.assign(ATLAS_META, {"21":{"frames":{"ko":{"y":164,"w":172,"anchorX":0.538,"h":67,"x":1330},"talk":{"y":0,"w":132,"anchorX":0.42,"h":231,"x":541},"rps":{"y":33,"w":112,"anchorX":0.397,"h":198,"x":972},"escape2":{"y":4,"w":133,"anchorX":0.462,"h":227,"x":837},"hurt_walk0":{"y":53,"w":119,"anchorX":0.458,"h":178,"x":1086},"escape1":{"y":3,"w":160,"anchorX":0.519,"h":228,"x":675},"idle_alt":{"y":1,"w":100,"anchorX":0.555,"h":230,"x":439},"walk2":{"y":8,"w":113,"anchorX":0.5,"h":223,"x":222},"walk1":{"y":1,"w":100,"anchorX":0.555,"h":230,"x":120},"walk0":{"y":5,"w":118,"anchorX":0.504,"h":226,"x":0},"walk3":{"y":1,"w":100,"anchorX":0.555,"h":230,"x":337},"hurt_walk1":{"y":53,"w":121,"anchorX":0.438,"h":178,"x":1207}},"standH":230},"20":{"frames":{"ko":{"y":166,"w":194,"anchorX":0.546,"h":64,"x":1299},"talk":{"y":0,"w":126,"anchorX":0.413,"h":230,"x":507},"rps":{"y":14,"w":105,"anchorX":0.4,"h":216,"x":941},"escape2":{"y":1,"w":144,"anchorX":0.528,"h":229,"x":795},"hurt_walk0":{"y":41,"w":123,"anchorX":0.419,"h":189,"x":1048},"escape1":{"y":0,"w":158,"anchorX":0.535,"h":230,"x":635},"idle_alt":{"y":0,"w":93,"anchorX":0.538,"h":230,"x":412},"walk2":{"y":3,"w":107,"anchorX":0.525,"h":227,"x":208},"walk1":{"y":0,"w":93,"anchorX":0.538,"h":230,"x":113},"walk0":{"y":0,"w":111,"anchorX":0.509,"h":230,"x":0},"walk3":{"y":0,"w":93,"anchorX":0.538,"h":230,"x":317},"hurt_walk1":{"y":48,"w":124,"anchorX":0.444,"h":182,"x":1173}},"standH":230},"22":{"frames":{"ko":{"y":167,"w":187,"anchorX":0.532,"h":63,"x":1292},"talk":{"y":0,"w":129,"anchorX":0.419,"h":230,"x":535},"rps":{"y":23,"w":109,"anchorX":0.39,"h":207,"x":954},"escape2":{"y":7,"w":138,"anchorX":0.467,"h":223,"x":814},"hurt_walk0":{"y":40,"w":109,"anchorX":0.482,"h":190,"x":1065},"escape1":{"y":2,"w":146,"anchorX":0.514,"h":228,"x":666},"idle_alt":{"y":0,"w":96,"anchorX":0.552,"h":230,"x":437},"walk2":{"y":8,"w":116,"anchorX":0.508,"h":222,"x":221},"walk1":{"y":0,"w":96,"anchorX":0.552,"h":230,"x":123},"walk0":{"y":5,"w":121,"anchorX":0.508,"h":225,"x":0},"walk3":{"y":0,"w":96,"anchorX":0.552,"h":230,"x":339},"hurt_walk1":{"y":44,"w":114,"anchorX":0.32,"h":186,"x":1176}},"standH":230},"23":{"frames":{"ko":{"y":158,"w":215,"anchorX":0.507,"h":72,"x":1328},"talk":{"y":1,"w":128,"anchorX":0.625,"h":229,"x":535},"rps":{"y":17,"w":151,"anchorX":0.374,"h":213,"x":943},"escape2":{"y":7,"w":107,"anchorX":0.411,"h":223,"x":834},"hurt_walk0":{"y":39,"w":114,"anchorX":0.478,"h":191,"x":1096},"escape1":{"y":0,"w":167,"anchorX":0.527,"h":230,"x":665},"idle_alt":{"y":0,"w":96,"anchorX":0.516,"h":230,"x":437},"walk2":{"y":3,"w":116,"anchorX":0.526,"h":227,"x":221},"walk1":{"y":0,"w":96,"anchorX":0.516,"h":230,"x":123},"walk0":{"y":0,"w":121,"anchorX":0.545,"h":230,"x":0},"walk3":{"y":0,"w":96,"anchorX":0.516,"h":230,"x":339},"hurt_walk1":{"y":39,"w":114,"anchorX":0.491,"h":191,"x":1212}},"standH":230},"24":{"frames":{"ko":{"y":158,"w":225,"anchorX":0.531,"h":73,"x":1398},"talk":{"y":0,"w":140,"anchorX":0.386,"h":231,"x":542},"rps":{"y":15,"w":166,"anchorX":0.358,"h":216,"x":974},"escape2":{"y":27,"w":125,"anchorX":0.436,"h":204,"x":847},"hurt_walk0":{"y":35,"w":126,"anchorX":0.425,"h":196,"x":1142},"escape1":{"y":3,"w":161,"anchorX":0.528,"h":228,"x":684},"idle_alt":{"y":1,"w":104,"anchorX":0.519,"h":230,"x":436},"walk2":{"y":5,"w":108,"anchorX":0.532,"h":226,"x":220},"walk1":{"y":1,"w":104,"anchorX":0.519,"h":230,"x":114},"walk0":{"y":0,"w":112,"anchorX":0.554,"h":231,"x":0},"walk3":{"y":1,"w":104,"anchorX":0.519,"h":230,"x":330},"hurt_walk1":{"y":37,"w":126,"anchorX":0.417,"h":194,"x":1270}},"standH":230},"25":{"frames":{"ko":{"y":161,"w":206,"anchorX":0.532,"h":69,"x":1230},"talk":{"y":0,"w":121,"anchorX":0.401,"h":230,"x":487},"rps":{"y":22,"w":119,"anchorX":0.353,"h":208,"x":871},"escape2":{"y":32,"w":108,"anchorX":0.463,"h":198,"x":761},"hurt_walk0":{"y":42,"w":119,"anchorX":0.408,"h":188,"x":992},"escape1":{"y":5,"w":149,"anchorX":0.523,"h":225,"x":610},"idle_alt":{"y":0,"w":87,"anchorX":0.552,"h":230,"x":398},"walk2":{"y":5,"w":106,"anchorX":0.525,"h":225,"x":201},"walk1":{"y":0,"w":87,"anchorX":0.552,"h":230,"x":112},"walk0":{"y":2,"w":110,"anchorX":0.541,"h":228,"x":0},"walk3":{"y":0,"w":87,"anchorX":0.552,"h":230,"x":309},"hurt_walk1":{"y":42,"w":115,"anchorX":0.413,"h":188,"x":1113}},"standH":230}});
 
+Object.assign(ATLAS_META, {"7":{"frames":{"ko":{"y":70,"w":164,"anchorX":0.48,"h":160,"x":1540},"talk":{"y":1,"w":143,"anchorX":0.45,"h":229,"x":652},"rps":{"y":5,"w":120,"anchorX":0.45,"h":225,"x":1131},"escape2":{"y":10,"w":179,"anchorX":0.494,"h":220,"x":950},"hurt_walk0":{"y":25,"w":140,"anchorX":0.501,"h":205,"x":1253},"escape1":{"y":0,"w":151,"anchorX":0.538,"h":230,"x":797},"idle_alt":{"y":2,"w":104,"anchorX":0.55,"h":228,"x":546},"walk2":{"y":5,"w":170,"anchorX":0.516,"h":225,"x":276},"walk1":{"y":2,"w":112,"anchorX":0.508,"h":228,"x":162},"walk0":{"y":5,"w":160,"anchorX":0.51,"h":225,"x":0},"walk3":{"y":2,"w":96,"anchorX":0.45,"h":228,"x":448},"hurt_walk1":{"y":26,"w":143,"anchorX":0.504,"h":204,"x":1395}},"standH":230},"3":{"frames":{"ko":{"y":65,"w":132,"anchorX":0.508,"h":165,"x":1565},"talk":{"y":3,"w":131,"anchorX":0.55,"h":227,"x":658},"rps":{"y":21,"w":152,"anchorX":0.45,"h":209,"x":1115},"escape2":{"y":12,"w":160,"anchorX":0.546,"h":218,"x":953},"hurt_walk0":{"y":37,"w":143,"anchorX":0.53,"h":193,"x":1269},"escape1":{"y":0,"w":160,"anchorX":0.525,"h":230,"x":791},"idle_alt":{"y":0,"w":103,"anchorX":0.544,"h":230,"x":553},"walk2":{"y":6,"w":136,"anchorX":0.528,"h":224,"x":307},"walk1":{"y":3,"w":105,"anchorX":0.481,"h":227,"x":200},"walk0":{"y":7,"w":198,"anchorX":0.535,"h":223,"x":0},"walk3":{"y":2,"w":106,"anchorX":0.486,"h":228,"x":445},"hurt_walk1":{"y":37,"w":149,"anchorX":0.496,"h":193,"x":1414}},"standH":230},"4":{"frames":{"ko":{"y":71,"w":179,"anchorX":0.55,"h":159,"x":1554},"talk":{"y":4,"w":138,"anchorX":0.55,"h":226,"x":642},"rps":{"y":25,"w":147,"anchorX":0.45,"h":205,"x":1143},"escape2":{"y":11,"w":187,"anchorX":0.514,"h":219,"x":954},"hurt_walk0":{"y":40,"w":129,"anchorX":0.49,"h":190,"x":1292},"escape1":{"y":5,"w":170,"anchorX":0.536,"h":225,"x":782},"idle_alt":{"y":2,"w":98,"anchorX":0.55,"h":228,"x":542},"walk2":{"y":4,"w":183,"anchorX":0.51,"h":226,"x":263},"walk1":{"y":0,"w":98,"anchorX":0.52,"h":230,"x":163},"walk0":{"y":4,"w":161,"anchorX":0.526,"h":226,"x":0},"walk3":{"y":0,"w":92,"anchorX":0.533,"h":230,"x":448},"hurt_walk1":{"y":41,"w":129,"anchorX":0.488,"h":189,"x":1423}},"standH":230},"2":{"frames":{"ko":{"y":65,"w":129,"anchorX":0.55,"h":165,"x":1513},"talk":{"y":0,"w":133,"anchorX":0.45,"h":230,"x":654},"rps":{"y":23,"w":136,"anchorX":0.45,"h":207,"x":1113},"escape2":{"y":16,"w":163,"anchorX":0.485,"h":214,"x":948},"hurt_walk0":{"y":32,"w":129,"anchorX":0.52,"h":198,"x":1251},"escape1":{"y":0,"w":157,"anchorX":0.45,"h":230,"x":789},"idle_alt":{"y":0,"w":104,"anchorX":0.531,"h":230,"x":548},"walk2":{"y":0,"w":143,"anchorX":0.53,"h":230,"x":299},"walk1":{"y":0,"w":102,"anchorX":0.45,"h":230,"x":195},"walk0":{"y":0,"w":193,"anchorX":0.522,"h":230,"x":0},"walk3":{"y":0,"w":102,"anchorX":0.45,"h":230,"x":444},"hurt_walk1":{"y":32,"w":129,"anchorX":0.45,"h":198,"x":1382}},"standH":230},"1":{"frames":{"ko":{"y":65,"w":145,"anchorX":0.55,"h":165,"x":1580},"talk":{"y":3,"w":144,"anchorX":0.45,"h":227,"x":644},"rps":{"y":29,"w":181,"anchorX":0.45,"h":201,"x":1114},"escape2":{"y":20,"w":163,"anchorX":0.531,"h":210,"x":949},"hurt_walk0":{"y":40,"w":138,"anchorX":0.45,"h":190,"x":1297},"escape1":{"y":3,"w":157,"anchorX":0.52,"h":227,"x":790},"idle_alt":{"y":3,"w":102,"anchorX":0.55,"h":227,"x":540},"walk2":{"y":4,"w":131,"anchorX":0.55,"h":226,"x":294},"walk1":{"y":0,"w":110,"anchorX":0.55,"h":230,"x":182},"walk0":{"y":3,"w":180,"anchorX":0.499,"h":227,"x":0},"walk3":{"y":0,"w":111,"anchorX":0.541,"h":230,"x":427},"hurt_walk1":{"y":40,"w":141,"anchorX":0.45,"h":190,"x":1437}},"standH":230},"0":{"frames":{"ko":{"y":65,"w":141,"anchorX":0.55,"h":165,"x":1577},"talk":{"y":3,"w":150,"anchorX":0.45,"h":227,"x":648},"rps":{"y":6,"w":163,"anchorX":0.45,"h":224,"x":1116},"escape2":{"y":15,"w":158,"anchorX":0.534,"h":215,"x":956},"hurt_walk0":{"y":30,"w":140,"anchorX":0.451,"h":200,"x":1281},"escape1":{"y":4,"w":154,"anchorX":0.542,"h":226,"x":800},"idle_alt":{"y":0,"w":105,"anchorX":0.55,"h":230,"x":541},"walk2":{"y":6,"w":136,"anchorX":0.513,"h":224,"x":294},"walk1":{"y":4,"w":108,"anchorX":0.491,"h":226,"x":184},"walk0":{"y":5,"w":182,"anchorX":0.504,"h":225,"x":0},"walk3":{"y":4,"w":107,"anchorX":0.491,"h":226,"x":432},"hurt_walk1":{"y":35,"w":152,"anchorX":0.496,"h":195,"x":1423}},"standH":230},"6":{"frames":{"ko":{"y":70,"w":169,"anchorX":0.525,"h":160,"x":1561},"talk":{"y":0,"w":145,"anchorX":0.55,"h":230,"x":629},"rps":{"y":16,"w":173,"anchorX":0.45,"h":214,"x":1109},"escape2":{"y":17,"w":161,"anchorX":0.504,"h":213,"x":946},"hurt_walk0":{"y":36,"w":136,"anchorX":0.497,"h":194,"x":1284},"escape1":{"y":3,"w":168,"anchorX":0.537,"h":227,"x":776},"idle_alt":{"y":2,"w":120,"anchorX":0.55,"h":228,"x":507},"walk2":{"y":3,"w":148,"anchorX":0.515,"h":227,"x":250},"walk1":{"y":3,"w":104,"anchorX":0.55,"h":227,"x":144},"walk0":{"y":3,"w":142,"anchorX":0.51,"h":227,"x":0},"walk3":{"y":2,"w":105,"anchorX":0.55,"h":228,"x":400},"hurt_walk1":{"y":33,"w":137,"anchorX":0.497,"h":197,"x":1422}},"standH":230},"5":{"frames":{"ko":{"y":68,"w":136,"anchorX":0.477,"h":162,"x":1557},"talk":{"y":1,"w":129,"anchorX":0.55,"h":229,"x":701},"rps":{"y":20,"w":155,"anchorX":0.461,"h":210,"x":1133},"escape2":{"y":18,"w":145,"anchorX":0.524,"h":212,"x":986},"hurt_walk0":{"y":40,"w":131,"anchorX":0.475,"h":190,"x":1290},"escape1":{"y":2,"w":152,"anchorX":0.55,"h":228,"x":832},"idle_alt":{"y":0,"w":97,"anchorX":0.55,"h":230,"x":602},"walk2":{"y":3,"w":192,"anchorX":0.509,"h":227,"x":303},"walk1":{"y":0,"w":103,"anchorX":0.55,"h":230,"x":198},"walk0":{"y":3,"w":196,"anchorX":0.513,"h":227,"x":0},"walk3":{"y":1,"w":103,"anchorX":0.55,"h":229,"x":497},"hurt_walk1":{"y":37,"w":132,"anchorX":0.485,"h":193,"x":1423}},"standH":230},"8":{"frames":{"ko":{"y":65,"w":173,"anchorX":0.501,"h":165,"x":1522},"talk":{"y":2,"w":133,"anchorX":0.55,"h":228,"x":676},"rps":{"y":22,"w":148,"anchorX":0.45,"h":208,"x":1096},"escape2":{"y":21,"w":139,"anchorX":0.459,"h":209,"x":955},"hurt_walk0":{"y":31,"w":135,"anchorX":0.503,"h":199,"x":1246},"escape1":{"y":11,"w":142,"anchorX":0.543,"h":219,"x":811},"idle_alt":{"y":3,"w":101,"anchorX":0.549,"h":227,"x":573},"walk2":{"y":0,"w":144,"anchorX":0.515,"h":230,"x":287},"walk1":{"y":0,"w":135,"anchorX":0.515,"h":230,"x":150},"walk0":{"y":0,"w":148,"anchorX":0.514,"h":230,"x":0},"walk3":{"y":0,"w":138,"anchorX":0.539,"h":230,"x":433},"hurt_walk1":{"y":31,"w":137,"anchorX":0.508,"h":199,"x":1383}},"standH":230}});
+
 const assets = {
   menuBg: null,
   stageSelectMap: null,
@@ -562,15 +564,15 @@ function loadAllAssets() {
   loadImagePersistent('./assets/stage3_thay_my_cast.png?v=69', (img) => { assets.stage3ThayMyCast = img; });
   for (const slug of ['thang', 'hung', 'long', 'r2_bao_dat', 'r3_khiem', 'r3_thuan', 'r3_duc_danh', 'r4_luan', 'r4_nghi']) {
     assets.stage2Captives[slug] = { tied: null, free: null };
-    loadImagePersistent(`./assets/stage2_${slug}_tied.png?v=74`, (img) => {
+    loadImagePersistent(`./assets/stage2_${slug}_tied.png?v=77`, (img) => {
       assets.stage2Captives[slug].tied = img;
     });
-    loadImagePersistent(`./assets/stage2_${slug}_free.png?v=74`, (img) => {
+    loadImagePersistent(`./assets/stage2_${slug}_free.png?v=77`, (img) => {
       assets.stage2Captives[slug].free = img;
     });
   }
   for (const r of ROSTER) {
-    loadImagePersistent(`./assets/anims/${r.slug}_atlas.png?v=31`, (img) => {
+    loadImagePersistent(`./assets/anims/${r.slug}_atlas.png?v=77`, (img) => {
       assets.atlases[r.id] = img;
     });
   }
@@ -4010,9 +4012,9 @@ if (stage2Ctx) stage2Ctx.imageSmoothingEnabled = false;
 
 const STAGE2_CAPTIVES_BY_REGION = {
   R1: [
-    { slug: 'thang', name: 'MR. THẮNG', sport: 'TENNIS', x: 240, y: 706, h: 282, color: '#5ecbff' },
+    { slug: 'thang', name: 'MR. THẮNG', sport: 'TENNIS', x: 240, y: 706, h: 278, color: '#5ecbff', portraitSrc: './assets/r1_rfm_thang_portrait.png?v=77' },
     { slug: 'hung',  name: 'MR. HƯNG',  sport: 'PICKLEBALL', x: 672, y: 716, h: 312, color: '#ffe26a' },
-    { slug: 'long',  name: 'MR. LONG',  sport: 'BÓNG RỔ', x: 1104, y: 706, h: 214, color: '#ff6b8b' },
+    { slug: 'long',  name: 'MR. LONG',  sport: 'BÓNG RỔ', x: 1104, y: 706, h: 278, color: '#ff6b8b', portraitSrc: './assets/r1_rfm_long_portrait.png?v=77' },
   ],
   R2: [
     { slug: 'r2_bao_dat', name: 'MR. BẢO ĐẠT', sport: 'RFM R2', x: 672, y: 716, h: 256, color: '#5ecbff', portraitSrc: './assets/r2/r2_bao_dat_portrait.png?v=75' },
