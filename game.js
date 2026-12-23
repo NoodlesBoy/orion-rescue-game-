@@ -109,8 +109,8 @@ const ROSTER = [
     startX: 136,
     startY: 626,
     baseH: 228,
-    portraitSrc: './assets/quoc_portrait.png?v=79',
-    portraitInjuredSrc: './assets/quoc_portrait_injured.png?v=79',
+    portraitSrc: './assets/quoc_portrait.png?v=80',
+    portraitInjuredSrc: './assets/quoc_portrait_injured.png?v=80',
   },
   {
     id: 1,
@@ -122,8 +122,8 @@ const ROSTER = [
     startX: 224,
     startY: 548,
     baseH: 228,
-    portraitSrc: './assets/tu_portrait.png?v=79',
-    portraitInjuredSrc: './assets/tu_portrait_injured.png?v=79',
+    portraitSrc: './assets/tu_portrait.png?v=80',
+    portraitInjuredSrc: './assets/tu_portrait_injured.png?v=80',
   },
   {
     id: 2,
@@ -135,8 +135,8 @@ const ROSTER = [
     startX: 318,
     startY: 632,
     baseH: 226,
-    portraitSrc: './assets/tan_portrait.png?v=79',
-    portraitInjuredSrc: './assets/tan_portrait_injured.png?v=79',
+    portraitSrc: './assets/tan_portrait.png?v=80',
+    portraitInjuredSrc: './assets/tan_portrait_injured.png?v=80',
   },
   {
     id: 3,
@@ -148,8 +148,8 @@ const ROSTER = [
     startX: 416,
     startY: 544,
     baseH: 228,
-    portraitSrc: './assets/tung_portrait.png?v=79',
-    portraitInjuredSrc: './assets/tung_portrait_injured.png?v=79',
+    portraitSrc: './assets/tung_portrait.png?v=80',
+    portraitInjuredSrc: './assets/tung_portrait_injured.png?v=80',
   },
   {
     id: 4,
@@ -161,8 +161,8 @@ const ROSTER = [
     startX: 506,
     startY: 626,
     baseH: 230,
-    portraitSrc: './assets/chung_portrait.png?v=79',
-    portraitInjuredSrc: './assets/chung_portrait_injured.png?v=79',
+    portraitSrc: './assets/chung_portrait.png?v=80',
+    portraitInjuredSrc: './assets/chung_portrait_injured.png?v=80',
   },
   {
     id: 5,
@@ -174,8 +174,8 @@ const ROSTER = [
     startX: 604,
     startY: 548,
     baseH: 224,
-    portraitSrc: './assets/hieu_portrait.png?v=79',
-    portraitInjuredSrc: './assets/hieu_portrait_injured.png?v=79',
+    portraitSrc: './assets/hieu_portrait.png?v=80',
+    portraitInjuredSrc: './assets/hieu_portrait_injured.png?v=80',
   },
   {
     id: 6,
@@ -187,8 +187,8 @@ const ROSTER = [
     startX: 696,
     startY: 632,
     baseH: 230,
-    portraitSrc: './assets/hoa_portrait.png?v=79',
-    portraitInjuredSrc: './assets/hoa_portrait_injured.png?v=79',
+    portraitSrc: './assets/hoa_portrait.png?v=80',
+    portraitInjuredSrc: './assets/hoa_portrait_injured.png?v=80',
   },
   {
     id: 7,
@@ -200,8 +200,8 @@ const ROSTER = [
     startX: 794,
     startY: 552,
     baseH: 226,
-    portraitSrc: './assets/tuan_portrait.png?v=79',
-    portraitInjuredSrc: './assets/tuan_portrait_injured.png?v=79',
+    portraitSrc: './assets/tuan_portrait.png?v=80',
+    portraitInjuredSrc: './assets/tuan_portrait_injured.png?v=80',
   },
   {
     id: 8,
@@ -213,49 +213,49 @@ const ROSTER = [
     startX: 876,
     startY: 626,
     baseH: 226,
-    portraitSrc: './assets/hoan_portrait.png?v=79',
-    portraitInjuredSrc: './assets/hoan_portrait_injured.png?v=79',
+    portraitSrc: './assets/hoan_portrait.png?v=80',
+    portraitInjuredSrc: './assets/hoan_portrait_injured.png?v=80',
   },
 ];
 
 const ROSTER_R4 = [
-  { id: 10, slug: 'r4_hieu',  tag: 'Mr. Hiếu',  role: 'TEAMLEAD R4', color: '#5ecbff', skin: '#e7b690', startX: 136, startY: 626, baseH: 228, portraitSrc: './assets/r4/r4_hieu_portrait.png?v=53',  portraitInjuredSrc: './assets/r4/r4_hieu_portrait_injured.png?v=53',  atlasSrc: './assets/r4/anims/r4_hieu_atlas.png?v=53' },
-  { id: 11, slug: 'r4_huynh', tag: 'Mr. Huynh', role: 'TEAMLEAD R4', color: '#ffe26a', skin: '#e8b996', startX: 256, startY: 610, baseH: 230, portraitSrc: './assets/r4/r4_huynh_portrait.png?v=53', portraitInjuredSrc: './assets/r4/r4_huynh_portrait_injured.png?v=53', atlasSrc: './assets/r4/anims/r4_huynh_atlas.png?v=53' },
-  { id: 12, slug: 'r4_kiet',  tag: 'Mr. Kiệt',  role: 'TEAMLEAD R4', color: '#5cff9a', skin: '#e4b38f', startX: 376, startY: 634, baseH: 228, portraitSrc: './assets/r4/r4_kiet_portrait.png?v=53',  portraitInjuredSrc: './assets/r4/r4_kiet_portrait_injured.png?v=53',  atlasSrc: './assets/r4/anims/r4_kiet_atlas.png?v=53' },
-  { id: 13, slug: 'r4_luan',  tag: 'Mr. Luân',  role: 'TEAMLEAD R4', color: '#ff6b8b', skin: '#e6b793', startX: 496, startY: 616, baseH: 228, portraitSrc: './assets/r4/r4_luan_portrait.png?v=53',  portraitInjuredSrc: './assets/r4/r4_luan_portrait_injured.png?v=53',  atlasSrc: './assets/r4/anims/r4_luan_atlas.png?v=53' },
-  { id: 14, slug: 'r4_nhon',  tag: 'Mr. Nhơn',  role: 'TEAMLEAD R4', color: '#b48cff', skin: '#e2b18c', startX: 616, startY: 632, baseH: 228, portraitSrc: './assets/r4/r4_nhon_portrait.png?v=53',  portraitInjuredSrc: './assets/r4/r4_nhon_portrait_injured.png?v=53',  atlasSrc: './assets/r4/anims/r4_nhon_atlas.png?v=53' },
-  { id: 15, slug: 'r4_phu',   tag: 'Mr. Phú',   role: 'TEAMLEAD R4', color: '#ff9e4a', skin: '#e6b792', startX: 736, startY: 612, baseH: 230, portraitSrc: './assets/r4/r4_phu_portrait.png?v=53',   portraitInjuredSrc: './assets/r4/r4_phu_portrait_injured.png?v=53',   atlasSrc: './assets/r4/anims/r4_phu_atlas.png?v=53' },
-  { id: 16, slug: 'r4_toan',  tag: 'Mr. Toàn',  role: 'TEAMLEAD R4', color: '#4ef2d2', skin: '#e7b996', startX: 856, startY: 630, baseH: 228, portraitSrc: './assets/r4/r4_toan_portrait.png?v=53',  portraitInjuredSrc: './assets/r4/r4_toan_portrait_injured.png?v=53',  atlasSrc: './assets/r4/anims/r4_toan_atlas.png?v=53' },
-  { id: 17, slug: 'r4_vuy',   tag: 'Mr. Vuy',   role: 'TEAMLEAD R4', color: '#ff70c8', skin: '#e5b690', startX: 196, startY: 676, baseH: 228, portraitSrc: './assets/r4/r4_vuy_portrait.png?v=53',   portraitInjuredSrc: './assets/r4/r4_vuy_portrait_injured.png?v=53',   atlasSrc: './assets/r4/anims/r4_vuy_atlas.png?v=53' },
-  { id: 18, slug: 'r4_vu',    tag: 'Mr. Vũ',    role: 'TEAMLEAD R4', color: '#ffd166', skin: '#e5b58f', startX: 816, startY: 678, baseH: 230, portraitSrc: './assets/r4/r4_vu_portrait.png?v=53',    portraitInjuredSrc: './assets/r4/r4_vu_portrait_injured.png?v=53',    atlasSrc: './assets/r4/anims/r4_vu_atlas.png?v=53' },
+  { id: 10, slug: 'r4_hieu',  tag: 'Mr. Hiếu',  role: 'TEAMLEAD R4', color: '#5ecbff', skin: '#e7b690', startX: 136, startY: 626, baseH: 228, portraitSrc: './assets/r4/r4_hieu_portrait.png?v=80',  portraitInjuredSrc: './assets/r4/r4_hieu_portrait_injured.png?v=80',  atlasSrc: './assets/r4/anims/r4_hieu_atlas.png?v=53' },
+  { id: 11, slug: 'r4_huynh', tag: 'Mr. Huynh', role: 'TEAMLEAD R4', color: '#ffe26a', skin: '#e8b996', startX: 256, startY: 610, baseH: 230, portraitSrc: './assets/r4/r4_huynh_portrait.png?v=80', portraitInjuredSrc: './assets/r4/r4_huynh_portrait_injured.png?v=80', atlasSrc: './assets/r4/anims/r4_huynh_atlas.png?v=53' },
+  { id: 12, slug: 'r4_kiet',  tag: 'Mr. Kiệt',  role: 'TEAMLEAD R4', color: '#5cff9a', skin: '#e4b38f', startX: 376, startY: 634, baseH: 228, portraitSrc: './assets/r4/r4_kiet_portrait.png?v=80',  portraitInjuredSrc: './assets/r4/r4_kiet_portrait_injured.png?v=80',  atlasSrc: './assets/r4/anims/r4_kiet_atlas.png?v=53' },
+  { id: 13, slug: 'r4_luan',  tag: 'Mr. Luân',  role: 'TEAMLEAD R4', color: '#ff6b8b', skin: '#e6b793', startX: 496, startY: 616, baseH: 228, portraitSrc: './assets/r4/r4_luan_portrait.png?v=80',  portraitInjuredSrc: './assets/r4/r4_luan_portrait_injured.png?v=80',  atlasSrc: './assets/r4/anims/r4_luan_atlas.png?v=53' },
+  { id: 14, slug: 'r4_nhon',  tag: 'Mr. Nhơn',  role: 'TEAMLEAD R4', color: '#b48cff', skin: '#e2b18c', startX: 616, startY: 632, baseH: 228, portraitSrc: './assets/r4/r4_nhon_portrait.png?v=80',  portraitInjuredSrc: './assets/r4/r4_nhon_portrait_injured.png?v=80',  atlasSrc: './assets/r4/anims/r4_nhon_atlas.png?v=53' },
+  { id: 15, slug: 'r4_phu',   tag: 'Mr. Phú',   role: 'TEAMLEAD R4', color: '#ff9e4a', skin: '#e6b792', startX: 736, startY: 612, baseH: 230, portraitSrc: './assets/r4/r4_phu_portrait.png?v=80',   portraitInjuredSrc: './assets/r4/r4_phu_portrait_injured.png?v=80',   atlasSrc: './assets/r4/anims/r4_phu_atlas.png?v=53' },
+  { id: 16, slug: 'r4_toan',  tag: 'Mr. Toàn',  role: 'TEAMLEAD R4', color: '#4ef2d2', skin: '#e7b996', startX: 856, startY: 630, baseH: 228, portraitSrc: './assets/r4/r4_toan_portrait.png?v=80',  portraitInjuredSrc: './assets/r4/r4_toan_portrait_injured.png?v=80',  atlasSrc: './assets/r4/anims/r4_toan_atlas.png?v=53' },
+  { id: 17, slug: 'r4_vuy',   tag: 'Mr. Vuy',   role: 'TEAMLEAD R4', color: '#ff70c8', skin: '#e5b690', startX: 196, startY: 676, baseH: 228, portraitSrc: './assets/r4/r4_vuy_portrait.png?v=80',   portraitInjuredSrc: './assets/r4/r4_vuy_portrait_injured.png?v=80',   atlasSrc: './assets/r4/anims/r4_vuy_atlas.png?v=53' },
+  { id: 18, slug: 'r4_vu',    tag: 'Mr. Vũ',    role: 'TEAMLEAD R4', color: '#ffd166', skin: '#e5b58f', startX: 816, startY: 678, baseH: 230, portraitSrc: './assets/r4/r4_vu_portrait.png?v=80',    portraitInjuredSrc: './assets/r4/r4_vu_portrait_injured.png?v=80',    atlasSrc: './assets/r4/anims/r4_vu_atlas.png?v=53' },
 ];
 
 const ROSTER_R2 = [
-  { id: 20, slug: 'r2_anh_tuan',     tag: 'Mr. Anh Tuấn',     role: 'TEAMLEAD R2', color: '#5ecbff', skin: '#e7b690', startX: 160, startY: 626, baseH: 230, portraitSrc: './assets/r2/r2_anh_tuan_portrait.png?v=74',     portraitInjuredSrc: './assets/r2/r2_anh_tuan_portrait_injured.png?v=74',     atlasSrc: './assets/r2/anims/r2_anh_tuan_atlas.png?v=76' },
-  { id: 21, slug: 'r2_duc_loc',      tag: 'Mr. Đức Lộc',      role: 'TEAMLEAD R2', color: '#ffe26a', skin: '#e8b996', startX: 300, startY: 610, baseH: 230, portraitSrc: './assets/r2/r2_duc_loc_portrait.png?v=74',      portraitInjuredSrc: './assets/r2/r2_duc_loc_portrait_injured.png?v=74',      atlasSrc: './assets/r2/anims/r2_duc_loc_atlas.png?v=76' },
-  { id: 22, slug: 'r2_duong_tinh',   tag: 'Mr. Dương Tính',   role: 'TEAMLEAD R2', color: '#5cff9a', skin: '#e4b38f', startX: 440, startY: 634, baseH: 230, portraitSrc: './assets/r2/r2_duong_tinh_portrait.png?v=74',   portraitInjuredSrc: './assets/r2/r2_duong_tinh_portrait_injured.png?v=74',   atlasSrc: './assets/r2/anims/r2_duong_tinh_atlas.png?v=76' },
-  { id: 23, slug: 'r2_minh_thanh',   tag: 'Mr. Minh Thành',   role: 'TEAMLEAD R2', color: '#ff6b8b', skin: '#e6b793', startX: 580, startY: 614, baseH: 230, portraitSrc: './assets/r2/r2_minh_thanh_portrait.png?v=74',   portraitInjuredSrc: './assets/r2/r2_minh_thanh_portrait_injured.png?v=74',   atlasSrc: './assets/r2/anims/r2_minh_thanh_atlas.png?v=76' },
-  { id: 24, slug: 'r2_nguyen_tinh',  tag: 'Mr. Nguyên Tính',  role: 'TEAMLEAD R2', color: '#b48cff', skin: '#e2b18c', startX: 720, startY: 632, baseH: 230, portraitSrc: './assets/r2/r2_nguyen_tinh_portrait.png?v=74',  portraitInjuredSrc: './assets/r2/r2_nguyen_tinh_portrait_injured.png?v=74',  atlasSrc: './assets/r2/anims/r2_nguyen_tinh_atlas.png?v=76' },
-  { id: 25, slug: 'r2_thanh_nguyen', tag: 'Mr. Thanh Nguyên', role: 'TEAMLEAD R2', color: '#ff9e4a', skin: '#e6b792', startX: 850, startY: 618, baseH: 230, portraitSrc: './assets/r2/r2_thanh_nguyen_portrait.png?v=74', portraitInjuredSrc: './assets/r2/r2_thanh_nguyen_portrait_injured.png?v=74', atlasSrc: './assets/r2/anims/r2_thanh_nguyen_atlas.png?v=76' },
+  { id: 20, slug: 'r2_anh_tuan',     tag: 'Mr. Anh Tuấn',     role: 'TEAMLEAD R2', color: '#5ecbff', skin: '#e7b690', startX: 160, startY: 626, baseH: 230, portraitSrc: './assets/r2/r2_anh_tuan_portrait.png?v=80',     portraitInjuredSrc: './assets/r2/r2_anh_tuan_portrait_injured.png?v=80',     atlasSrc: './assets/r2/anims/r2_anh_tuan_atlas.png?v=76' },
+  { id: 21, slug: 'r2_duc_loc',      tag: 'Mr. Đức Lộc',      role: 'TEAMLEAD R2', color: '#ffe26a', skin: '#e8b996', startX: 300, startY: 610, baseH: 230, portraitSrc: './assets/r2/r2_duc_loc_portrait.png?v=80',      portraitInjuredSrc: './assets/r2/r2_duc_loc_portrait_injured.png?v=80',      atlasSrc: './assets/r2/anims/r2_duc_loc_atlas.png?v=76' },
+  { id: 22, slug: 'r2_duong_tinh',   tag: 'Mr. Dương Tính',   role: 'TEAMLEAD R2', color: '#5cff9a', skin: '#e4b38f', startX: 440, startY: 634, baseH: 230, portraitSrc: './assets/r2/r2_duong_tinh_portrait.png?v=80',   portraitInjuredSrc: './assets/r2/r2_duong_tinh_portrait_injured.png?v=80',   atlasSrc: './assets/r2/anims/r2_duong_tinh_atlas.png?v=76' },
+  { id: 23, slug: 'r2_minh_thanh',   tag: 'Mr. Minh Thành',   role: 'TEAMLEAD R2', color: '#ff6b8b', skin: '#e6b793', startX: 580, startY: 614, baseH: 230, portraitSrc: './assets/r2/r2_minh_thanh_portrait.png?v=80',   portraitInjuredSrc: './assets/r2/r2_minh_thanh_portrait_injured.png?v=80',   atlasSrc: './assets/r2/anims/r2_minh_thanh_atlas.png?v=76' },
+  { id: 24, slug: 'r2_nguyen_tinh',  tag: 'Mr. Nguyên Tính',  role: 'TEAMLEAD R2', color: '#b48cff', skin: '#e2b18c', startX: 720, startY: 632, baseH: 230, portraitSrc: './assets/r2/r2_nguyen_tinh_portrait.png?v=80',  portraitInjuredSrc: './assets/r2/r2_nguyen_tinh_portrait_injured.png?v=80',  atlasSrc: './assets/r2/anims/r2_nguyen_tinh_atlas.png?v=76' },
+  { id: 25, slug: 'r2_thanh_nguyen', tag: 'Mr. Thanh Nguyên', role: 'TEAMLEAD R2', color: '#ff9e4a', skin: '#e6b792', startX: 850, startY: 618, baseH: 230, portraitSrc: './assets/r2/r2_thanh_nguyen_portrait.png?v=80', portraitInjuredSrc: './assets/r2/r2_thanh_nguyen_portrait_injured.png?v=80', atlasSrc: './assets/r2/anims/r2_thanh_nguyen_atlas.png?v=76' },
 ];
 
 const ROSTER_R3 = [
-  { id: 30, slug: 'r3_cong_danh', tag: 'Mr. Công Danh', role: 'TEAMLEAD R3', color: '#5ecbff', skin: '#e7b690', startX: 130, startY: 590, baseH: 230, portraitSrc: './assets/r3/r3_cong_danh_portrait.png?v=74', portraitInjuredSrc: './assets/r3/r3_cong_danh_portrait_injured.png?v=74', atlasSrc: './assets/r3/anims/r3_cong_danh_atlas.png?v=76' },
-  { id: 31, slug: 'r3_hung',      tag: 'Mr. Hưng',      role: 'TEAMLEAD R3', color: '#ffe26a', skin: '#e8b996', startX: 230, startY: 625, baseH: 230, portraitSrc: './assets/r3/r3_hung_portrait.png?v=74',      portraitInjuredSrc: './assets/r3/r3_hung_portrait_injured.png?v=74',      atlasSrc: './assets/r3/anims/r3_hung_atlas.png?v=76' },
-  { id: 32, slug: 'r3_hai',       tag: 'Mr. Hải',       role: 'TEAMLEAD R3', color: '#5cff9a', skin: '#e4b38f', startX: 330, startY: 592, baseH: 230, portraitSrc: './assets/r3/r3_hai_portrait.png?v=74',       portraitInjuredSrc: './assets/r3/r3_hai_portrait_injured.png?v=74',       atlasSrc: './assets/r3/anims/r3_hai_atlas.png?v=76' },
-  { id: 33, slug: 'r3_khoa',      tag: 'Mr. Khoa',      role: 'TEAMLEAD R3', color: '#ff6b8b', skin: '#e6b793', startX: 430, startY: 632, baseH: 230, portraitSrc: './assets/r3/r3_khoa_portrait.png?v=74',      portraitInjuredSrc: './assets/r3/r3_khoa_portrait_injured.png?v=74',      atlasSrc: './assets/r3/anims/r3_khoa_atlas.png?v=76' },
-  { id: 34, slug: 'r3_long',      tag: 'Mr. Long',      role: 'TEAMLEAD R3', color: '#b48cff', skin: '#e2b18c', startX: 530, startY: 594, baseH: 230, portraitSrc: './assets/r3/r3_long_portrait.png?v=74',      portraitInjuredSrc: './assets/r3/r3_long_portrait_injured.png?v=74',      atlasSrc: './assets/r3/anims/r3_long_atlas.png?v=76' },
-  { id: 35, slug: 'r3_nghia',     tag: 'Mr. Nghĩa',     role: 'TEAMLEAD R3', color: '#ff9e4a', skin: '#e6b792', startX: 630, startY: 630, baseH: 230, portraitSrc: './assets/r3/r3_nghia_portrait.png?v=74',     portraitInjuredSrc: './assets/r3/r3_nghia_portrait_injured.png?v=74',     atlasSrc: './assets/r3/anims/r3_nghia_atlas.png?v=76' },
-  { id: 36, slug: 'r3_phong',     tag: 'Mr. Phong',     role: 'TEAMLEAD R3', color: '#4ef2d2', skin: '#e7b996', startX: 730, startY: 596, baseH: 230, portraitSrc: './assets/r3/r3_phong_portrait.png?v=74',     portraitInjuredSrc: './assets/r3/r3_phong_portrait_injured.png?v=74',     atlasSrc: './assets/r3/anims/r3_phong_atlas.png?v=76' },
-  { id: 37, slug: 'r3_phu',       tag: 'Mr. Phú',       role: 'TEAMLEAD R3', color: '#ff70c8', skin: '#e5b690', startX: 830, startY: 628, baseH: 230, portraitSrc: './assets/r3/r3_phu_portrait.png?v=74',       portraitInjuredSrc: './assets/r3/r3_phu_portrait_injured.png?v=74',       atlasSrc: './assets/r3/anims/r3_phu_atlas.png?v=76' },
-  { id: 38, slug: 'r3_quang_huy', tag: 'Mr. Quang Huy', role: 'TEAMLEAD R3', color: '#ffd166', skin: '#e5b58f', startX: 165, startY: 676, baseH: 230, portraitSrc: './assets/r3/r3_quang_huy_portrait.png?v=74', portraitInjuredSrc: './assets/r3/r3_quang_huy_portrait_injured.png?v=74', atlasSrc: './assets/r3/anims/r3_quang_huy_atlas.png?v=76' },
-  { id: 39, slug: 'r3_son',       tag: 'Mr. Sơn',       role: 'TEAMLEAD R3', color: '#7daeff', skin: '#e7b690', startX: 265, startY: 660, baseH: 230, portraitSrc: './assets/r3/r3_son_portrait.png?v=74',       portraitInjuredSrc: './assets/r3/r3_son_portrait_injured.png?v=74',       atlasSrc: './assets/r3/anims/r3_son_atlas.png?v=76' },
-  { id: 40, slug: 'r3_that',      tag: 'Mr. Thật',      role: 'TEAMLEAD R3', color: '#4de37e', skin: '#e8b996', startX: 365, startY: 682, baseH: 230, portraitSrc: './assets/r3/r3_that_portrait.png?v=74',      portraitInjuredSrc: './assets/r3/r3_that_portrait_injured.png?v=74',      atlasSrc: './assets/r3/anims/r3_that_atlas.png?v=76' },
-  { id: 41, slug: 'r3_toan',      tag: 'Mr. Toàn',      role: 'TEAMLEAD R3', color: '#ff85d8', skin: '#e4b38f', startX: 465, startY: 664, baseH: 230, portraitSrc: './assets/r3/r3_toan_portrait.png?v=74',      portraitInjuredSrc: './assets/r3/r3_toan_portrait_injured.png?v=74',      atlasSrc: './assets/r3/anims/r3_toan_atlas.png?v=76' },
-  { id: 42, slug: 'r3_vu',        tag: 'Mr. Vũ',        role: 'TEAMLEAD R3', color: '#4de8ff', skin: '#e6b793', startX: 565, startY: 684, baseH: 230, portraitSrc: './assets/r3/r3_vu_portrait.png?v=74',        portraitInjuredSrc: './assets/r3/r3_vu_portrait_injured.png?v=74',        atlasSrc: './assets/r3/anims/r3_vu_atlas.png?v=76' },
-  { id: 43, slug: 'r3_duoc',      tag: 'Mr. Được',      role: 'TEAMLEAD R3', color: '#ffb347', skin: '#e2b18c', startX: 665, startY: 662, baseH: 230, portraitSrc: './assets/r3/r3_duoc_portrait.png?v=74',      portraitInjuredSrc: './assets/r3/r3_duoc_portrait_injured.png?v=74',      atlasSrc: './assets/r3/anims/r3_duoc_atlas.png?v=76' },
-  { id: 44, slug: 'r3_duc',       tag: 'Mr. Đức',       role: 'TEAMLEAD R3', color: '#a78bfa', skin: '#e6b792', startX: 765, startY: 682, baseH: 230, portraitSrc: './assets/r3/r3_duc_portrait.png?v=74',       portraitInjuredSrc: './assets/r3/r3_duc_portrait_injured.png?v=74',       atlasSrc: './assets/r3/anims/r3_duc_atlas.png?v=76' },
-  { id: 45, slug: 'r3_duc_huy',   tag: 'Mr. Đức Huy',   role: 'TEAMLEAD R3', color: '#f472b6', skin: '#e7b996', startX: 865, startY: 668, baseH: 230, portraitSrc: './assets/r3/r3_duc_huy_portrait.png?v=74',   portraitInjuredSrc: './assets/r3/r3_duc_huy_portrait_injured.png?v=74',   atlasSrc: './assets/r3/anims/r3_duc_huy_atlas.png?v=76' },
+  { id: 30, slug: 'r3_cong_danh', tag: 'Mr. Công Danh', role: 'TEAMLEAD R3', color: '#5ecbff', skin: '#e7b690', startX: 130, startY: 590, baseH: 230, portraitSrc: './assets/r3/r3_cong_danh_portrait.png?v=80', portraitInjuredSrc: './assets/r3/r3_cong_danh_portrait_injured.png?v=80', atlasSrc: './assets/r3/anims/r3_cong_danh_atlas.png?v=76' },
+  { id: 31, slug: 'r3_hung',      tag: 'Mr. Hưng',      role: 'TEAMLEAD R3', color: '#ffe26a', skin: '#e8b996', startX: 230, startY: 625, baseH: 230, portraitSrc: './assets/r3/r3_hung_portrait.png?v=80',      portraitInjuredSrc: './assets/r3/r3_hung_portrait_injured.png?v=80',      atlasSrc: './assets/r3/anims/r3_hung_atlas.png?v=76' },
+  { id: 32, slug: 'r3_hai',       tag: 'Mr. Hải',       role: 'TEAMLEAD R3', color: '#5cff9a', skin: '#e4b38f', startX: 330, startY: 592, baseH: 230, portraitSrc: './assets/r3/r3_hai_portrait.png?v=80',       portraitInjuredSrc: './assets/r3/r3_hai_portrait_injured.png?v=80',       atlasSrc: './assets/r3/anims/r3_hai_atlas.png?v=76' },
+  { id: 33, slug: 'r3_khoa',      tag: 'Mr. Khoa',      role: 'TEAMLEAD R3', color: '#ff6b8b', skin: '#e6b793', startX: 430, startY: 632, baseH: 230, portraitSrc: './assets/r3/r3_khoa_portrait.png?v=80',      portraitInjuredSrc: './assets/r3/r3_khoa_portrait_injured.png?v=80',      atlasSrc: './assets/r3/anims/r3_khoa_atlas.png?v=76' },
+  { id: 34, slug: 'r3_long',      tag: 'Mr. Long',      role: 'TEAMLEAD R3', color: '#b48cff', skin: '#e2b18c', startX: 530, startY: 594, baseH: 230, portraitSrc: './assets/r3/r3_long_portrait.png?v=80',      portraitInjuredSrc: './assets/r3/r3_long_portrait_injured.png?v=80',      atlasSrc: './assets/r3/anims/r3_long_atlas.png?v=76' },
+  { id: 35, slug: 'r3_nghia',     tag: 'Mr. Nghĩa',     role: 'TEAMLEAD R3', color: '#ff9e4a', skin: '#e6b792', startX: 630, startY: 630, baseH: 230, portraitSrc: './assets/r3/r3_nghia_portrait.png?v=80',     portraitInjuredSrc: './assets/r3/r3_nghia_portrait_injured.png?v=80',     atlasSrc: './assets/r3/anims/r3_nghia_atlas.png?v=76' },
+  { id: 36, slug: 'r3_phong',     tag: 'Mr. Phong',     role: 'TEAMLEAD R3', color: '#4ef2d2', skin: '#e7b996', startX: 730, startY: 596, baseH: 230, portraitSrc: './assets/r3/r3_phong_portrait.png?v=80',     portraitInjuredSrc: './assets/r3/r3_phong_portrait_injured.png?v=80',     atlasSrc: './assets/r3/anims/r3_phong_atlas.png?v=76' },
+  { id: 37, slug: 'r3_phu',       tag: 'Mr. Phú',       role: 'TEAMLEAD R3', color: '#ff70c8', skin: '#e5b690', startX: 830, startY: 628, baseH: 230, portraitSrc: './assets/r3/r3_phu_portrait.png?v=80',       portraitInjuredSrc: './assets/r3/r3_phu_portrait_injured.png?v=80',       atlasSrc: './assets/r3/anims/r3_phu_atlas.png?v=76' },
+  { id: 38, slug: 'r3_quang_huy', tag: 'Mr. Quang Huy', role: 'TEAMLEAD R3', color: '#ffd166', skin: '#e5b58f', startX: 165, startY: 676, baseH: 230, portraitSrc: './assets/r3/r3_quang_huy_portrait.png?v=80', portraitInjuredSrc: './assets/r3/r3_quang_huy_portrait_injured.png?v=80', atlasSrc: './assets/r3/anims/r3_quang_huy_atlas.png?v=76' },
+  { id: 39, slug: 'r3_son',       tag: 'Mr. Sơn',       role: 'TEAMLEAD R3', color: '#7daeff', skin: '#e7b690', startX: 265, startY: 660, baseH: 230, portraitSrc: './assets/r3/r3_son_portrait.png?v=80',       portraitInjuredSrc: './assets/r3/r3_son_portrait_injured.png?v=80',       atlasSrc: './assets/r3/anims/r3_son_atlas.png?v=76' },
+  { id: 40, slug: 'r3_that',      tag: 'Mr. Thật',      role: 'TEAMLEAD R3', color: '#4de37e', skin: '#e8b996', startX: 365, startY: 682, baseH: 230, portraitSrc: './assets/r3/r3_that_portrait.png?v=80',      portraitInjuredSrc: './assets/r3/r3_that_portrait_injured.png?v=80',      atlasSrc: './assets/r3/anims/r3_that_atlas.png?v=76' },
+  { id: 41, slug: 'r3_toan',      tag: 'Mr. Toàn',      role: 'TEAMLEAD R3', color: '#ff85d8', skin: '#e4b38f', startX: 465, startY: 664, baseH: 230, portraitSrc: './assets/r3/r3_toan_portrait.png?v=80',      portraitInjuredSrc: './assets/r3/r3_toan_portrait_injured.png?v=80',      atlasSrc: './assets/r3/anims/r3_toan_atlas.png?v=76' },
+  { id: 42, slug: 'r3_vu',        tag: 'Mr. Vũ',        role: 'TEAMLEAD R3', color: '#4de8ff', skin: '#e6b793', startX: 565, startY: 684, baseH: 230, portraitSrc: './assets/r3/r3_vu_portrait.png?v=80',        portraitInjuredSrc: './assets/r3/r3_vu_portrait_injured.png?v=80',        atlasSrc: './assets/r3/anims/r3_vu_atlas.png?v=76' },
+  { id: 43, slug: 'r3_duoc',      tag: 'Mr. Được',      role: 'TEAMLEAD R3', color: '#ffb347', skin: '#e2b18c', startX: 665, startY: 662, baseH: 230, portraitSrc: './assets/r3/r3_duoc_portrait.png?v=80',      portraitInjuredSrc: './assets/r3/r3_duoc_portrait_injured.png?v=80',      atlasSrc: './assets/r3/anims/r3_duoc_atlas.png?v=76' },
+  { id: 44, slug: 'r3_duc',       tag: 'Mr. Đức',       role: 'TEAMLEAD R3', color: '#a78bfa', skin: '#e6b792', startX: 765, startY: 682, baseH: 230, portraitSrc: './assets/r3/r3_duc_portrait.png?v=80',       portraitInjuredSrc: './assets/r3/r3_duc_portrait_injured.png?v=80',       atlasSrc: './assets/r3/anims/r3_duc_atlas.png?v=76' },
+  { id: 45, slug: 'r3_duc_huy',   tag: 'Mr. Đức Huy',   role: 'TEAMLEAD R3', color: '#f472b6', skin: '#e7b996', startX: 865, startY: 668, baseH: 230, portraitSrc: './assets/r3/r3_duc_huy_portrait.png?v=80',   portraitInjuredSrc: './assets/r3/r3_duc_huy_portrait_injured.png?v=80',   atlasSrc: './assets/r3/anims/r3_duc_huy_atlas.png?v=76' },
 ];
 
 const REGION_ROSTERS = {
@@ -563,7 +563,7 @@ function loadAllAssets() {
     });
   }
   for (const r of ROSTER) {
-    loadImagePersistent(`./assets/anims/${r.slug}_atlas.png?v=79`, (img) => {
+    loadImagePersistent(`./assets/anims/${r.slug}_atlas.png?v=80`, (img) => {
       assets.atlases[r.id] = img;
     });
   }
@@ -4019,21 +4019,21 @@ if (stage2Ctx) stage2Ctx.imageSmoothingEnabled = false;
 
 const STAGE2_CAPTIVES_BY_REGION = {
   R1: [
-    { slug: 'thang', name: 'MR. THẮNG', sport: 'TENNIS', x: 240, y: 706, h: 278, color: '#5ecbff', portraitSrc: './assets/r1_rfm_thang_portrait.png?v=79' },
+    { slug: 'thang', name: 'MR. THẮNG', sport: 'TENNIS', x: 240, y: 706, h: 278, color: '#5ecbff', portraitSrc: './assets/r1_rfm_thang_portrait.png?v=80' },
     { slug: 'hung',  name: 'MR. HƯNG',  sport: 'PICKLEBALL', x: 672, y: 716, h: 312, color: '#ffe26a' },
-    { slug: 'long',  name: 'MR. LONG',  sport: 'BÓNG RỔ', x: 1104, y: 706, h: 278, color: '#ff6b8b', portraitSrc: './assets/r1_rfm_long_portrait.png?v=79' },
+    { slug: 'long',  name: 'MR. LONG',  sport: 'BÓNG RỔ', x: 1104, y: 706, h: 278, color: '#ff6b8b', portraitSrc: './assets/r1_rfm_long_portrait.png?v=80' },
   ],
   R2: [
-    { slug: 'r2_bao_dat', name: 'MR. BẢO ĐẠT', sport: 'RFM R2', x: 672, y: 716, h: 256, color: '#5ecbff', portraitSrc: './assets/r2/r2_bao_dat_portrait.png?v=75' },
+    { slug: 'r2_bao_dat', name: 'MR. BẢO ĐẠT', sport: 'RFM R2', x: 672, y: 716, h: 256, color: '#5ecbff', portraitSrc: './assets/r2/r2_bao_dat_portrait.png?v=80' },
   ],
   R3: [
-    { slug: 'r3_khiem',    name: 'MR. KHIÊM',    sport: 'RFM R3', x: 240,  y: 706, h: 278, color: '#5ecbff', portraitSrc: './assets/r3/r3_khiem_portrait.png?v=75' },
-    { slug: 'r3_thuan',    name: 'MR. THUẬN',    sport: 'RFM R3', x: 672,  y: 716, h: 278, color: '#ffe26a', portraitSrc: './assets/r3/r3_thuan_portrait.png?v=75' },
-    { slug: 'r3_duc_danh', name: 'MR. ĐỨC DANH', sport: 'RFM R3', x: 1104, y: 706, h: 278, color: '#ff6b8b', portraitSrc: './assets/r3/r3_duc_danh_portrait.png?v=75' },
+    { slug: 'r3_khiem',    name: 'MR. KHIÊM',    sport: 'RFM R3', x: 240,  y: 706, h: 278, color: '#5ecbff', portraitSrc: './assets/r3/r3_khiem_portrait.png?v=80' },
+    { slug: 'r3_thuan',    name: 'MR. THUẬN',    sport: 'RFM R3', x: 672,  y: 716, h: 278, color: '#ffe26a', portraitSrc: './assets/r3/r3_thuan_portrait.png?v=80' },
+    { slug: 'r3_duc_danh', name: 'MR. ĐỨC DANH', sport: 'RFM R3', x: 1104, y: 706, h: 278, color: '#ff6b8b', portraitSrc: './assets/r3/r3_duc_danh_portrait.png?v=80' },
   ],
   R4: [
-    { slug: 'r4_luan', name: 'MR. LUÂN', sport: 'RFM R4', x: 382, y: 712, h: 278, color: '#5ecbff', portraitSrc: './assets/r4/r4_rfm_luan_portrait.png?v=75' },
-    { slug: 'r4_nghi', name: 'MR. NGHỊ', sport: 'RFM R4', x: 962, y: 712, h: 278, color: '#ffe26a', portraitSrc: './assets/r4/r4_rfm_nghi_portrait.png?v=75' },
+    { slug: 'r4_luan', name: 'MR. LUÂN', sport: 'RFM R4', x: 382, y: 712, h: 278, color: '#5ecbff', portraitSrc: './assets/r4/r4_rfm_luan_portrait.png?v=80' },
+    { slug: 'r4_nghi', name: 'MR. NGHỊ', sport: 'RFM R4', x: 962, y: 712, h: 278, color: '#ffe26a', portraitSrc: './assets/r4/r4_rfm_nghi_portrait.png?v=80' },
   ],
 };
 
