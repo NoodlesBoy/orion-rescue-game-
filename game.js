@@ -1,4 +1,4 @@
-import { audio } from './audio.js?v=34';
+import { audio } from './audio.js?v=109';
 
 // ============================================================================
 // CONSTANTS & CHARACTER ROSTER (9 Orion heroes in matching black polo uniform)
@@ -7,7 +7,7 @@ const VIEW_W = 1344;
 const VIEW_H = 756;
 const STAGE_W = 1008;
 const STAGE_H = 756;
-const MAX_HP = 9;
+const MAX_HP = 10;
 
 // Open Cannibal Tropical Island sandy clearing walkable bounds (keep lower beach clear of the boat on water!)
 const CAGE = {
@@ -25,70 +25,78 @@ const STAGE1_BOAT = {
   y: 430,
 };
 
-// 9 Official Kick-Off Statements about Orion (On3 / On4) Specifications (Galaxy S26 Ultra Privacy Display)
+// 10 Official Kick-Off Statements (Warm up Kick Off — Galaxy S26 Ultra Privacy Display)
 const S26_QUESTIONS = [
   {
     id: 1,
-    topic: 'DỰ ÁN ORION',
-    before: 'Dự án Orion có',
+    topic: 'MÀU SẮC',
+    before: 'Dòng sản phẩm mới năm nay sẽ có',
     answer: '4',
-    after: 'sản phẩm.',
+    after: 'phiên bản màu sắc.',
   },
   {
     id: 2,
-    topic: 'MÀN HÌNH ON3',
-    before: 'Kích thước màn hình của On3 là',
-    answer: '6.5"',
-    after: '.',
+    topic: 'MÀN HÌNH',
+    before: 'Phiên bản cao nhất có màn hình lớn tới',
+    answer: '6',
+    after: '.9 inch.',
   },
   {
     id: 3,
-    topic: 'MÀN HÌNH ON4',
-    before: 'Kích thước màn hình của On4 là',
-    answer: '6.9"',
+    topic: 'THỜI LƯỢNG PIN',
+    before: 'Để mang lại thời lượng sử dụng bền bỉ, sản phẩm mới sẽ mang đến sự nâng cấp về dung lượng',
+    answer: 'Pin',
     after: '.',
   },
   {
     id: 4,
-    topic: 'THIẾT KẾ ON4',
-    before: 'Độ mỏng của On4 là',
-    answer: '7.9mm',
-    after: '.',
+    topic: 'CHỤP ĐÊM',
+    before: 'Nhờ sự cải tiến của công nghệ Pro',
+    noSpaceBefore: true,
+    answer: 'Visual',
+    after: 'Engine, ảnh chụp đêm trên sản phẩm mới sẽ trở nên sắc nét hơn, sáng hơn và rõ hơn.',
   },
   {
     id: 5,
-    topic: 'PIN ON3',
-    before: 'Pin của On3 là',
-    answer: '5240mAh',
-    after: '.',
+    topic: 'TRỢ LÝ THÔNG MINH',
+    before: 'Năm nay, Samsung sẽ nâng cấp',
+    answer: 'Galaxy',
+    after: 'AI thông minh hơn, giúp hỗ trợ người dùng trong công việc hằng ngày.',
   },
   {
     id: 6,
-    topic: 'PIN ON4',
-    before: 'Pin của On4 là',
-    answer: '5700mAh',
-    after: '.',
+    topic: 'THIẾT KẾ',
+    before: 'Sản phẩm mới mang đến thiết kế mỏng',
+    answer: 'nhẹ',
+    after: 'hơn, giúp người dùng cầm nắm thoải mái suốt cả ngày.',
   },
   {
     id: 7,
-    topic: 'CAMERA SELFIE ON3',
-    before: 'Camera selfie của On3 là',
-    answer: '16MP',
-    after: '.',
+    topic: 'CON CHIP THẾ HỆ MỚI',
+    before: 'Với con chip thế hệ mới, sản phẩm năm nay sẽ mang đến',
+    answer: 'hiệu',
+    after: 'năng mạnh mẽ hơn, giúp người dùng chơi game và làm việc mượt mà hơn.',
   },
   {
     id: 8,
-    topic: 'SẠC SIÊU NHANH ON3',
-    before: 'Sạc siêu nhanh trên On3 là',
-    answer: '60W',
-    after: '.',
+    topic: 'HIỂN THỊ NGOÀI TRỜI',
+    before: 'Màn hình của sản phẩm được nâng cấp về độ',
+    answer: 'sáng',
+    after: 'màn hình, giúp hiển thị rõ nét ngay cả dưới ánh nắng.',
   },
   {
     id: 9,
-    topic: 'SẠC SIÊU NHANH ON4',
-    before: 'Sạc siêu nhanh trên On4 là',
-    answer: '60W',
-    after: '.',
+    topic: 'VẬN HÀNH ỔN ĐỊNH',
+    before: 'Sản phẩm mới sẽ được cải tiến về khả năng tản',
+    answer: 'nhiệt',
+    after: ', giúp máy vận hành mát mẻ và ổn định hơn khi sử dụng lâu.',
+  },
+  {
+    id: 10,
+    topic: 'PRIVACY DISPLAY',
+    before: 'Màn hình chống',
+    answer: 'nhìn',
+    after: 'trộm sẽ được nâng cấp trên sản phẩm mới, giúp tăng quyền riêng tư khi xem phim trên màn hình nơi công cộng.',
   },
 ];
 
@@ -265,6 +273,42 @@ const REGION_ROSTERS = {
   R4: ROSTER_R4,
 };
 
+const TRAINERS_BY_REGION = {
+  R1: [
+    { id: 'kien', name: 'Kiên', portraitSrc: './assets/stage4_shaman_portrait.png?v=94', color: '#ffe26a', placeholder: false },
+    { id: 'tu',   name: 'Tú',   portraitSrc: null, color: '#6ef4ff', placeholder: true },
+  ],
+  R2: [],
+  R3: [],
+  R4: [],
+};
+
+function getRegionTrainers(region = state.selectedRegion) {
+  return TRAINERS_BY_REGION[region] || [];
+}
+
+function getActiveTrainer(region = state.selectedRegion) {
+  const list = getRegionTrainers(region);
+  const pickedId = state.selectedTrainerByRegion[region];
+  const found = list.find((t) => t.id === pickedId) || list[0] || null;
+  if (found) {
+    return {
+      ...found,
+      isFallback: false,
+      spriteAtlas: assets.stage4ShamanAtlas,
+    };
+  }
+  return {
+    id: 'kien_temp',
+    name: 'Kiên',
+    portraitSrc: './assets/stage4_shaman_portrait.png?v=94',
+    color: '#ffe26a',
+    placeholder: true,
+    isFallback: true,
+    spriteAtlas: assets.stage4ShamanAtlas,
+  };
+}
+
 function getRegionRoster(region = state.selectedRegion) {
   return REGION_ROSTERS[region] || [];
 }
@@ -282,42 +326,50 @@ function getVisibleSelectRoster(region = state.selectedRegion) {
   return pool.filter((r) => preSet.has(r.id));
 }
 
-// Dialogue banks (Vietnamese witty retro arcade banter — Confused TLDs roasting each other on the jungle beach!)
+// Dialogue banks (Stage 1 Teamlead dialogues updated from "Sửa thoại nè bé Kiên.csv")
 const TALK_SCRIPTS = [
-  ['Ủa đây là đâu vậy mấy ông?!', 'Tưởng đi Kick Off mà ra hoang đảo!'],
-  ['GPS mất sóng rồi ông ơi!', 'Tại ông dẫn đường lạc đó!'],
-  ['Cổng cây kia dẫn đi đâu thế?', 'Chắc vào làng thổ dân, ông đi trước đi!'],
-  ['Nhớ thông số Orion không ông?', 'Nhớ sơ sơ... sai thì ông chịu sét nha!'],
-  ['Đội PS của tôi gánh còng lưng!', 'Gánh nổi không hay lát ăn sét cả lũ?'],
-  ['Sao mặc polo đen ra đảo vậy?', 'Lúc bị sét đánh đỡ lộ vết khét đó ông!'],
-  ['Ai rủ đi cái tour này thế?!', 'Chắc ông book nhầm vé 1 chiều rồi!'],
-  ['Đứng gần ông dễ ăn sét lây quá!', 'Yên tâm, tôi thuộc bài rồi... hình như thế!'],
-  ['Trong rừng có tiếng gì lạ kìa!', 'Chắc thổ dân chờ ông trả lời sai đó!'],
-  ['Mở cổng rừng mau còn về ăn cơm!', 'Ông trả lời đi chứ đứng chỉ đạo hoài!'],
+  ['Ủa đây là đâu vậy mấy ông?', 'Tưởng công ty cho đi biển cơ mà, huhu'],
+  ['Ps team ông có đỉnh không', 'Đỉnh chứ, Ps team tôi cứu tôi bây giờ nè'],
+  ['Ông xem có tự mở cái cổng kia được không, mình chuồn đi.', 'Hoy, tôi đứng đây đợi Ps tôi đến cứu cơ'],
+  ['Nhớ thông số Orion không ông?', 'Tôi không nhớ thì Ps tôi nhớ. Ps tôi số 1'],
+  ['Team ơi, Kíu bé, Kíu bé', 'Lên máu chưa ông êiiiiii'],
+  ['Sao mặc polo đen ra đảo vậy?', 'Đang đi KO thì bị bế ra đây nè ông ơi.'],
+  ['Ông có 3 bích không', 'Có thì cũng không chạy được đâu ông ơi'],
+  ['Có lên nổi máu đây không ta', 'Yên tâm, tôi thuộc bài rồi.'],
+  ['Chạy đi đâu hồi máu bây giờ', 'Ông đứng xa ra chút không sét oánh luôn cả tôi bây giờ'],
+  ['Mở cổng rừng mau còn về ăn cơm', 'Ông trả lời đi chứ đứng chỉ đạo hoài'],
 ];
 
 const INJURED_TALK_SCRIPTS = [
-  ['Tóc dựng đứng luôn rồi ông ơi!', 'Kiểu tóc mới hợp hoang đảo ghê!'],
-  ['Khét lẹt cả mặt rồi nè...', 'Ai bảo nãy cười tôi lúc bị đánh!'],
-  ['Còn mấy máu nữa vậy trời?!', 'Đủ để ăn thêm vài tia sét nữa nha!'],
-  ['Đội PS ơi cứu anh với!!', 'Đội tôi còn đang ngồi xem anh cháy kìa!'],
+  ['Tóc dựng đứng luôn rồi ông ơi', 'Kiểu tóc mới hợp hoang đảo ghê'],
+  ['Hao mòn quá rồi các iem ơi', 'Sắp tới rồi, sắp tới rồi, cố lên cố lên'],
+  ['Bơm máu lên hộ anh cái các em ơi?', 'Máu lên nào là máu lên nào?'],
+  ['Máu lên nào là máu lên nào', 'Hết máu rồi thì bơm máu nào'],
 ];
 
 const BOAT_CELEBRATE_LINES = [
-  'Cổng rừng mở rồi!! ★',
-  'Vào làng thổ dân thôi anh em!!',
-  'Đỉnh quá các bạn PS ơi!!',
-  'Thoát kiếp ăn sét rồi!! 🌿',
+  'Thời đến rồi anh em ơiiiii',
+  'Có 3 bích rồi. Đi thôi ae êiiiiiiiii',
+];
+
+const HEAL_LINES = [
+  'Đẳng cấp quá các em êiiii',
+  'Được của nó đấy',
+  'Sĩ luônnnnnn',
 ];
 
 const CRITICAL_LINES = [
-  'Ủa tôi là ai, đây là đâu...',
-  'Khét như mực nướng rồi...',
-  'Đừng trả lời sai nữa mà...',
-  'Còn cái nịt máu thôi đó...',
+  'Ựa. Mất tí da là 3 trẹo 6. Mất tí máu là 6 trẹo 4',
+  'Đừng trả lời sai nữa mà..',
+  'Còn cái nịt máu thôi đó.',
+  'Hết Cứu luôn',
 ];
 
-const KO_LINES = ['Cháy khét lẹt...', 'Hết cứu nổi...', 'Nằm bãi cát luôn...'];
+const KO_LINES = [
+  'Dễ như ăn kẹo mà không xong',
+  'Quỳ',
+  'Ái dồi ôiiiiiii',
+];
 
 const RPS_MOVES = ['rock', 'paper', 'scissors'];
 const RPS_LABELS = { rock: 'BÚA', paper: 'BAO', scissors: 'KÉO' };
@@ -371,6 +423,12 @@ const state = {
     R2: new Set(),
     R3: new Set(),
     R4: new Set(),
+  },
+  selectedTrainerByRegion: {
+    R1: 'kien',
+    R2: '',
+    R3: '',
+    R4: '',
   },
   selectedIds: new Set(), // Default: NO characters selected until the player picks!
   selectPreviewId: 0,
@@ -448,11 +506,55 @@ const state = {
     targetCamX: 672,
     targetCamY: 378,
     actors: [],
+    carriers: [],
     motes: [],
     dust: [],
     flashAlpha: 0,
     completed: false,
+    hoveredCrate: null,
+    crateShake: { family: 0, work: 0, entertainment: 0 },
+    shamanBubble: null,
+    deliverProgress: 0,
+    sweatDrops: [],
+    memoryStep: 0,
+    memoryAssembling: false,
+    memoryAssembleStart: 0,
+    memoryTimers: [],
   },
+  npcIntro: {
+    phase: 'idle', // 'idle' | 'jeep_drive' | 'step_out' | 'speech'
+    t: 0,
+    brakePlayed: false,
+    voiceStarted: false,
+    typedChars: 0,
+    dust: [],
+    fireflies: [],
+    shake: 0,
+    exiting: false,
+  },
+  stage1Npc: {
+    active: false,
+    eventKey: 'stage1_intro',
+    phase: 'idle', // 'idle' | 'walk_in' | 'speech'
+    t: 0,
+    typedChars: 0,
+    voiceStarted: false,
+    dust: [],
+    onComplete: null,
+  },
+  itemReward: {
+    active: false,
+    itemKey: 'health_potion',
+    phase: 'idle', // 'idle' | 'enter' | 'evolve' | 'reveal'
+    t: 0,
+    flashAccum: 0,
+    showReal: false,
+    whiteFlash: 0,
+    orbs: [],
+    sparks: [],
+    onComplete: null,
+  },
+  pendingRewardTimer: null,
   screenShake: 0,
   wipe: { active: false, progress: 0, phase: 'in', onMid: null },
   chars: [],
@@ -496,6 +598,10 @@ const assets = {
   mapSteamToken: null,
   stageBg: null,
   stage1HealFxSheet: null,
+  stage1ShieldFxSheet: null,
+  itemHealthPotion: null,
+  itemTranslationBread: null,
+  itemWhiteSilhouettes: {},
   stage2Bg: null,
   stage2Boat: null,
   stage2Cauldron: null,
@@ -516,6 +622,12 @@ const assets = {
   stage3ThayMyIdle: null,
   stage3ThayMyCast: null,
   stage4ShamanAtlas: null,
+  stage4Crate: null,
+  npcJungleBg: null,
+  npcJeepParked: null,
+  npcJeepDriving: null,
+  npcDanhChotSheet: null,
+  carrySheets: {}, // Bespoke 4-frame heavy-crate-carrying sprite sheets for ALL 40 TLDs (R1/R2/R3/R4)
   atlases: {}, // atlases[id] = single HTMLImageElement holding all 12 frames for character id
 };
 
@@ -552,9 +664,12 @@ function loadAllAssets() {
   // Independent parallel image loads — ZERO blocking, ZERO waterfall, ZERO meta fetch!
   loadImagePersistent('./assets/menu_bg.jpg?v=11', (img) => { assets.menuBg = img; });
   loadImagePersistent('./assets/stage_select_island_map.jpg?v=91', (img) => { assets.stageSelectMap = img; });
-  loadImagePersistent('./assets/map_steam_token.png?v=92', (img) => { assets.mapSteamToken = img; });
+  loadImagePersistent('./assets/map_jeep_token.png?v=103', (img) => { assets.mapSteamToken = img; });
   loadImagePersistent('./assets/stage_island_bg.jpg?v=50', (img) => { assets.stageBg = img; });
   loadImagePersistent('./assets/stage1_heal_fx_sheet.png?v=83', (img) => { assets.stage1HealFxSheet = img; });
+  loadImagePersistent('./assets/stage1_shield_fx_sheet.png?v=104', (img) => { assets.stage1ShieldFxSheet = img; });
+  loadImagePersistent('./assets/item_health_potion.png?v=106', (img) => { assets.itemHealthPotion = img; });
+  loadImagePersistent('./assets/item_translation_bread.png?v=106', (img) => { assets.itemTranslationBread = img; });
   loadImagePersistent('./assets/stage2_village_bg.jpg?v=54', (img) => { assets.stage2Bg = img; });
   loadImagePersistent('./assets/stage2_cauldron_pot.png?v=57', (img) => { assets.stage2CauldronPot = img; });
   loadImagePersistent('./assets/stage2_logs_static.png?v=59', (img) => { assets.stage2LogsStatic = img; });
@@ -574,6 +689,11 @@ function loadAllAssets() {
   loadImagePersistent('./assets/stage3_thay_my_idle.png?v=69', (img) => { assets.stage3ThayMyIdle = img; });
   loadImagePersistent('./assets/stage3_thay_my_cast.png?v=69', (img) => { assets.stage3ThayMyCast = img; });
   loadImagePersistent('./assets/stage4_shaman_atlas.png?v=93', (img) => { assets.stage4ShamanAtlas = img; });
+  loadImagePersistent('./assets/stage4_memory_crate.png?v=94', (img) => { assets.stage4Crate = img; });
+  loadImagePersistent('./assets/npc_jungle_road_bg.jpg?v=102', (img) => { assets.npcJungleBg = img; });
+  loadImagePersistent('./assets/npc_jeep_parked.png?v=102', (img) => { assets.npcJeepParked = img; });
+  loadImagePersistent('./assets/npc_jeep_driving.png?v=102', (img) => { assets.npcJeepDriving = img; });
+  loadImagePersistent('./assets/npc_danh_chot_sheet.png?v=102', (img) => { assets.npcDanhChotSheet = img; });
   for (const slug of ['thang', 'hung', 'long', 'r2_bao_dat', 'r3_khiem', 'r3_thuan', 'r3_duc_danh', 'r4_luan', 'r4_nghi']) {
     assets.stage2Captives[slug] = { tied: null, free: null };
     loadImagePersistent(`./assets/stage2_${slug}_tied.png?v=77`, (img) => {
@@ -587,11 +707,21 @@ function loadAllAssets() {
     loadImagePersistent(`./assets/anims/${r.slug}_atlas.png?v=80`, (img) => {
       assets.atlases[r.id] = img;
     });
-  }
-  for (const r of [...ROSTER_R2, ...ROSTER_R3, ...ROSTER_R4]) {
-    loadImagePersistent(r.atlasSrc, (img) => {
-      assets.atlases[r.id] = img;
+    loadImagePersistent(`./assets/anims/${r.slug}_carry_sheet.png?v=97`, (img) => {
+      assets.carrySheets[r.id] = img;
     });
+  }
+  for (const r of ROSTER_R2) {
+    loadImagePersistent(r.atlasSrc, (img) => { assets.atlases[r.id] = img; });
+    loadImagePersistent(`./assets/r2/anims/${r.slug}_carry_sheet.png?v=98`, (img) => { assets.carrySheets[r.id] = img; });
+  }
+  for (const r of ROSTER_R3) {
+    loadImagePersistent(r.atlasSrc, (img) => { assets.atlases[r.id] = img; });
+    loadImagePersistent(`./assets/r3/anims/${r.slug}_carry_sheet.png?v=98`, (img) => { assets.carrySheets[r.id] = img; });
+  }
+  for (const r of ROSTER_R4) {
+    loadImagePersistent(r.atlasSrc, (img) => { assets.atlases[r.id] = img; });
+    loadImagePersistent(`./assets/r4/anims/${r.slug}_carry_sheet.png?v=98`, (img) => { assets.carrySheets[r.id] = img; });
   }
 }
 
@@ -759,6 +889,896 @@ function updateAndDrawFx(dt) {
   if (state.screen === 'chapters' && state.orion.finale.active) {
     drawOrionGrandFinale(fxCtx, dt);
   }
+}
+
+// ============================================================================
+// NPC DANH CHỘT — JUMANJI JEEP INTRO CUTSCENE & VIETNAMESE NEURAL TTS
+// ============================================================================
+const npcIntroCanvas = document.getElementById('npc-intro-canvas');
+const npcIntroCtx = npcIntroCanvas ? npcIntroCanvas.getContext('2d') : null;
+
+const NPC_INTRO_SPEECH =
+  'Chào mừng các bạn đến với thế giới Jumanji - hoang đảo bí ẩn. Tất cả chúng ta sẽ bước vào hành trình phiêu lưu qua ba chặng kỳ bí, nơi kiến thức, sự ăn ý và tinh thần đồng đội là chìa khoá để giải cứu những người đồng đội của chúng ta. Và tôi là Danh Chột - người đồng hành với các bạn vượt qua các thử thách lần này.\nCác bạn hãy sát cánh cùng tôi nhé.';
+
+const NPC_EVENT_SCRIPTS = {
+  stage1_intro: {
+    speaker: '🧭 DANH CHỘT • BỜ BIỂN SẤM SÉT',
+    nextPrompt: '✦ NHẤN MÀN HÌNH ĐỂ BẮT ĐẦU BỜ BIỂN SẤM SÉT ▶ ✦',
+    text: 'Chặng đầu tiên mà chúng ta cần vượt qua là Bờ biển sấm sét - nơi các anh Team Leader đang bị giam giữ. Nhiệm vụ của các bạn PS chính là tham gia trả lời các câu hỏi để giải cứu các anh Team Leader của mình. Mỗi câu hỏi sẽ ẩn chứa những thông tin mà sản phẩm sắp tới được trang bị, hãy giơ tay và hô thật to tên Team Leader để giành quyền trả lời. Hãy để Việt Dũng Tiger dẫn dắt các bạn vượt thử thách này!',
+    runIn: false,
+  },
+  stage1_outro: {
+    speaker: '🧭 DANH CHỘT • HOÀN THÀNH STAGE 1',
+    nextPrompt: '✦ NHẤN MÀN HÌNH ĐỂ TIẾN ĐẾN LÀNG ĐỊA NGỤC ▶ ✦',
+    text: 'Wowww! Chúng ta đã hoàn thành thử thách 1, giải cứu được các anh Team Leader và nhận được Thuốc Hồi Máu quý báu. Giờ hãy chạy thật nhanh đến thử thách số 2: Làng Địa Ngục để giải cứu các anh RFM tuyệt vời của chúng ta. Đây sẽ là thử thách rất nguy hiểm vì các anh RFM của chúng ta đang bị thổ dân trên đảo bắt giữ vì bất đồng ngôn ngữ. Tôi sẽ cử Hải Nhi Fox đồng hành cùng các bạn!',
+    runIn: true,
+  },
+  stage2_outro: {
+    speaker: '🧭 DANH CHỘT • HOÀN THÀNH STAGE 2',
+    nextPrompt: '✦ NHẤN MÀN HÌNH ĐỂ ĐẾN NHÀ TÙ TRƯỞNG ▶ ✦',
+    text: 'Tuyệt vời! Tất cả chúng ta đã đoàn tụ với nhau và giành được vật phẩm Bánh Mì Chuyển Ngữ. Nhưng có vẻ chưa thật sự hoàn hảo vì chúng ta vẫn chưa biết làm sao để thoát khỏi hoang đảo. Hãy cùng đến Nhà Tù Trưởng để tìm sự trợ giúp. Hy vọng ông ấy sẽ giúp được chúng ta!',
+    runIn: true,
+  },
+  stage3_outro: {
+    speaker: '🧭 DANH CHỘT • KẾT THÚC STAGE 3',
+    nextPrompt: '✦ NHẤN MÀN HÌNH ĐỂ GẶP THẦY MO KIÊN CAPYPARA ▶ ✦',
+    text: 'Ồ không! Có vẻ thử thách đang ngày một khó khăn hơn khi Tù Trưởng đã bị mất nhiều kí ức do tuổi cao sức yếu. Liệu chúng ta phải chịu thua sao? Hãy cùng nhau đi gặp thầy mo Kiên Capypara để tìm đáp án nhé!',
+    runIn: true,
+  },
+};
+
+const ITEM_REWARD_CONFIGS = {
+  health_potion: {
+    eyebrow: '★ NHẬN VẬT PHẨM QUÝ BÁU ★',
+    title: 'THUỐC HỒI MÁU',
+    sub: 'Phần thưởng hoàn thành Stage 1 • Bờ Biển Sấm Sét',
+    glowRgba: 'rgba(255, 82, 119, ',
+    rayRgba: 'rgba(255, 226, 106, ',
+    sparkColors: ['#ff5277', '#ffe26a', '#ffffff', '#ff9db3'],
+    getImg: () => assets.itemHealthPotion,
+  },
+  translation_bread: {
+    eyebrow: '★ NHẬN VẬT PHẨM QUÝ BÁU ★',
+    title: 'BÁNH MÌ CHUYỂN NGỮ',
+    sub: 'Phần thưởng giải cứu RFM • Stage 2 Làng Địa Ngục',
+    glowRgba: 'rgba(44, 246, 255, ',
+    rayRgba: 'rgba(255, 226, 106, ',
+    sparkColors: ['#2cf6ff', '#ffe26a', '#ffffff', '#5cff9a'],
+    getImg: () => assets.itemTranslationBread,
+  },
+};
+
+const stage1NpcCanvas = document.getElementById('stage1-npc-canvas');
+const stage1NpcCtx = stage1NpcCanvas ? stage1NpcCanvas.getContext('2d') : null;
+const itemRewardCanvas = document.getElementById('item-reward-canvas');
+const itemRewardCtx = itemRewardCanvas ? itemRewardCanvas.getContext('2d') : null;
+
+function clearPendingRewardTimer() {
+  if (state.pendingRewardTimer) {
+    clearTimeout(state.pendingRewardTimer);
+    state.pendingRewardTimer = null;
+  }
+}
+
+function getWhiteSilhouetteForItem(itemKey, img) {
+  if (!img || !img.naturalWidth) return null;
+  if (assets.itemWhiteSilhouettes[itemKey]) return assets.itemWhiteSilhouettes[itemKey];
+  const off = document.createElement('canvas');
+  off.width = img.naturalWidth;
+  off.height = img.naturalHeight;
+  const octx = off.getContext('2d');
+  octx.imageSmoothingEnabled = false;
+  octx.drawImage(img, 0, 0);
+  octx.globalCompositeOperation = 'source-in';
+  octx.fillStyle = '#ffffff';
+  octx.fillRect(0, 0, off.width, off.height);
+  assets.itemWhiteSilhouettes[itemKey] = off;
+  return off;
+}
+
+function startPokemonItemReveal(itemKey, onComplete = null) {
+  clearPendingRewardTimer();
+  const cfg = ITEM_REWARD_CONFIGS[itemKey] || ITEM_REWARD_CONFIGS.health_potion;
+  const ir = state.itemReward;
+  audio.stopBgm(false);
+  audio.stopStage1NpcVoice();
+
+  ir.active = true;
+  ir.itemKey = itemKey;
+  ir.phase = 'enter';
+  ir.t = 0;
+  ir.flashAccum = 0;
+  ir.showReal = false;
+  ir.whiteFlash = 0;
+  ir.onComplete = onComplete;
+  ir.orbs = Array.from({ length: 42 }, (_, idx) => ({
+    angle: (idx / 42) * Math.PI * 2 + Math.random() * 0.4,
+    radius: 260 + Math.random() * 340,
+    speed: 1.4 + Math.random() * 1.8,
+    size: Math.random() < 0.55 ? 6 : 10,
+    color: cfg.sparkColors[idx % cfg.sparkColors.length],
+  }));
+  ir.sparks = [];
+
+  const ov = document.getElementById('item-reward-overlay');
+  const banner = document.getElementById('item-reward-banner');
+  const eyebrow = document.getElementById('item-reward-eyebrow');
+  const title = document.getElementById('item-reward-title');
+  const sub = document.getElementById('item-reward-sub');
+  if (eyebrow) eyebrow.textContent = cfg.eyebrow;
+  if (title) title.textContent = cfg.title;
+  if (sub) sub.textContent = cfg.sub;
+  if (banner) banner.classList.add('hidden');
+  if (ov) ov.classList.remove('hidden');
+  audio.playCardReveal();
+}
+
+function enterPokemonItemRevealPhase() {
+  const ir = state.itemReward;
+  if (!ir.active || ir.phase === 'reveal') return;
+  const cfg = ITEM_REWARD_CONFIGS[ir.itemKey] || ITEM_REWARD_CONFIGS.health_potion;
+  ir.phase = 'reveal';
+  ir.t = 0;
+  ir.showReal = true;
+  ir.whiteFlash = 1.0;
+  ir.sparks = Array.from({ length: 56 }, (_, idx) => {
+    const a = (idx / 56) * Math.PI * 2 + Math.random() * 0.2;
+    const spd = 110 + Math.random() * 360;
+    return {
+      x: 672,
+      y: 300,
+      vx: Math.cos(a) * spd,
+      vy: Math.sin(a) * spd - 45,
+      size: 6 + (idx % 3) * 3,
+      color: cfg.sparkColors[idx % cfg.sparkColors.length],
+      life: 1.0 + Math.random() * 0.7,
+      maxLife: 1.7,
+    };
+  });
+  const banner = document.getElementById('item-reward-banner');
+  if (banner) banner.classList.remove('hidden');
+  audio.playItemGetFanfare();
+  spawnUiBurst(672, 300, cfg.sparkColors, 48);
+}
+
+function finishPokemonItemReveal(silent = false) {
+  const ir = state.itemReward;
+  if (!ir.active) return;
+  const cb = ir.onComplete;
+  ir.active = false;
+  ir.phase = 'idle';
+  ir.onComplete = null;
+  const ov = document.getElementById('item-reward-overlay');
+  const banner = document.getElementById('item-reward-banner');
+  if (ov) ov.classList.add('hidden');
+  if (banner) banner.classList.add('hidden');
+  if (!silent) audio.playClick();
+  if (typeof cb === 'function') cb();
+}
+
+function advancePokemonItemReveal() {
+  const ir = state.itemReward;
+  if (!ir.active) return;
+  if (ir.phase === 'enter' || ir.phase === 'evolve') {
+    if (ir.t > 0.35 || ir.phase === 'evolve') {
+      enterPokemonItemRevealPhase();
+    }
+    return;
+  }
+  if (ir.phase === 'reveal' && ir.t > 0.35) {
+    finishPokemonItemReveal(false);
+  }
+}
+
+function updateAndDrawItemReward(dt) {
+  const ir = state.itemReward;
+  if (!ir.active || !itemRewardCtx) return;
+  const ctx = itemRewardCtx;
+  const cfg = ITEM_REWARD_CONFIGS[ir.itemKey] || ITEM_REWARD_CONFIGS.health_potion;
+  const img = cfg.getImg();
+  const sil = getWhiteSilhouetteForItem(ir.itemKey, img);
+  ir.t += dt;
+
+  const ENTER_DUR = 0.95;
+  const EVOLVE_DUR = 2.65;
+  const cx = 672;
+  const cy = 300;
+
+  let darkAlpha = 0.92;
+  let drawX = cx;
+  let drawY = cy;
+  let drawSize = 276;
+  let drawSilhouette = true;
+  let energyRingScale = 0;
+
+  if (ir.phase === 'enter') {
+    const p = clamp(ir.t / ENTER_DUR, 0, 1);
+    const e = 1 - Math.pow(1 - p, 3);
+    darkAlpha = lerp(0.0, 0.92, clamp(p * 1.4, 0, 1));
+    drawY = lerp(670, cy, e);
+    drawSize = lerp(84, 256, e);
+    drawSilhouette = true;
+    energyRingScale = p;
+    if (p >= 1) {
+      ir.phase = 'evolve';
+      ir.t = 0;
+      ir.flashAccum = 0;
+      ir.showReal = false;
+      audio.playPokemonEvolveTick(false, 0);
+    }
+  } else if (ir.phase === 'evolve') {
+    const p = clamp(ir.t / EVOLVE_DUR, 0, 1);
+    darkAlpha = 0.94;
+    // Authentic Pokemon Evolution accelerating flash cadence!
+    const freq = lerp(4.2, 24.0, Math.pow(p, 1.55));
+    ir.flashAccum += dt * freq;
+    if (ir.flashAccum >= 1) {
+      ir.flashAccum -= 1;
+      ir.showReal = !ir.showReal;
+      audio.playPokemonEvolveTick(ir.showReal, p);
+    }
+    drawSilhouette = !ir.showReal;
+    const pulse = Math.sin(ir.t * (12 + p * 22)) * (10 + p * 14);
+    drawSize = Math.round(256 + pulse + p * 30);
+    drawY = cy + Math.sin(ir.t * 8) * 6;
+    energyRingScale = 0.65 + 0.55 * Math.sin(ir.t * (8 + p * 18));
+    if (p > 0.86) {
+      ir.whiteFlash = clamp((p - 0.86) / 0.14, 0, 1);
+    }
+    if (p >= 1) {
+      enterPokemonItemRevealPhase();
+    }
+  } else if (ir.phase === 'reveal') {
+    darkAlpha = 0.90;
+    drawSilhouette = false;
+    drawSize = 286;
+    drawY = cy + Math.sin(ir.t * 3.2) * 10;
+    if (ir.whiteFlash > 0) ir.whiteFlash = Math.max(0, ir.whiteFlash - dt * 2.4);
+  }
+
+  ctx.clearRect(0, 0, VIEW_W, VIEW_H);
+
+  // 1) Darkened Pokemon-evolution backdrop
+  ctx.fillStyle = `rgba(4, 3, 14, ${darkAlpha.toFixed(3)})`;
+  ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+
+  // 2) Rotating golden sunburst rays behind the item
+  ctx.save();
+  ctx.translate(drawX, drawY);
+  const rayCount = 14;
+  const rayAlpha = ir.phase === 'reveal' ? 0.24 : ir.phase === 'evolve' ? 0.16 : 0.08;
+  ctx.rotate(state.time * (ir.phase === 'evolve' ? 1.1 : 0.35));
+  for (let i = 0; i < rayCount; i++) {
+    ctx.rotate((Math.PI * 2) / rayCount);
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(-42, -520);
+    ctx.lineTo(42, -520);
+    ctx.closePath();
+    ctx.fillStyle = `${cfg.rayRgba}${rayAlpha.toFixed(3)})`;
+    ctx.fill();
+  }
+  ctx.restore();
+
+  // 3) Glowing radial aura behind the item
+  const auraR = ir.phase === 'evolve' ? 240 + Math.sin(ir.t * 24) * 34 : 230;
+  const aura = ctx.createRadialGradient(drawX, drawY, 20, drawX, drawY, auraR);
+  aura.addColorStop(0, drawSilhouette ? 'rgba(255, 255, 255, 0.85)' : `${cfg.glowRgba}0.55)`);
+  aura.addColorStop(0.5, `${cfg.glowRgba}0.24)`);
+  aura.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  ctx.fillStyle = aura;
+  ctx.beginPath();
+  ctx.arc(drawX, drawY, auraR, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 4) Swirling Pokemon evolution energy orbs spiraling inward (enter/evolve) or orbiting gently (reveal)
+  for (const o of ir.orbs) {
+    if (ir.phase === 'enter' || ir.phase === 'evolve') {
+      o.angle += dt * o.speed * (ir.phase === 'evolve' ? 2.4 : 1.3);
+      o.radius -= dt * (ir.phase === 'evolve' ? 210 : 120);
+      if (o.radius < 22) o.radius = 290 + Math.random() * 260;
+    } else {
+      o.angle += dt * o.speed * 0.55;
+      o.radius = 165 + Math.sin(state.time * 2.4 + o.angle) * 34;
+    }
+    const ox = Math.round((drawX + Math.cos(o.angle) * o.radius) / 2) * 2;
+    const oy = Math.round((drawY + Math.sin(o.angle) * o.radius * 0.72) / 2) * 2;
+    ctx.fillStyle = o.color;
+    ctx.globalAlpha = ir.phase === 'reveal' ? 0.78 : 0.92;
+    ctx.fillRect(ox - Math.floor(o.size / 2), oy - Math.floor(o.size / 2), o.size, o.size);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(ox - 2, oy - 2, 4, 4);
+  }
+  ctx.globalAlpha = 1;
+
+  // 5) Concentric Pokemon evolution light rings during evolve
+  if (ir.phase === 'enter' || ir.phase === 'evolve') {
+    const ringR = Math.max(40, Math.round(130 + energyRingScale * 120));
+    ctx.save();
+    ctx.strokeStyle = drawSilhouette ? 'rgba(255, 255, 255, 0.78)' : `${cfg.glowRgba}0.75)`;
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.arc(drawX, drawY, ringR, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // 6) Draw the Item Sprite (White Silhouette <-> Real Full-Color Hi-Bit Sprite!)
+  const spriteToDraw = drawSilhouette && sil ? sil : img;
+  if (spriteToDraw && (spriteToDraw.naturalWidth || spriteToDraw.width)) {
+    ctx.save();
+    ctx.imageSmoothingEnabled = false;
+    const dx = Math.round(drawX - drawSize / 2);
+    const dy = Math.round(drawY - drawSize / 2);
+    ctx.drawImage(spriteToDraw, dx, dy, drawSize, drawSize);
+    ctx.restore();
+  }
+
+  // 7) Reveal firework sparkles
+  for (let i = ir.sparks.length - 1; i >= 0; i--) {
+    const s = ir.sparks[i];
+    s.x += s.vx * dt;
+    s.y += s.vy * dt;
+    s.vy += 240 * dt;
+    s.life -= dt;
+    if (s.life <= 0) {
+      ir.sparks.splice(i, 1);
+      continue;
+    }
+    ctx.globalAlpha = clamp(s.life / s.maxLife, 0, 1);
+    ctx.fillStyle = s.color;
+    ctx.fillRect(Math.round(s.x / 2) * 2, Math.round(s.y / 2) * 2, s.size, s.size);
+  }
+  ctx.globalAlpha = 1;
+
+  // 8) Blazing Pokemon evolution climax white flash!
+  if (ir.whiteFlash > 0.01) {
+    ctx.fillStyle = `rgba(255, 255, 255, ${ir.whiteFlash.toFixed(3)})`;
+    ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+  }
+}
+
+function getActiveNpcEventScript() {
+  return NPC_EVENT_SCRIPTS[state.stage1Npc.eventKey] || NPC_EVENT_SCRIPTS.stage1_intro;
+}
+
+function enterStage1NpcSpeechPhase() {
+  const s1n = state.stage1Npc;
+  if (!s1n.active || s1n.phase === 'speech') return;
+  const spec = getActiveNpcEventScript();
+  s1n.phase = 'speech';
+  s1n.t = 0;
+  s1n.typedChars = 0;
+  const dlg = document.getElementById('stage1-npc-dialogue-box');
+  const spk = document.getElementById('stage1-npc-speaker');
+  const txt = document.getElementById('stage1-npc-dialogue-text');
+  const nxt = document.getElementById('stage1-npc-dialogue-next');
+  const replayBtn = document.getElementById('btn-s1-npc-replay');
+  if (spk) spk.textContent = spec.speaker;
+  if (nxt) nxt.textContent = spec.nextPrompt;
+  if (dlg) dlg.classList.remove('hidden');
+  if (txt) txt.textContent = '';
+  if (replayBtn) replayBtn.classList.remove('hidden');
+  if (!s1n.voiceStarted) {
+    s1n.voiceStarted = true;
+    audio.playNpcClip(s1n.eventKey);
+  }
+}
+
+function startNpcStageEvent(eventKey, onComplete = null) {
+  clearPendingRewardTimer();
+  const s1n = state.stage1Npc;
+  const spec = NPC_EVENT_SCRIPTS[eventKey] || NPC_EVENT_SCRIPTS.stage1_intro;
+  audio.stopBgm(false);
+  audio.stopStage1NpcVoice();
+  s1n.active = true;
+  s1n.eventKey = eventKey;
+  s1n.phase = 'walk_in';
+  s1n.t = 0;
+  s1n.typedChars = 0;
+  s1n.voiceStarted = false;
+  s1n.dust = [];
+  s1n.onComplete = onComplete;
+  const ov = document.getElementById('stage1-npc-overlay');
+  const dlg = document.getElementById('stage1-npc-dialogue-box');
+  const spk = document.getElementById('stage1-npc-speaker');
+  const nxt = document.getElementById('stage1-npc-dialogue-next');
+  const replayBtn = document.getElementById('btn-s1-npc-replay');
+  const wave = document.getElementById('stage1-npc-voice-wave');
+  if (spk) spk.textContent = spec.speaker;
+  if (nxt) nxt.textContent = spec.nextPrompt;
+  if (ov) ov.classList.remove('hidden');
+  if (dlg) dlg.classList.add('hidden');
+  if (replayBtn) replayBtn.classList.add('hidden');
+  if (wave) wave.classList.add('hidden');
+}
+
+function startStage1NpcBriefing() {
+  startNpcStageEvent('stage1_intro', () => {
+    if (state.screen === 'chapter1') {
+      audio.startBgm('chapter1');
+      showStageTutorialIfFirstTime(1);
+    }
+  });
+}
+
+function finishStage1NpcBriefing(silent = false, invokeCallback = true) {
+  const s1n = state.stage1Npc;
+  if (!s1n.active) return;
+  const cb = s1n.onComplete;
+  s1n.active = false;
+  s1n.phase = 'idle';
+  s1n.onComplete = null;
+  audio.stopStage1NpcVoice();
+  const ov = document.getElementById('stage1-npc-overlay');
+  const wave = document.getElementById('stage1-npc-voice-wave');
+  if (ov) ov.classList.add('hidden');
+  if (wave) wave.classList.add('hidden');
+  if (!silent) audio.playClick();
+  if (invokeCallback && typeof cb === 'function') cb();
+}
+
+function advanceStage1NpcBriefing() {
+  const s1n = state.stage1Npc;
+  if (!s1n.active) return;
+  const spec = getActiveNpcEventScript();
+  if (s1n.phase === 'walk_in') {
+    enterStage1NpcSpeechPhase();
+    return;
+  }
+  if (s1n.phase === 'speech') {
+    if (s1n.typedChars < spec.text.length) {
+      s1n.typedChars = spec.text.length;
+      const txt = document.getElementById('stage1-npc-dialogue-text');
+      if (txt) txt.textContent = spec.text;
+      return;
+    }
+    finishStage1NpcBriefing(false, true);
+  }
+}
+
+function updateAndDrawStage1Npc(dt) {
+  const s1n = state.stage1Npc;
+  if (!s1n.active || !stage1NpcCtx) return;
+  const ctx = stage1NpcCtx;
+  const spec = getActiveNpcEventScript();
+  s1n.t += dt;
+
+  const WALK_DUR = spec.runIn ? 0.68 : 0.85;
+  let nx = 672;
+  let ny = 528;
+  let drawH = 304;
+  let fIdx = 2;
+  let hopY = 0;
+
+  if (s1n.phase === 'walk_in') {
+    const p = clamp(s1n.t / WALK_DUR, 0, 1);
+    const e = easeInOutCubic(p);
+    nx = lerp(spec.runIn ? 140 : 290, 672, e);
+    ny = lerp(552, 528, e);
+    drawH = lerp(276, 304, e);
+    const walkSeq = [0, 2, 1, 2];
+    fIdx = walkSeq[Math.floor(s1n.t * (spec.runIn ? 13 : 9)) % 4];
+    hopY = -Math.abs(Math.sin(s1n.t * (spec.runIn ? 20 : 14))) * (spec.runIn ? 12 : 8);
+    if (Math.random() < dt * (spec.runIn ? 24 : 14)) {
+      s1n.dust.push({
+        x: nx - 18,
+        y: ny - 4,
+        vx: -28 - Math.random() * 44,
+        vy: -14 - Math.random() * 24,
+        size: spec.runIn ? 8 : 6,
+        life: 0.4,
+        maxLife: 0.4,
+        color: '#f0d7a0',
+      });
+    }
+    if (p >= 1) {
+      enterStage1NpcSpeechPhase();
+    }
+  } else if (s1n.phase === 'speech') {
+    if (s1n.typedChars < spec.text.length) {
+      s1n.typedChars = Math.min(spec.text.length, s1n.typedChars + dt * 28);
+      const txt = document.getElementById('stage1-npc-dialogue-text');
+      if (txt) txt.textContent = spec.text.slice(0, Math.floor(s1n.typedChars));
+    }
+    const talking = audio.isStage1NpcVoicePlaying() || s1n.typedChars < spec.text.length;
+    fIdx = talking ? (Math.floor(state.time * 3.5) % 2 === 0 ? 3 : 2) : 2;
+    hopY = talking ? -Math.abs(Math.sin(state.time * 6.8)) * 3 : Math.sin(state.time * 2.2) * 1.5;
+    const wave = document.getElementById('stage1-npc-voice-wave');
+    if (wave) wave.classList.toggle('hidden', !audio.isStage1NpcVoicePlaying());
+  }
+
+  for (let i = s1n.dust.length - 1; i >= 0; i--) {
+    const d = s1n.dust[i];
+    d.x += d.vx * dt;
+    d.y += d.vy * dt;
+    d.life -= dt;
+    if (d.life <= 0) s1n.dust.splice(i, 1);
+  }
+
+  ctx.clearRect(0, 0, VIEW_W, VIEW_H);
+
+  // Subtle golden explorer spotlight halo behind Danh Chột
+  const halo = ctx.createRadialGradient(nx, ny - 150, 20, nx, ny - 150, 220);
+  halo.addColorStop(0, 'rgba(255, 226, 106, 0.24)');
+  halo.addColorStop(0.55, 'rgba(44, 246, 255, 0.08)');
+  halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  ctx.fillStyle = halo;
+  ctx.beginPath();
+  ctx.arc(nx, ny - 150, 220, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Sand dust puffs
+  for (const d of s1n.dust) {
+    ctx.fillStyle = d.color;
+    ctx.globalAlpha = clamp(d.life / d.maxLife, 0, 1) * 0.85;
+    ctx.fillRect(Math.round(d.x / 2) * 2, Math.round(d.y / 2) * 2, d.size, d.size);
+  }
+  ctx.globalAlpha = 1;
+
+  // Soft rounded elliptical ground contact shadow under Danh Chột
+  drawSoftEllipseShadow(ctx, nx, ny - 2, 68, 16, 0.54);
+
+  // NPC Danh Chột sprite
+  if (assets.npcDanhChotSheet && assets.npcDanhChotSheet.naturalWidth) {
+    const shImg = assets.npcDanhChotSheet;
+    const fCount = 4;
+    const fW = Math.floor(shImg.naturalWidth / fCount);
+    const fH = shImg.naturalHeight;
+    const drawW = Math.round(drawH * (fW / fH));
+    ctx.save();
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(shImg, fIdx * fW, 0, fW, fH, Math.round(nx - drawW / 2), Math.round(ny - drawH + hopY), drawW, drawH);
+    ctx.restore();
+  }
+}
+
+function drawSoftEllipseShadow(ctx, cx, cy, rx, ry, alpha = 0.52) {
+  if (rx <= 1 || ry <= 1) return;
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(1, ry / rx);
+  const g = ctx.createRadialGradient(0, 0, rx * 0.14, 0, 0, rx);
+  g.addColorStop(0, `rgba(10, 8, 14, ${alpha.toFixed(2)})`);
+  g.addColorStop(0.58, `rgba(10, 8, 14, ${(alpha * 0.62).toFixed(2)})`);
+  g.addColorStop(0.84, `rgba(10, 8, 14, ${(alpha * 0.2).toFixed(2)})`);
+  g.addColorStop(1, 'rgba(10, 8, 14, 0)');
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(0, 0, rx, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function goBackToStageSelectFromOutro() {
+  audio.playStart();
+  setTimeout(() => {
+    switchScreenWithWipe('chapters', () => {
+      audio.startBgm('menu');
+      enterStageSelect();
+    });
+  }, 120);
+}
+
+function triggerStage1RewardAndOutro() {
+  if (state.boatQuiz.outroTriggered) return;
+  state.boatQuiz.outroTriggered = true;
+  if (state.boatQuiz.quizOpen) closeQuizOverlay(true);
+  closeStageTutorial(true);
+  state.pendingClearedStages.add(1);
+  if (state.orion.lit + state.orion.pending < 3) {
+    state.orion.pending += 1;
+  }
+  startPokemonItemReveal('health_potion', () => {
+    startNpcStageEvent('stage1_outro', () => {
+      goBackToStageSelectFromOutro();
+    });
+  });
+}
+
+function triggerStage2RewardAndOutro() {
+  if (state.stage2.outroTriggered) return;
+  state.stage2.outroTriggered = true;
+  state.stage2.running = false;
+  closeStageTutorial(true);
+  state.pendingClearedStages.add(2);
+  if (state.orion.lit + state.orion.pending < 3) {
+    state.orion.pending += 1;
+  }
+  startPokemonItemReveal('translation_bread', () => {
+    startNpcStageEvent('stage2_outro', () => {
+      goBackToStageSelectFromOutro();
+    });
+  });
+}
+
+const NPC_JEEP_START = { x: 642, y: 422, scale: 0.16 };
+const NPC_JEEP_PARK  = { x: 420, y: 540, scale: 0.80 };
+const NPC_STAND_DEST = { x: 672, y: 556 };
+
+function enterNpcSpeechPhase() {
+  const ni = state.npcIntro;
+  if (ni.phase === 'speech') return;
+  ni.phase = 'speech';
+  ni.t = 0;
+  ni.typedChars = 0;
+  const dlg = document.getElementById('npc-dialogue-box');
+  const txt = document.getElementById('npc-dialogue-text');
+  const replayBtn = document.getElementById('btn-npc-replay');
+  if (dlg) dlg.classList.remove('hidden');
+  if (txt) txt.textContent = '';
+  if (replayBtn) replayBtn.classList.remove('hidden');
+  if (!ni.voiceStarted) {
+    ni.voiceStarted = true;
+    audio.playNpcIntroVoice();
+  }
+}
+
+function startNpcIntroCutscene() {
+  const ni = state.npcIntro;
+  audio.stopBgm(false);
+  audio.stopNpcIntroVoice();
+  ni.phase = 'jeep_drive';
+  ni.t = 0;
+  ni.brakePlayed = false;
+  ni.voiceStarted = false;
+  ni.typedChars = 0;
+  ni.dust = [];
+  ni.shake = 0;
+  ni.exiting = false;
+  ni.fireflies = Array.from({ length: 22 }, () => ({
+    x: Math.random() * VIEW_W,
+    y: 120 + Math.random() * 440,
+    phase: Math.random() * Math.PI * 2,
+    vy: -8 - Math.random() * 14,
+    color: Math.random() < 0.65 ? '#ffe26a' : '#7cf2ff',
+  }));
+  const dlg = document.getElementById('npc-dialogue-box');
+  const replayBtn = document.getElementById('btn-npc-replay');
+  const wave = document.getElementById('npc-voice-wave');
+  if (dlg) dlg.classList.add('hidden');
+  if (replayBtn) replayBtn.classList.add('hidden');
+  if (wave) wave.classList.add('hidden');
+  audio.playJeepDrive();
+}
+
+function finishNpcIntroToSelect(triggerEl = null) {
+  const ni = state.npcIntro;
+  if (ni.exiting) return;
+  ni.exiting = true;
+  audio.stopNpcIntroVoice();
+  audio.playStart();
+  audio.startBgm('menu');
+  if (triggerEl) {
+    triggerButtonFX(triggerEl, ['#ffe26a', '#5cff9a', '#2cf6ff', '#ffffff']);
+  }
+  setTimeout(() => switchScreenWithWipe('select', () => {
+    ni.phase = 'idle';
+    ni.exiting = false;
+    buildPlayerSelectGrid();
+    refreshPlayerSelectUi();
+  }), 140);
+}
+
+function advanceNpcIntro() {
+  const ni = state.npcIntro;
+  if (ni.exiting) return;
+  if (ni.phase === 'jeep_drive' || ni.phase === 'step_out') {
+    enterNpcSpeechPhase();
+    return;
+  }
+  if (ni.phase === 'speech') {
+    if (ni.typedChars < NPC_INTRO_SPEECH.length) {
+      ni.typedChars = NPC_INTRO_SPEECH.length;
+      const txt = document.getElementById('npc-dialogue-text');
+      if (txt) txt.textContent = NPC_INTRO_SPEECH;
+      return;
+    }
+    finishNpcIntroToSelect(null);
+  }
+}
+
+function updateAndDrawNpcIntro(dt) {
+  if (!npcIntroCtx) return;
+  const ctx = npcIntroCtx;
+  const ni = state.npcIntro;
+  ni.t += dt;
+  if (ni.shake > 0) ni.shake = Math.max(0, ni.shake - dt * 22);
+
+  const DRIVE_DUR = 2.15;
+  const STEP_DUR = 1.25;
+
+  let jeepX = NPC_JEEP_PARK.x;
+  let jeepY = NPC_JEEP_PARK.y;
+  let jeepScale = NPC_JEEP_PARK.scale;
+  let jeepBounce = 0;
+  let jeepTilt = 0;
+
+  if (ni.phase === 'jeep_drive') {
+    const p = clamp(ni.t / DRIVE_DUR, 0, 1);
+    const e = 1 - Math.pow(1 - p, 3); // Fast race-in -> dramatic off-road brake deceleration!
+    jeepX = lerp(NPC_JEEP_START.x, NPC_JEEP_PARK.x, e);
+    jeepY = lerp(NPC_JEEP_START.y, NPC_JEEP_PARK.y, e);
+    jeepScale = lerp(NPC_JEEP_START.scale, NPC_JEEP_PARK.scale, e);
+    jeepBounce = Math.sin(ni.t * 30) * 6 * jeepScale * (1 - p * 0.55);
+    if (p > 0.76) {
+      const bp = (p - 0.76) / 0.24;
+      jeepTilt = Math.sin(bp * Math.PI) * 0.055; // Nose-dip braking!
+    }
+    if (!ni.brakePlayed && p >= 0.78) {
+      ni.brakePlayed = true;
+      ni.shake = 6.5;
+      audio.playJeepBrake();
+      for (let k = 0; k < 18; k++) {
+        ni.dust.push({
+          x: jeepX - 110 + (Math.random() - 0.5) * 190,
+          y: jeepY - 8 + (Math.random() - 0.5) * 26,
+          vx: -70 - Math.random() * 120,
+          vy: -22 - Math.random() * 64,
+          size: 8 + Math.floor(Math.random() * 10),
+          life: 0.65 + Math.random() * 0.35,
+          maxLife: 1.0,
+          color: k % 2 === 0 ? '#e6c58f' : '#c99b63',
+        });
+      }
+    }
+    if (Math.random() < dt * 34) {
+      ni.dust.push({
+        x: jeepX - 90 * jeepScale + (Math.random() - 0.5) * 80 * jeepScale,
+        y: jeepY - 6 * jeepScale,
+        vx: -40 - Math.random() * 80 * jeepScale,
+        vy: -18 - Math.random() * 42 * jeepScale,
+        size: Math.max(4, Math.round((6 + Math.random() * 8) * jeepScale)),
+        life: 0.52,
+        maxLife: 0.52,
+        color: Math.random() < 0.5 ? '#e8cc9c' : '#cfa26a',
+      });
+    }
+    if (p >= 1) {
+      ni.phase = 'step_out';
+      ni.t = 0;
+      audio.playClick();
+    }
+  } else if (ni.phase === 'step_out') {
+    const p = clamp(ni.t / STEP_DUR, 0, 1);
+    if (Math.random() < dt * 10) {
+      const e = easeInOutCubic(p);
+      const nx = lerp(468, NPC_STAND_DEST.x, e);
+      const ny = lerp(546, NPC_STAND_DEST.y, e);
+      ni.dust.push({
+        x: nx - 12,
+        y: ny - 4,
+        vx: -25 - Math.random() * 20,
+        vy: -14 - Math.random() * 16,
+        size: 6,
+        life: 0.36,
+        maxLife: 0.36,
+        color: '#e6c58f',
+      });
+    }
+    if (p >= 1) {
+      enterNpcSpeechPhase();
+    }
+  } else if (ni.phase === 'speech') {
+    if (ni.typedChars < NPC_INTRO_SPEECH.length) {
+      ni.typedChars = Math.min(NPC_INTRO_SPEECH.length, ni.typedChars + dt * 28);
+      const txt = document.getElementById('npc-dialogue-text');
+      if (txt) txt.textContent = NPC_INTRO_SPEECH.slice(0, Math.floor(ni.typedChars));
+    }
+    const wave = document.getElementById('npc-voice-wave');
+    if (wave) wave.classList.toggle('hidden', !audio.isNpcVoicePlaying());
+  }
+
+  for (let i = ni.dust.length - 1; i >= 0; i--) {
+    const d = ni.dust[i];
+    d.x += d.vx * dt;
+    d.y += d.vy * dt;
+    d.life -= dt;
+    if (d.life <= 0) ni.dust.splice(i, 1);
+  }
+
+  // Render scene
+  ctx.save();
+  ctx.imageSmoothingEnabled = false;
+  if (ni.shake > 0.2) {
+    ctx.translate((Math.random() - 0.5) * ni.shake * 2, (Math.random() - 0.5) * ni.shake * 1.4);
+  }
+
+  if (assets.npcJungleBg && assets.npcJungleBg.naturalWidth) {
+    ctx.drawImage(assets.npcJungleBg, 0, 0, VIEW_W, VIEW_H);
+  } else {
+    ctx.fillStyle = '#183024';
+    ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+  }
+
+  // Ambient floating jungle sunlight motes
+  for (const f of ni.fireflies) {
+    f.y += f.vy * dt;
+    if (f.y < 70) { f.y = 540; f.x = Math.random() * VIEW_W; }
+    ctx.fillStyle = f.color;
+    ctx.globalAlpha = 0.25 + 0.45 * Math.abs(Math.sin(state.time * 3 + f.phase));
+    ctx.fillRect(Math.round(f.x / 2) * 2, Math.round(f.y / 2) * 2, 4, 4);
+  }
+  ctx.globalAlpha = 1;
+
+  // Soft rounded ground shadow beneath the Jeep
+  drawSoftEllipseShadow(ctx, jeepX, jeepY + 4 * jeepScale, Math.round(250 * jeepScale), Math.round(34 * jeepScale), 0.52);
+
+  // Jumanji Expedition Jeep (driving with Danh Chột -> empty parked Jeep!)
+  const jeepImg = ni.phase === 'jeep_drive' ? assets.npcJeepDriving : assets.npcJeepParked;
+  if (jeepImg && jeepImg.naturalWidth) {
+    const jw = Math.round(jeepImg.naturalWidth * jeepScale);
+    const jh = Math.round(jeepImg.naturalHeight * jeepScale);
+    ctx.save();
+    ctx.translate(Math.round(jeepX), Math.round(jeepY + jeepBounce));
+    if (jeepTilt) ctx.rotate(jeepTilt);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(jeepImg, -Math.round(jw / 2), -jh + Math.round(28 * jeepScale), jw, jh);
+    ctx.restore();
+  }
+
+  // Chunky Hi-Bit pixel dirt/dust clouds
+  for (const d of ni.dust) {
+    ctx.fillStyle = d.color;
+    ctx.globalAlpha = clamp(d.life / d.maxLife, 0, 1) * 0.85;
+    ctx.fillRect(Math.round(d.x / 2) * 2, Math.round(d.y / 2) * 2, d.size, d.size);
+  }
+  ctx.globalAlpha = 1;
+
+  // NPC Danh Chột stepping out of Jeep -> standing dead-center welcoming players!
+  if ((ni.phase === 'step_out' || ni.phase === 'speech') && assets.npcDanhChotSheet && assets.npcDanhChotSheet.naturalWidth) {
+    const shImg = assets.npcDanhChotSheet;
+    const fCount = 4;
+    const fW = Math.floor(shImg.naturalWidth / fCount);
+    const fH = shImg.naturalHeight;
+    let nx = NPC_STAND_DEST.x;
+    let ny = NPC_STAND_DEST.y;
+    let drawH = 294;
+    let fIdx = 2; // idle
+    let hopY = 0;
+
+    if (ni.phase === 'step_out') {
+      const p = clamp(ni.t / STEP_DUR, 0, 1);
+      if (p < 0.25) {
+        // Hopping lightly down from the Jeep cab step onto the dirt!
+        const hp = p / 0.25;
+        nx = lerp(442, 486, hp);
+        ny = lerp(505, 548, hp);
+        hopY = -Math.sin(hp * Math.PI) * 34;
+        drawH = lerp(245, 286, hp);
+        fIdx = 0;
+      } else {
+        // Brisk confident stride out to exact center screen!
+        const wp = (p - 0.25) / 0.75;
+        const e = easeInOutCubic(wp);
+        nx = lerp(486, NPC_STAND_DEST.x, e);
+        ny = lerp(548, NPC_STAND_DEST.y, e);
+        drawH = lerp(286, 294, e);
+        const walkSeq = [0, 2, 1, 2];
+        fIdx = walkSeq[Math.floor(ni.t * 8.5) % 4];
+        hopY = -Math.abs(Math.sin(ni.t * 13)) * 8;
+      }
+    } else {
+      // Speaking center-stage: animate talk (frame 3) <-> idle (frame 2) synced live with Vietnamese TTS!
+      const talking = audio.isNpcVoicePlaying() || ni.typedChars < NPC_INTRO_SPEECH.length;
+      fIdx = talking ? (Math.floor(state.time * 3.4) % 2 === 0 ? 3 : 2) : 2;
+      hopY = talking ? -Math.abs(Math.sin(state.time * 6.8)) * 3 : Math.sin(state.time * 2.2) * 1.5;
+    }
+
+    const drawW = Math.round(drawH * (fW / fH));
+    // Soft rounded elliptical contact shadow under Danh Chột's boots
+    drawSoftEllipseShadow(ctx, nx, ny - 2, 64, 15, 0.52);
+
+    ctx.save();
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(shImg, fIdx * fW, 0, fW, fH, Math.round(nx - drawW / 2), Math.round(ny - drawH + hopY), drawW, drawH);
+    ctx.restore();
+  }
+
+  ctx.restore();
 }
 
 // ============================================================================
@@ -1389,14 +2409,57 @@ function getPreselectedRfmSet(region = state.selectedRegion) {
 function buildPreselectGrid() {
   const grid = document.getElementById('preselect-grid');
   const rfmGrid = document.getElementById('preselect-rfm-grid');
+  const trainerGrid = document.getElementById('preselect-trainer-grid');
   if (!grid) return;
   grid.innerHTML = '';
   if (rfmGrid) rfmGrid.innerHTML = '';
+  if (trainerGrid) trainerGrid.innerHTML = '';
 
   const regionRoster = getRegionRoster();
   const preSet = getPreselectedIdSet();
   const allRfms = STAGE2_CAPTIVES_BY_REGION[state.selectedRegion] || [];
   const rfmSet = getPreselectedRfmSet();
+  const regionTrainers = getRegionTrainers();
+
+  if (trainerGrid) {
+    if (regionTrainers.length === 0) {
+      trainerGrid.innerHTML = `<div class="preselect-trainer-empty">Tạm để trống (${state.selectedRegion}) • Dùng tạm sprite <strong>Thầy Mo Kiên</strong> khi chạy thử</div>`;
+    } else {
+      if (!regionTrainers.some((t) => t.id === state.selectedTrainerByRegion[state.selectedRegion])) {
+        state.selectedTrainerByRegion[state.selectedRegion] = regionTrainers[0].id;
+      }
+      regionTrainers.forEach((tr) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'select-hero-card preselect-trainer-card';
+        btn.id = `preselect-trainer-${tr.id}`;
+        btn.style.setProperty('--hero-color', tr.color);
+        const avatarHtml = tr.portraitSrc
+          ? `<img src="${tr.portraitSrc}" alt="Trainer ${tr.name}" />`
+          : `<div class="trainer-placeholder-avatar" title="Tạm dùng sprite Kiên">🪶</div>`;
+        btn.innerHTML = `
+          <div class="select-hero-portrait">
+            ${avatarHtml}
+            <span class="select-check-seal" id="preselect-trainer-seal-${tr.id}">✓</span>
+          </div>
+          <div class="select-hero-info">
+            <div class="select-hero-name">TRAINER ${tr.name.toUpperCase()}</div>
+            <div class="select-hero-badge" id="preselect-trainer-badge-${tr.id}">★ ĐANG CHỌN</div>
+          </div>
+        `;
+        btn.addEventListener('mouseenter', () => {
+          audio.playHover();
+        });
+        btn.addEventListener('click', () => {
+          state.selectedTrainerByRegion[state.selectedRegion] = tr.id;
+          audio.playSelectToggle(true);
+          triggerButtonFX(btn, [tr.color, '#ffe26a', '#5cff9a', '#ffffff']);
+          refreshPreselectUi();
+        });
+        trainerGrid.appendChild(btn);
+      });
+    }
+  }
 
   if (rfmGrid) {
     allRfms.forEach((rfm) => {
@@ -1513,13 +2576,30 @@ function refreshPreselectUi() {
     if (badge) badge.textContent = isIn ? '✓ XUẤT HIỆN' : '✕ ẨN';
   });
 
+  const regionTrainers = getRegionTrainers();
+  const activeTrainer = getActiveTrainer();
+  regionTrainers.forEach((tr) => {
+    const card = document.getElementById(`preselect-trainer-${tr.id}`);
+    const seal = document.getElementById(`preselect-trainer-seal-${tr.id}`);
+    const badge = document.getElementById(`preselect-trainer-badge-${tr.id}`);
+    const isPicked = state.selectedTrainerByRegion[state.selectedRegion] === tr.id;
+    if (card) card.classList.toggle('is-unselected', !isPicked);
+    if (seal) seal.textContent = isPicked ? '✓' : '○';
+    if (badge) {
+      badge.textContent = isPicked
+        ? (tr.placeholder ? '★ CHỌN (SPRITE KIÊN)' : '★ ĐANG CHỌN')
+        : (tr.placeholder ? 'TẠM TRỐNG' : 'CHỌN');
+    }
+  });
+
   const nTl = preSet.size;
   const nRfm = rfmSet.size;
   const valid = nTl > 0 && nRfm > 0;
   const countEl = document.getElementById('preselect-count-pill');
   const warnEl = document.getElementById('preselect-warning');
   const confirmBtn = document.getElementById('btn-preselect-confirm');
-  if (countEl) countEl.textContent = `XUẤT HIỆN (${state.selectedRegion}): ${nTl}/${regionRoster.length} TL • ${nRfm}/${allRfms.length} RFM`;
+  const trLabel = activeTrainer.isFallback ? 'TẠM (KIÊN)' : activeTrainer.name.toUpperCase();
+  if (countEl) countEl.textContent = `XUẤT HIỆN (${state.selectedRegion}): ${nTl}/${regionRoster.length} TL • ${nRfm}/${allRfms.length} RFM • TRAINER: ${trLabel}`;
   if (warnEl && valid) warnEl.classList.add('hidden');
   if (confirmBtn) confirmBtn.classList.toggle('is-disabled', !valid);
 }
@@ -1929,7 +3009,7 @@ function syncOrionProgressUi() {
     }
   }
 
-  // Stage 2: locked (shows 🔒, hides title) until 1/3 Orion; unlocked reveals "VỊNH MẶT NẠ"!
+  // Stage 2: locked (shows 🔒, hides title) until 1/3 Orion; unlocked reveals "LÀNG ĐỊA NGỤC"!
   const card2 = document.getElementById('stage-card-2');
   const rib2 = document.getElementById('stage-ribbon-2');
   const icon2 = document.getElementById('stage-icon-2');
@@ -2272,59 +3352,61 @@ function drawMapSteamToken(ctx, dt) {
   let pos = MAP_STAGE_POINTS[mt.stage] || MAP_STAGE_POINTS[1];
   let hopY = 0;
   let tilt = 0;
+  let facingX = mt.stage >= 3 ? -1 : 1;
 
   if (mt.moving) {
     if (mt.delay > 0) {
       mt.delay = Math.max(0, mt.delay - dt);
       pos = MAP_STAGE_POINTS[mt.fromStage] || pos;
+      facingX = mt.toStage === 2 ? 1 : -1;
     } else {
-      const MOVE_DUR = 1.85;
+      const MOVE_DUR = 2.05;
       const prevP = mt.progress;
+      if (prevP === 0) audio.playJeepDrive();
       mt.progress = Math.min(1, mt.progress + dt / MOVE_DUR);
       const eased = easeInOutCubic(mt.progress);
       pos = sampleMapPath(mt.fromStage, mt.toStage, eased);
-      // 5 cheerful board-game hops along the golden island path!
-      const hops = 5;
-      const hopPhase = mt.progress * hops;
-      hopY = -Math.abs(Math.sin(hopPhase * Math.PI)) * 26;
-      tilt = Math.sin(hopPhase * Math.PI * 2) * 0.11;
+      const ahead = sampleMapPath(mt.fromStage, mt.toStage, Math.min(1, eased + 0.03));
+      const dx = ahead.x - pos.x;
+      if (Math.abs(dx) > 0.5) facingX = dx >= 0 ? 1 : -1;
 
-      if (Math.floor(mt.progress * hops) > Math.floor(prevP * hops)) {
-        audio.playHover();
-        spawnUiBurst(pos.x, pos.y, ['#ffe26a', '#2cf6ff', '#ffffff'], 8);
+      // Off-road Jeep suspension bounce & chassis rock along the jungle trail!
+      hopY = -Math.abs(Math.sin(mt.progress * 14 * Math.PI)) * 7;
+      tilt = Math.sin(mt.progress * 14 * Math.PI * 2) * 0.06;
+
+      if (Math.floor(mt.progress * 10) > Math.floor(prevP * 10)) {
+        spawnUiBurst(pos.x - facingX * 26, pos.y - 6, ['#e6c58f', '#ffe26a', '#ffffff'], 6);
       }
 
       if (mt.progress >= 1) {
         mt.moving = false;
         mt.stage = mt.toStage;
+        audio.playJeepBrake();
         audio.playCardReveal();
-        spawnUiBurst(pos.x, pos.y - 12, ['#5cff9a', '#ffe26a', '#2cf6ff', '#ffffff'], 22);
+        spawnUiBurst(pos.x, pos.y - 10, ['#5cff9a', '#ffe26a', '#2cf6ff', '#ffffff'], 22);
       }
     }
   } else {
-    // Gentle lively idle bounce on the current stage stone pad
-    hopY = -Math.abs(Math.sin(state.time * 3.2)) * 5;
+    // Subtle parked Jeep engine-idle vibration on the current stage stone pad
+    hopY = Math.sin(state.time * 12) * 1.3;
   }
 
   // Offset slightly above the stone disc center so the stage number/lock stays readable
   const tx = Math.round(pos.x);
-  const ty = Math.round(pos.y - 22);
+  const ty = Math.round(pos.y - 20);
 
-  // Grounded pixel contact shadow on the stone pad
-  const shadowScale = clamp(1 + hopY / 65, 0.55, 1);
+  // Soft rounded elliptical contact shadow beneath the Jeep's tires on the map
   ctx.save();
-  ctx.fillStyle = 'rgba(7, 5, 20, 0.55)';
-  const sw = Math.round(54 * shadowScale);
-  const sh = Math.round(13 * shadowScale);
-  ctx.fillRect(tx - Math.round(sw / 2), ty - Math.round(sh / 2) + 10, sw, sh);
+  drawSoftEllipseShadow(ctx, tx, ty + 8, 52, 13, 0.52);
 
   if (assets.mapSteamToken && assets.mapSteamToken.naturalWidth) {
     const img = assets.mapSteamToken;
-    const drawH = 122;
-    const drawW = Math.round(drawH * (img.naturalWidth / img.naturalHeight));
+    const drawW = 122;
+    const drawH = Math.round(drawW * (img.naturalHeight / img.naturalWidth));
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
     ctx.translate(tx, Math.round(ty + hopY));
+    ctx.scale(facingX, 1);
     if (tilt) ctx.rotate(tilt);
     ctx.drawImage(img, -Math.round(drawW / 2), -drawH + 14, drawW, drawH);
   }
@@ -2391,6 +3473,7 @@ const stageCtx = stageCanvas.getContext('2d');
 stageCtx.imageSmoothingEnabled = false;
 
 function resetChapter1State() {
+  clearPendingRewardTimer();
   state.screenShake = 0;
   state.boatQuiz.pendingMode = 'idle';
   state.boatQuiz.hoveringBoat = false;
@@ -2398,6 +3481,7 @@ function resetChapter1State() {
   state.boatQuiz.questionIdx = 0;
   state.boatQuiz.answeredCount = 0;
   state.boatQuiz.unlocked = false;
+  state.boatQuiz.outroTriggered = false;
   state.boatQuiz.celebrateFireworkTimer = 0;
   closeQuizOverlay(true);
   state.stageParticles = [];
@@ -2419,7 +3503,7 @@ function resetChapter1State() {
     const sy = Math.round(lerp(592, 692, (idx % 3) / 2));
     return {
       ...r,
-      hp: 1,
+      hp: MAX_HP,
       maxHp: MAX_HP,
       x: sx,
       y: sy,
@@ -2435,6 +3519,7 @@ function resetChapter1State() {
       hitShake: 0,
       charredTimer: 0,
       healFxTimer: 0,
+      shieldFxTimer: 0,
       knockVx: 0,
       partnerId: -1,
       arrivedAtMeet: false,
@@ -2549,26 +3634,26 @@ function refreshHudRow(id, popLostHeart = false) {
   btn.classList.toggle('state-ko', ch.hp === 0);
   btn.classList.toggle('state-hotseat', false);
   btn.classList.toggle('pick-wrong-target', mode === 'pick_wrong' && ch.hp > 0);
-  btn.classList.toggle('pick-correct-target', mode === 'pick_correct' && ch.hp > 0);
+  btn.classList.toggle('pick-correct-target', mode === 'pick_correct');
 
   if (cue) {
     cue.textContent =
-      ch.hp === 0
-        ? 'K.O.'
-        : mode === 'pick_wrong'
-          ? '⚡ -1 MÁU'
-          : mode === 'pick_correct'
-            ? '✔ ĐÚNG!'
+      mode === 'pick_correct'
+        ? '🛡 KHIÊN'
+        : ch.hp === 0
+          ? 'K.O.'
+          : mode === 'pick_wrong'
+            ? '⚡ -1 MÁU'
             : '⛵';
   }
   btn.title =
-    ch.hp === 0
-      ? `${ch.tag} đã gục (0/${ch.maxHp} máu)`
-      : mode === 'pick_wrong'
-        ? `Ấn để trừ 1 máu ${ch.tag} (trả lời sai)!`
-        : mode === 'pick_correct'
-          ? `Ấn để chọn ${ch.tag} trả lời đúng (người khác -1 máu)!`
-          : `Ấn vào chiếc thuyền trên mặt nước để mở câu hỏi!`;
+    mode === 'pick_correct'
+      ? `Ấn để bật khiên bảo vệ cho ${ch.tag} (tất cả người còn lại bị sét đánh -1 máu)!`
+      : ch.hp === 0
+        ? `${ch.tag} đã gục (0/${ch.maxHp} máu)`
+        : mode === 'pick_wrong'
+          ? `Ấn để trừ 1 máu ${ch.tag} (trả lời sai)!`
+          : `Ấn vào cổng cây để mở câu hỏi!`;
 
   if (state.boatQuiz.unlocked) {
     stateTxt.textContent = 'LÊN THUYỀN ★';
@@ -2619,7 +3704,7 @@ function syncBoatQuizUi() {
       tip.textContent = '⚡ Chọn nhân vật bị trừ 1 máu!';
       tip.classList.add('pick-wrong');
     } else if (bq.pendingMode === 'pick_correct') {
-      tip.textContent = '💚 Chọn người trả lời ĐÚNG (+1 máu)!';
+      tip.textContent = '🛡 Chọn Team Leader ĐÚNG (có khiên bảo vệ — cả đội bị sét đánh)!';
       tip.classList.add('pick-correct');
     } else {
       tip.textContent = `🌿 Ấn vào cổng cây để hỏi (${bq.answeredCount}/${S26_QUESTIONS.length})`;
@@ -2639,24 +3724,24 @@ function updateTeamBanners() {
 // ============================================================================
 const STAGE_TUTORIALS = {
   1: {
-    badge: '📖 LUẬT CHƠI • VÒNG 1 (GIẢI CỨU TEAMLEAD)',
-    title: 'HOANG ĐẢO SẤM SÉT',
+    badge: '📖 LUẬT CHƠI • VÒNG 1 (GIẢI CỨU TEAM LEADER)',
+    title: 'BỜ BIỂN SẤM SÉT',
     steps: [
-      'Các <strong>Teamlead</strong> bắt đầu trên đảo hoang với <strong>1 máu</strong> (tối đa 9 máu).',
-      'Nhiệm vụ của các bạn <strong>PS</strong>: giải cứu <strong>Teamlead</strong> của đội mình.',
-      '<strong>Giơ tay và hô to tên Teamlead</strong> để giành quyền trả lời.',
-      '<strong>Trả lời đúng</strong>: Teamlead của đội được <strong>hồi +1 máu</strong>.',
-      '<strong>Trả lời sai</strong>: Teamlead của đội bị sét đánh, <strong>trừ 1 máu</strong>.',
-      'Sau <strong>9 câu hỏi</strong>, cổng cây mở ra để các Teamlead tiến vào khu làng thổ dân (Stage 2).',
+      'Các <strong>Team Leader</strong> bắt đầu trên bờ biển với <strong>10 máu</strong>.',
+      'Nhiệm vụ của các bạn <strong>PS</strong>: bảo vệ <strong>Team Leader</strong> của đội mình.',
+      '<strong>Giơ tay và hô to tên Team Leader</strong> để giành quyền trả lời.',
+      '<strong>Trả lời đúng</strong>: Sét đánh toàn bộ đảo, riêng Team Leader được chọn sẽ có <strong>khiên bảo vệ</strong> và <strong>không bị trừ máu</strong>.',
+      '<strong>Trả lời sai</strong>: Team Leader của đội bị sét đánh, <strong>trừ 1 máu</strong>.',
+      'Sau <strong>10 câu hỏi</strong>, cổng cây mở ra để các Team Leader tiến vào Làng Địa Ngục (Stage 2).',
     ],
   },
   2: {
     badge: '📖 LUẬT CHƠI • VÒNG 2 (GIẢI CỨU RFM)',
-    title: 'VỊNH MẶT NẠ',
+    title: 'LÀNG ĐỊA NGỤC',
     steps: [
       'Các anh <strong>RFM</strong> đang bị bỏ vào nồi nước sôi ở làng thổ dân.',
-      'Nhiệm vụ: <strong>Teamlead cùng 5 bạn PS</strong> giải cứu RFM.',
-      '<strong>Teamlead mô tả hình ảnh</strong> của anh RFM, các bạn <strong>PS vẽ lại</strong> theo mô tả.',
+      'Nhiệm vụ: <strong>Team Leader cùng 5 bạn PS</strong> giải cứu RFM.',
+      '<strong>Team Leader mô tả hình ảnh</strong> của anh RFM, các bạn <strong>PS vẽ lại</strong> theo mô tả.',
       'Mỗi bạn PS chỉ được <strong>vẽ 1 nét</strong> trong mỗi lượt vẽ.',
       'Đội <strong>vẽ giống nhất</strong> giành chiến thắng và giải cứu được RFM.',
     ],
@@ -2708,8 +3793,8 @@ function showChiefHouseRulesPopup() {
   if (list) {
     list.innerHTML = [
       '<strong>Tù trưởng tuổi cao sức yếu</strong>, không thể nhớ được thần chú. Nhưng may mắn là tù trưởng đã ghi lại Thần chú đang được giấu ở <strong>dưới ghế của các bạn</strong> qua những bức ảnh.',
-      'Các bạn hãy lấy bức ảnh đó và đưa cho <strong>Team Lead</strong> của mình. Các anh Team Lead hãy phân loại những kí ức đó ra làm 3 chủ đề <strong>Gia Đình</strong>, <strong>Công Việc</strong> và <strong>Giải Trí</strong>.',
-      'Sau đó các anh <strong>Team Lead</strong> hãy đem tất cả những kí ức đó <strong>lên núi</strong>.',
+      'Các bạn hãy lấy bức ảnh đó và đưa cho <strong>Team Leader</strong> của mình. Các anh Team Leader hãy phân loại những kí ức đó ra làm 3 chủ đề <strong>Gia Đình</strong>, <strong>Công Việc</strong> và <strong>Giải Trí</strong>.',
+      'Sau đó các anh <strong>Team Leader</strong> hãy đem tất cả những kí ức đó <strong>lên núi</strong>.',
     ].map((s) => `<li>${s}</li>`).join('');
   }
   if (okBtn) okBtn.textContent = '▶ ĐÃ HIỂU • QUA MÀN';
@@ -2727,7 +3812,7 @@ function onStage1PortraitClick(id, portraitBtnEl = null) {
   const mode = state.boatQuiz.pendingMode;
   if (mode === 'idle') {
     audio.playClick();
-    ch.bubble = { text: 'Ấn vào cổng cây mở câu hỏi! 🌿', timer: 1.8, style: 'rps' };
+    ch.bubble = { text: 'Ái dồi ôiiiiiii', timer: 1.8, style: 'rps' };
     return;
   }
 
@@ -2743,36 +3828,66 @@ function onStage1PortraitClick(id, portraitBtnEl = null) {
     damagePrisoner(ch.id, portraitBtnEl, false, true);
     advanceBoatQuestionProgress();
   } else if (mode === 'pick_correct') {
-    // Selected winner gets HEALED +1 HP with Hi-Bit pixel heal sprite animation (no damage to others)!
+    // ALL Teamleads get struck by lightning! ONLY the selected Teamlead activates a Hi-Bit Protective Shield and takes 0 damage!
     state.boatQuiz.pendingMode = 'idle';
-    const wasKo = ch.hp <= 0;
-    ch.hp = Math.min(ch.maxHp, ch.hp + 1);
+    ch.shieldFxTimer = 1.45;
     ch.charredTimer = 0;
     ch.hitFlash = 0;
     ch.hitShake = 0;
-    ch.healFxTimer = 0.96;
-    if (wasKo && !state.boatQuiz.unlocked) {
-      assignRoamTarget(ch);
+
+    // Strike a lightning bolt right onto the top apex of the shielded Teamlead's barrier and deflect it!
+    const shieldTopY = ch.y - ch.baseH * getDepthScale(ch.y) * 1.10;
+    spawnLightningBolt(ch.x, shieldTopY, true);
+    for (let i = 0; i < 20; i++) {
+      const ang = -Math.PI * 0.92 + Math.random() * Math.PI * 0.84;
+      const spd = 110 + Math.random() * 190;
+      state.stageParticles.push({
+        x: ch.x + (Math.random() - 0.5) * 32,
+        y: shieldTopY + (Math.random() - 0.5) * 18,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 35,
+        size: 5 + Math.floor(Math.random() * 4),
+        color: i % 3 === 0 ? '#ffffff' : i % 3 === 1 ? '#5ef4ff' : '#ffe26a',
+        life: 0.45 + Math.random() * 0.25,
+        maxLife: 0.7,
+        gravity: 220,
+      });
     }
-    audio.playHeal();
+
+    // Strike ALL OTHER alive Teamleads with lightning (-1 HP each)!
+    const othersAlive = state.chars.filter((c) => c.id !== ch.id && c.hp > 0);
+    if (othersAlive.length > 0) {
+      othersAlive.forEach((other, idx) => {
+        damagePrisoner(other.id, null, true, idx === 0);
+      });
+    } else {
+      audio.playLightningZap();
+    }
+    audio.playShieldBlock();
+
+    const shieldBtn = portraitBtnEl || document.getElementById(`hud-portrait-${ch.id}`);
+    if (shieldBtn) {
+      shieldBtn.classList.add('is-shielded-hit');
+      clearTimeout(shieldBtn._shieldTimer);
+      shieldBtn._shieldTimer = setTimeout(() => shieldBtn.classList.remove('is-shielded-hit'), 1450);
+      const pos = getElementViewportCenter(shieldBtn);
+      spawnUiBurst(pos.x + 40, pos.y, ['#5ef4ff', '#ffe26a', '#5cff9a', '#ffffff'], 26);
+    }
+
     refreshHudRow(ch.id, false);
     updateTeamBanners();
 
-    if (portraitBtnEl) {
-      const pos = getElementViewportCenter(portraitBtnEl);
-      spawnUiBurst(pos.x + 40, pos.y, ['#5cff9a', '#ffe26a', '#88ffee', '#ffffff'], 24);
-    }
     state.floatingTexts.push({
       x: ch.x,
-      y: ch.y - ch.baseH * getDepthScale(ch.y) * 0.92,
-      vy: -62,
-      text: '+1 HP ♥',
-      color: '#5cff9a',
-      scale: 1.32,
-      life: 1.3,
-      maxLife: 1.3,
+      y: shieldTopY - 12,
+      vy: -56,
+      text: '🛡 KHIÊN BẢO VỆ!',
+      color: '#5ef4ff',
+      scale: 1.28,
+      life: 1.45,
+      maxLife: 1.45,
     });
-    ch.bubble = { text: 'Hồi máu rồi!! 💚', timer: 2.0, style: 'happy' };
+    ch.bubble = { text: pickRandom(HEAL_LINES), timer: 2.4, style: 'happy' };
 
     advanceBoatQuestionProgress();
   }
@@ -2846,11 +3961,20 @@ function openQuizForBoat() {
   const topic = document.getElementById('quiz-topic');
   const qText = document.getElementById('quiz-question-text');
 
-  if (badge) badge.textContent = `CÂU HỎI ${state.boatQuiz.answeredCount + 1} / ${S26_QUESTIONS.length} • THÔNG SỐ ORION`;
+  if (badge) badge.textContent = `CÂU HỎI ${state.boatQuiz.answeredCount + 1} / ${S26_QUESTIONS.length} • WARM UP KICK OFF`;
   if (topic) topic.textContent = q.topic;
   if (qText) {
-    const afterSpacer = q.after && q.after.startsWith('.') ? '' : ' ';
-    qText.innerHTML = `${q.before} <button id="quiz-privacy-chip" class="privacy-display-chip is-masked" type="button" title="Ấn để tắt / bật Privacy Display"><span class="privacy-mask-layer">🛡 ▓▓▓▓</span><span class="privacy-answer-value">${q.answer}</span></button>${afterSpacer}${q.after || ''}`;
+    const beforeSpacer = q.noSpaceBefore ? '' : ' ';
+    const afterSpacer = q.after && /^[.,!?;:]/.test(q.after) ? '' : ' ';
+    const chipClasses = [
+      'privacy-display-chip',
+      'is-masked',
+      beforeSpacer === '' ? 'no-space-before' : '',
+      afterSpacer === '' ? 'no-space-after' : '',
+    ]
+      .filter(Boolean)
+      .join(' ');
+    qText.innerHTML = `${q.before}${beforeSpacer}<button id="quiz-privacy-chip" class="${chipClasses}" type="button" title="Ấn để tắt / bật Privacy Display"><span class="privacy-mask-layer" aria-hidden="true"><span class="privacy-dash-bars"><i></i><i></i><i></i><i></i></span></span><span class="privacy-answer-value">${q.answer}</span></button>${afterSpacer}${q.after || ''}`;
     const chip = document.getElementById('quiz-privacy-chip');
     if (chip) {
       chip.addEventListener('click', () => {
@@ -2939,6 +4063,15 @@ function triggerBoatUnlockedCelebration() {
   });
 
   syncBoatQuizUi();
+
+  // After short 1.85s island celebration, launch Pokemon-style Health Potion reveal -> NPC Danh Chột Stage 1 Outro!
+  clearPendingRewardTimer();
+  state.pendingRewardTimer = setTimeout(() => {
+    state.pendingRewardTimer = null;
+    if (state.screen === 'chapter1' && !state.boatQuiz.outroTriggered) {
+      triggerStage1RewardAndOutro();
+    }
+  }, 1850);
 }
 
 function handleQuizWrong(triggerBtnEl = null) {
@@ -2987,7 +4120,7 @@ function releasePartner(ch, partnerNote = 'Ơ?! Ai đánh vậy!') {
   }
 }
 
-function spawnLightningBolt(targetX, targetY) {
+function spawnLightningBolt(targetX, targetY, deflected = false) {
   // Build jagged Hi-Bit pixel lightning segments from top storm sky (y=0) straight down to character!
   const pts = [{ x: targetX + (Math.random() - 0.5) * 44, y: 0 }];
   const steps = 9;
@@ -3000,16 +4133,29 @@ function spawnLightningBolt(targetX, targetY) {
   }
   pts.push({ x: targetX, y: Math.round(targetY) });
 
-  // Add 2 crisp side branches
+  // Add 2 crisp side branches (if deflected by shield, arc outward from the impact apex!)
   const branches = [];
-  for (const idx of [3, 6]) {
-    const p = pts[idx];
-    const dir = idx === 3 ? -1 : 1;
+  if (deflected) {
     branches.push([
-      { x: p.x, y: p.y },
-      { x: p.x + dir * (28 + Math.random() * 20), y: p.y + 34 },
-      { x: p.x + dir * (46 + Math.random() * 24), y: p.y + 66 },
+      { x: targetX, y: Math.round(targetY) },
+      { x: targetX - 42, y: Math.round(targetY) - 18 },
+      { x: targetX - 76, y: Math.round(targetY) + 12 },
     ]);
+    branches.push([
+      { x: targetX, y: Math.round(targetY) },
+      { x: targetX + 44, y: Math.round(targetY) - 16 },
+      { x: targetX + 78, y: Math.round(targetY) + 14 },
+    ]);
+  } else {
+    for (const idx of [3, 6]) {
+      const p = pts[idx];
+      const dir = idx === 3 ? -1 : 1;
+      branches.push([
+        { x: p.x, y: p.y },
+        { x: p.x + dir * (28 + Math.random() * 20), y: p.y + 34 },
+        { x: p.x + dir * (46 + Math.random() * 24), y: p.y + 66 },
+      ]);
+    }
   }
 
   state.lightningBolts.push({
@@ -3017,8 +4163,9 @@ function spawnLightningBolt(targetX, targetY) {
     branches,
     tx: targetX,
     ty: targetY,
-    life: 0.42,
-    maxLife: 0.42,
+    deflected,
+    life: deflected ? 0.52 : 0.42,
+    maxLife: deflected ? 0.52 : 0.42,
   });
 }
 
@@ -3316,8 +4463,9 @@ function schedulePairSocial(mode) {
 }
 
 function beginTalkTogether(a, b) {
-  const injuredTalk = a.hp <= 6 || b.hp <= 6;
-  const script = pickRandom(injuredTalk ? INJURED_TALK_SCRIPTS : TALK_SCRIPTS);
+  const allTalkScripts = [...TALK_SCRIPTS, ...INJURED_TALK_SCRIPTS];
+  const script = pickRandom(allTalkScripts);
+  const injuredTalk = INJURED_TALK_SCRIPTS.includes(script);
   a.action = 'talk';
   b.action = 'talk';
   a.facing = a.x <= b.x ? 1 : -1;
@@ -3495,6 +4643,7 @@ function updateChapter1(dt) {
     if (ch.hitFlash > 0) ch.hitFlash = Math.max(0, ch.hitFlash - dt);
     if (ch.hitShake > 0) ch.hitShake = Math.max(0, ch.hitShake - dt);
     if (ch.healFxTimer > 0) ch.healFxTimer = Math.max(0, ch.healFxTimer - dt);
+    if (ch.shieldFxTimer > 0) ch.shieldFxTimer = Math.max(0, ch.shieldFxTimer - dt);
     if (ch.charredTimer > 0) {
       ch.charredTimer = Math.max(0, ch.charredTimer - dt);
       // Wisps of dark grey pixel smoke rising from charred face/head!
@@ -3934,6 +5083,9 @@ function drawPrisoner(ctx, ch) {
     const br = lerp(1.0, 0.25, soot).toFixed(2);
     const sat = lerp(1.0, 0.16, soot).toFixed(2);
     ctx.filter = `brightness(${br}) contrast(1.45) saturate(${sat})`;
+  } else if (ch.shieldFxTimer > 0) {
+    const glow = Math.sin((ch.shieldFxTimer / 1.45) * Math.PI);
+    ctx.filter = `brightness(${(1 + glow * 0.22).toFixed(2)}) saturate(${(1 + glow * 0.16).toFixed(2)})`;
   } else if (ch.healFxTimer > 0) {
     const glow = Math.sin((ch.healFxTimer / 0.96) * Math.PI);
     ctx.filter = `brightness(${(1 + glow * 0.28).toFixed(2)}) saturate(${(1 + glow * 0.22).toFixed(2)})`;
@@ -3942,9 +5094,31 @@ function drawPrisoner(ctx, ch) {
   }
 
   const healJump = ch.healFxTimer > 0 ? -Math.round(Math.sin((ch.healFxTimer / 0.96) * Math.PI) * 14) : 0;
-  const drawFrame = ch.healFxTimer > 0 ? (Math.floor(state.time * 8) % 2 === 0 ? 'escape1' : 'escape2') : pose.frame;
+  const drawFrame = ch.shieldFxTimer > 0
+    ? (ch.shieldFxTimer > 0.9 ? 'escape1' : 'idle_alt')
+    : ch.healFxTimer > 0
+      ? (Math.floor(state.time * 8) % 2 === 0 ? 'escape1' : 'escape2')
+      : pose.frame;
   drawSpriteFrame(ctx, ch.id, drawFrame, drawX, drawY + healJump, targetH, pose.facing);
   ctx.filter = 'none';
+
+  // 4-frame Nano Banana Hi-Bit 2D Pixel Art Protective Energy Shield VFX Sprite Overlay (100% pixel sprite!)
+  if (ch.shieldFxTimer > 0 && assets.stage1ShieldFxSheet && assets.stage1ShieldFxSheet.naturalWidth) {
+    const sheet = assets.stage1ShieldFxSheet;
+    const fCount = 4;
+    const fW = Math.floor(sheet.naturalWidth / fCount);
+    const fH = sheet.naturalHeight;
+    const elapsed = 1.45 - ch.shieldFxTimer;
+    // Frame 0: snap deploy (0-0.14s), Frame 1: lightning deflect impact (0.14-0.58s), Frame 2: full pulse (0.58-1.14s), Frame 3: dissolve (1.14-1.45s)
+    const fIdx = elapsed < 0.14 ? 0 : elapsed < 0.58 ? 1 : elapsed < 1.14 ? 2 : 3;
+    const fxH = Math.round(targetH * 1.62);
+    const fxW = Math.round(fxH * (fW / fH));
+    const pulseScale = fIdx === 1 ? 1.04 : 1.0;
+    const drawW = Math.round(fxW * pulseScale);
+    const drawH = Math.round(fxH * pulseScale);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(sheet, fIdx * fW, 0, fW, fH, Math.round(drawX - drawW / 2), Math.round(drawY - drawH + 8), drawW, drawH);
+  }
 
   // 4-frame Nano Banana Hi-Bit 2D Pixel Art Heal VFX Sprite Overlay (100% pixel sprite, zero vector!)
   if (ch.healFxTimer > 0 && assets.stage1HealFxSheet && assets.stage1HealFxSheet.naturalWidth) {
@@ -4424,10 +5598,10 @@ function syncStage2Hud() {
       timerLabel.textContent = '🔓 ẤN VÀO TỪNG NỒI ĐỂ CỨU ANH!';
     } else if (s2.running) {
       timerLabel.textContent = s2.disembarked
-        ? '🏃 CÁC TEAM LEAD ĐANG CHẠY VÀO LÀNG...'
-        : '🏃 CÁC TEAM LEAD ĐANG CHẠY VÀO LÀNG...';
+        ? '🏃 CÁC TEAM LEADER ĐANG CHẠY VÀO LÀNG...'
+        : '🏃 CÁC TEAM LEADER ĐANG CHẠY VÀO LÀNG...';
     } else {
-      timerLabel.textContent = '⛵ CÁC TEAM LEAD ĐANG ĐẾN (ẤN ĐỂ BẮT ĐẦU)';
+      timerLabel.textContent = '⛵ CÁC TEAM LEADER ĐANG ĐẾN (ẤN ĐỂ BẮT ĐẦU)';
     }
   }
   if (banner) {
@@ -4456,8 +5630,10 @@ function resetStage2State() {
   s2.disembarked = true;
   s2.disembarkRemaining = s2.duration;
   s2.beachedBoatY = 432;
+  clearPendingRewardTimer();
   s2.beachedScale = 0.45;
   s2.arrived = false;
+  s2.outroTriggered = false;
   s2.freedSlugs.clear();
   s2.hoveredCaptive = null;
   s2.rowPhase = 0;
@@ -4580,6 +5756,17 @@ function freeStage2Captive(slug) {
   s2.hoveredCaptive = null;
   if (stage2Canvas) stage2Canvas.style.cursor = 'default';
   syncStage2Hud();
+
+  // When ALL RFMs are rescued, celebrate ~1.65s then trigger Pokemon-style Translation Bread reveal -> NPC Danh Chột Stage 2 Outro!
+  if (allFreed && !s2.outroTriggered) {
+    clearPendingRewardTimer();
+    state.pendingRewardTimer = setTimeout(() => {
+      state.pendingRewardTimer = null;
+      if (state.screen === 'stage2' && !state.stage2.outroTriggered) {
+        triggerStage2RewardAndOutro();
+      }
+    }, 1650);
+  }
 }
 
 function getStage2CaptiveAt(sx, sy) {
@@ -4613,19 +5800,19 @@ if (stage2MirageCtx) stage2MirageCtx.imageSmoothingEnabled = false;
 
 const STAGE2_CLUE_SEQUENCE = [
   {
-    badge: '🦁 GỢI Ý GIẢI CỨU • VỊNH MẶT NẠ',
+    badge: '🦁 GỢI Ý GIẢI CỨU • LÀNG ĐỊA NGỤC',
     quote: '"Để cứu được RFM thì phải có nước dãi của sư tử"',
     getLandmark: () => assets.stage3Landmarks[1], // Merlion
     getHuman: () => assets.stage2MerlionHuman,
   },
   {
-    badge: '🗼 GỢI Ý GIẢI CỨU • VỊNH MẶT NẠ',
+    badge: '🗼 GỢI Ý GIẢI CỨU • LÀNG ĐỊA NGỤC',
     quote: '"Để cứu được RFM thì phải đẩy được công tắc thế giới"',
     getLandmark: () => assets.stage3Landmarks[2], // Tháp nghiêng Pisa
     getHuman: () => assets.stage2PisaHuman,
   },
   {
-    badge: '🚇 GỢI Ý GIẢI CỨU • VỊNH MẶT NẠ',
+    badge: '🚇 GỢI Ý GIẢI CỨU • LÀNG ĐỊA NGỤC',
     quote: '"Để cứu được RFM thì phải nuốt được cây thiết bảng ngàn tấn"',
     getLandmark: () => assets.stage2HanoiMetro, // Đường sắt trên cao Hà Nội
     getHuman: () => assets.stage2HanoiHuman,
@@ -5533,52 +6720,437 @@ const STAGE3_BRAZIERS = [
   { x: 1184, y: 458 },
 ];
 
-const STAGE3_DIALOGUES = {
-  // Stage 3: Nhà Tù Trưởng
-  chief_team_line: {
-    speaker: '⚔️ TLD & RFM',
-    isShaman: false,
-    text: 'Xin chào Tù trưởng Mỹ ! Chúng tôi đã gom đủ 3 vật tế đúng như nghi lễ yêu cầu. Xin tù trưởng hãy giúp chúng tôi làm phép để quay trở về. Cả buổi lễ Kick-Off đang đợi chúng tôi !',
-    nextHint: '✦ NHẤN MÀN HÌNH ĐỂ TIẾP TỤC ✦',
-  },
-  chief_forget: {
-    speaker: '🪶 TÙ TRƯỞNG MỸ',
-    isShaman: true,
-    text: 'Muốn được trở về thì bảo vật là chưa đủ đâu. Chúng ta sẽ cần phải tìm được thần chú nữa. Thần chú đó là...là....là....\nSao tự dưng ta không nhớ ra câu thần chú thế nhỉ. Các bạn PS ơi ! Các bạn giúp ta với:',
-    nextHint: '✦ NHẤN MÀN HÌNH ĐỂ XEM LUẬT CHƠI ✦',
-  },
-  // Stage 4: Đàn Tế Đỉnh Núi
-  altar_team_line: {
-    speaker: '⚔️ TLD & RFM',
-    isShaman: false,
-    text: 'Thưa Tù trưởng Mỹ! Chúng tôi đã phân loại đủ các kí ức Gia Đình, Công Việc, Giải Trí và mang tất cả lên đỉnh núi rồi!',
-    nextHint: '✦ NHẤN MÀN HÌNH ĐỂ TIẾP TỤC ✦',
-  },
-  altar_chief_line: {
-    speaker: '🪶 TÙ TRƯỞNG MỸ • ĐÀN TẾ ĐỈNH NÚI',
-    isShaman: true,
-    text: 'Các Team Lead, hãy ghép tất cả những mảnh kí ức đó thành 1 câu thần chú hoàn chỉnh và cùng các bạn PS hô thật to câu đó lên!',
-    nextHint: '✦ NHẤN MÀN HÌNH ĐỂ TIẾP TỤC ✦',
-  },
-  shaman_spell_found: {
-    speaker: '',
-    isShaman: true,
-    isSpellOnly: true,
-    text: 'ORION LÀ CHOCOPIE\nCHOCOPIE LÀ ORION',
-    nextHint: '',
-  },
-};
+const STAGE4_CRATES = [
+  { key: 'family',        label: 'GIA ĐÌNH',  accent: '#ff8ea6', carryX: 392, carryY: 544, pickX: 432, pickY: 472, delay: 0.0 },
+  { key: 'work',          label: 'CÔNG VIỆC', accent: '#ffe26a', carryX: 544, carryY: 562, pickX: 672, pickY: 488, delay: 0.16 },
+  { key: 'entertainment', label: 'GIẢI TRÍ',  accent: '#6ef4ff', carryX: 696, carryY: 544, pickX: 912, pickY: 472, delay: 0.32 },
+];
 
-function spawnStage3Actors() {
+// 11 Work Memory sentences + exact highlighted keywords from user spec -> "Orion đỉnh cao, Orion khác biệt, Orion siêu bùng nổ"
+const STAGE4_WORK_SENTENCES = [
+  { num: 1,  before: '',                         key: 'Bùng',  after: ' cháy ngày mở bán điện thoại mới.', slotId: 'slot-bung', primary: false },
+  { num: 2,  before: 'Chạm ',                    key: 'đỉnh',  after: ' doanh số tháng này.',              slotId: 'slot-dinh', primary: true  },
+  { num: 3,  before: 'Giơ điện thoại lên ',      key: 'cao',   after: ' cho khách xem.',                   slotId: 'slot-cao',  primary: true  },
+  { num: 4,  before: 'Mỗi khách một nhu cầu ',   key: 'khác',  after: ' nhau.',                            slotId: 'slot-khac', primary: true  },
+  { num: 5,  before: 'Kỹ thuật viên ',           key: 'biệt',  after: ' lập kiểm tra máy.',                slotId: 'slot-biet', primary: true  },
+  { num: 6,  before: 'Đội bán hàng ',            key: 'siêu',  after: ' tốc chốt đơn.',                    slotId: 'slot-sieu', primary: true  },
+  { num: 7,  before: 'Cả cửa hàng ',             key: 'nổ',    after: ' tung tiếng reo.',                  slotId: 'slot-no',   primary: true  },
+  { num: 8,  before: 'Trainer đứng trên ',       key: 'đỉnh',  after: ' sân khấu.',                        slotId: 'slot-dinh', primary: false },
+  { num: 9,  before: 'Hai điện thoại ',          key: 'khác',  after: ' màu trên quầy.',                   slotId: 'slot-khac', primary: false },
+  { num: 10, before: 'Nhiệt huyết ',             key: 'bùng',  after: ' lên đầu ca bán hàng.',             slotId: 'slot-bung', primary: true  },
+  { num: 11, before: '',                         key: 'Orion', after: ' chòm sao thợ săn',                 slotId: 'slot-orion-1', primary: true },
+];
+
+const STAGE4_SPELL_ROWS = [
+  [
+    { id: 'slot-orion-1', text: 'Orion',  srcNum: 11, order: 0 },
+    { id: 'slot-dinh',    text: 'đỉnh',   srcNum: 2,  order: 1, extraSrcNums: [8] },
+    { id: 'slot-cao',     text: 'cao,',   srcNum: 3,  order: 2 },
+  ],
+  [
+    { id: 'slot-orion-2', text: 'Orion',  srcNum: 11, order: 3 },
+    { id: 'slot-khac',    text: 'khác',   srcNum: 4,  order: 4, extraSrcNums: [9] },
+    { id: 'slot-biet',    text: 'biệt,',  srcNum: 5,  order: 5 },
+  ],
+  [
+    { id: 'slot-orion-3', text: 'Orion',  srcNum: 11, order: 6 },
+    { id: 'slot-sieu',    text: 'siêu',   srcNum: 6,  order: 7 },
+    { id: 'slot-bung',    text: 'bùng',   srcNum: 10, order: 8, extraSrcNums: [1] },
+    { id: 'slot-no',      text: 'nổ',     srcNum: 7,  order: 9 },
+  ],
+];
+
+function getStage3Dialogue(phase) {
+  const trainerName = getActiveTrainer().name;
+  if (phase === 'chief_team_line') {
+    return {
+      speaker: '⚔️ S TEAM',
+      isShaman: false,
+      text: 'Xin chào Tù trưởng Mỹ ! Chúng tôi đã gom đủ 3 vật tế đúng như nghi lễ yêu cầu. Xin tù trưởng hãy giúp chúng tôi làm phép để quay trở về. Cả buổi lễ Kick-Off đang đợi chúng tôi !',
+      nextHint: '✦ NHẤN MÀN HÌNH ĐỂ TIẾP TỤC ✦',
+    };
+  }
+  if (phase === 'chief_forget') {
+    return {
+      speaker: '🪶 TÙ TRƯỞNG MỸ',
+      isShaman: true,
+      text: 'Muốn được trở về thì bảo vật là chưa đủ đâu. Chúng ta sẽ cần phải tìm được thần chú nữa. Thần chú đó là...là....là....\nSao tự dưng ta không nhớ ra câu thần chú thế nhỉ. Các bạn PS ơi ! Các bạn giúp ta với:',
+      nextHint: '✦ NHẤN MÀN HÌNH ĐỂ XEM LUẬT CHƠI ✦',
+    };
+  }
+  if (phase === 'altar_team_line') {
+    return {
+      speaker: '⚔️ S TEAM',
+      isShaman: false,
+      text: `Xin chào thầy mo ${trainerName}, chúng tôi đã thu thập được kí ức của tù trưởng Mỹ. Xin thầy mo hãy giúp chúng tôi tìm ra câu thần chú`,
+      nextHint: '✦ NHẤN MÀN HÌNH ĐỂ CHỌN THÙNG KÍ ỨC ✦',
+    };
+  }
+  return null;
+}
+
+function getStage4CrateRects() {
+  const s3 = state.stage3;
+  const isPick = s3.phase === 'pick_box';
+  const w = 182;
+  const h = 176;
+  return STAGE4_CRATES.map((c, idx) => {
+    const bob = isPick
+      ? Math.sin(state.time * 3.0 + idx * 1.3) * 3 - (s3.hoveredCrate === c.key ? 10 : 0)
+      : 0;
+    const shakeAmt = s3.crateShake[c.key] > 0 ? Math.sin(state.time * 58) * 8 * (s3.crateShake[c.key] / 0.42) : 0;
+    const cx = Math.round(c.pickX + shakeAmt);
+    const cy = Math.round(c.pickY + bob);
+    return {
+      ...c,
+      cx,
+      cy,
+      x: Math.round(cx - w / 2),
+      y: Math.round(cy - h / 2),
+      w,
+      h,
+    };
+  });
+}
+
+function getStage4CrateAt(sx, sy) {
+  if (state.stage3.mode !== 'mountain_altar' || state.stage3.phase !== 'pick_box') return null;
+  const rects = getStage4CrateRects();
+  for (let i = rects.length - 1; i >= 0; i--) {
+    const r = rects[i];
+    if (sx >= r.x - 6 && sx <= r.x + r.w + 6 && sy >= r.y - 10 && sy <= r.y + r.h + 10) {
+      return r;
+    }
+  }
+  return null;
+}
+
+function clearStage4MemoryTimers() {
+  const s3 = state.stage3;
+  if (s3.memoryTimers && s3.memoryTimers.length) {
+    s3.memoryTimers.forEach((id) => clearTimeout(id));
+    s3.memoryTimers = [];
+  }
+}
+
+function closeStage4MemoryWindow() {
+  clearStage4MemoryTimers();
+  state.stage3.memoryStep = 0;
+  state.stage3.memoryAssembling = false;
+  const overlay = document.getElementById('stage4-memory-overlay');
+  const flyLayer = document.getElementById('stage4-fly-layer');
+  const assembly = document.getElementById('stage4-spell-assembly');
+  if (flyLayer) flyLayer.innerHTML = '';
+  if (assembly) {
+    assembly.classList.add('hidden');
+    assembly.classList.remove('is-visible', 'is-complete');
+  }
+  if (overlay) {
+    overlay.classList.add('hidden');
+    overlay.classList.remove('step-highlight', 'step-assemble');
+  }
+}
+
+function openStage4MemoryWindow() {
+  const s3 = state.stage3;
+  clearStage4MemoryTimers();
+  s3.phase = 'memory_window';
+  s3.phaseTime = 0;
+  s3.hoveredCrate = null;
+  s3.shamanBubble = null;
+  s3.memoryStep = 0;
+  s3.memoryAssembling = false;
+  if (stage3Canvas) stage3Canvas.style.cursor = 'default';
+
+  const overlay = document.getElementById('stage4-memory-overlay');
+  const listEl = document.getElementById('stage4-sentences-list');
+  const assemblyEl = document.getElementById('stage4-spell-assembly');
+  const flyLayer = document.getElementById('stage4-fly-layer');
+  const stepTag = document.getElementById('stage4-memory-step-tag');
+  const hintEl = document.getElementById('stage4-memory-hint');
+
+  if (listEl) {
+    listEl.innerHTML = STAGE4_WORK_SENTENCES.map((s) => {
+      const beforeTrim = s.before.trim();
+      const afterTrim = s.after.trim();
+      const beforeHtml = beforeTrim ? `<span class="stage4-plain-seg">${beforeTrim}</span> ` : '';
+      const afterHtml = afterTrim ? ` <span class="stage4-plain-seg">${afterTrim}</span>` : '';
+      return `<li class="stage4-sentence-item" data-num="${s.num}"><span class="stage4-sentence-num">${s.num}.</span>${beforeHtml}<span class="stage4-key-word" data-num="${s.num}">${s.key}</span>${afterHtml}</li>`;
+    }).join('');
+  }
+  if (assemblyEl) {
+    assemblyEl.innerHTML = `<div class="stage4-spell-kicker">✦ THẦN CHÚ TRIỆU HỒI CHÒM SAO ORION ✦</div>` +
+      STAGE4_SPELL_ROWS.map((row) =>
+        `<div class="stage4-spell-row">${row.map((w) => `<span class="stage4-spell-slot" id="s4-${w.id}">${w.text}</span>`).join('')}</div>`
+      ).join('');
+    assemblyEl.classList.add('hidden');
+    assemblyEl.classList.remove('is-visible', 'is-complete');
+  }
+  if (flyLayer) flyLayer.innerHTML = '';
+  if (stepTag) stepTag.textContent = '11 MẢNH KÍ ỨC';
+  if (hintEl) hintEl.textContent = '✦ NHẤN MÀN HÌNH ĐỂ TÌM TỪ KHOÁ THẦN CHÚ ✦';
+  if (overlay) {
+    overlay.classList.remove('hidden', 'step-highlight', 'step-assemble');
+  }
+  syncStage3Ui();
+  audio.playCardReveal();
+}
+
+function launchStage4SpellAssembly() {
+  const s3 = state.stage3;
+  const overlay = document.getElementById('stage4-memory-overlay');
+  const stageEl = document.getElementById('stage4-memory-stage');
+  const assemblyEl = document.getElementById('stage4-spell-assembly');
+  const flyLayer = document.getElementById('stage4-fly-layer');
+  const stepTag = document.getElementById('stage4-memory-step-tag');
+  const hintEl = document.getElementById('stage4-memory-hint');
+  if (!overlay || !stageEl || !assemblyEl || !flyLayer) return;
+
+  s3.memoryAssembling = true;
+  s3.memoryAssembleStart = performance.now();
+  if (stepTag) stepTag.textContent = '✦ TỪ KHOÁ VÀNG ĐANG HỘI TỤ ✦';
+  if (hintEl) hintEl.textContent = '✦ CÁC TỪ VÀNG ĐANG LẦN LƯỢT XẾP THÀNH CÂU THẦN CHÚ... ✦';
+
+  // Reveal hidden target layout first (slots start at opacity 0) so we can measure exact rects
+  assemblyEl.classList.remove('hidden');
+  void assemblyEl.offsetWidth;
+  assemblyEl.classList.add('is-visible');
+
+  const stageRect = stageEl.getBoundingClientRect();
+  const srcRects = {};
+  stageEl.querySelectorAll('.stage4-key-word').forEach((el) => {
+    srcRects[Number(el.dataset.num)] = el.getBoundingClientRect();
+  });
+
+  // Beat A (0 -> 1.35s): Slowly dissolve all non-highlighted words so ONLY golden words float on screen!
+  overlay.classList.add('step-assemble');
+
+  // Pentatonic ascending chimes for the 10 golden words -> triumphant climax!
+  const CHIME_NOTES = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.51, 1567.98, 2093.0];
+
+  const flatWords = STAGE4_SPELL_ROWS.flat();
+  const DISSOLVE_LEAD_MS = 1350;
+  const WORD_STEP_MS = 760;
+  const PHRASE_PAUSE_MS = 620;
+  const CHARGE_MS = 230;
+  const FLY_MS = 1280;
+
+  const getWordLaunchDelay = (order) => {
+    // Extra dramatic breath pause after Phrase 1 ("Orion đỉnh cao,") and Phrase 2 ("Orion khác biệt,")
+    const phraseBreaks = order >= 6 ? 2 : order >= 3 ? 1 : 0;
+    return DISSOLVE_LEAD_MS + order * WORD_STEP_MS + phraseBreaks * PHRASE_PAUSE_MS;
+  };
+
+  const spawnFlyWord = (srcNum, text, targetSlotEl, delayMs, isMain, noteIdx) => {
+    const startRect = srcRects[srcNum];
+    const targetRect = targetSlotEl ? targetSlotEl.getBoundingClientRect() : null;
+    if (!startRect || !targetRect) return;
+
+    // Brief glowing white-gold spotlight charge-up at the original sentence before lifting off!
+    const chargeId = setTimeout(() => {
+      const srcSpan = stageEl.querySelector(`.stage4-key-word[data-num="${srcNum}"]`);
+      if (srcSpan) {
+        srcSpan.classList.add('is-charging');
+      }
+      if (isMain) {
+        const freq = CHIME_NOTES[noteIdx % CHIME_NOTES.length] * 0.5;
+        audio.tone(freq, 0.14, 'triangle', 0.045, 0, freq * 1.15);
+      }
+    }, Math.max(0, delayMs - CHARGE_MS));
+    s3.memoryTimers.push(chargeId);
+
+    const timerId = setTimeout(() => {
+      const srcSpan = stageEl.querySelector(`.stage4-key-word[data-num="${srcNum}"]`);
+      if (srcSpan) {
+        srcSpan.classList.remove('is-charging');
+        if (srcNum !== 11 || targetSlotEl.id === 's4-slot-orion-3') {
+          srcSpan.classList.add('is-launched');
+        }
+      }
+
+      const sx = startRect.left - stageRect.left;
+      const sy = startRect.top - stageRect.top;
+      const tx = targetRect.left - stageRect.left;
+      const ty = targetRect.top - stageRect.top;
+
+      const fly = document.createElement('span');
+      fly.className = 'stage4-fly-word';
+      fly.textContent = text;
+      fly.style.fontSize = '26px';
+      fly.style.transform = `translate(${sx}px, ${sy}px)`;
+      flyLayer.appendChild(fly);
+
+      const startTime = performance.now();
+      let lastSparkTs = startTime;
+      const arcLift = (sy > ty ? -64 : -48) - (noteIdx % 3) * 16;
+      const curveSide = (sx < tx ? -28 : 28) * (isMain ? 1 : -1);
+
+      const animStep = (now) => {
+        const p = clamp((now - startTime) / FLY_MS, 0, 1);
+        const e = easeInOutCubic(p);
+        const arc = Math.sin(p * Math.PI);
+        const curX = lerp(sx, tx, e) + arc * curveSide;
+        const curY = lerp(sy, ty, e) + arc * arcLift;
+        const curSize = lerp(26, 56, e);
+        fly.style.fontSize = `${curSize.toFixed(1)}px`;
+        fly.style.transform = `translate(${curX.toFixed(1)}px, ${curY.toFixed(1)}px)`;
+
+        // Leave glowing golden pixel stardust trail along the slow majestic flight arc!
+        if (isMain && p > 0.06 && p < 0.92 && now - lastSparkTs >= 85) {
+          lastSparkTs = now;
+          const sp = document.createElement('span');
+          sp.className = 'stage4-fly-spark';
+          sp.style.left = `${(curX + curSize * 0.45 + (Math.random() - 0.5) * 18).toFixed(1)}px`;
+          sp.style.top = `${(curY + curSize * 0.4 + (Math.random() - 0.5) * 14).toFixed(1)}px`;
+          flyLayer.appendChild(sp);
+          setTimeout(() => sp.remove(), 660);
+        }
+
+        if (!isMain && p > 0.68) {
+          fly.style.opacity = String(clamp(1 - (p - 0.68) / 0.32, 0, 1));
+        }
+
+        if (p < 1) {
+          requestAnimationFrame(animStep);
+        } else {
+          fly.remove();
+          if (isMain && targetSlotEl) {
+            targetSlotEl.classList.add('is-landed');
+            const landFreq = CHIME_NOTES[noteIdx % CHIME_NOTES.length];
+            audio.tone(landFreq, 0.24, 'triangle', 0.075, 0);
+            audio.tone(landFreq * 1.5, 0.16, 'sine', 0.035, 0.04);
+            const pos = getElementViewportCenter(targetSlotEl);
+            spawnUiBurst(pos.x, pos.y, ['#ffe26a', '#fff6c2', '#6ef4ff', '#ffffff'], 16);
+          }
+        }
+      };
+      requestAnimationFrame(animStep);
+    }, delayMs);
+    s3.memoryTimers.push(timerId);
+  };
+
+  flatWords.forEach((w) => {
+    const slotEl = document.getElementById(`s4-${w.id}`);
+    const delayMs = getWordLaunchDelay(w.order);
+    spawnFlyWord(w.srcNum, w.text, slotEl, delayMs, true, w.order);
+    if (w.extraSrcNums) {
+      w.extraSrcNums.forEach((extraNum) => {
+        spawnFlyWord(extraNum, w.text.replace(',', ''), slotEl, delayMs + 90, false, w.order);
+      });
+    }
+  });
+
+  const lastDelay = getWordLaunchDelay(flatWords[flatWords.length - 1].order);
+  const totalDoneMs = lastDelay + FLY_MS + 220;
+  const doneId = setTimeout(() => {
+    stageEl.querySelectorAll('.stage4-key-word').forEach((el) => {
+      el.classList.remove('is-charging');
+      el.classList.add('is-launched');
+    });
+    s3.memoryAssembling = false;
+    assemblyEl.classList.add('is-complete');
+    if (stepTag) stepTag.textContent = '★ ĐÃ TÌM RA THẦN CHÚ ★';
+    if (hintEl) hintEl.textContent = '✦ NHẤN MÀN HÌNH ĐỂ LÀM LỄ TRIỆU HỒI CHÒM SAO ORION ✦';
+    audio.playVictoryFanfare();
+    const pos = getElementViewportCenter(assemblyEl);
+    spawnUiBurst(pos.x, pos.y, ['#ffe26a', '#5cff9a', '#6ef4ff', '#ffffff'], 42);
+    setTimeout(() => spawnUiBurst(pos.x - 160, pos.y - 30, ['#ffe26a', '#ffffff'], 20), 220);
+    setTimeout(() => spawnUiBurst(pos.x + 160, pos.y + 30, ['#6ef4ff', '#ffe26a'], 20), 420);
+  }, totalDoneMs);
+  s3.memoryTimers.push(doneId);
+}
+
+function advanceStage4MemoryWindow() {
+  const s3 = state.stage3;
+  const overlay = document.getElementById('stage4-memory-overlay');
+  if (!overlay || overlay.classList.contains('hidden')) return;
+
+  if (s3.memoryStep === 0) {
+    // Click #1: Highlight all marked words + Orion in glowing gold!
+    s3.memoryStep = 1;
+    overlay.classList.add('step-highlight');
+    const stepTag = document.getElementById('stage4-memory-step-tag');
+    const hintEl = document.getElementById('stage4-memory-hint');
+    if (stepTag) stepTag.textContent = '✦ CÁC TỪ KHOÁ ĐÃ PHÁT SÁNG ✦';
+    if (hintEl) hintEl.textContent = '✦ NHẤN MÀN HÌNH ĐỂ GHÉP CÂU THẦN CHÚ ✦';
+    audio.playCardReveal();
+    const pos = getElementViewportCenter(overlay);
+    spawnUiBurst(pos.x, pos.y, ['#ffe26a', '#ff9d2e', '#ffffff'], 28);
+  } else if (s3.memoryStep === 1) {
+    // Click #2: Plain words vanish, golden words fly into "Orion đỉnh cao, Orion khác biệt, Orion siêu bùng nổ"!
+    s3.memoryStep = 2;
+    audio.playStart();
+    launchStage4SpellAssembly();
+  } else if (s3.memoryStep === 2) {
+    if (s3.memoryAssembling) {
+      // Prevent accidental double-click skip during the first 2 seconds of the slow reveal
+      if (performance.now() - s3.memoryAssembleStart < 2000) return;
+      clearStage4MemoryTimers();
+      s3.memoryAssembling = false;
+      const flyLayer = document.getElementById('stage4-fly-layer');
+      if (flyLayer) flyLayer.innerHTML = '';
+      document.querySelectorAll('#stage4-memory-stage .stage4-key-word').forEach((el) => {
+        el.classList.remove('is-charging');
+        el.classList.add('is-launched');
+      });
+      document.querySelectorAll('#stage4-spell-assembly .stage4-spell-slot').forEach((el) => el.classList.add('is-landed'));
+      const assemblyEl = document.getElementById('stage4-spell-assembly');
+      if (assemblyEl) assemblyEl.classList.add('is-visible', 'is-complete');
+      const stepTag = document.getElementById('stage4-memory-step-tag');
+      const hintEl = document.getElementById('stage4-memory-hint');
+      if (stepTag) stepTag.textContent = '★ ĐÃ TÌM RA THẦN CHÚ ★';
+      if (hintEl) hintEl.textContent = '✦ NHẤN MÀN HÌNH ĐỂ LÀM LỄ TRIỆU HỒI CHÒM SAO ORION ✦';
+      audio.playVictoryFanfare();
+      return;
+    }
+    // Click #3: Close memory window -> Shaman casts skyward ritual -> Camera pans up -> Orion Grand Finale!
+    closeStage4MemoryWindow();
+    s3.phase = 'ritual_ascend';
+    s3.phaseTime = 0;
+    s3.flashAlpha = 0.45;
+    setStage3CameraTarget('ritual_ascend');
+    audio.playStart();
+    syncStage3Ui();
+  }
+}
+
+function spawnStage3Actors(mode = 'chief_house') {
   const teamleads = getActiveRoster();
   const rfms = getStage2Captives();
   const actors = [];
+  const carriers = [];
+  const isAltar = mode === 'mountain_altar';
 
-  // Stage 2 RFMs lead the front-right row facing Thầy Mỹ
+  // On Stage 4, assign 3 REAL active Teamleads (TLDs) to carry the 3 heavy memory crates!
+  const carrierTldIds = new Set();
+  if (isAltar) {
+    const regionFallback = getRegionRoster();
+    const carrierPool = [...teamleads];
+    for (const r of regionFallback) {
+      if (carrierPool.length >= 3) break;
+      if (!carrierPool.some((c) => c.id === r.id)) carrierPool.push(r);
+    }
+    STAGE4_CRATES.forEach((cr, idx) => {
+      const hero = carrierPool[idx % Math.max(1, carrierPool.length)];
+      if (!hero) return;
+      carrierTldIds.add(hero.id);
+      carriers.push({
+        ...cr,
+        idx,
+        tldId: hero.id,
+        tag: hero.tag,
+        animOffset: idx * 0.55,
+      });
+    });
+  }
+
+  // Stage 2 RFMs lead the supporting team on the left flank
   rfms.forEach((cap, idx) => {
     const frac = rfms.length === 1 ? 0.5 : idx / (rfms.length - 1);
-    const destX = rfms.length === 1 ? 610 : lerp(475, 670, frac);
-    const destY = 668 + (idx % 2) * 18;
+    const destX = isAltar
+      ? (rfms.length === 1 ? 248 : lerp(172, 295, frac))
+      : (rfms.length === 1 ? 610 : lerp(475, 670, frac));
+    const destY = (isAltar ? 648 : 668) + (idx % 2) * 18;
     actors.push({
       kind: 'rfm',
       slug: cap.slug,
@@ -5593,15 +7165,18 @@ function spawnStage3Actors() {
     });
   });
 
-  // Stage 1 Teamleads follow in 2 clean staggered rows behind/beside the RFMs
-  const tlCount = teamleads.length;
-  teamleads.forEach((hero, idx) => {
+  // Remaining Stage 1 Teamleads (excluding the 3 real TLD carriers on Stage 4 so nobody is duplicated!)
+  const walkTeamleads = isAltar ? teamleads.filter((h) => !carrierTldIds.has(h.id)) : teamleads;
+  const tlCount = walkTeamleads.length;
+  walkTeamleads.forEach((hero, idx) => {
     const row = idx % 2;
     const rowIdx = Math.floor(idx / 2);
     const rowTotal = Math.ceil((tlCount - row) / 2);
     const frac = rowTotal <= 1 ? 0.5 : rowIdx / (rowTotal - 1);
-    const destX = lerp(95, 430, frac) + row * 28;
-    const destY = row === 0 ? 596 : 656;
+    const destX = isAltar
+      ? lerp(58, 224, frac) + row * 20
+      : lerp(95, 430, frac) + row * 28;
+    const destY = row === 0 ? 590 : 652;
     actors.push({
       kind: 'tld',
       id: hero.id,
@@ -5615,7 +7190,7 @@ function spawnStage3Actors() {
     });
   });
 
-  return actors;
+  return { actors, carriers };
 }
 
 function syncStage3Ui() {
@@ -5626,7 +7201,7 @@ function syncStage3Ui() {
   const textEl = document.getElementById('stage3-dialogue-text');
   const nextEl = document.getElementById('stage3-dialogue-next');
 
-  const dlg = STAGE3_DIALOGUES[s3.phase];
+  const dlg = getStage3Dialogue(s3.phase);
   if (dlg && box) {
     box.classList.remove('hidden');
     box.classList.toggle('is-shaman', !!dlg.isShaman);
@@ -5639,14 +7214,17 @@ function syncStage3Ui() {
     if (box) box.classList.remove('is-spell-only');
     if (box) box.classList.add('hidden');
     if (hint) {
-      if (s3.phase === 'pause_beat') {
+      if (s3.phase === 'pick_box') {
         hint.classList.remove('hidden');
-        hint.textContent = '✦ NHẤN MÀN HÌNH ĐỂ HIỆN CÂU THẦN CHÚ ✦';
+        hint.textContent = '✦ ẤN VÀO CHIẾC THÙNG "CÔNG VIỆC" Ở GIỮA MÀN HÌNH ĐỂ MỞ KÍ ỨC ✦';
+      } else if (s3.phase === 'deliver_crates') {
+        hint.classList.remove('hidden');
+        hint.textContent = '✦ S TEAM ĐANG KHỆ NỆ BÊ 3 THÙNG KÍ ỨC RA GIỮA MÀN HÌNH... ✦';
       } else if (s3.phase === 'approach') {
         hint.classList.remove('hidden');
         hint.textContent = s3.mode === 'chief_house'
-          ? '✦ ĐỘI GIẢI CỨU ĐANG TIẾN VÀO NHÀ TÙ TRƯỞNG MỸ... ✦'
-          : '✦ ĐỘI GIẢI CỨU ĐANG TIẾN LÊN ĐÀN TẾ ĐỈNH NÚI... ✦';
+          ? '✦ S TEAM ĐANG TIẾN VÀO NHÀ TÙ TRƯỞNG MỸ... ✦'
+          : '✦ S TEAM ĐANG KHỆ NỆ BÊ 3 THÙNG KÍ ỨC LÊN ĐÀN TẾ ĐỈNH NÚI... ✦';
       } else {
         hint.classList.add('hidden');
       }
@@ -5663,12 +7241,6 @@ function setStage3CameraTarget(phase) {
     const halfH = VIEW_H / (2 * s3.targetZoom);
     s3.targetCamX = clamp(1020, halfW, VIEW_W - halfW);
     s3.targetCamY = clamp(470, halfH, VIEW_H - halfH);
-  } else if (phase === 'altar_chief_line' || phase === 'pause_beat' || phase === 'shaman_spell_found') {
-    s3.targetZoom = 1.52;
-    const halfW = VIEW_W / (2 * s3.targetZoom);
-    const halfH = VIEW_H / (2 * s3.targetZoom);
-    s3.targetCamX = clamp(955, halfW, VIEW_W - halfW);
-    s3.targetCamY = clamp(448, halfH, VIEW_H - halfH);
   } else if (phase === 'ritual_ascend') {
     s3.targetZoom = 1.12;
     const halfW = VIEW_W / (2 * s3.targetZoom);
@@ -5676,11 +7248,11 @@ function setStage3CameraTarget(phase) {
     s3.targetCamX = clamp(760, halfW, VIEW_W - halfW);
     s3.targetCamY = -588 + halfH;
   } else if (phase === 'chief_team_line' || phase === 'altar_team_line') {
-    s3.targetZoom = 1.06;
+    s3.targetZoom = 1.04;
     const halfW = VIEW_W / (2 * s3.targetZoom);
     const halfH = VIEW_H / (2 * s3.targetZoom);
-    s3.targetCamX = clamp(isChief ? 660 : 630, halfW, VIEW_W - halfW);
-    s3.targetCamY = clamp(398, halfH, VIEW_H - halfH);
+    s3.targetCamX = clamp(isChief ? 660 : 656, halfW, VIEW_W - halfW);
+    s3.targetCamY = clamp(394, halfH, VIEW_H - halfH);
   } else {
     s3.targetZoom = 1.0;
     s3.targetCamX = VIEW_W / 2;
@@ -5689,16 +7261,24 @@ function setStage3CameraTarget(phase) {
 }
 
 function resetStage3State(mode = 'chief_house') {
+  closeStage4MemoryWindow();
   const s3 = state.stage3;
   s3.mode = mode;
   s3.phase = 'approach';
   s3.phaseTime = 0;
   s3.approachProgress = 0;
+  s3.deliverProgress = 0;
+  s3.hoveredCrate = null;
+  s3.crateShake = { family: 0, work: 0, entertainment: 0 };
+  s3.shamanBubble = null;
+  s3.sweatDrops = [];
   s3.camZoom = 1.0;
   s3.camX = VIEW_W / 2;
   s3.camY = VIEW_H / 2;
   setStage3CameraTarget('approach');
-  s3.actors = spawnStage3Actors();
+  const spawned = spawnStage3Actors(mode);
+  s3.actors = spawned.actors;
+  s3.carriers = spawned.carriers;
   s3.motes = Array.from({ length: 34 }, () => ({
     x: 760 + Math.random() * 440,
     y: 260 + Math.random() * 320,
@@ -5710,10 +7290,13 @@ function resetStage3State(mode = 'chief_house') {
   s3.dust = [];
   s3.flashAlpha = 0.3;
   s3.completed = false;
+  s3.skyConstellationSounded = false;
+  s3.skySparkles = [];
   syncStage3Ui();
 }
 
 function finishStage3AndReturn(btnEl = null) {
+  closeStage4MemoryWindow();
   const s3 = state.stage3;
   if (s3.completed) return;
   s3.completed = true;
@@ -5722,17 +7305,24 @@ function finishStage3AndReturn(btnEl = null) {
   syncStage3Ui();
 
   if (completedMode === 'chief_house') {
-    // Stage 3 (Nhà Tù Trưởng) cleared -> unlocks Stage 4 (Đàn Tế Đỉnh Núi)!
+    // Stage 3 (Nhà Tù Trưởng) cleared -> NPC Danh Chột appears to introduce Stage 4 (thầy mo Kiên Capypara), then unlocks Stage 4!
     state.pendingClearedStages.add(3);
-  } else {
-    // Stage 4 (Đàn Tế Đỉnh Núi) cleared -> ignites final 3/3 Orion & launches Grand Finale!
-    state.pendingClearedStages.add(4);
-    if (state.orion.lit < 3) {
-      state.orion.pending = Math.max(state.orion.pending, 3 - state.orion.lit);
+    if (btnEl) {
+      triggerButtonFX(btnEl, ['#5cff9a', '#ffe26a', '#2cf6ff', '#ffffff']);
     }
-    state.orion.finalePending = true;
-    state.orion.connectProgress = 0;
+    startNpcStageEvent('stage3_outro', () => {
+      goBackToStageSelectFromOutro();
+    });
+    return;
   }
+
+  // Stage 4 (Đàn Tế Đỉnh Núi) cleared -> ignites final 3/3 Orion & launches Grand Finale!
+  state.pendingClearedStages.add(4);
+  if (state.orion.lit < 3) {
+    state.orion.pending = Math.max(state.orion.pending, 3 - state.orion.lit);
+  }
+  state.orion.finalePending = true;
+  state.orion.connectProgress = 0;
 
   audio.playStart();
   if (btnEl) {
@@ -5746,10 +7336,12 @@ function finishStage3AndReturn(btnEl = null) {
   }, 150);
 }
 
-function advanceStage3Phase() {
+function advanceStage3Phase(clickX = null, clickY = null) {
   const s3 = state.stage3;
   const tut = document.getElementById('stage-tutorial-overlay');
   if (tut && !tut.classList.contains('hidden')) return;
+  const memOv = document.getElementById('stage4-memory-overlay');
+  if (memOv && !memOv.classList.contains('hidden')) return;
 
   if (s3.mode === 'chief_house') {
     // STAGE 3: NHÀ TÙ TRƯỞNG
@@ -5787,30 +7379,37 @@ function advanceStage3Phase() {
     audio.playCardReveal();
     syncStage3Ui();
   } else if (s3.phase === 'altar_team_line') {
-    s3.phase = 'altar_chief_line';
+    s3.phase = 'deliver_crates';
     s3.phaseTime = 0;
-    setStage3CameraTarget('altar_chief_line');
-    audio.playCardReveal();
-    syncStage3Ui();
-  } else if (s3.phase === 'altar_chief_line') {
-    s3.phase = 'pause_beat';
-    s3.phaseTime = 0;
-    setStage3CameraTarget('pause_beat');
+    s3.deliverProgress = 0;
+    setStage3CameraTarget('pick_box');
     audio.playClick();
     syncStage3Ui();
-  } else if (s3.phase === 'pause_beat') {
-    s3.phase = 'shaman_spell_found';
+  } else if (s3.phase === 'deliver_crates') {
+    // Allow click to finish placing crates immediately if desired
+    s3.deliverProgress = 1;
+    s3.phase = 'pick_box';
     s3.phaseTime = 0;
-    setStage3CameraTarget('shaman_spell_found');
-    audio.playVictoryFanfare();
+    audio.noise(0.1, 0.08, 0, 260);
+    audio.tone(108, 0.16, 'triangle', 0.1, 0, 48);
     syncStage3Ui();
-  } else if (s3.phase === 'shaman_spell_found') {
-    s3.phase = 'ritual_ascend';
-    s3.phaseTime = 0;
-    s3.flashAlpha = 0.45;
-    setStage3CameraTarget('ritual_ascend');
-    audio.playStart();
-    syncStage3Ui();
+  } else if (s3.phase === 'pick_box') {
+    if (clickX !== null && clickY !== null) {
+      const hitCrate = getStage4CrateAt(clickX, clickY);
+      if (hitCrate) {
+        if (hitCrate.key === 'work') {
+          spawnUiBurst(hitCrate.cx, hitCrate.cy, ['#ffe26a', '#5cff9a', '#6ef4ff', '#ffffff'], 34);
+          openStage4MemoryWindow();
+        } else {
+          s3.crateShake[hitCrate.key] = 0.42;
+          audio.playLocked();
+          s3.shamanBubble = {
+            text: `Đây là kí ức ${hitCrate.label} — hãy mở thùng CÔNG VIỆC!`,
+            timer: 2.8,
+          };
+        }
+      }
+    }
   } else if (s3.phase === 'ritual_ascend') {
     if (s3.phaseTime > 0.7) {
       finishStage3AndReturn(null);
@@ -5823,6 +7422,13 @@ function updateStage3(dt) {
   s3.phaseTime += dt;
   if (s3.flashAlpha > 0) {
     s3.flashAlpha = Math.max(0, s3.flashAlpha - dt * 2.1);
+  }
+  for (const k of ['family', 'work', 'entertainment']) {
+    if (s3.crateShake[k] > 0) s3.crateShake[k] = Math.max(0, s3.crateShake[k] - dt);
+  }
+  if (s3.shamanBubble) {
+    s3.shamanBubble.timer -= dt;
+    if (s3.shamanBubble.timer <= 0) s3.shamanBubble = null;
   }
 
   // Smooth camera pan & zoom interpolation (always clamped horizontally so right/left edges NEVER show black bars!)
@@ -5847,14 +7453,45 @@ function updateStage3(dt) {
         m.x = 760 + Math.random() * 440;
       }
     }
-    if (s3.phaseTime >= 3.4 && !s3.completed) {
+    if (!s3.skyConstellationSounded && s3.phaseTime >= 0.72) {
+      s3.skyConstellationSounded = true;
+      audio.playConstellationIgnite(3);
+    }
+    // Twinkling pixel sparkles bursting gently off Orion's stars in the mountain night sky!
+    const skyCx = 744;
+    const skyCy = -285;
+    const skySx = 230;
+    const skySy = 195;
+    if (s3.phaseTime > 0.65 && Math.random() < dt * 22) {
+      const keys = Object.keys(ORION_STARS);
+      const rk = keys[Math.floor(Math.random() * keys.length)];
+      const st = ORION_STARS[rk];
+      s3.skySparkles.push({
+        x: skyCx + st.x * skySx + (Math.random() - 0.5) * 34,
+        y: skyCy + st.y * skySy + (Math.random() - 0.5) * 34,
+        vx: (Math.random() - 0.5) * 26,
+        vy: -12 - Math.random() * 24,
+        size: Math.random() < 0.5 ? 4 : 6,
+        color: Math.random() < 0.4 ? '#ffe26a' : Math.random() < 0.7 ? '#7cf2ff' : '#ffffff',
+        life: 0.7 + Math.random() * 0.55,
+        maxLife: 1.25,
+      });
+    }
+    for (let i = s3.skySparkles.length - 1; i >= 0; i--) {
+      const sp = s3.skySparkles[i];
+      sp.x += sp.vx * dt;
+      sp.y += sp.vy * dt;
+      sp.life -= dt;
+      if (sp.life <= 0) s3.skySparkles.splice(i, 1);
+    }
+    if (s3.phaseTime >= 5.4 && !s3.completed) {
       finishStage3AndReturn(null);
     }
   }
 
-  // Sprint Stage 1 Teamleads + Stage 2 RFMs in from the left with energetic running dust!
+  // Sprint Stage 1 Teamleads + Stage 2 RFMs in from the left (and 3 heavy S Team crate carriers on Stage 4!)
   if (s3.phase === 'approach') {
-    const MARCH_DUR = 2.65;
+    const MARCH_DUR = s3.mode === 'mountain_altar' ? 3.2 : 2.65;
     s3.approachProgress = Math.min(1, s3.phaseTime / MARCH_DUR);
     for (const a of s3.actors) {
       const localT = clamp((s3.phaseTime - a.delay) / Math.max(0.55, MARCH_DUR - a.delay), 0, 1);
@@ -5874,6 +7511,21 @@ function updateStage3(dt) {
         });
       }
     }
+    if (s3.mode === 'mountain_altar' && Math.random() < dt * 7.5) {
+      const c = STAGE4_CRATES[Math.floor(Math.random() * STAGE4_CRATES.length)];
+      const easedC = easeInOutCubic(clamp((s3.phaseTime - c.delay) / Math.max(0.6, MARCH_DUR - c.delay), 0, 1));
+      const cx = lerp(c.carryX - 780, c.carryX, easedC);
+      if (cx > 40) {
+        s3.sweatDrops.push({
+          x: cx - 18 + (Math.random() - 0.5) * 18,
+          y: c.carryY - 178 + Math.random() * 14,
+          vx: -24 - Math.random() * 26,
+          vy: -42 - Math.random() * 26,
+          life: 0.55,
+          maxLife: 0.55,
+        });
+      }
+    }
     if (s3.approachProgress >= 1) {
       const nextPhase = s3.mode === 'chief_house' ? 'chief_team_line' : 'altar_team_line';
       s3.phase = nextPhase;
@@ -5882,6 +7534,75 @@ function updateStage3(dt) {
       audio.playCardReveal();
       syncStage3Ui();
     }
+  } else if (s3.mode === 'mountain_altar' && s3.phase === 'altar_team_line') {
+    // Occasional struggling sweat drop while holding the heavy crates waiting for Thầy Mo!
+    if (Math.random() < dt * 3.2) {
+      const c = STAGE4_CRATES[Math.floor(Math.random() * STAGE4_CRATES.length)];
+      s3.sweatDrops.push({
+        x: c.carryX - 18 + (Math.random() - 0.5) * 16,
+        y: c.carryY - 176 + Math.random() * 12,
+        vx: -18 - Math.random() * 18,
+        vy: -36 - Math.random() * 20,
+        life: 0.52,
+        maxLife: 0.52,
+      });
+    }
+  } else if (s3.mode === 'mountain_altar' && s3.phase === 'deliver_crates') {
+    // Carry the 3 heavy crates straight out to the exact center of the screen, then thud them down!
+    const DELIVER_DUR = 1.15;
+    s3.deliverProgress = Math.min(1, s3.phaseTime / DELIVER_DUR);
+    if (Math.random() < dt * 11) {
+      const c = STAGE4_CRATES[Math.floor(Math.random() * STAGE4_CRATES.length)];
+      const e = easeInOutCubic(s3.deliverProgress);
+      const cx = lerp(c.carryX, c.pickX, e);
+      const cy = lerp(c.carryY, c.pickY + 76, e);
+      s3.dust.push({
+        x: cx - 10 + (Math.random() - 0.5) * 24,
+        y: cy - 4,
+        vx: -26 - Math.random() * 24,
+        vy: -16 - Math.random() * 18,
+        size: 6,
+        life: 0.45,
+        maxLife: 0.45,
+      });
+      s3.sweatDrops.push({
+        x: cx - 14 + (Math.random() - 0.5) * 16,
+        y: cy - 172,
+        vx: -22 - Math.random() * 20,
+        vy: -40 - Math.random() * 22,
+        life: 0.5,
+        maxLife: 0.5,
+      });
+    }
+    if (s3.deliverProgress >= 1) {
+      s3.phase = 'pick_box';
+      s3.phaseTime = 0;
+      audio.noise(0.11, 0.09, 0, 260);
+      audio.tone(108, 0.16, 'triangle', 0.1, 0, 48);
+      STAGE4_CRATES.forEach((c) => {
+        for (let k = 0; k < 10; k++) {
+          s3.dust.push({
+            x: c.pickX + (Math.random() - 0.5) * 120,
+            y: c.pickY + 72 + (Math.random() - 0.5) * 16,
+            vx: (Math.random() - 0.5) * 90,
+            vy: -24 - Math.random() * 44,
+            size: k % 2 === 0 ? 6 : 8,
+            life: 0.55,
+            maxLife: 0.55,
+          });
+        }
+      });
+      syncStage3Ui();
+    }
+  }
+
+  for (let i = s3.sweatDrops.length - 1; i >= 0; i--) {
+    const sw = s3.sweatDrops[i];
+    sw.x += sw.vx * dt;
+    sw.y += sw.vy * dt;
+    sw.vy += 170 * dt;
+    sw.life -= dt;
+    if (sw.life <= 0) s3.sweatDrops.splice(i, 1);
   }
 
   for (let i = s3.dust.length - 1; i >= 0; i--) {
@@ -5900,6 +7621,140 @@ function updateStage3(dt) {
       m.x = 760 + Math.random() * 440;
     }
   }
+}
+
+function drawStage4SkyOrionConstellation(ctx, phaseTime, sparkles = []) {
+  const skyCx = 744;
+  const skyCy = -285;
+  const skySx = 230;
+  const skySy = 195;
+  const getPt = (k) => {
+    const s = ORION_STARS[k];
+    return { x: skyCx + s.x * skySx, y: skyCy + s.y * skySy };
+  };
+
+  // Smooth fade-in as camera pans up into the aurora night sky (0.25s..1.25s)
+  const skyFade = easeInOutCubic(clamp((phaseTime - 0.25) / 0.95, 0, 1));
+  if (skyFade <= 0.01) return;
+
+  // Progressive line-connection sweep (0.75s..4.05s) matching Stage Select Orion constellation!
+  const connectP = clamp((phaseTime - 0.75) / 3.3, 0, 1);
+
+  ctx.save();
+
+  // 1) Soft cosmic aura behind Orion in the mountain night sky
+  const cosmicG = ctx.createRadialGradient(skyCx, skyCy, 24, skyCx, skyCy, 320);
+  cosmicG.addColorStop(0, `rgba(94, 244, 255, ${(0.22 * skyFade).toFixed(3)})`);
+  cosmicG.addColorStop(0.55, `rgba(116, 134, 255, ${(0.11 * skyFade).toFixed(3)})`);
+  cosmicG.addColorStop(1, 'rgba(10, 14, 42, 0)');
+  ctx.fillStyle = cosmicG;
+  ctx.beginPath();
+  ctx.arc(skyCx, skyCy, 320, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 2) Iconic diagonal electric-blue cosmic flare across Orion's chest
+  const b1 = getPt('betelgeuse');
+  const b2 = getPt('bellatrix');
+  const mx = lerp(b1.x, b2.x, 0.56);
+  const my = lerp(b1.y, b2.y, 0.56) + 18;
+  ctx.save();
+  ctx.translate(mx, my);
+  ctx.rotate(-0.42);
+  const fAlpha = skyFade * (0.35 + 0.65 * connectP);
+  const fGrad = ctx.createRadialGradient(0, 0, 2, 0, 0, 58);
+  fGrad.addColorStop(0, `rgba(255, 255, 255, ${fAlpha.toFixed(2)})`);
+  fGrad.addColorStop(0.28, `rgba(56, 224, 255, ${(fAlpha * 0.85).toFixed(2)})`);
+  fGrad.addColorStop(1, 'rgba(20, 100, 255, 0)');
+  ctx.fillStyle = fGrad;
+  ctx.scale(0.32, 1.48);
+  ctx.beginPath();
+  ctx.arc(0, 0, 58, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  // 3) Progressive shimmering dotted constellation lines connecting Orion star-by-star!
+  if (connectP > 0) {
+    const total = ORION_CONNECT_LINES.length;
+    ORION_CONNECT_LINES.forEach(([kA, kB], idx) => {
+      const segStart = (idx / total) * 0.78;
+      const segLen = 0.22;
+      const t = clamp((connectP - segStart) / segLen, 0, 1);
+      if (t <= 0) return;
+
+      const a = getPt(kA);
+      const b = getPt(kB);
+      const dist = Math.hypot(b.x - a.x, b.y - a.y);
+      const step = 9;
+      const count = Math.max(2, Math.floor(dist / step));
+      const maxDot = Math.floor(count * t);
+
+      for (let i = 1; i <= maxDot; i++) {
+        const f = i / count;
+        const dx = Math.round(lerp(a.x, b.x, f) / 2) * 2;
+        const dy = Math.round(lerp(a.y, b.y, f) / 2) * 2;
+        const shimmer = 0.68 + 0.32 * Math.sin(state.time * 6.4 + idx * 0.9 + i * 0.55);
+        ctx.fillStyle = `rgba(124, 242, 255, ${(0.42 * shimmer * skyFade).toFixed(2)})`;
+        ctx.fillRect(dx - 3, dy - 3, 7, 7);
+        ctx.fillStyle = `rgba(255, 255, 255, ${(0.95 * shimmer * skyFade).toFixed(2)})`;
+        ctx.fillRect(dx - 1, dy - 1, 3, 3);
+      }
+
+      // Blazing golden pixel spark racing along the active connecting edge!
+      if (t > 0.02 && t < 0.98) {
+        const lx = Math.round(lerp(a.x, b.x, t) / 2) * 2;
+        const ly = Math.round(lerp(a.y, b.y, t) / 2) * 2;
+        ctx.fillStyle = '#ffe26a';
+        ctx.fillRect(lx - 6, ly - 2, 13, 4);
+        ctx.fillRect(lx - 2, ly - 6, 4, 13);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(lx - 3, ly - 3, 6, 6);
+      }
+    });
+  }
+
+  // 4) All 23 sparkling Orion stars + M42 Nebula awakening with intense twinkling star flares!
+  const allKeys = [...ORION_PART_STARS[1], ...ORION_PART_STARS[2], ...ORION_PART_STARS[3]];
+  allKeys.forEach((key, idx) => {
+    const s = ORION_STARS[key];
+    const pt = getPt(key);
+    const starDelay = (idx / allKeys.length) * 0.55;
+    const starGlow = easeInOutCubic(clamp((connectP * 1.15 - starDelay) / 0.38, 0, 1));
+    const twinkle = 0.78 + 0.22 * Math.sin(state.time * 6.5 + idx * 1.9);
+    const sparkleBurst = connectP >= 0.96 ? 0.18 * Math.sin(state.time * 9.5 + idx * 1.3) : 0;
+    const brightness = skyFade * clamp((0.25 + starGlow * 0.85 + sparkleBurst) * twinkle, 0.15, 1.15);
+
+    if (s.nebula) {
+      ctx.save();
+      const nebR = 26 + starGlow * 34;
+      const ng = ctx.createRadialGradient(pt.x, pt.y, 2, pt.x, pt.y, nebR);
+      ng.addColorStop(0, `rgba(140, 232, 255, ${(0.22 + starGlow * 0.62).toFixed(2)})`);
+      ng.addColorStop(0.55, `rgba(116, 134, 255, ${(0.12 + starGlow * 0.34).toFixed(2)})`);
+      ng.addColorStop(1, 'rgba(40, 60, 180, 0)');
+      ctx.fillStyle = ng;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, nebR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    drawStarFlare(ctx, pt.x, pt.y, s.r * 1.35, s.col, brightness, Boolean(s.major));
+  });
+
+  // 5) Floating diamond starlight sparkles drifting off Orion!
+  for (const sp of sparkles) {
+    const a = clamp(sp.life / sp.maxLife, 0, 1) * skyFade;
+    const sx = Math.round(sp.x / 2) * 2;
+    const sy = Math.round(sp.y / 2) * 2;
+    ctx.globalAlpha = a;
+    ctx.fillStyle = sp.color;
+    ctx.fillRect(sx - sp.size, sy - 1, sp.size * 2 + 2, 3);
+    ctx.fillRect(sx - 1, sy - sp.size, 3, sp.size * 2 + 2);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(sx - 1, sy - 1, 3, 3);
+  }
+  ctx.globalAlpha = 1;
+
+  ctx.restore();
 }
 
 function drawStage3Scene(dt) {
@@ -5927,6 +7782,10 @@ function drawStage3Scene(dt) {
   } else {
     if (assets.stage3ShamanBg) {
       ctx.drawImage(assets.stage3ShamanBg, 0, -588, VIEW_W, VIEW_W);
+    }
+    // Stage 4 Ritual Ascend: Draw the exact Orion Constellation from Stage Select connecting & sparkling brightly in the sky!
+    if (s3.phase === 'ritual_ascend') {
+      drawStage4SkyOrionConstellation(ctx, s3.phaseTime, s3.skySparkles);
     }
     // 2) Live 4-frame pixel flame sprites centered inside both stone ceremonial brazier bowls (Stage 4 Mountain Altar)
     if (assets.stage2FireSheet && assets.stage2FireSheet.naturalWidth) {
@@ -5960,11 +7819,8 @@ function drawStage3Scene(dt) {
     if (s3.phase === 'ritual_ascend') {
       frameKey = Math.floor(state.time * 4.2) % 2 === 0 ? 'escape1' : 'escape2';
       hopOffset = -Math.abs(Math.round(Math.sin(state.time * 9.5) * 5));
-    } else if (s3.phase === 'shaman_spell_found') {
-      frameKey = Math.floor(state.time * 3.0) % 2 === 0 ? 'escape1' : 'escape2';
-      hopOffset = -Math.abs(Math.round(Math.sin(state.time * 6.5) * 3));
-    } else if (s3.phase === 'altar_chief_line' || s3.phase === 'pause_beat') {
-      frameKey = Math.floor(state.time * 2.6) % 2 === 0 ? 'talk' : 'idle_alt';
+    } else if (s3.phase === 'pick_box' || s3.phase === 'memory_window') {
+      frameKey = Math.floor(state.time * 2.4) % 2 === 0 ? 'talk' : 'idle_alt';
     } else {
       frameKey = Math.floor(state.time * 1.2) % 2 === 0 ? 'idle_alt' : 'walk0';
     }
@@ -6072,6 +7928,232 @@ function drawStage3Scene(dt) {
       ctx.drawImage(img, -Math.round(dw / 2), -dh, dw, dh);
       ctx.restore();
     }
+  }
+
+  // 4b) Stage 4: 3 REAL Selected TLDs Struggling ("khệ nệ bê hòm") -> Centered Selectable Crates!
+  if (!isChiefHouse && s3.phase !== 'ritual_ascend') {
+    const isCarryingPhase = s3.phase === 'approach' || s3.phase === 'altar_team_line' || s3.phase === 'deliver_crates';
+    const carriersList = (s3.carriers && s3.carriers.length) ? s3.carriers : STAGE4_CRATES.map((c, idx) => ({ ...c, idx, tldId: (getActiveRoster()[0] || ROSTER[0]).id, animOffset: idx * 0.5 }));
+
+    if (isCarryingPhase) {
+      const MARCH_DUR = 3.2;
+      const carryItems = carriersList.map((c, idx) => {
+        let footX = c.carryX;
+        let footY = c.carryY;
+        let isWalking = false;
+        if (s3.phase === 'approach') {
+          const localT = clamp((s3.phaseTime - c.delay) / Math.max(0.6, MARCH_DUR - c.delay), 0, 1);
+          const eased = easeInOutCubic(localT);
+          footX = lerp(c.carryX - 780, c.carryX, eased);
+          footY = c.carryY;
+          isWalking = localT > 0 && localT < 0.995;
+        } else if (s3.phase === 'deliver_crates') {
+          const eased = easeInOutCubic(clamp(s3.deliverProgress, 0, 1));
+          footX = lerp(c.carryX, c.pickX - 32, eased);
+          footY = lerp(c.carryY, c.pickY + 76, eased);
+          isWalking = true;
+        }
+        return { ...c, idx, footX, footY, isWalking };
+      }).sort((a, b) => a.footY - b.footY);
+
+      carryItems.forEach((item) => {
+        const carrySh = assets.carrySheets[item.tldId];
+        ctx.save();
+        // Grounded pixel contact shadow under the real TLD's sneakers
+        ctx.fillStyle = 'rgba(7, 5, 20, 0.5)';
+        ctx.fillRect(Math.round(item.footX - 46), Math.round(item.footY - 7), 96, 11);
+
+        if (carrySh && carrySh.naturalWidth) {
+          // BESPOKE 4-FRAME HEAVY-CARRYING SPRITE SHEET DRAWN FOR THIS EXACT TLD!
+          const fCount = 4;
+          const fW = Math.floor(carrySh.naturalWidth / fCount);
+          const fH = carrySh.naturalHeight;
+          const fIdx = item.isWalking
+            ? Math.floor(state.time * 5.2 + item.idx * 1.3) % fCount
+            : (Math.floor(state.time * 1.7 + item.idx) % 2 === 0 ? 0 : 1);
+          const drawH = 212;
+          const drawW = Math.round(drawH * (fW / fH));
+          const heavyBob = item.isWalking
+            ? -Math.abs(Math.round(Math.sin(state.time * 10.5 + item.idx * 1.6) * 5))
+            : Math.round(Math.sin(state.time * 3.8 + item.idx * 1.4) * 2);
+          const effortSway = item.isWalking
+            ? Math.sin(state.time * 10.5 + item.idx * 1.6) * 0.03
+            : Math.sin(state.time * 3.8 + item.idx) * 0.012;
+
+          ctx.translate(Math.round(item.footX), Math.round(item.footY + heavyBob));
+          if (effortSway) ctx.rotate(effortSway);
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(carrySh, fIdx * fW, 0, fW, fH, -Math.round(drawW / 2), -drawH, drawW, drawH);
+
+          // Crisp Vietnamese crate nameplate synced right onto the wooden crate face (follows Frame 1 squat dip!)
+          const lx = Math.round(drawW * (fIdx === 1 ? 0.21 : 0.24));
+          const ly = Math.round(drawH * (fIdx === 1 ? -0.39 : -0.50));
+          const plateW = Math.round(drawW * 0.50);
+          const plateH = 21;
+          ctx.fillStyle = '#2b1607';
+          ctx.fillRect(lx - Math.round(plateW / 2) - 2, ly - Math.round(plateH / 2) - 2, plateW + 4, plateH + 4);
+          ctx.fillStyle = '#f3ddb0';
+          ctx.fillRect(lx - Math.round(plateW / 2), ly - Math.round(plateH / 2), plateW, plateH);
+          ctx.strokeStyle = '#7a4b1f';
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(lx - Math.round(plateW / 2) + 1, ly - Math.round(plateH / 2) + 1, plateW - 2, plateH - 2);
+          ctx.font = '800 12px "Chakra Petch", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = '#241205';
+          ctx.fillText(item.label, lx, ly + 1, plateW - 6);
+        } else {
+          // Fallback for regions without bespoke carry sheets yet (R2/R3/R4)
+          const atlas = assets.atlases[item.tldId];
+          const meta = ATLAS_META[item.tldId];
+          if (atlas && meta) {
+            const stepPhase = state.time * 4.4 + item.idx * 1.4;
+            const frameKey = Math.floor(stepPhase) % 2 === 0 ? 'hurt_walk0' : 'hurt_walk1';
+            const f = meta.frames[frameKey] || meta.frames.hurt_walk0 || meta.frames.walk0;
+            const targetH = 200;
+            const scale = targetH / (meta.standH || 230);
+            const dw = Math.round(f.w * scale);
+            const dh = Math.round(f.h * scale);
+            const heavyBob = item.isWalking
+              ? Math.round(Math.abs(Math.sin(stepPhase * Math.PI)) * 5)
+              : Math.round(Math.sin(state.time * 4.2 + item.idx * 1.5) * 2.5);
+            ctx.translate(Math.round(item.footX), Math.round(item.footY + heavyBob));
+            ctx.imageSmoothingEnabled = false;
+            ctx.drawImage(atlas, f.x, f.y, f.w, f.h, -Math.round(dw * (f.anchorX ?? 0.5)), -dh, dw, dh);
+            if (assets.stage4CrateHeld && assets.stage4CrateHeld.naturalWidth) {
+              const held = assets.stage4CrateHeld;
+              const crateW = 132;
+              const crateH = Math.round(crateW * (held.naturalHeight / held.naturalWidth));
+              const cx = -Math.round(dw * 0.28) - Math.round(crateW * 0.06);
+              const cy = -Math.round(dh * 0.54) - Math.round(crateH * 0.12) + (frameKey === 'hurt_walk1' ? 3 : 0);
+              ctx.imageSmoothingEnabled = true;
+              ctx.imageSmoothingQuality = 'high';
+              ctx.drawImage(held, cx, cy, crateW, crateH);
+              ctx.save();
+              ctx.translate(cx + crateW * 0.70, cy + crateH * 0.55);
+              ctx.rotate(-10.5 * Math.PI / 180);
+              ctx.font = '800 11px "Chakra Petch", sans-serif';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillStyle = '#241205';
+              ctx.fillText(item.label, 0, 0, Math.round(crateW * 0.34));
+              ctx.restore();
+            }
+          }
+        }
+
+        ctx.restore();
+      });
+
+      // Cartoon cyan pixel sweat drops flying off the straining TLDs
+      for (const sw of s3.sweatDrops) {
+        ctx.fillStyle = '#070514';
+        ctx.fillRect(Math.round(sw.x) - 1, Math.round(sw.y) - 1, 7, 9);
+        ctx.fillStyle = '#6ef4ff';
+        ctx.fillRect(Math.round(sw.x), Math.round(sw.y), 5, 7);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(Math.round(sw.x) + 1, Math.round(sw.y) + 1, 2, 2);
+      }
+    } else if (s3.phase === 'pick_box' || s3.phase === 'memory_window') {
+      // Draw the 3 real carrier TLDs standing relieved behind their crates after setting them down!
+      carriersList.forEach((item, idx) => {
+        const atlas = assets.atlases[item.tldId];
+        const meta = ATLAS_META[item.tldId];
+        if (!atlas || !meta) return;
+        const f = meta.frames.idle_alt || meta.frames.walk0;
+        const targetH = 192;
+        const scale = targetH / (meta.standH || 230);
+        const dw = Math.round(f.w * scale);
+        const dh = Math.round(f.h * scale);
+        const standX = Math.round(item.pickX - 66);
+        const standY = Math.round(item.pickY + 72);
+        ctx.save();
+        ctx.imageSmoothingEnabled = false;
+        ctx.translate(standX, standY);
+        ctx.drawImage(atlas, f.x, f.y, f.w, f.h, -Math.round(dw * (f.anchorX ?? 0.5)), -dh, dw, dh);
+        ctx.restore();
+      });
+
+      // Subtle center spotlight so the 3 giant centered crates pop cleanly for selection!
+      if (s3.phase === 'pick_box') {
+        ctx.save();
+        ctx.fillStyle = 'rgba(7, 5, 20, 0.34)';
+        ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+        ctx.restore();
+      }
+
+      const crates = getStage4CrateRects();
+      const isPick = s3.phase === 'pick_box';
+      crates.forEach((cr) => {
+        const hovered = isPick && s3.hoveredCrate === cr.key;
+        ctx.save();
+
+        // Grounded shadow beneath each big centered crate
+        ctx.fillStyle = 'rgba(7, 5, 20, 0.62)';
+        ctx.fillRect(cr.cx - Math.round(cr.w * 0.44), cr.y + cr.h - 4, Math.round(cr.w * 0.88), 14);
+
+        // Golden selection highlight on hover
+        if (hovered) {
+          ctx.fillStyle = 'rgba(255, 226, 106, 0.28)';
+          ctx.fillRect(cr.x - 10, cr.y - 10, cr.w + 20, cr.h + 20);
+          ctx.strokeStyle = '#ffe26a';
+          ctx.lineWidth = 4;
+          ctx.strokeRect(cr.x - 8, cr.y - 8, cr.w + 16, cr.h + 16);
+        }
+
+        if (assets.stage4Crate && assets.stage4Crate.naturalWidth) {
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
+          ctx.drawImage(assets.stage4Crate, cr.x, cr.y, cr.w, cr.h);
+          if (hovered) {
+            ctx.fillStyle = 'rgba(255, 226, 106, 0.34)';
+            ctx.fillRect(
+              cr.x + Math.round(cr.w * 0.22),
+              cr.y + Math.round(cr.h * 0.48),
+              Math.round(cr.w * 0.56),
+              Math.round(cr.h * 0.22)
+            );
+          }
+          ctx.font = '800 20px "Chakra Petch", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = '#241205';
+          ctx.fillText(cr.label, cr.cx, cr.y + Math.round(cr.h * 0.595), Math.round(cr.w * 0.53));
+        } else {
+          ctx.fillStyle = '#070514';
+          ctx.fillRect(cr.x, cr.y, cr.w, cr.h);
+          ctx.fillStyle = '#8b5428';
+          ctx.fillRect(cr.x + 4, cr.y + 4, cr.w - 8, cr.h - 8);
+          ctx.fillStyle = '#f4dfb0';
+          ctx.fillRect(cr.x + 20, cr.y + Math.round(cr.h * 0.48), cr.w - 40, Math.round(cr.h * 0.22));
+          ctx.font = '800 18px "Chakra Petch", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = '#241205';
+          ctx.fillText(cr.label, cr.cx, cr.y + Math.round(cr.h * 0.595), cr.w - 44);
+        }
+
+        // Bouncing golden pixel pointer above hovered crate
+        if (hovered) {
+          const arrowY = cr.y - 20 - Math.abs(Math.sin(state.time * 7)) * 8;
+          ctx.fillStyle = '#070514';
+          ctx.fillRect(cr.cx - 12, arrowY - 12, 24, 12);
+          ctx.fillRect(cr.cx - 7, arrowY, 14, 7);
+          ctx.fillRect(cr.cx - 3, arrowY + 7, 6, 5);
+          ctx.fillStyle = '#ffe26a';
+          ctx.fillRect(cr.cx - 9, arrowY - 9, 18, 7);
+          ctx.fillRect(cr.cx - 5, arrowY - 2, 10, 5);
+          ctx.fillRect(cr.cx - 2, arrowY + 3, 4, 4);
+        }
+
+        ctx.restore();
+      });
+    }
+  }
+
+  // Optional playful Shaman feedback bubble when player clicks GIA ĐÌNH / GIẢI TRÍ crate
+  if (!isChiefHouse && s3.shamanBubble && s3.shamanBubble.text) {
+    drawPixelSpeechBubble(ctx, chiefPos.x - 18, chiefPos.y - 232, s3.shamanBubble.text, 'rps', VIEW_W);
   }
 
   // Crisp pixel footstep dust puffs behind sprinting characters
@@ -6473,9 +8555,9 @@ function openChapterModal(chapterNum) {
   if (chapterNum === 2) {
     const unlocked = state.orion.lit >= 1 || state.clearedStages.has(1);
     badge.textContent = unlocked ? 'STAGE 2 • ĐÃ MỞ KHÓA' : 'STAGE 2 • CHƯA MỞ KHÓA';
-    title.textContent = unlocked ? 'VỊNH MẶT NẠ' : '🔒 ???';
+    title.textContent = unlocked ? 'LÀNG ĐỊA NGỤC' : '🔒 ???';
     body.textContent = unlocked
-      ? 'Stage 2 — Vịnh Mặt Nạ đã mở khóa! Sẵn sàng tiến vào làng thổ dân giải cứu RFM!'
+      ? 'Stage 2 — Làng Địa Ngục đã mở khóa! Sẵn sàng tiến vào làng thổ dân giải cứu RFM!'
       : 'Hoàn thành Stage 1 rồi quay lại Stage Select để mở khóa Stage 2!';
   } else if (chapterNum === 3) {
     const unlocked = state.orion.lit >= 2 || state.clearedStages.has(2);
@@ -6524,14 +8606,42 @@ function wireEvents() {
     audio.ensureContext();
     audio.stopIntroMusic();
     audio.playStart();
-    audio.startBgm('menu');
     triggerButtonFX(btnStart, ['#fff59d', '#ffb72b', '#ff3b5c', '#2cf6ff']);
-    setTimeout(() => switchScreenWithWipe('select', () => {
-      buildPlayerSelectGrid();
-      refreshPlayerSelectUi();
+    setTimeout(() => switchScreenWithWipe('npc-intro', () => {
+      startNpcIntroCutscene();
     }), 150);
   };
   btnStart.addEventListener('click', goPlayerSelect);
+
+  const screenNpcIntro = document.getElementById('screen-npc-intro');
+  if (screenNpcIntro) {
+    screenNpcIntro.addEventListener('click', () => {
+      advanceNpcIntro();
+    });
+  }
+  const npcDlgBox = document.getElementById('npc-dialogue-box');
+  if (npcDlgBox) {
+    npcDlgBox.addEventListener('click', (e) => {
+      e.stopPropagation();
+      advanceNpcIntro();
+    });
+  }
+  const btnNpcReplay = document.getElementById('btn-npc-replay');
+  if (btnNpcReplay) {
+    btnNpcReplay.addEventListener('click', (e) => {
+      e.stopPropagation();
+      audio.ensureContext();
+      audio.playNpcIntroVoice();
+      triggerButtonFX(btnNpcReplay, ['#ffe26a', '#5cff9a', '#ffffff']);
+    });
+  }
+  const btnNpcSkip = document.getElementById('btn-npc-skip');
+  if (btnNpcSkip) {
+    btnNpcSkip.addEventListener('click', (e) => {
+      e.stopPropagation();
+      finishNpcIntroToSelect(btnNpcSkip);
+    });
+  }
 
   const btnMenuPreselect = document.getElementById('btn-menu-preselect');
   if (btnMenuPreselect) {
@@ -6724,7 +8834,19 @@ function wireEvents() {
       goPlayerSelect();
     } else if (e.key === 'Enter' && state.screen === 'select' && !state.wipe.active) {
       confirmPlayerSelection();
+    } else if (e.key === 'Enter' && state.itemReward.active && !state.wipe.active) {
+      advancePokemonItemReveal();
+    } else if (e.key === 'Enter' && state.stage1Npc.active && !state.wipe.active) {
+      advanceStage1NpcBriefing();
     } else if (e.key === 'Escape') {
+      if (state.itemReward.active) {
+        finishPokemonItemReveal(false);
+        return;
+      }
+      if (state.stage1Npc.active) {
+        finishStage1NpcBriefing(false, true);
+        return;
+      }
       const tutOverlay = document.getElementById('stage-tutorial-overlay');
       if (tutOverlay && !tutOverlay.classList.contains('hidden')) {
         closeStageTutorial(false);
@@ -6760,8 +8882,7 @@ function wireEvents() {
         setTimeout(() => {
           switchScreenWithWipe('chapter1', () => {
             resetChapter1State();
-            audio.startBgm('chapter1');
-            showStageTutorialIfFirstTime(1);
+            startStage1NpcBriefing();
           });
         }, 180);
       } else if (chNum === 2) {
@@ -6843,8 +8964,7 @@ function wireEvents() {
       modal.classList.add('hidden');
       switchScreenWithWipe('chapter1', () => {
         resetChapter1State();
-        audio.startBgm('chapter1');
-        showStageTutorialIfFirstTime(1);
+        startStage1NpcBriefing();
       });
     }, 150);
   });
@@ -6858,23 +8978,52 @@ function wireEvents() {
     });
   }
 
+  const itemRewardOverlay = document.getElementById('item-reward-overlay');
+  if (itemRewardOverlay) {
+    itemRewardOverlay.addEventListener('click', () => {
+      advancePokemonItemReveal();
+    });
+  }
+
+  const stage1NpcOverlay = document.getElementById('stage1-npc-overlay');
+  if (stage1NpcOverlay) {
+    stage1NpcOverlay.addEventListener('click', () => {
+      advanceStage1NpcBriefing();
+    });
+  }
+  const btnS1NpcReplay = document.getElementById('btn-s1-npc-replay');
+  if (btnS1NpcReplay) {
+    btnS1NpcReplay.addEventListener('click', (e) => {
+      e.stopPropagation();
+      audio.playNpcClip(state.stage1Npc.eventKey);
+      triggerButtonFX(btnS1NpcReplay, ['#5cff9a', '#ffe26a', '#ffffff']);
+    });
+  }
+  const btnS1NpcSkip = document.getElementById('btn-s1-npc-skip');
+  if (btnS1NpcSkip) {
+    btnS1NpcSkip.addEventListener('click', (e) => {
+      e.stopPropagation();
+      triggerButtonFX(btnS1NpcSkip, ['#ffe26a', '#5cff9a', '#ffffff']);
+      finishStage1NpcBriefing(false, true);
+    });
+  }
+
   const btnCh1Back = document.getElementById('btn-ch1-back');
   btnCh1Back.addEventListener('click', () => {
+    clearPendingRewardTimer();
+    if (state.stage1Npc.active) finishStage1NpcBriefing(true, false);
     if (state.boatQuiz.quizOpen) closeQuizOverlay(true);
     closeStageTutorial(true);
-    // Khi ấn Trở Lại là mặc định hoàn thành trò chơi -> đánh dấu CLEARED & thắp sáng +1/3 chòm sao Orion!
+    triggerButtonFX(btnCh1Back, ['#5cff9a', '#ffe37d', '#ffffff']);
+    if (!state.boatQuiz.outroTriggered) {
+      triggerStage1RewardAndOutro();
+      return;
+    }
     state.pendingClearedStages.add(1);
     if (state.orion.lit + state.orion.pending < 3) {
       state.orion.pending += 1;
     }
-    audio.playStart();
-    triggerButtonFX(btnCh1Back, ['#5cff9a', '#ffe37d', '#ffffff']);
-    setTimeout(() => {
-      switchScreenWithWipe('chapters', () => {
-        audio.startBgm('menu');
-        enterStageSelect();
-      });
-    }, 140);
+    goBackToStageSelectFromOutro();
   });
 
   const btnSkipAllDmg = document.getElementById('btn-skip-all-dmg');
@@ -6904,9 +9053,9 @@ function wireEvents() {
     });
   }
 
-  const btnQuizToggleAns = document.getElementById('btn-quiz-toggle-ans');
-  if (btnQuizToggleAns) {
-    btnQuizToggleAns.addEventListener('click', () => {
+  const privacyStatusPill = document.getElementById('privacy-status-pill');
+  if (privacyStatusPill) {
+    privacyStatusPill.addEventListener('click', () => {
       const chip = document.getElementById('quiz-privacy-chip');
       if (!chip) return;
       const nextRevealed = chip.classList.contains('is-masked');
@@ -6916,23 +9065,22 @@ function wireEvents() {
     });
   }
 
-  // Stage 2 Rescue Countdown buttons (Back -> auto-complete Stage 2, Start/Pause, Reset)
+  // Stage 2 Rescue Countdown buttons (Back -> triggers Translation Bread reward + NPC outro if not yet shown!)
   const btnS2Back = document.getElementById('btn-s2-back');
   if (btnS2Back) {
     btnS2Back.addEventListener('click', () => {
+      clearPendingRewardTimer();
       state.stage2.running = false;
+      triggerButtonFX(btnS2Back, ['#5cff9a', '#ffe37d', '#ffffff']);
+      if (!state.stage2.outroTriggered) {
+        triggerStage2RewardAndOutro();
+        return;
+      }
       state.pendingClearedStages.add(2);
       if (state.orion.lit + state.orion.pending < 3) {
         state.orion.pending += 1;
       }
-      audio.playStart();
-      triggerButtonFX(btnS2Back, ['#5cff9a', '#ffe37d', '#ffffff']);
-      setTimeout(() => {
-        switchScreenWithWipe('chapters', () => {
-          audio.startBgm('menu');
-          enterStageSelect();
-        });
-      }, 140);
+      goBackToStageSelectFromOutro();
     });
   }
 
@@ -7034,8 +9182,32 @@ function wireEvents() {
   }
 
   if (stage3Canvas) {
-    stage3Canvas.addEventListener('click', () => {
-      advanceStage3Phase();
+    const getS3Coords = (e) => {
+      const rect = stage3Canvas.getBoundingClientRect();
+      return {
+        sx: ((e.clientX - rect.left) / rect.width) * VIEW_W,
+        sy: ((e.clientY - rect.top) / rect.height) * VIEW_H,
+      };
+    };
+    stage3Canvas.addEventListener('mousemove', (e) => {
+      if (state.stage3.mode !== 'mountain_altar' || state.stage3.phase !== 'pick_box') {
+        state.stage3.hoveredCrate = null;
+        stage3Canvas.style.cursor = 'pointer';
+        return;
+      }
+      const { sx, sy } = getS3Coords(e);
+      const hit = getStage4CrateAt(sx, sy);
+      const nextKey = hit ? hit.key : null;
+      if (nextKey && nextKey !== state.stage3.hoveredCrate) audio.playHover();
+      state.stage3.hoveredCrate = nextKey;
+      stage3Canvas.style.cursor = nextKey ? 'pointer' : 'default';
+    });
+    stage3Canvas.addEventListener('mouseleave', () => {
+      state.stage3.hoveredCrate = null;
+    });
+    stage3Canvas.addEventListener('click', (e) => {
+      const { sx, sy } = getS3Coords(e);
+      advanceStage3Phase(sx, sy);
     });
   }
   const stage3DlgBox = document.getElementById('stage3-dialogue-box');
@@ -7043,6 +9215,13 @@ function wireEvents() {
     stage3DlgBox.addEventListener('click', (e) => {
       e.stopPropagation();
       advanceStage3Phase();
+    });
+  }
+  const stage4MemOverlay = document.getElementById('stage4-memory-overlay');
+  if (stage4MemOverlay) {
+    stage4MemOverlay.addEventListener('click', (e) => {
+      e.stopPropagation();
+      advanceStage4MemoryWindow();
     });
   }
 
@@ -7080,6 +9259,8 @@ function gameLoop(ts) {
   try {
     if (state.screen === 'menu') {
       drawMenuScene(dt);
+    } else if (state.screen === 'npc-intro') {
+      updateAndDrawNpcIntro(dt);
     } else if (state.screen === 'preselect') {
       drawPreselectScene(dt);
     } else if (state.screen === 'select') {
@@ -7097,6 +9278,8 @@ function gameLoop(ts) {
       updateStage3(dt);
       drawStage3Scene(dt);
     }
+    if (state.itemReward.active) updateAndDrawItemReward(dt);
+    if (state.stage1Npc.active) updateAndDrawStage1Npc(dt);
     updateAndDrawFx(dt);
   } catch (err) {
     console.error('[OrionGame loop error]', err);

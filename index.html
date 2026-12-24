@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=60" />
+  <link rel="stylesheet" href="./style.css?v=65" />
 </head>
 <body>
   <div id="arcade-shell">
@@ -53,6 +53,32 @@
         </div>
       </section>
 
+      <!-- ================= NPC DANH CHỘT JEEP INTRO CUTSCENE ================= -->
+      <section id="screen-npc-intro" class="screen" aria-label="Danh Chột Dẫn Truyện Jumanji">
+        <canvas id="npc-intro-canvas" width="1344" height="756"></canvas>
+        <div class="crt-scanlines crt-subtle"></div>
+
+        <div class="npc-intro-topbar">
+          <button id="btn-npc-replay" class="mini-arcade-btn hidden" type="button" title="Nghe lại giọng giới thiệu của Danh Chột">
+            🔊 NGHE LẠI
+          </button>
+          <button id="btn-npc-skip" class="mini-arcade-btn" type="button" title="Tiếp tục vào Chọn Người Chơi">
+            TIẾP TỤC ▶
+          </button>
+        </div>
+
+        <div id="npc-dialogue-box" class="stage3-dialogue-box npc-dialogue-box hidden" role="dialog" aria-live="polite">
+          <div class="npc-dlg-header">
+            <div class="stage3-dialogue-speaker npc-speaker-badge">🧭 DANH CHỘT • NGƯỜI ĐỒNG HÀNH JUMANJI</div>
+            <div id="npc-voice-wave" class="npc-voice-wave hidden" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span>
+            </div>
+          </div>
+          <p id="npc-dialogue-text" class="stage3-dialogue-text npc-dialogue-text"></p>
+          <div id="npc-dialogue-next" class="stage3-dialogue-next">✦ NHẤN MÀN HÌNH ĐỂ BẮT ĐẦU CHỌN NGƯỜI CHƠI ▶ ✦</div>
+        </div>
+      </section>
+
       <!-- ================= PRE-SELECT ROSTER SETUP SCREEN (BEFORE INTRO) ================= -->
       <section id="screen-preselect" class="screen screen-active" aria-label="Chuẩn Bị Danh Sách Nhân Vật">
         <canvas id="preselect-canvas" width="1344" height="756"></canvas>
@@ -89,16 +115,22 @@
               <span class="region-meta">9 TL • 2 RFM</span>
             </button>
           </div>
-          <div class="preselect-step-tag">CHỌN TEAMLEAD &amp; RFM XUẤT HIỆN</div>
+          <div class="preselect-step-tag">CHỌN TEAM LEADER • RFM • TRAINER</div>
         </div>
 
         <div class="preselect-body">
-          <div class="preselect-rfm-section">
-            <div class="preselect-section-label">🔥 RFM (VÒNG 2 — GIẢI CỨU RFM):</div>
-            <div id="preselect-rfm-grid" class="preselect-rfm-grid" aria-label="Danh sách RFM trong vùng"></div>
+          <div class="preselect-top-row">
+            <div class="preselect-rfm-section">
+              <div class="preselect-section-label">🔥 RFM (VÒNG 2):</div>
+              <div id="preselect-rfm-grid" class="preselect-rfm-grid" aria-label="Danh sách RFM trong vùng"></div>
+            </div>
+            <div class="preselect-trainer-section">
+              <div class="preselect-section-label">🪶 TRAINER (STAGE 4):</div>
+              <div id="preselect-trainer-grid" class="preselect-trainer-grid" aria-label="Danh sách Trainer trong vùng"></div>
+            </div>
           </div>
-          <div class="preselect-section-label">⚔️ TEAM LEAD (VÒNG 1 — CHỌN NGƯỜI CHƠI):</div>
-          <div id="preselect-grid" class="preselect-grid" aria-label="Danh sách toàn bộ TeamLead trong vùng"></div>
+          <div class="preselect-section-label">⚔️ TEAM LEADER (VÒNG 1 — CHỌN NGƯỜI CHƠI):</div>
+          <div id="preselect-grid" class="preselect-grid" aria-label="Danh sách toàn bộ Team Leader trong vùng"></div>
         </div>
 
         <div class="select-footer">
@@ -170,7 +202,7 @@
         </div>
 
         <div class="select-footer">
-          <div class="select-hint">ẤN VÀO TỪNG THÀNH VIÊN ĐỂ BẬT / TẮT VÀO BUỒNG GIAM</div>
+          <div class="select-hint" aria-hidden="true"></div>
           <button id="btn-select-confirm" class="arcade-btn arcade-btn-primary select-confirm-btn is-disabled" type="button">
             <span>TIẾP TỤC • STAGE SELECT ▶</span>
           </button>
@@ -197,22 +229,22 @@
 
         <!-- Crash Bandicoot-style Island World Map: 4 clean glowing interactive stage pads (NO bulky signboards!) -->
         <div class="chapters-map-layer">
-          <!-- STAGE 1: BÃI BIỂN (Bottom-Left Beach Pad) -->
-          <button id="stage-card-1" class="chapter-card map-node map-node-1 chapter-unlocked" data-chapter="1" type="button" title="Stage 1 — Hoang Đảo Sấm Sét">
+          <!-- STAGE 1: BỜ BIỂN SẤM SÉT (Bottom-Left Beach Pad) -->
+          <button id="stage-card-1" class="chapter-card map-node map-node-1 chapter-unlocked" data-chapter="1" type="button" title="Stage 1 — Bờ Biển Sấm Sét">
             <div class="map-pad-ring" aria-hidden="true">
               <span class="map-pad-core">1</span>
               <div class="stage-cleared-stamp">CLEARED</div>
             </div>
-            <div class="map-node-caption">HOANG ĐẢO SẤM SÉT</div>
+            <div class="map-node-caption">BỜ BIỂN SẤM SÉT</div>
           </button>
 
-          <!-- STAGE 2: LÀNG THỔ DÂN (Lower-Right Tribal Village Pad) -->
-          <button id="stage-card-2" class="chapter-card map-node map-node-2 chapter-locked" data-chapter="2" type="button" title="Stage 2 — Vịnh Mặt Nạ">
+          <!-- STAGE 2: LÀNG ĐỊA NGỤC (Lower-Right Tribal Village Pad) -->
+          <button id="stage-card-2" class="chapter-card map-node map-node-2 chapter-locked" data-chapter="2" type="button" title="Stage 2 — Làng Địa Ngục">
             <div class="map-pad-ring" aria-hidden="true">
               <span id="stage-icon-2" class="map-pad-core">🔒</span>
               <div class="stage-cleared-stamp">CLEARED</div>
             </div>
-            <div id="stage-name-2" class="map-node-caption stage-unlocked-text">VỊNH MẶT NẠ</div>
+            <div id="stage-name-2" class="map-node-caption stage-unlocked-text">LÀNG ĐỊA NGỤC</div>
           </button>
 
           <!-- STAGE 3: NHÀ TÙ TRƯỞNG (Mid-Right Foothills Chief Longhouse Pad) -->
@@ -273,7 +305,7 @@
                 <div class="ko-title">TOÀN ĐỘI ĐÃ GỤC!</div>
                 <div class="ko-sub">Tất cả thành viên đã hết máu — hồi phục để tiếp tục lên Ghế Nóng!</div>
                 <button id="btn-ko-revive" class="arcade-btn arcade-btn-primary arcade-btn-compact" type="button">
-                  ♥ HỒI PHỤC TẤT CẢ (9/9)
+                  ♥ HỒI PHỤC TẤT CẢ (10/10)
                 </button>
               </div>
             </div>
@@ -282,7 +314,7 @@
           <!-- RIGHT 25%: Black Retro Arcade Survivors HUD (336 x 756) -->
           <aside class="hud-pane" aria-label="Bảng trạng thái người chơi">
             <header class="hud-header">
-              <div class="hud-title-main">HOANG ĐẢO SẤM SÉT</div>
+              <div class="hud-title-main">BỜ BIỂN SẤM SÉT</div>
             </header>
 
             <div id="hud-tip" class="hud-tip" title="Ấn vào chiếc thuyền trên mặt nước để mở câu hỏi">
@@ -317,7 +349,7 @@
           </div>
 
           <button id="stage2-timer-box" class="stage2-timer-box" type="button" title="Ấn vào đồng hồ để bắt đầu / tạm dừng đếm ngược">
-            <div class="stage2-timer-label" id="stage2-timer-label">🏃 CÁC TEAM LEAD ĐANG CHẠY VÀO LÀNG</div>
+            <div class="stage2-timer-label" id="stage2-timer-label">🏃 CÁC TEAM LEADER ĐANG CHẠY VÀO LÀNG</div>
             <div class="stage2-timer-digits" id="stage2-timer-text">01:30</div>
             <div class="stage2-progress-track">
               <div id="stage2-progress-fill" class="stage2-progress-fill"></div>
@@ -360,7 +392,7 @@
         </div>
 
         <div id="stage3-dialogue-box" class="stage3-dialogue-box hidden" role="dialog" aria-live="polite">
-          <div id="stage3-dialogue-speaker" class="stage3-dialogue-speaker">⚔️ ĐỘI GIẢI CỨU</div>
+          <div id="stage3-dialogue-speaker" class="stage3-dialogue-speaker">⚔️ S TEAM</div>
           <p id="stage3-dialogue-text" class="stage3-dialogue-text"></p>
           <div id="stage3-dialogue-next" class="stage3-dialogue-next">✦ NHẤN MÀN HÌNH ĐỂ TIẾP TỤC ✦</div>
         </div>
@@ -368,13 +400,29 @@
         <div id="stage3-click-hint" class="stage3-click-hint">
           ✦ NHẤN MÀN HÌNH ĐỂ TIẾP TỤC ✦
         </div>
+
+        <!-- Stage 4: Work Memory Crate (11-Sentence -> Golden Highlight -> Orion Spell Assembly) -->
+        <div id="stage4-memory-overlay" class="stage4-memory-overlay hidden" role="dialog" aria-modal="true" aria-label="Kí ức Công Việc">
+          <div class="stage4-memory-card">
+            <div class="stage4-memory-header">
+              <span class="stage4-memory-badge">📦 KÍ ỨC CÔNG VIỆC • TÙ TRƯỞNG MỸ</span>
+              <span id="stage4-memory-step-tag" class="stage4-memory-step-tag">11 MẢNH KÍ ỨC</span>
+            </div>
+            <div id="stage4-memory-stage" class="stage4-memory-stage">
+              <ol id="stage4-sentences-list" class="stage4-sentences-list"></ol>
+              <div id="stage4-spell-assembly" class="stage4-spell-assembly hidden" aria-live="polite"></div>
+              <div id="stage4-fly-layer" class="stage4-fly-layer"></div>
+            </div>
+            <div id="stage4-memory-hint" class="stage4-memory-hint">✦ NHẤN MÀN HÌNH ĐỂ TÌM TỪ KHOÁ THẦN CHÚ ✦</div>
+          </div>
+        </div>
       </section>
 
       <!-- ================= FIRST-TIME STAGE TUTORIAL OVERLAY ================= -->
       <div id="stage-tutorial-overlay" class="tutorial-overlay hidden" role="dialog" aria-modal="true" aria-label="Hướng dẫn chơi">
         <div class="tutorial-box">
           <div id="tutorial-badge" class="tutorial-badge">📖 HƯỚNG DẪN CHƠI • STAGE 1</div>
-          <h2 id="tutorial-title" class="tutorial-title">HOANG ĐẢO SẤM SÉT</h2>
+          <h2 id="tutorial-title" class="tutorial-title">BỜ BIỂN SẤM SÉT</h2>
           <ul id="tutorial-list" class="tutorial-list"></ul>
           <div class="tutorial-actions">
             <button id="btn-tutorial-ok" class="arcade-btn arcade-btn-primary arcade-btn-compact" type="button">
@@ -387,13 +435,49 @@
       <!-- ================= STAGE 2 PRE-TIMER CAULDRON CLUE & MERLION MIRAGE OVERLAY ================= -->
       <div id="stage2-clue-overlay" class="tutorial-overlay stage2-clue-overlay hidden" role="dialog" aria-modal="true" aria-label="Gợi ý giải cứu RFM">
         <div id="stage2-clue-box" class="tutorial-box stage2-clue-box">
-          <div id="stage2-clue-badge" class="tutorial-badge">🦁 GỢI Ý GIẢI CỨU • VỊNH MẶT NẠ</div>
+          <div id="stage2-clue-badge" class="tutorial-badge">🦁 GỢI Ý GIẢI CỨU • LÀNG ĐỊA NGỤC</div>
           <p id="stage2-clue-quote" class="stage2-clue-quote">"Để cứu được RFM thì phải có nước dãi của sư tử"</p>
           <div class="stage2-clue-prompt">✦ NHẤN MÀN HÌNH ĐỂ TIẾP TỤC ✦</div>
         </div>
         <div id="stage2-mirage-stage" class="stage2-mirage-stage hidden">
           <canvas id="stage2-mirage-canvas" width="1344" height="756"></canvas>
           <div id="stage2-mirage-hint" class="stage3-click-hint">✦ NHẤN MÀN HÌNH ĐỂ TIẾP TỤC ✦</div>
+        </div>
+      </div>
+
+      <!-- ================= POKEMON-EVOLUTION STYLE ITEM REWARD OVERLAY ================= -->
+      <div id="item-reward-overlay" class="item-reward-overlay hidden" role="dialog" aria-modal="true" aria-label="Nhận vật phẩm quý báu">
+        <canvas id="item-reward-canvas" width="1344" height="756"></canvas>
+        <div id="item-reward-banner" class="item-reward-banner hidden">
+          <div id="item-reward-eyebrow" class="item-reward-eyebrow">★ NHẬN VẬT PHẨM QUÝ BÁU ★</div>
+          <div id="item-reward-title" class="item-reward-title">THUỐC HỒI MÁU</div>
+          <div id="item-reward-sub" class="item-reward-sub">Phần thưởng hoàn thành Stage 1</div>
+          <div id="item-reward-hint" class="item-reward-hint">✦ NHẤN MÀN HÌNH ĐỂ TIẾP TỤC ✦</div>
+        </div>
+      </div>
+
+      <!-- ================= GLOBAL NPC DANH CHỘT STAGE BRIEFING / OUTRO OVERLAY ================= -->
+      <div id="stage1-npc-overlay" class="stage1-npc-overlay hidden" role="dialog" aria-modal="true" aria-label="Danh Chột dẫn chuyện">
+        <canvas id="stage1-npc-canvas" width="1344" height="756"></canvas>
+
+        <div class="npc-intro-topbar">
+          <button id="btn-s1-npc-replay" class="mini-arcade-btn hidden" type="button" title="Nghe lại giọng nói của Danh Chột">
+            🔊 NGHE LẠI
+          </button>
+          <button id="btn-s1-npc-skip" class="mini-arcade-btn" type="button" title="Tiếp tục">
+            TIẾP TỤC ▶
+          </button>
+        </div>
+
+        <div id="stage1-npc-dialogue-box" class="stage3-dialogue-box npc-dialogue-box hidden" aria-live="polite">
+          <div class="npc-dlg-header">
+            <div id="stage1-npc-speaker" class="stage3-dialogue-speaker npc-speaker-badge">🧭 DANH CHỘT • BỜ BIỂN SẤM SÉT</div>
+            <div id="stage1-npc-voice-wave" class="npc-voice-wave hidden" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span>
+            </div>
+          </div>
+          <p id="stage1-npc-dialogue-text" class="stage3-dialogue-text npc-dialogue-text"></p>
+          <div id="stage1-npc-dialogue-next" class="stage3-dialogue-next">✦ NHẤN MÀN HÌNH ĐỂ TIẾP TỤC ▶ ✦</div>
         </div>
       </div>
 
@@ -417,7 +501,7 @@
                 <span class="phone-os-tag">GALAXY S26 ULTRA • ORION</span>
               </div>
               <div class="phone-status-right">
-                <span id="privacy-status-pill" class="privacy-status-pill is-shielded">🛡 PRIVACY DISPLAY: BẬT</span>
+                <button id="privacy-status-pill" class="privacy-status-pill is-shielded" type="button" title="Ấn để tắt / bật Privacy Display">🛡 PRIVACY DISPLAY: BẬT</button>
                 <span class="phone-battery">▮▮▮▮ 100%</span>
                 <button id="btn-quiz-close" class="quiz-close-btn" type="button" title="Đóng điện thoại câu hỏi">
                   ✕
@@ -426,25 +510,19 @@
             </div>
 
             <div class="quiz-top-bar hibit-quiz-topbar">
-              <span id="quiz-badge" class="quiz-badge">CÂU HỎI 1 / 9 • THÔNG SỐ ORION</span>
+              <span id="quiz-badge" class="quiz-badge">CÂU HỎI 1 / 10 • WARM UP KICK OFF</span>
               <span id="quiz-topic" class="quiz-topic">DỰ ÁN ORION</span>
             </div>
 
             <div class="quiz-statement-stage">
               <div class="quiz-question-box hibit-statement-box">
                 <p id="quiz-question-text" class="quiz-question-text hibit-statement-text">
-                  Dự án Orion có <button id="quiz-privacy-chip" class="privacy-display-chip is-masked" type="button" title="Ấn để tắt Privacy Display và hiện đáp án"><span class="privacy-mask-layer">🛡 ▓▓▓▓</span><span class="privacy-answer-value">4</span></button> sản phẩm.
+                  Dòng sản phẩm mới năm nay sẽ có <button id="quiz-privacy-chip" class="privacy-display-chip is-masked" type="button" title="Ấn để tắt Privacy Display và hiện đáp án"><span class="privacy-mask-layer" aria-hidden="true"><span class="privacy-dash-bars"><i></i><i></i><i></i><i></i></span></span><span class="privacy-answer-value">4</span></button> phiên bản màu sắc.
                 </p>
               </div>
               <div class="privacy-hint-line">
-                ✦ CHẾ ĐỘ CHỐNG NHÌN TRỘM GALAXY S26 ULTRA — ẤN VÀO Ô CHE ĐỂ TẮT / BẬT PRIVACY DISPLAY ✦
+                ✦ GALAXY S26 ULTRA PRIVACY DISPLAY — ẤN VÀO Ô CHE ĐỂ HIỆN / ẨN ĐÁP ÁN ✦
               </div>
-            </div>
-
-            <div class="quiz-host-answer-wrap hibit-host-controls">
-              <button id="btn-quiz-toggle-ans" class="quiz-ans-toggle-btn hibit-privacy-toggle" type="button">
-                👁 TẮT PRIVACY DISPLAY • HIỆN ĐÁP ÁN
-              </button>
             </div>
 
             <div class="quiz-verdict-actions hibit-verdict-actions">
@@ -452,7 +530,7 @@
                 <span class="quiz-verdict-icon">✕</span>
                 <span class="quiz-verdict-label">KHÔNG CHÍNH XÁC</span>
               </button>
-              <button id="btn-quiz-correct" class="quiz-verdict-btn quiz-btn-correct hibit-verdict-btn" type="button" title="Chính xác — Quay về chọn nhân vật được hồi +1 máu">
+              <button id="btn-quiz-correct" class="quiz-verdict-btn quiz-btn-correct hibit-verdict-btn" type="button" title="Chính xác — Quay về chọn Team Leader có khiên bảo vệ (tất cả người còn lại bị sét đánh -1 máu)">
                 <span class="quiz-verdict-icon">✓</span>
                 <span class="quiz-verdict-label">CHÍNH XÁC</span>
               </button>
@@ -463,6 +541,6 @@
     </div>
   </div>
 
-  <script type="module" src="./game.js?v=93"></script>
+  <script type="module" src="./game.js?v=110"></script>
 </body>
 </html>

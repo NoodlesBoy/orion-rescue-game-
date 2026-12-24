@@ -9,6 +9,41 @@ class ArcadeAudio {
     this.introTrack = new Audio('./assets/intro_music.m4a?v=34');
     this.introTrack.preload = 'auto';
     this.introTrack.volume = 0.78;
+    this.npcVoiceTrack = new Audio('./assets/npc_danh_chot_intro.mp3?v=103');
+    this.npcVoiceTrack.preload = 'auto';
+    this.npcVoiceTrack.volume = 0.96;
+    this.npcVoicePlaying = false;
+    this.npcVoiceTrack.addEventListener('ended', () => { this.npcVoicePlaying = false; });
+    this.npcVoiceTrack.addEventListener('pause', () => { this.npcVoicePlaying = false; });
+
+    this.stage1NpcVoiceTrack = new Audio('./assets/npc_stage1_intro.mp3?v=108');
+    this.stage1NpcVoiceTrack.preload = 'auto';
+    this.stage1NpcVoiceTrack.volume = 0.96;
+    this.stage1NpcOutroTrack = new Audio('./assets/npc_stage1_outro.mp3?v=109');
+    this.stage1NpcOutroTrack.preload = 'auto';
+    this.stage1NpcOutroTrack.volume = 0.96;
+    this.stage2NpcOutroTrack = new Audio('./assets/npc_stage2_outro.mp3?v=106');
+    this.stage2NpcOutroTrack.preload = 'auto';
+    this.stage2NpcOutroTrack.volume = 0.96;
+    this.stage3NpcOutroTrack = new Audio('./assets/npc_stage3_outro.mp3?v=109');
+    this.stage3NpcOutroTrack.preload = 'auto';
+    this.stage3NpcOutroTrack.volume = 0.96;
+    this.stageNpcClips = {
+      stage1_intro: this.stage1NpcVoiceTrack,
+      stage1_outro: this.stage1NpcOutroTrack,
+      stage2_outro: this.stage2NpcOutroTrack,
+      stage3_outro: this.stage3NpcOutroTrack,
+    };
+    this.activeStageNpcTrack = null;
+    this.stage1NpcVoicePlaying = false;
+    Object.values(this.stageNpcClips).forEach((trk) => {
+      trk.addEventListener('ended', () => {
+        if (this.activeStageNpcTrack === trk) this.stage1NpcVoicePlaying = false;
+      });
+      trk.addEventListener('pause', () => {
+        if (this.activeStageNpcTrack === trk) this.stage1NpcVoicePlaying = false;
+      });
+    });
   }
 
   ensureContext() {
@@ -29,6 +64,8 @@ class ArcadeAudio {
     if (!this.enabled) {
       this.stopBgm();
       this.stopIntroMusic();
+      this.stopNpcIntroVoice();
+      this.stopStage1NpcVoice();
     } else {
       this.ensureContext();
       this.playClick();
@@ -53,6 +90,120 @@ class ArcadeAudio {
       this.introTrack.pause();
       this.introTrack.currentTime = 0;
     } catch (_e) {}
+  }
+
+  playNpcIntroVoice() {
+    if (!this.enabled || !this.npcVoiceTrack) return;
+    try {
+      this.stopBgm(false);
+      this.npcVoiceTrack.pause();
+      this.npcVoiceTrack.currentTime = 0;
+      this.npcVoicePlaying = true;
+      const p = this.npcVoiceTrack.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => { this.npcVoicePlaying = false; });
+      }
+    } catch (_e) {
+      this.npcVoicePlaying = false;
+    }
+  }
+
+  stopNpcIntroVoice() {
+    this.npcVoicePlaying = false;
+    if (!this.npcVoiceTrack) return;
+    try {
+      this.npcVoiceTrack.pause();
+      this.npcVoiceTrack.currentTime = 0;
+    } catch (_e) {}
+  }
+
+  isNpcVoicePlaying() {
+    return !!(this.npcVoicePlaying && this.npcVoiceTrack && !this.npcVoiceTrack.paused && !this.npcVoiceTrack.ended);
+  }
+
+  playNpcClip(key) {
+    if (!this.enabled) return;
+    const trk = this.stageNpcClips && this.stageNpcClips[key];
+    if (!trk) return;
+    try {
+      this.stopBgm(false);
+      this.stopNpcIntroVoice();
+      this.stopStage1NpcVoice();
+      this.activeStageNpcTrack = trk;
+      trk.currentTime = 0;
+      this.stage1NpcVoicePlaying = true;
+      const p = trk.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => { this.stage1NpcVoicePlaying = false; });
+      }
+    } catch (_e) {
+      this.stage1NpcVoicePlaying = false;
+    }
+  }
+
+  playStage1NpcVoice() {
+    this.playNpcClip('stage1_intro');
+  }
+
+  stopStage1NpcVoice() {
+    this.stage1NpcVoicePlaying = false;
+    this.activeStageNpcTrack = null;
+    if (!this.stageNpcClips) return;
+    Object.values(this.stageNpcClips).forEach((trk) => {
+      try {
+        trk.pause();
+        trk.currentTime = 0;
+      } catch (_e) {}
+    });
+  }
+
+  isStage1NpcVoicePlaying() {
+    const trk = this.activeStageNpcTrack;
+    return !!(this.stage1NpcVoicePlaying && trk && !trk.paused && !trk.ended);
+  }
+
+  playPokemonEvolveTick(isAlt = false, progress = 0) {
+    this.ensureContext();
+    const base = isAlt ? 659.25 : 493.88;
+    const lift = 1 + progress * 0.42;
+    this.tone(base * lift, 0.075, 'triangle', 0.065, 0);
+    this.tone(base * lift * 1.5, 0.065, 'sine', 0.04, 0.02);
+  }
+
+  playItemGetFanfare() {
+    this.ensureContext();
+    // Classic retro RPG Item Get / Evolution Complete fanfare!
+    const seq = [
+      { f: 523.25, t: 0.00, d: 0.11 },
+      { f: 659.25, t: 0.10, d: 0.11 },
+      { f: 783.99, t: 0.20, d: 0.11 },
+      { f: 1046.5, t: 0.31, d: 0.22 },
+      { f: 880.00, t: 0.50, d: 0.12 },
+      { f: 1046.5, t: 0.62, d: 0.48 },
+    ];
+    seq.forEach((n) => {
+      this.tone(n.f, n.d, 'square', 0.065, n.t);
+      this.tone(n.f * 0.5, n.d, 'triangle', 0.07, n.t);
+    });
+    this.tone(1318.5, 0.45, 'sine', 0.055, 0.62);
+    this.tone(1567.98, 0.45, 'triangle', 0.05, 0.65);
+  }
+
+  playJeepDrive() {
+    this.ensureContext();
+    // Chunky retro engine rumble + off-road rev
+    this.tone(72, 0.45, 'sawtooth', 0.06, 0, 128);
+    this.tone(110, 0.55, 'triangle', 0.055, 0.35, 165);
+    this.noise(0.55, 0.045, 0.1, 380);
+    this.tone(145, 0.65, 'sawtooth', 0.05, 0.85, 86);
+  }
+
+  playJeepBrake() {
+    this.ensureContext();
+    // Dirt tire skid + suspension thud!
+    this.noise(0.32, 0.095, 0, 950);
+    this.tone(240, 0.24, 'sawtooth', 0.055, 0, 62);
+    this.tone(95, 0.14, 'triangle', 0.08, 0.24, 46);
   }
 
   tone(freq, dur, type = 'square', vol = 0.08, delay = 0, slideTo = null) {
@@ -178,6 +329,16 @@ class ArcadeAudio {
     this.tone(1280, 0.06, 'sawtooth', 0.09, 0, 260);
     this.tone(860, 0.09, 'square', 0.07, 0.03, 140);
     this.tone(130, 0.28, 'triangle', 0.11, 0.05, 42);
+  }
+
+  playShieldBlock() {
+    this.ensureContext();
+    // Crisp Hi-Bit crystalline energy shield activation + lightning deflection chime
+    this.tone(587.33, 0.12, 'triangle', 0.09, 0, 880);
+    this.tone(880, 0.15, 'sine', 0.085, 0.04, 1318.5);
+    this.tone(1174.66, 0.18, 'triangle', 0.08, 0.08, 1760);
+    this.tone(1567.98, 0.24, 'sine', 0.07, 0.12);
+    this.tone(2093.0, 0.28, 'triangle', 0.055, 0.16);
   }
 
   playVortexSuck(idx = 0) {
