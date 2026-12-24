@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=58" />
+  <link rel="stylesheet" href="./style.css?v=60" />
 </head>
 <body>
   <div id="arcade-shell">
@@ -195,7 +195,7 @@
           </button>
         </div>
 
-        <!-- Crash Bandicoot-style Island World Map: 3 clean glowing interactive stage pads (NO bulky signboards!) -->
+        <!-- Crash Bandicoot-style Island World Map: 4 clean glowing interactive stage pads (NO bulky signboards!) -->
         <div class="chapters-map-layer">
           <!-- STAGE 1: BÃI BIỂN (Bottom-Left Beach Pad) -->
           <button id="stage-card-1" class="chapter-card map-node map-node-1 chapter-unlocked" data-chapter="1" type="button" title="Stage 1 — Hoang Đảo Sấm Sét">
@@ -206,7 +206,7 @@
             <div class="map-node-caption">HOANG ĐẢO SẤM SÉT</div>
           </button>
 
-          <!-- STAGE 2: LÀNG THỔ DÂN (Mid-Right Tribal Village Pad) -->
+          <!-- STAGE 2: LÀNG THỔ DÂN (Lower-Right Tribal Village Pad) -->
           <button id="stage-card-2" class="chapter-card map-node map-node-2 chapter-locked" data-chapter="2" type="button" title="Stage 2 — Vịnh Mặt Nạ">
             <div class="map-pad-ring" aria-hidden="true">
               <span id="stage-icon-2" class="map-pad-core">🔒</span>
@@ -215,13 +215,22 @@
             <div id="stage-name-2" class="map-node-caption stage-unlocked-text">VỊNH MẶT NẠ</div>
           </button>
 
-          <!-- STAGE 3: ĐỈNH NÚI (Upper-Center Mountain Summit Pad) -->
-          <button id="stage-card-3" class="chapter-card map-node map-node-3 chapter-locked chapter-boss" data-chapter="3" type="button" title="Stage 3 — Vùng Đất Ảo Ảnh">
+          <!-- STAGE 3: NHÀ TÙ TRƯỞNG (Mid-Right Foothills Chief Longhouse Pad) -->
+          <button id="stage-card-3" class="chapter-card map-node map-node-3 chapter-locked" data-chapter="3" type="button" title="Stage 3 — Nhà Tù Trưởng">
             <div class="map-pad-ring" aria-hidden="true">
               <span id="stage-icon-3" class="map-pad-core">🔒</span>
               <div class="stage-cleared-stamp">CLEARED</div>
             </div>
-            <div id="stage-name-3" class="map-node-caption stage-unlocked-text">VÙNG ĐẤT ẢO ẢNH</div>
+            <div id="stage-name-3" class="map-node-caption stage-unlocked-text">NHÀ TÙ TRƯỞNG</div>
+          </button>
+
+          <!-- STAGE 4: ĐÀN TẾ ĐỈNH NÚI (Upper-Center Mountain Summit Altar Pad) -->
+          <button id="stage-card-4" class="chapter-card map-node map-node-4 chapter-locked chapter-boss" data-chapter="4" type="button" title="Stage 4 — Đàn Tế Đỉnh Núi">
+            <div class="map-pad-ring" aria-hidden="true">
+              <span id="stage-icon-4" class="map-pad-core">🔒</span>
+              <div class="stage-cleared-stamp">CLEARED</div>
+            </div>
+            <div id="stage-name-4" class="map-node-caption stage-unlocked-text">ĐÀN TẾ ĐỈNH NÚI</div>
           </button>
         </div>
 
@@ -253,8 +262,8 @@
 
             <!-- Floating top-left mini stage pill -->
             <div class="stage-overlay-top">
-              <button id="btn-ch1-back" class="mini-arcade-btn" type="button" title="Trở lại Stage Select (mặc định hoàn thành màn chơi)">
-                ◀ TRỞ LẠI
+              <button id="btn-ch1-back" class="mini-arcade-btn" type="button" title="Qua màn Stage 1 (về Stage Select)">
+                ▶ QUA MÀN
               </button>
             </div>
 
@@ -302,8 +311,8 @@
 
         <div class="stage2-topbar">
           <div class="stage2-top-left">
-            <button id="btn-s2-back" class="mini-arcade-btn" type="button" title="Trở lại Stage Select (mặc định hoàn thành Stage 2)">
-              ◀ TRỞ LẠI
+            <button id="btn-s2-back" class="mini-arcade-btn" type="button" title="Qua màn Stage 2 (về Stage Select)">
+              ▶ QUA MÀN
             </button>
           </div>
 
@@ -316,6 +325,9 @@
           </button>
 
           <div class="stage2-top-right">
+            <button id="btn-s2-restart" class="pixel-icon-btn stage2-restart-btn" type="button" title="Đặt lại Stage 2 (đồng hồ 01:30)" aria-label="Restart Stage 2">
+              ↻
+            </button>
             <button id="btn-s2-sound" class="pixel-icon-btn sound-toggle-btn stage2-sound-btn" type="button" title="Bật / Tắt âm thanh">
               <span class="sound-icon">🔊</span>
               <span class="sound-label">SFX: BẬT</span>
@@ -335,8 +347,8 @@
 
         <div class="stage3-topbar">
           <div class="stage3-top-left">
-            <button id="btn-s3-back" class="mini-arcade-btn" type="button" title="Trở lại Stage Select">
-              ◀ TRỞ LẠI
+            <button id="btn-s3-back" class="mini-arcade-btn" type="button" title="Qua màn Stage 3 (về Stage Select)">
+              ▶ QUA MÀN
             </button>
           </div>
           <div class="stage3-top-right">
@@ -440,7 +452,7 @@
                 <span class="quiz-verdict-icon">✕</span>
                 <span class="quiz-verdict-label">KHÔNG CHÍNH XÁC</span>
               </button>
-              <button id="btn-quiz-correct" class="quiz-verdict-btn quiz-btn-correct hibit-verdict-btn" type="button" title="Chính xác — Quay về chọn người trả lời đúng (người khác -1 máu)">
+              <button id="btn-quiz-correct" class="quiz-verdict-btn quiz-btn-correct hibit-verdict-btn" type="button" title="Chính xác — Quay về chọn nhân vật được hồi +1 máu">
                 <span class="quiz-verdict-icon">✓</span>
                 <span class="quiz-verdict-label">CHÍNH XÁC</span>
               </button>
@@ -451,6 +463,6 @@
     </div>
   </div>
 
-  <script type="module" src="./game.js?v=80"></script>
+  <script type="module" src="./game.js?v=93"></script>
 </body>
 </html>

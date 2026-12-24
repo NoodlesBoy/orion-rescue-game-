@@ -1163,18 +1163,23 @@ html, body {
 }
 
 .map-node-1 {
-  left: 30.5%;
+  left: 30.7%;
   top: 82.2%;
 }
 
 .map-node-2 {
   left: 66.8%;
-  top: 67.2%;
+  top: 66.8%;
 }
 
 .map-node-3 {
+  left: 65.8%;
+  top: 49.8%;
+}
+
+.map-node-4 {
   left: 50.1%;
-  top: 34.7%;
+  top: 34.0%;
 }
 
 .map-pad-ring {
@@ -3051,6 +3056,17 @@ html, body {
 .stage2-sound-btn {
   padding: 6px 10px;
   font-size: 13px;
+}
+
+.stage2-restart-btn {
+  width: 38px;
+  height: 36px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  line-height: 1;
 }
 
 .stage2-timer-box {

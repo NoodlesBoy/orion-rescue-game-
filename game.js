@@ -390,8 +390,16 @@ const state = {
       shockwaves: [],
     },
   },
-  clearedStages: new Set(),        // Stages marked CLEARED on Stage Select (1, 2, 3)
+  clearedStages: new Set(),        // Stages marked CLEARED on Stage Select (1, 2, 3, 4)
   pendingClearedStages: new Set(), // Newly completed stages waiting to stamp CLEARED upon returning to Stage Select
+  mapToken: {
+    stage: 1,       // Current settled stage disc (1..4)
+    fromStage: 1,
+    toStage: 1,
+    moving: false,
+    progress: 1,    // 0..1 along path waypoints
+    delay: 0,
+  },
   hoveredCharId: -1,
   seenTutorial: new Set(),
   boatQuiz: {
@@ -421,13 +429,16 @@ const state = {
     crewRunners: [],
     bubbleTimer: 1.0,
     celebrateTimer: 0,
+    panicPhase: 0,
+    lastBubbleText: '',
     cluePhase: 'idle', // 'idle' | 'text' | 'mirage_to_merlion' | 'merlion' | 'mirage' | 'human'
     clueIndex: 0,
     clueMirageT: 0,
     clueMirageMotes: [],
   },
   stage3: {
-    phase: 'approach', // 'approach' | 'team_line' | 'shaman_line_1' | 'pause_beat' | 'shaman_line_2' | 'done'
+    mode: 'chief_house', // 'chief_house' (Stage 3) | 'mountain_altar' (Stage 4)
+    phase: 'approach',
     phaseTime: 0,
     approachProgress: 0,
     camZoom: 1,
@@ -479,8 +490,12 @@ Object.assign(ATLAS_META, {"7":{"frames":{"ko":{"y":70,"w":164,"anchorX":0.48,"h
 
 const assets = {
   menuBg: null,
+  introBlackHoleSheet: null,
+  introBlackHole4f: null,
   stageSelectMap: null,
+  mapSteamToken: null,
   stageBg: null,
+  stage1HealFxSheet: null,
   stage2Bg: null,
   stage2Boat: null,
   stage2Cauldron: null,
@@ -495,10 +510,12 @@ const assets = {
   stage2HanoiHuman: null,
   stage2Captives: {},
   stage3Landmarks: [null, null, null],
+  stage3ChiefBg: null,
   stage3ShamanBg: null,
   stage3ThayMySheet: null,
   stage3ThayMyIdle: null,
   stage3ThayMyCast: null,
+  stage4ShamanAtlas: null,
   atlases: {}, // atlases[id] = single HTMLImageElement holding all 12 frames for character id
 };
 
@@ -534,8 +551,10 @@ function loadImagePersistent(src, onSuccess, attempt = 0) {
 function loadAllAssets() {
   // Independent parallel image loads — ZERO blocking, ZERO waterfall, ZERO meta fetch!
   loadImagePersistent('./assets/menu_bg.jpg?v=11', (img) => { assets.menuBg = img; });
-  loadImagePersistent('./assets/stage_select_island_map.jpg?v=45', (img) => { assets.stageSelectMap = img; });
+  loadImagePersistent('./assets/stage_select_island_map.jpg?v=91', (img) => { assets.stageSelectMap = img; });
+  loadImagePersistent('./assets/map_steam_token.png?v=92', (img) => { assets.mapSteamToken = img; });
   loadImagePersistent('./assets/stage_island_bg.jpg?v=50', (img) => { assets.stageBg = img; });
+  loadImagePersistent('./assets/stage1_heal_fx_sheet.png?v=83', (img) => { assets.stage1HealFxSheet = img; });
   loadImagePersistent('./assets/stage2_village_bg.jpg?v=54', (img) => { assets.stage2Bg = img; });
   loadImagePersistent('./assets/stage2_cauldron_pot.png?v=57', (img) => { assets.stage2CauldronPot = img; });
   loadImagePersistent('./assets/stage2_logs_static.png?v=59', (img) => { assets.stage2LogsStatic = img; });
@@ -549,10 +568,12 @@ function loadAllAssets() {
   loadImagePersistent('./assets/stage3_fountain.jpg?v=37', (img) => { assets.stage3Landmarks[0] = img; });
   loadImagePersistent('./assets/stage3_merlion.jpg?v=37', (img) => { assets.stage3Landmarks[1] = img; });
   loadImagePersistent('./assets/stage3_pisa.jpg?v=37', (img) => { assets.stage3Landmarks[2] = img; });
+  loadImagePersistent('./assets/stage3_chief_house_bg.jpg?v=91', (img) => { assets.stage3ChiefBg = img; });
   loadImagePersistent('./assets/stage3_shaman_bg.jpg?v=73', (img) => { assets.stage3ShamanBg = img; });
   loadImagePersistent('./assets/stage3_thay_my_sheet.png?v=71', (img) => { assets.stage3ThayMySheet = img; });
   loadImagePersistent('./assets/stage3_thay_my_idle.png?v=69', (img) => { assets.stage3ThayMyIdle = img; });
   loadImagePersistent('./assets/stage3_thay_my_cast.png?v=69', (img) => { assets.stage3ThayMyCast = img; });
+  loadImagePersistent('./assets/stage4_shaman_atlas.png?v=93', (img) => { assets.stage4ShamanAtlas = img; });
   for (const slug of ['thang', 'hung', 'long', 'r2_bao_dat', 'r3_khiem', 'r3_thuan', 'r3_duc_danh', 'r4_luan', 'r4_nghi']) {
     assets.stage2Captives[slug] = { tied: null, free: null };
     loadImagePersistent(`./assets/stage2_${slug}_tied.png?v=77`, (img) => {
@@ -934,8 +955,76 @@ function fillPixelEllipse(ctx, cx, cy, rx, ry, q, color) {
   }
 }
 
+const USE_SPRITE_INTRO_BLACKHOLE = false; // Reverted to original procedural Hi-Bit black hole
+
 function drawHiBitBlackHole(ctx, cx, cy, R, t, alpha = 1, flashAmt = 0) {
   if (R <= 4 || alpha <= 0.01) return;
+  if (USE_SPRITE_INTRO_BLACKHOLE && assets.introBlackHoleSheet && assets.introBlackHoleSheet.naturalWidth) {
+    const outerImg = assets.introBlackHoleSheet;
+    const innerSheet = assets.introBlackHole4f;
+    const size = Math.round(R * 3.15);
+
+    // Organic breathing squash-and-stretch + differential multi-layer swirl (NOT a rigid spinning pinwheel!)
+    const wobbleX = 1 + Math.sin(t * 7.2) * 0.045;
+    const wobbleY = 1 - Math.sin(t * 7.2) * 0.045;
+    const outerSpin = t * 1.45;
+    const innerSpin = t * 3.1 + Math.sin(t * 5.0) * 0.18;
+
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.imageSmoothingEnabled = false;
+    ctx.translate(Math.round(cx), Math.round(cy));
+    if (flashAmt > 0.02) {
+      ctx.filter = `brightness(${(1 + flashAmt * 1.35).toFixed(2)}) saturate(${(1 + flashAmt * 0.45).toFixed(2)})`;
+    }
+
+    // Layer 1: Full-res 1024x1024 outer galactic spiral arms (majestic slower swirl + organic gravitational wobble)
+    ctx.save();
+    ctx.scale(wobbleX, wobbleY);
+    ctx.rotate(outerSpin);
+    ctx.drawImage(outerImg, -Math.round(size / 2), -Math.round(size / 2), size, size);
+    ctx.restore();
+
+    // Layer 2: 4-frame animated Nano Banana plasma vortex churning faster in additive glow over the accretion disk!
+    if (innerSheet && innerSheet.naturalWidth) {
+      const fCount = 4;
+      const fW = Math.floor(innerSheet.naturalWidth / fCount);
+      const fH = innerSheet.naturalHeight;
+      const fIdx = Math.floor(t * 8.5) % fCount;
+      const innerSize = Math.round(size * (0.78 + Math.sin(t * 11) * 0.035));
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = alpha * (0.58 + flashAmt * 0.35);
+      ctx.scale(wobbleY, wobbleX);
+      ctx.rotate(innerSpin);
+      ctx.drawImage(innerSheet, fIdx * fW, 0, fW, fH, -Math.round(innerSize / 2), -Math.round(innerSize / 2), innerSize, innerSize);
+      ctx.restore();
+    }
+
+    // Layer 3: Pulsing crisp pixel singularity core + spiraling cosmic sparks being sucked into the vortex!
+    const coreR = Math.max(8, Math.round(R * (0.42 + Math.sin(t * 13) * 0.03)));
+    ctx.fillStyle = '#05030d';
+    ctx.fillRect(-coreR, -coreR, coreR * 2, coreR * 2);
+    ctx.fillRect(-Math.round(coreR * 1.18), -Math.round(coreR * 0.72), Math.round(coreR * 2.36), Math.round(coreR * 1.44));
+    ctx.fillRect(-Math.round(coreR * 0.72), -Math.round(coreR * 1.18), Math.round(coreR * 1.44), Math.round(coreR * 2.36));
+
+    // Spiraling pixel plasma streaks orbiting & pulling into the event horizon
+    for (let i = 0; i < 18; i++) {
+      const cycle = (t * 0.9 + i / 18) % 1;
+      const dist = lerp(size * 0.48, coreR * 0.9, cycle);
+      const ang = i * 2.399 + t * (2.4 + cycle * 3.8);
+      const sx = Math.round((Math.cos(ang) * dist) / 4) * 4;
+      const sy = Math.round((Math.sin(ang) * dist) / 4) * 4;
+      const sz = cycle > 0.65 ? 4 : 6;
+      ctx.fillStyle = i % 3 === 0 ? '#2cf6ff' : i % 3 === 1 ? '#ffe26a' : '#d59bff';
+      ctx.globalAlpha = alpha * Math.sin(cycle * Math.PI) * 0.92;
+      ctx.fillRect(sx - sz / 2, sy - sz / 2, sz, sz);
+    }
+
+    ctx.filter = 'none';
+    ctx.restore();
+    return;
+  }
   const Q = 6; // Chunky crisp Hi-Bit 2D Arcade pixel block size!
   const snap = (v) => Math.round(v / Q) * Q;
   const tilt = -0.22;
@@ -1871,13 +1960,13 @@ function syncOrionProgressUi() {
   const icon3 = document.getElementById('stage-icon-3');
   const cta3 = document.getElementById('stage-cta-3');
   if (card3) {
-    const open3 = lit >= 2;
+    const open3 = lit >= 2 || state.clearedStages.has(2);
     const cleared3 = state.clearedStages.has(3);
     card3.classList.toggle('chapter-unlocked', open3 || cleared3);
     card3.classList.toggle('chapter-locked', !open3 && !cleared3);
     card3.classList.toggle('chapter-cleared', cleared3);
     if (rib3) {
-      rib3.textContent = cleared3 ? '✔ CLEARED' : open3 ? 'BOSS MỞ KHÓA' : 'CHƯA MỞ KHÓA';
+      rib3.textContent = cleared3 ? '✔ CLEARED' : open3 ? 'ĐÃ MỞ KHÓA' : 'CHƯA MỞ KHÓA';
     }
     if (icon3) icon3.textContent = (open3 || cleared3) ? '3' : '🔒';
     if (cta3) {
@@ -1888,6 +1977,17 @@ function syncOrionProgressUi() {
           ? '<span class="cta-pulse">▶ VÀO STAGE 3</span>'
           : '<span>🔒 CHƯA MỞ KHÓA</span>';
     }
+  }
+
+  const card4 = document.getElementById('stage-card-4');
+  const icon4 = document.getElementById('stage-icon-4');
+  if (card4) {
+    const open4 = state.clearedStages.has(3) || state.clearedStages.has(4);
+    const cleared4 = state.clearedStages.has(4);
+    card4.classList.toggle('chapter-unlocked', open4 || cleared4);
+    card4.classList.toggle('chapter-locked', !open4 && !cleared4);
+    card4.classList.toggle('chapter-cleared', cleared4);
+    if (icon4) icon4.textContent = (open4 || cleared4) ? '4' : '🔒';
   }
 }
 
@@ -1915,6 +2015,19 @@ function enterStageSelect() {
     const pos = getElementViewportCenter(card);
     spawnUiBurst(pos.x, pos.y, ['#5cff9a', '#ffe26a', '#2cf6ff', '#ffffff'], 28);
   });
+
+  // Hop the Chibi "S TEAM" map token along the island path whenever a stage is cleared!
+  if (newlyCleared.length > 0) {
+    const maxCleared = Math.max(...newlyCleared);
+    const nextStage = clamp(maxCleared + 1, 1, 4);
+    if (nextStage > state.mapToken.stage) {
+      state.mapToken.fromStage = state.mapToken.stage;
+      state.mapToken.toStage = nextStage;
+      state.mapToken.moving = true;
+      state.mapToken.progress = 0;
+      state.mapToken.delay = 0.55;
+    }
+  }
 
   const toIgnite = Math.min(state.orion.pending, 3 - state.orion.lit);
   state.orion.pending = 0;
@@ -2085,12 +2198,150 @@ function drawOrionConstellation(ctx, dt) {
   ctx.restore();
 }
 
+// Exact 1344x756 island pathway waypoints for the Chibi "S TEAM" Board-Game Token!
+const MAP_STAGE_POINTS = {
+  1: { x: 413, y: 620 },
+  2: { x: 898, y: 505 },
+  3: { x: 884, y: 376 },
+  4: { x: 674, y: 257 },
+};
+
+const MAP_PATH_SEGMENTS = {
+  '1-2': [
+    { x: 413, y: 620 },
+    { x: 512, y: 622 },
+    { x: 595, y: 604 },
+    { x: 636, y: 572 },
+    { x: 708, y: 548 },
+    { x: 794, y: 526 },
+    { x: 898, y: 505 },
+  ],
+  '2-3': [
+    { x: 898, y: 505 },
+    { x: 890, y: 462 },
+    { x: 866, y: 428 },
+    { x: 860, y: 398 },
+    { x: 884, y: 376 },
+  ],
+  '3-4': [
+    { x: 884, y: 376 },
+    { x: 828, y: 368 },
+    { x: 804, y: 334 },
+    { x: 758, y: 314 },
+    { x: 726, y: 284 },
+    { x: 674, y: 257 },
+  ],
+};
+
+function sampleMapPath(fromStage, toStage, t) {
+  const pts = [];
+  const step = toStage >= fromStage ? 1 : -1;
+  for (let s = fromStage; s !== toStage; s += step) {
+    const key = step > 0 ? `${s}-${s + 1}` : `${s - 1}-${s}`;
+    const seg = MAP_PATH_SEGMENTS[key];
+    if (!seg) continue;
+    const ordered = step > 0 ? seg : [...seg].reverse();
+    ordered.forEach((p, idx) => {
+      if (pts.length === 0 || idx > 0) pts.push(p);
+    });
+  }
+  if (pts.length < 2) return MAP_STAGE_POINTS[toStage] || MAP_STAGE_POINTS[1];
+
+  const lens = [0];
+  let total = 0;
+  for (let i = 1; i < pts.length; i++) {
+    total += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
+    lens.push(total);
+  }
+  const targetD = clamp(t, 0, 1) * total;
+  for (let i = 1; i < pts.length; i++) {
+    if (targetD <= lens[i] || i === pts.length - 1) {
+      const segLen = Math.max(0.001, lens[i] - lens[i - 1]);
+      const localT = clamp((targetD - lens[i - 1]) / segLen, 0, 1);
+      return {
+        x: lerp(pts[i - 1].x, pts[i].x, localT),
+        y: lerp(pts[i - 1].y, pts[i].y, localT),
+      };
+    }
+  }
+  return pts[pts.length - 1];
+}
+
+function drawMapSteamToken(ctx, dt) {
+  const mt = state.mapToken;
+  let pos = MAP_STAGE_POINTS[mt.stage] || MAP_STAGE_POINTS[1];
+  let hopY = 0;
+  let tilt = 0;
+
+  if (mt.moving) {
+    if (mt.delay > 0) {
+      mt.delay = Math.max(0, mt.delay - dt);
+      pos = MAP_STAGE_POINTS[mt.fromStage] || pos;
+    } else {
+      const MOVE_DUR = 1.85;
+      const prevP = mt.progress;
+      mt.progress = Math.min(1, mt.progress + dt / MOVE_DUR);
+      const eased = easeInOutCubic(mt.progress);
+      pos = sampleMapPath(mt.fromStage, mt.toStage, eased);
+      // 5 cheerful board-game hops along the golden island path!
+      const hops = 5;
+      const hopPhase = mt.progress * hops;
+      hopY = -Math.abs(Math.sin(hopPhase * Math.PI)) * 26;
+      tilt = Math.sin(hopPhase * Math.PI * 2) * 0.11;
+
+      if (Math.floor(mt.progress * hops) > Math.floor(prevP * hops)) {
+        audio.playHover();
+        spawnUiBurst(pos.x, pos.y, ['#ffe26a', '#2cf6ff', '#ffffff'], 8);
+      }
+
+      if (mt.progress >= 1) {
+        mt.moving = false;
+        mt.stage = mt.toStage;
+        audio.playCardReveal();
+        spawnUiBurst(pos.x, pos.y - 12, ['#5cff9a', '#ffe26a', '#2cf6ff', '#ffffff'], 22);
+      }
+    }
+  } else {
+    // Gentle lively idle bounce on the current stage stone pad
+    hopY = -Math.abs(Math.sin(state.time * 3.2)) * 5;
+  }
+
+  // Offset slightly above the stone disc center so the stage number/lock stays readable
+  const tx = Math.round(pos.x);
+  const ty = Math.round(pos.y - 22);
+
+  // Grounded pixel contact shadow on the stone pad
+  const shadowScale = clamp(1 + hopY / 65, 0.55, 1);
+  ctx.save();
+  ctx.fillStyle = 'rgba(7, 5, 20, 0.55)';
+  const sw = Math.round(54 * shadowScale);
+  const sh = Math.round(13 * shadowScale);
+  ctx.fillRect(tx - Math.round(sw / 2), ty - Math.round(sh / 2) + 10, sw, sh);
+
+  if (assets.mapSteamToken && assets.mapSteamToken.naturalWidth) {
+    const img = assets.mapSteamToken;
+    const drawH = 122;
+    const drawW = Math.round(drawH * (img.naturalWidth / img.naturalHeight));
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.translate(tx, Math.round(ty + hopY));
+    if (tilt) ctx.rotate(tilt);
+    ctx.drawImage(img, -Math.round(drawW / 2), -drawH + 14, drawW, drawH);
+  }
+  ctx.restore();
+}
+
 function drawChaptersScene(dt) {
   chaptersCtx.clearRect(0, 0, VIEW_W, VIEW_H);
   if (assets.stageSelectMap) {
     chaptersCtx.drawImage(assets.stageSelectMap, 0, 0, VIEW_W, VIEW_H);
   } else if (assets.menuBg) {
     chaptersCtx.drawImage(assets.menuBg, 0, 0, VIEW_W, VIEW_H);
+  }
+
+  // Draw the animated Chibi "S TEAM" map token standing/hopping along the island path!
+  if (!state.orion.finale.active) {
+    drawMapSteamToken(chaptersCtx, dt);
   }
 
   // Twinkling deep-space background stars in the upper cosmic sky
@@ -2168,7 +2419,7 @@ function resetChapter1State() {
     const sy = Math.round(lerp(592, 692, (idx % 3) / 2));
     return {
       ...r,
-      hp: MAX_HP,
+      hp: 1,
       maxHp: MAX_HP,
       x: sx,
       y: sy,
@@ -2183,6 +2434,7 @@ function resetChapter1State() {
       hitFlash: 0,
       hitShake: 0,
       charredTimer: 0,
+      healFxTimer: 0,
       knockVx: 0,
       partnerId: -1,
       arrivedAtMeet: false,
@@ -2367,7 +2619,7 @@ function syncBoatQuizUi() {
       tip.textContent = '⚡ Chọn nhân vật bị trừ 1 máu!';
       tip.classList.add('pick-wrong');
     } else if (bq.pendingMode === 'pick_correct') {
-      tip.textContent = '✔ Chọn người trả lời ĐÚNG!';
+      tip.textContent = '💚 Chọn người trả lời ĐÚNG (+1 máu)!';
       tip.classList.add('pick-correct');
     } else {
       tip.textContent = `🌿 Ấn vào cổng cây để hỏi (${bq.answeredCount}/${S26_QUESTIONS.length})`;
@@ -2390,11 +2642,11 @@ const STAGE_TUTORIALS = {
     badge: '📖 LUẬT CHƠI • VÒNG 1 (GIẢI CỨU TEAMLEAD)',
     title: 'HOANG ĐẢO SẤM SÉT',
     steps: [
-      'Các <strong>Teamlead</strong> bị đưa đến đảo hoang, mỗi anh có <strong>9 máu</strong>.',
+      'Các <strong>Teamlead</strong> bắt đầu trên đảo hoang với <strong>1 máu</strong> (tối đa 9 máu).',
       'Nhiệm vụ của các bạn <strong>PS</strong>: giải cứu <strong>Teamlead</strong> của đội mình.',
       '<strong>Giơ tay và hô to tên Teamlead</strong> để giành quyền trả lời.',
-      '<strong>Trả lời đúng</strong>: Teamlead của đội được an toàn; các Teamlead còn lại bị sét đánh, <strong>trừ 1 máu</strong>.',
-      '<strong>Trả lời sai</strong>: Teamlead của đội bị sét đánh, <strong>trừ 1 máu</strong>; các Teamlead còn lại an toàn.',
+      '<strong>Trả lời đúng</strong>: Teamlead của đội được <strong>hồi +1 máu</strong>.',
+      '<strong>Trả lời sai</strong>: Teamlead của đội bị sét đánh, <strong>trừ 1 máu</strong>.',
       'Sau <strong>9 câu hỏi</strong>, cổng cây mở ra để các Teamlead tiến vào khu làng thổ dân (Stage 2).',
     ],
   },
@@ -2434,7 +2686,34 @@ function showStageTutorialIfFirstTime(stageNum) {
 function closeStageTutorial(silent = false) {
   const overlay = document.getElementById('stage-tutorial-overlay');
   if (overlay) overlay.classList.add('hidden');
+  const okBtn = document.getElementById('btn-tutorial-ok');
+  if (okBtn) okBtn.textContent = '▶ ĐÃ HIỂU • BẮT ĐẦU!';
   if (!silent) audio.playClick();
+  // When closing the Stage 3 (Nhà Tù Trưởng) rules modal, complete Stage 3 and unlock Stage 4!
+  if (state.screen === 'stage3' && state.stage3.mode === 'chief_house' && state.stage3.phase === 'chief_rules') {
+    finishStage3AndReturn(null);
+  }
+}
+
+function showChiefHouseRulesPopup() {
+  const overlay = document.getElementById('stage-tutorial-overlay');
+  const badge = document.getElementById('tutorial-badge');
+  const title = document.getElementById('tutorial-title');
+  const list = document.getElementById('tutorial-list');
+  const okBtn = document.getElementById('btn-tutorial-ok');
+  if (!overlay) return;
+
+  if (badge) badge.textContent = '📜 LUẬT CHƠI • STAGE 3 (NHÀ TÙ TRƯỞNG)';
+  if (title) title.textContent = 'NHÀ TÙ TRƯỞNG MỸ';
+  if (list) {
+    list.innerHTML = [
+      '<strong>Tù trưởng tuổi cao sức yếu</strong>, không thể nhớ được thần chú. Nhưng may mắn là tù trưởng đã ghi lại Thần chú đang được giấu ở <strong>dưới ghế của các bạn</strong> qua những bức ảnh.',
+      'Các bạn hãy lấy bức ảnh đó và đưa cho <strong>Team Lead</strong> của mình. Các anh Team Lead hãy phân loại những kí ức đó ra làm 3 chủ đề <strong>Gia Đình</strong>, <strong>Công Việc</strong> và <strong>Giải Trí</strong>.',
+      'Sau đó các anh <strong>Team Lead</strong> hãy đem tất cả những kí ức đó <strong>lên núi</strong>.',
+    ].map((s) => `<li>${s}</li>`).join('');
+  }
+  if (okBtn) okBtn.textContent = '▶ ĐÃ HIỂU • QUA MÀN';
+  overlay.classList.remove('hidden');
 }
 
 // ============================================================================
@@ -2452,7 +2731,7 @@ function onStage1PortraitClick(id, portraitBtnEl = null) {
     return;
   }
 
-  if (ch.hp <= 0) {
+  if (ch.hp <= 0 && mode !== 'pick_correct') {
     audio.playLocked();
     ch.hitShake = 0.25;
     return;
@@ -2464,42 +2743,37 @@ function onStage1PortraitClick(id, portraitBtnEl = null) {
     damagePrisoner(ch.id, portraitBtnEl, false, true);
     advanceBoatQuestionProgress();
   } else if (mode === 'pick_correct') {
-    // Selected winner keeps HP & celebrates; ALL OTHER alive characters get struck by lightning (-1 HP)!
+    // Selected winner gets HEALED +1 HP with Hi-Bit pixel heal sprite animation (no damage to others)!
     state.boatQuiz.pendingMode = 'idle';
-    audio.playVictoryFanfare();
+    const wasKo = ch.hp <= 0;
+    ch.hp = Math.min(ch.maxHp, ch.hp + 1);
+    ch.charredTimer = 0;
+    ch.hitFlash = 0;
+    ch.hitShake = 0;
+    ch.healFxTimer = 0.96;
+    if (wasKo && !state.boatQuiz.unlocked) {
+      assignRoamTarget(ch);
+    }
+    audio.playHeal();
+    refreshHudRow(ch.id, false);
+    updateTeamBanners();
+
     if (portraitBtnEl) {
       const pos = getElementViewportCenter(portraitBtnEl);
-      spawnUiBurst(pos.x + 40, pos.y, ['#5cff9a', '#ffe26a', '#2cf6ff', '#ffffff'], 24);
-    }
-    for (let i = 0; i < 16; i++) {
-      state.stageParticles.push({
-        x: ch.x + (Math.random() - 0.5) * 70,
-        y: ch.y - 60 - Math.random() * 140,
-        vx: (Math.random() - 0.5) * 80,
-        vy: -80 - Math.random() * 90,
-        size: 6,
-        color: i % 2 === 0 ? '#5cff9a' : '#ffe26a',
-        life: 0.9,
-        maxLife: 0.9,
-        gravity: 60,
-      });
+      spawnUiBurst(pos.x + 40, pos.y, ['#5cff9a', '#ffe26a', '#88ffee', '#ffffff'], 24);
     }
     state.floatingTexts.push({
       x: ch.x,
-      y: ch.y - ch.baseH * getDepthScale(ch.y) * 0.88,
-      vy: -60,
-      text: 'ĐÚNG! ★',
+      y: ch.y - ch.baseH * getDepthScale(ch.y) * 0.92,
+      vy: -62,
+      text: '+1 HP ♥',
       color: '#5cff9a',
-      scale: 1.25,
-      life: 1.25,
-      maxLife: 1.25,
+      scale: 1.32,
+      life: 1.3,
+      maxLife: 1.3,
     });
-    ch.bubble = { text: 'Chuẩn luôn!! ★', timer: 2.0, style: 'happy' };
+    ch.bubble = { text: 'Hồi máu rồi!! 💚', timer: 2.0, style: 'happy' };
 
-    const others = state.chars.filter((c) => c.id !== ch.id && c.hp > 0);
-    others.forEach((other, idx) => {
-      damagePrisoner(other.id, null, true, idx === 0);
-    });
     advanceBoatQuestionProgress();
   }
 }
@@ -3220,6 +3494,7 @@ function updateChapter1(dt) {
     ch.animTime += dt;
     if (ch.hitFlash > 0) ch.hitFlash = Math.max(0, ch.hitFlash - dt);
     if (ch.hitShake > 0) ch.hitShake = Math.max(0, ch.hitShake - dt);
+    if (ch.healFxTimer > 0) ch.healFxTimer = Math.max(0, ch.healFxTimer - dt);
     if (ch.charredTimer > 0) {
       ch.charredTimer = Math.max(0, ch.charredTimer - dt);
       // Wisps of dark grey pixel smoke rising from charred face/head!
@@ -3659,12 +3934,31 @@ function drawPrisoner(ctx, ch) {
     const br = lerp(1.0, 0.25, soot).toFixed(2);
     const sat = lerp(1.0, 0.16, soot).toFixed(2);
     ctx.filter = `brightness(${br}) contrast(1.45) saturate(${sat})`;
+  } else if (ch.healFxTimer > 0) {
+    const glow = Math.sin((ch.healFxTimer / 0.96) * Math.PI);
+    ctx.filter = `brightness(${(1 + glow * 0.28).toFixed(2)}) saturate(${(1 + glow * 0.22).toFixed(2)})`;
   } else if (ch.hp > 0 && ch.hp <= 3 && Math.sin(state.time * 8) > 0.45) {
     ctx.filter = 'brightness(1.08) sepia(0.26) hue-rotate(-40deg) saturate(1.8)';
   }
 
-  drawSpriteFrame(ctx, ch.id, pose.frame, drawX, drawY, targetH, pose.facing);
+  const healJump = ch.healFxTimer > 0 ? -Math.round(Math.sin((ch.healFxTimer / 0.96) * Math.PI) * 14) : 0;
+  const drawFrame = ch.healFxTimer > 0 ? (Math.floor(state.time * 8) % 2 === 0 ? 'escape1' : 'escape2') : pose.frame;
+  drawSpriteFrame(ctx, ch.id, drawFrame, drawX, drawY + healJump, targetH, pose.facing);
   ctx.filter = 'none';
+
+  // 4-frame Nano Banana Hi-Bit 2D Pixel Art Heal VFX Sprite Overlay (100% pixel sprite, zero vector!)
+  if (ch.healFxTimer > 0 && assets.stage1HealFxSheet && assets.stage1HealFxSheet.naturalWidth) {
+    const sheet = assets.stage1HealFxSheet;
+    const fCount = 4;
+    const fW = Math.floor(sheet.naturalWidth / fCount);
+    const fH = sheet.naturalHeight;
+    const progress = clamp(1 - ch.healFxTimer / 0.96, 0, 0.999);
+    const fIdx = Math.min(fCount - 1, Math.floor(progress * fCount));
+    const fxH = Math.round(targetH * 1.28);
+    const fxW = Math.round(fxH * (fW / fH));
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(sheet, fIdx * fW, 0, fW, fH, Math.round(drawX - fxW / 2), Math.round(drawY - fxH + 16), fxW, fxH);
+  }
   ctx.restore();
 }
 
@@ -4055,14 +4349,36 @@ function getStage2Captives(region = state.selectedRegion) {
   }));
 }
 
-const STAGE2_MUFFLED_LINES = [
-  'Nóng quá mấy đứa ơi!! 🔥',
-  'Sắp chín thành súp rồi!!',
-  'Cứu anh ra khỏi nồi!!',
-  'Đừng bỏ thêm cà rốt nữa!!',
-  'Nước sôi sùng sục rồi!!',
-  'Chạy nhanh vào làng đi!!',
+// Stage 2 RFM progressive water-temperature dialogues:
+// 0-45s: Chill spa / sauna | 45-70s: Getting slightly warm | 70-90s: Boiling hot panic!
+const STAGE2_CHILL_LINES = [
+  'Chỗ massage này có dịch vụ tắm hộ hả anh?',
+  'Em thấy nước hơi lạnh',
+  'Ê nước ấm dần rồi nè',
+  'Phê quá ha',
 ];
+
+const STAGE2_WARM_LINES = [
+  'Bé bé, giảm nhiệt độ tí anh thấy hơi nóng rồi đó em',
+  'Ủa hình như nước hơi ấm quá rồi đó...',
+  'Nước ấm lên nhanh quá, hạ bớt lửa đi em ơi!',
+  'Xông hơi kiểu này hơi đậm nhiệt rồi nha!',
+  'Hơi nóng nhẹ rồi đó, cho anh xin miếng đá lạnh!',
+];
+
+const STAGE2_BOILING_LINES = [
+  'Nóng quá mấy đứa ơi!! Chín tới nơi rồi!! 🔥',
+  'Nước sôi sùng sục rồi!! Cứu anh mau!! 🔥',
+  'Sắp thành nồi lẩu RFM rồi trời ơi!!',
+  'Bỏng quá!! Chạy nhanh vào làng đi mấy đứa!!',
+  'Tắt bếp!! Tắt bếp giùm anh với!! 🔥',
+];
+
+function getStage2LinePool(elapsedSec) {
+  if (elapsedSec < 45) return { lines: STAGE2_CHILL_LINES, style: 'happy' };
+  if (elapsedSec < 70) return { lines: STAGE2_WARM_LINES, style: 'rps' };
+  return { lines: STAGE2_BOILING_LINES, style: 'shock' };
+}
 
 const STAGE2_BOAT_SHOUTS = [
   'Cố lên anh em!!',
@@ -4152,6 +4468,8 @@ function resetStage2State() {
   spawnStage2DisembarkCrew(434);
   s2.bubbleTimer = 1.0;
   s2.celebrateTimer = 0;
+  s2.panicPhase = 0;
+  s2.lastBubbleText = '';
   s2.cluePhase = 'idle';
   s2.clueIndex = 0;
   s2.clueMirageT = 0;
@@ -4212,7 +4530,7 @@ function onStage2CountdownFinished() {
   getStage2Captives().forEach((cap) => {
     s2.bubbles.push({
       x: cap.x,
-      y: cap.y - 392,
+      y: cap.y - 342,
       text: 'Cứu anh ra khỏi nồi!! 🔓',
       style: 'rps',
       timer: 4.5,
@@ -4253,7 +4571,7 @@ function freeStage2Captive(slug) {
   const idx = getStage2Captives().indexOf(cap);
   s2.bubbles.push({
     x: cap.x,
-    y: cap.y - 392,
+    y: cap.y - 342,
     text: STAGE2_CHEER_LINES[idx % STAGE2_CHEER_LINES.length],
     style: 'happy',
     timer: 5.0,
@@ -4582,6 +4900,10 @@ function updateStage2(dt) {
     });
   }
 
+  if (s2.arrived) {
+    s2.panicPhase += dt * 7.5;
+  }
+
   if (s2.running && !s2.arrived) {
     s2.remaining = Math.max(0, s2.remaining - dt);
     if (!s2.disembarked) {
@@ -4625,18 +4947,32 @@ function updateStage2(dt) {
       }
     }
 
-    // Periodic muffled shouts from captives & shouts from Team Leads!
+    // Progressive rescue/panic animation starts at 50s elapsed and accelerates as water gets hotter!
+    const elapsedSec = s2.duration - s2.remaining;
+    if (elapsedSec >= 50) {
+      const heatFactor = clamp((elapsedSec - 50) / 40, 0, 1);
+      const panicFps = lerp(1.6, 8.2, heatFactor * heatFactor);
+      s2.panicPhase += dt * panicFps;
+    }
+
+    // Periodic dialogues from RFMs (0-45s chill -> 45-70s warm -> 70-90s boiling!) & shouts from Team Leads!
     s2.bubbleTimer -= dt;
     if (s2.bubbleTimer <= 0) {
-      s2.bubbleTimer = 2.6 + Math.random() * 1.6;
-      if (Math.random() < 0.65) {
+      s2.bubbleTimer = elapsedSec >= 70 ? (1.8 + Math.random() * 1.1) : (2.4 + Math.random() * 1.4);
+      if (Math.random() < 0.78) {
         const cap = pickRandom(getStage2Captives());
+        const pool = getStage2LinePool(elapsedSec);
+        const candidates = pool.lines.length > 1
+          ? pool.lines.filter((t) => t !== s2.lastBubbleText)
+          : pool.lines;
+        const chosen = pickRandom(candidates);
+        s2.lastBubbleText = chosen;
         s2.bubbles.push({
           x: cap.x,
-          y: cap.y - 392,
-          text: pickRandom(STAGE2_MUFFLED_LINES),
-          style: 'shock',
-          timer: 2.1,
+          y: cap.y - 342,
+          text: chosen,
+          style: pool.style,
+          timer: 2.3,
         });
       } else if (!s2.disembarked) {
         const boatP = clamp((s2.duration - s2.remaining) / 50, 0, 1);
@@ -5010,16 +5346,24 @@ function drawStage2Scene(dt) {
       ctx.restore();
     }
 
-    // 4) Draw ANIMATED 2-FRAME HOODED RFM clipped to the EXACT CURVED INNER OVAL of the cauldron rim!
+    // 4) Draw HOODED RFM clipped to the EXACT CURVED INNER OVAL of the cauldron rim!
+    // Calm before 50s elapsed; rescue waving animation starts at 50s and accelerates as water heats up!
     if (!isFreed && assets.stage2HoodedSheet) {
       const col = getHoodColForSlug(cap.slug);
-      const animFrame = Math.floor(state.time * 1.4 + idx * 0.7) % 2;
+      const elapsedSec = s2.duration - s2.remaining;
+      const isPanicking = elapsedSec >= 50 || s2.arrived;
+      const heatFactor = s2.arrived ? 1 : clamp((elapsedSec - 50) / 40, 0, 1);
+      const animFrame = isPanicking ? (Math.floor(s2.panicPhase + idx * 0.7) % 2) : 0;
       const hb = STAGE2_HOOD_BOXES[animFrame * 4 + col];
       const hoodScale = cap.slug === 'long' ? 0.48 : 0.54;
       const dw = Math.round(hb.w * hoodScale);
       const dh = Math.round(hb.h * hoodScale);
-      const shiverX = Math.sin(state.time * 4.2 + idx * 2.1) * 1.2;
-      const bobY = Math.sin(state.time * 2.6 + idx * 1.4) * 2.0 + (isHovered ? -5 : 0);
+      const shiverX = isPanicking
+        ? Math.sin(state.time * lerp(6, 26, heatFactor) + idx * 2.1) * lerp(1.0, 4.2, heatFactor)
+        : 0;
+      const bobY = (isPanicking
+        ? Math.sin(state.time * lerp(3.2, 14, heatFactor) + idx * 1.4) * lerp(1.6, 4.4, heatFactor)
+        : Math.sin(state.time * 1.4 + idx * 1.4) * 1.0) + (isHovered ? -5 : 0);
       const dx = Math.round(cap.x - dw / 2 + shiverX);
       const dy = Math.round(rimY - dh + 46 + bobY);
 
@@ -5163,29 +5507,57 @@ function syncSoundButtons() {
 const stage3Canvas = document.getElementById('stage3-canvas');
 const stage3Ctx = stage3Canvas ? stage3Canvas.getContext('2d') : null;
 
-const STAGE3_SHAMAN_POS = { x: 978, y: 556, h: 278 };
+// Tù Trưởng Mỹ calibrated to match Teamlead (192px) & RFM (~190px) head-to-feet height!
+// Cell height 380px has head-to-feet = ~275px -> drawH = 264 gives exact 191px head-to-feet height!
+const STAGE3_CHIEF_HOUSE_POS = { x: 1054, y: 604, drawH: 264 };
+const STAGE4_ALTAR_POS = { x: 978, y: 556, drawH: 200 };
+const STAGE4_SHAMAN_META = {
+  standH: 230,
+  frames: {
+    walk0:      { x: 0,    y: 0,  w: 200, h: 230, anchorX: 0.475 },
+    walk1:      { x: 202,  y: 0,  w: 203, h: 230, anchorX: 0.478 },
+    walk2:      { x: 407,  y: 0,  w: 209, h: 230, anchorX: 0.478 },
+    walk3:      { x: 618,  y: 0,  w: 194, h: 230, anchorX: 0.451 },
+    idle_alt:   { x: 814,  y: 3,  w: 193, h: 227, anchorX: 0.458 },
+    talk:       { x: 1009, y: 2,  w: 208, h: 228, anchorX: 0.494 },
+    escape1:    { x: 1219, y: 11, w: 202, h: 219, anchorX: 0.45  },
+    escape2:    { x: 1423, y: 21, w: 186, h: 209, anchorX: 0.45  },
+    rps:        { x: 1611, y: 22, w: 192, h: 208, anchorX: 0.454 },
+    hurt_walk0: { x: 1805, y: 31, w: 196, h: 199, anchorX: 0.45  },
+    hurt_walk1: { x: 2003, y: 31, w: 209, h: 199, anchorX: 0.45  },
+    ko:         { x: 2214, y: 70, w: 212, h: 160, anchorX: 0.55  },
+  },
+};
 const STAGE3_BRAZIERS = [
   { x: 789, y: 458 },
   { x: 1184, y: 458 },
 ];
 
 const STAGE3_DIALOGUES = {
-  team_line: {
-    speaker: '⚔️ ĐỘI GIẢI CỨU (TEAM LEAD & RFM)',
+  // Stage 3: Nhà Tù Trưởng
+  chief_team_line: {
+    speaker: '⚔️ TLD & RFM',
     isShaman: false,
-    text: 'Chúng tôi đã gom đủ tất cả các bảo vật, Thầy Mỹ hãy giúp chúng tôi làm phép để quay trở về. Cả buổi Kick-Off đang đợi chúng tôi',
+    text: 'Xin chào Tù trưởng Mỹ ! Chúng tôi đã gom đủ 3 vật tế đúng như nghi lễ yêu cầu. Xin tù trưởng hãy giúp chúng tôi làm phép để quay trở về. Cả buổi lễ Kick-Off đang đợi chúng tôi !',
     nextHint: '✦ NHẤN MÀN HÌNH ĐỂ TIẾP TỤC ✦',
   },
-  shaman_line_1: {
-    speaker: '🪶 THẦY MỸ • PHÁP SƯ ĐỈNH NÚI',
+  chief_forget: {
+    speaker: '🪶 TÙ TRƯỞNG MỸ',
     isShaman: true,
-    text: 'Muốn được trở về, thì bảo vật là chưa đủ. Các ngươi còn phải tìm câu thần chú phù hợp nữa.\nTa đang để câu thần chú ở ngay dưới ghế các bạn PS đó, các bạn hãy lấy mảnh giấy đó lên đi',
+    text: 'Muốn được trở về thì bảo vật là chưa đủ đâu. Chúng ta sẽ cần phải tìm được thần chú nữa. Thần chú đó là...là....là....\nSao tự dưng ta không nhớ ra câu thần chú thế nhỉ. Các bạn PS ơi ! Các bạn giúp ta với:',
+    nextHint: '✦ NHẤN MÀN HÌNH ĐỂ XEM LUẬT CHƠI ✦',
+  },
+  // Stage 4: Đàn Tế Đỉnh Núi
+  altar_team_line: {
+    speaker: '⚔️ TLD & RFM',
+    isShaman: false,
+    text: 'Thưa Tù trưởng Mỹ! Chúng tôi đã phân loại đủ các kí ức Gia Đình, Công Việc, Giải Trí và mang tất cả lên đỉnh núi rồi!',
     nextHint: '✦ NHẤN MÀN HÌNH ĐỂ TIẾP TỤC ✦',
   },
-  shaman_line_2: {
-    speaker: '🪶 THẦY MỸ • PHÁP SƯ ĐỈNH NÚI',
+  altar_chief_line: {
+    speaker: '🪶 TÙ TRƯỞNG MỸ • ĐÀN TẾ ĐỈNH NÚI',
     isShaman: true,
-    text: 'Các Team Lead, hãy xuống vị trí của team mình, ghép các mảnh giấy đó thành 1 câu hoàn chỉnh và hô to câu đó lên',
+    text: 'Các Team Lead, hãy ghép tất cả những mảnh kí ức đó thành 1 câu thần chú hoàn chỉnh và cùng các bạn PS hô thật to câu đó lên!',
     nextHint: '✦ NHẤN MÀN HÌNH ĐỂ TIẾP TỤC ✦',
   },
   shaman_spell_found: {
@@ -5269,12 +5641,12 @@ function syncStage3Ui() {
     if (hint) {
       if (s3.phase === 'pause_beat') {
         hint.classList.remove('hidden');
-        hint.textContent = '✦ NHẤN MÀN HÌNH ĐỂ NGHE TIẾP ✦';
+        hint.textContent = '✦ NHẤN MÀN HÌNH ĐỂ HIỆN CÂU THẦN CHÚ ✦';
       } else if (s3.phase === 'approach') {
         hint.classList.remove('hidden');
-        hint.textContent = '✦ ĐỘI GIẢI CỨU ĐANG TIẾN ĐẾN ĐÀN LỄ THẦY MỸ... ✦';
-      } else if (s3.phase === 'ritual_ascend') {
-        hint.classList.add('hidden');
+        hint.textContent = s3.mode === 'chief_house'
+          ? '✦ ĐỘI GIẢI CỨU ĐANG TIẾN VÀO NHÀ TÙ TRƯỞNG MỸ... ✦'
+          : '✦ ĐỘI GIẢI CỨU ĐANG TIẾN LÊN ĐÀN TẾ ĐỈNH NÚI... ✦';
       } else {
         hint.classList.add('hidden');
       }
@@ -5284,25 +5656,30 @@ function syncStage3Ui() {
 
 function setStage3CameraTarget(phase) {
   const s3 = state.stage3;
-  if (phase === 'shaman_line_1' || phase === 'pause_beat' || phase === 'shaman_line_2' || phase === 'shaman_spell_found') {
-    // Dramatic close-up pan & zoom onto Thầy Mỹ on the mountain altar (clamped inside background bounds!)
-    s3.targetZoom = 1.56;
+  const isChief = s3.mode === 'chief_house';
+  if (phase === 'chief_forget' || phase === 'chief_rules') {
+    s3.targetZoom = 1.46;
+    const halfW = VIEW_W / (2 * s3.targetZoom);
+    const halfH = VIEW_H / (2 * s3.targetZoom);
+    s3.targetCamX = clamp(1020, halfW, VIEW_W - halfW);
+    s3.targetCamY = clamp(470, halfH, VIEW_H - halfH);
+  } else if (phase === 'altar_chief_line' || phase === 'pause_beat' || phase === 'shaman_spell_found') {
+    s3.targetZoom = 1.52;
     const halfW = VIEW_W / (2 * s3.targetZoom);
     const halfH = VIEW_H / (2 * s3.targetZoom);
     s3.targetCamX = clamp(955, halfW, VIEW_W - halfW);
     s3.targetCamY = clamp(448, halfH, VIEW_H - halfH);
   } else if (phase === 'ritual_ascend') {
-    // Smooth majestic pan straight UPWARD into the single seamless tall starry aurora sky (y = -588..756)
     s3.targetZoom = 1.12;
     const halfW = VIEW_W / (2 * s3.targetZoom);
     const halfH = VIEW_H / (2 * s3.targetZoom);
     s3.targetCamX = clamp(760, halfW, VIEW_W - halfW);
     s3.targetCamY = -588 + halfH;
-  } else if (phase === 'team_line') {
-    s3.targetZoom = 1.08;
+  } else if (phase === 'chief_team_line' || phase === 'altar_team_line') {
+    s3.targetZoom = 1.06;
     const halfW = VIEW_W / (2 * s3.targetZoom);
     const halfH = VIEW_H / (2 * s3.targetZoom);
-    s3.targetCamX = clamp(630, halfW, VIEW_W - halfW);
+    s3.targetCamX = clamp(isChief ? 660 : 630, halfW, VIEW_W - halfW);
     s3.targetCamY = clamp(398, halfH, VIEW_H - halfH);
   } else {
     s3.targetZoom = 1.0;
@@ -5311,8 +5688,9 @@ function setStage3CameraTarget(phase) {
   }
 }
 
-function resetStage3State() {
+function resetStage3State(mode = 'chief_house') {
   const s3 = state.stage3;
+  s3.mode = mode;
   s3.phase = 'approach';
   s3.phaseTime = 0;
   s3.approachProgress = 0;
@@ -5339,15 +5717,22 @@ function finishStage3AndReturn(btnEl = null) {
   const s3 = state.stage3;
   if (s3.completed) return;
   s3.completed = true;
+  const completedMode = s3.mode;
   s3.phase = 'done';
   syncStage3Ui();
 
-  state.pendingClearedStages.add(3);
-  if (state.orion.lit < 3) {
-    state.orion.pending = Math.max(state.orion.pending, 3 - state.orion.lit);
+  if (completedMode === 'chief_house') {
+    // Stage 3 (Nhà Tù Trưởng) cleared -> unlocks Stage 4 (Đàn Tế Đỉnh Núi)!
+    state.pendingClearedStages.add(3);
+  } else {
+    // Stage 4 (Đàn Tế Đỉnh Núi) cleared -> ignites final 3/3 Orion & launches Grand Finale!
+    state.pendingClearedStages.add(4);
+    if (state.orion.lit < 3) {
+      state.orion.pending = Math.max(state.orion.pending, 3 - state.orion.lit);
+    }
+    state.orion.finalePending = true;
+    state.orion.connectProgress = 0;
   }
-  state.orion.finalePending = true;
-  state.orion.connectProgress = 0;
 
   audio.playStart();
   if (btnEl) {
@@ -5366,42 +5751,60 @@ function advanceStage3Phase() {
   const tut = document.getElementById('stage-tutorial-overlay');
   if (tut && !tut.classList.contains('hidden')) return;
 
+  if (s3.mode === 'chief_house') {
+    // STAGE 3: NHÀ TÙ TRƯỞNG
+    if (s3.phase === 'approach') {
+      for (const a of s3.actors) a.x = a.destX;
+      s3.approachProgress = 1;
+      s3.phase = 'chief_team_line';
+      s3.phaseTime = 0;
+      setStage3CameraTarget('chief_team_line');
+      audio.playCardReveal();
+      syncStage3Ui();
+    } else if (s3.phase === 'chief_team_line') {
+      s3.phase = 'chief_forget';
+      s3.phaseTime = 0;
+      setStage3CameraTarget('chief_forget');
+      audio.playCardReveal();
+      syncStage3Ui();
+    } else if (s3.phase === 'chief_forget') {
+      s3.phase = 'chief_rules';
+      s3.phaseTime = 0;
+      syncStage3Ui();
+      audio.playStart();
+      showChiefHouseRulesPopup();
+    }
+    return;
+  }
+
+  // STAGE 4: ĐÀN TẾ ĐỈNH NÚI
   if (s3.phase === 'approach') {
-    // Snap actors to final positions and immediately open Team dialogue
     for (const a of s3.actors) a.x = a.destX;
     s3.approachProgress = 1;
-    s3.phase = 'team_line';
+    s3.phase = 'altar_team_line';
     s3.phaseTime = 0;
-    setStage3CameraTarget('team_line');
+    setStage3CameraTarget('altar_team_line');
     audio.playCardReveal();
     syncStage3Ui();
-  } else if (s3.phase === 'team_line') {
-    s3.phase = 'shaman_line_1';
+  } else if (s3.phase === 'altar_team_line') {
+    s3.phase = 'altar_chief_line';
     s3.phaseTime = 0;
-    setStage3CameraTarget('shaman_line_1');
+    setStage3CameraTarget('altar_chief_line');
     audio.playCardReveal();
     syncStage3Ui();
-  } else if (s3.phase === 'shaman_line_1') {
-    // "dừng lại 1 nhịp" — hold dramatically on Thầy Mỹ so PS audience grabs papers under their chairs!
+  } else if (s3.phase === 'altar_chief_line') {
     s3.phase = 'pause_beat';
     s3.phaseTime = 0;
     setStage3CameraTarget('pause_beat');
     audio.playClick();
     syncStage3Ui();
   } else if (s3.phase === 'pause_beat') {
-    s3.phase = 'shaman_line_2';
-    s3.phaseTime = 0;
-    setStage3CameraTarget('shaman_line_2');
-    audio.playCardReveal();
-    syncStage3Ui();
-  } else if (s3.phase === 'shaman_line_2') {
     s3.phase = 'shaman_spell_found';
     s3.phaseTime = 0;
     setStage3CameraTarget('shaman_spell_found');
     audio.playVictoryFanfare();
     syncStage3Ui();
   } else if (s3.phase === 'shaman_spell_found') {
-    // Thầy Mỹ turns back to the altar to perform the ritual, camera pans skyward -> Stage Select Orion finale!
     s3.phase = 'ritual_ascend';
     s3.phaseTime = 0;
     s3.flashAlpha = 0.45;
@@ -5472,9 +5875,10 @@ function updateStage3(dt) {
       }
     }
     if (s3.approachProgress >= 1) {
-      s3.phase = 'team_line';
+      const nextPhase = s3.mode === 'chief_house' ? 'chief_team_line' : 'altar_team_line';
+      s3.phase = nextPhase;
       s3.phaseTime = 0;
-      setStage3CameraTarget('team_line');
+      setStage3CameraTarget(nextPhase);
       audio.playCardReveal();
       syncStage3Ui();
     }
@@ -5512,68 +5916,105 @@ function drawStage3Scene(dt) {
   ctx.scale(s3.camZoom, s3.camZoom);
   ctx.translate(-s3.camX, -s3.camY);
 
-  // 1) Single unified seamless 1344x1344 tall Stage 3 painting (y = -588..756: starry aurora sky + mountain altar!)
-  if (assets.stage3ShamanBg) {
-    ctx.drawImage(assets.stage3ShamanBg, 0, -588, VIEW_W, VIEW_W);
+  const isChiefHouse = s3.mode === 'chief_house';
+  const chiefPos = isChiefHouse ? STAGE3_CHIEF_HOUSE_POS : STAGE4_ALTAR_POS;
+
+  // 1) Background: Stage 3 (Nhà Tù Trưởng) OR Stage 4 (Single seamless tall mountain altar + starry aurora sky!)
+  if (isChiefHouse) {
+    if (assets.stage3ChiefBg) {
+      ctx.drawImage(assets.stage3ChiefBg, 0, 0, VIEW_W, VIEW_H);
+    }
+  } else {
+    if (assets.stage3ShamanBg) {
+      ctx.drawImage(assets.stage3ShamanBg, 0, -588, VIEW_W, VIEW_W);
+    }
+    // 2) Live 4-frame pixel flame sprites centered inside both stone ceremonial brazier bowls (Stage 4 Mountain Altar)
+    if (assets.stage2FireSheet && assets.stage2FireSheet.naturalWidth) {
+      const fSheet = assets.stage2FireSheet;
+      const fCount = 4;
+      const fW = Math.floor(fSheet.naturalWidth / fCount);
+      const fH = fSheet.naturalHeight;
+      STAGE3_BRAZIERS.forEach((bz, idx) => {
+        const fIdx = Math.floor(state.time * 7.5 + idx * 2) % fCount;
+        const drawW = 68;
+        const drawH = Math.round(drawW * (fH / fW));
+        const drawY = Math.round(bz.y - drawH * (568 / 756) + 4);
+        ctx.drawImage(fSheet, fIdx * fW, 0, fW, fH, Math.round(bz.x - drawW / 2), drawY, drawW, drawH);
+      });
+    }
   }
 
-  // 2) Live 4-frame pixel flame sprites centered inside both stone ceremonial brazier bowls (100% sprite!)
-  if (assets.stage2FireSheet && assets.stage2FireSheet.naturalWidth) {
-    const fSheet = assets.stage2FireSheet;
-    const fCount = 4;
-    const fW = Math.floor(fSheet.naturalWidth / fCount);
-    const fH = fSheet.naturalHeight;
-    STAGE3_BRAZIERS.forEach((bz, idx) => {
-      const fIdx = Math.floor(state.time * 7.5 + idx * 2) % fCount;
-      const drawW = 68;
-      const drawH = Math.round(drawW * (fH / fW));
-      // Visible flame base sits at y = 568/756 of the cell height (187px transparent bottom pad)
-      const drawY = Math.round(bz.y - drawH * (568 / 756) + 4);
-      ctx.drawImage(fSheet, fIdx * fW, 0, fW, fH, Math.round(bz.x - drawW / 2), drawY, drawW, drawH);
-    });
-  }
-
-  // 3) Thầy Mỹ (NFM Mỹ Tribal Shaman) real 4-frame ritual animation on the stone dais!
-  const isShamanFocus = s3.phase === 'shaman_line_1' || s3.phase === 'pause_beat' || s3.phase === 'shaman_line_2' || s3.phase === 'shaman_spell_found' || s3.phase === 'ritual_ascend';
-  const ritualFps = s3.phase === 'ritual_ascend' ? 3.2 : (isShamanFocus ? 2.2 : 1.6);
+  // 3) Stage 3 (Tù Trưởng Mỹ) OR Stage 4 (New 12-frame Hi-Bit Shaman on the Mountain Altar!)
+  const isChiefFocus = s3.phase === 'chief_forget' || s3.phase === 'chief_rules' || s3.phase === 'altar_chief_line' || s3.phase === 'pause_beat' || s3.phase === 'shaman_spell_found' || s3.phase === 'ritual_ascend';
+  const ritualFps = s3.phase === 'ritual_ascend' ? 3.2 : (isChiefFocus ? 2.1 : 1.5);
   const facingX = s3.phase === 'ritual_ascend' ? 1 : -1;
 
-  // Grounded pixel contact shadow under Thầy Mỹ's feet so he sits naturally on the stone dais
+  // Grounded pixel contact shadow on floor / altar stone
   ctx.fillStyle = 'rgba(7, 5, 20, 0.52)';
-  ctx.fillRect(STAGE3_SHAMAN_POS.x - 54, STAGE3_SHAMAN_POS.y - 8, 108, 12);
-  ctx.fillRect(STAGE3_SHAMAN_POS.x - 42, STAGE3_SHAMAN_POS.y - 12, 84, 18);
+  ctx.fillRect(chiefPos.x - 44, chiefPos.y - 7, 88, 10);
+  ctx.fillRect(chiefPos.x - 34, chiefPos.y - 10, 68, 14);
 
-  if (assets.stage3ThayMySheet && assets.stage3ThayMySheet.naturalWidth) {
+  if (!isChiefHouse && assets.stage4ShamanAtlas && assets.stage4ShamanAtlas.naturalWidth) {
+    let frameKey = 'idle_alt';
+    let hopOffset = 0;
+    if (s3.phase === 'ritual_ascend') {
+      frameKey = Math.floor(state.time * 4.2) % 2 === 0 ? 'escape1' : 'escape2';
+      hopOffset = -Math.abs(Math.round(Math.sin(state.time * 9.5) * 5));
+    } else if (s3.phase === 'shaman_spell_found') {
+      frameKey = Math.floor(state.time * 3.0) % 2 === 0 ? 'escape1' : 'escape2';
+      hopOffset = -Math.abs(Math.round(Math.sin(state.time * 6.5) * 3));
+    } else if (s3.phase === 'altar_chief_line' || s3.phase === 'pause_beat') {
+      frameKey = Math.floor(state.time * 2.6) % 2 === 0 ? 'talk' : 'idle_alt';
+    } else {
+      frameKey = Math.floor(state.time * 1.2) % 2 === 0 ? 'idle_alt' : 'walk0';
+    }
+    const f = STAGE4_SHAMAN_META.frames[frameKey] || STAGE4_SHAMAN_META.frames.idle_alt;
+    const scale = chiefPos.drawH / (STAGE4_SHAMAN_META.standH || 230);
+    const dw = Math.round(f.w * scale);
+    const dh = Math.round(f.h * scale);
+    ctx.save();
+    ctx.translate(chiefPos.x, chiefPos.y + hopOffset);
+    ctx.scale(facingX, 1);
+    ctx.drawImage(
+      assets.stage4ShamanAtlas,
+      f.x, f.y, f.w, f.h,
+      -Math.round(dw * (f.anchorX ?? 0.5)),
+      -dh,
+      dw,
+      dh
+    );
+    ctx.restore();
+  } else if (assets.stage3ThayMySheet && assets.stage3ThayMySheet.naturalWidth) {
     const sh = assets.stage3ThayMySheet;
     const fCount = 4;
     const fW = Math.floor(sh.naturalWidth / fCount);
     const fH = sh.naturalHeight;
     const fIdx = Math.floor(state.time * ritualFps) % fCount;
-    const drawH = 316;
+    const drawH = chiefPos.drawH;
     const drawW = Math.round(drawH * (fW / fH));
     ctx.save();
-    ctx.translate(STAGE3_SHAMAN_POS.x, STAGE3_SHAMAN_POS.y);
+    ctx.translate(chiefPos.x, chiefPos.y);
     ctx.scale(facingX, 1);
     ctx.drawImage(sh, fIdx * fW, 0, fW, fH, -Math.round(drawW / 2), -drawH, drawW, drawH);
     ctx.restore();
   } else if (assets.stage3ThayMyIdle && assets.stage3ThayMyIdle.naturalWidth) {
     const shamanImg = assets.stage3ThayMyIdle;
-    const drawH = STAGE3_SHAMAN_POS.h;
+    const drawH = 220;
     const drawW = Math.round(drawH * (shamanImg.naturalWidth / shamanImg.naturalHeight));
     ctx.save();
-    ctx.translate(STAGE3_SHAMAN_POS.x, STAGE3_SHAMAN_POS.y);
+    ctx.translate(chiefPos.x, chiefPos.y);
     ctx.scale(facingX, 1);
     ctx.drawImage(shamanImg, -Math.round(drawW / 2), -drawH, drawW, drawH);
     ctx.restore();
   }
 
-  // Rising Hi-Bit pixel starlight motes bursting from Thầy Mỹ's altar up into the starry night sky during ritual_ascend!
-  if (s3.phase === 'ritual_ascend') {
+  // Rising Hi-Bit pixel starlight motes bursting from Tù Trưởng Mỹ's mountain altar during Stage 4 ritual_ascend!
+  if (!isChiefHouse && s3.phase === 'ritual_ascend') {
     for (let i = 0; i < 24; i++) {
       const seed = i * 73.1;
       const travel = ((state.time * 280 + seed * 12) % 980);
-      const mx = STAGE3_SHAMAN_POS.x + Math.sin(seed + state.time * 4) * (28 + travel * 0.14);
-      const my = STAGE3_SHAMAN_POS.y - 90 - travel;
+      const mx = chiefPos.x + Math.sin(seed + state.time * 4) * (28 + travel * 0.14);
+      const my = chiefPos.y - 90 - travel;
       const sz = i % 3 === 0 ? 6 : 4;
       ctx.fillStyle = i % 2 === 0 ? '#6ef4ff' : '#ffe26a';
       ctx.globalAlpha = clamp(1 - travel / 980, 0.1, 0.9);
@@ -5595,7 +6036,7 @@ function drawStage3Scene(dt) {
       if (isMoving) {
         const walkSeq = ['walk0', 'walk1', 'walk2', 'walk3'];
         frameKey = walkSeq[Math.floor(state.time * 12.5 + a.animOffset * 5) % 4];
-      } else if (s3.phase === 'team_line') {
+      } else if (s3.phase === 'chief_team_line' || s3.phase === 'altar_team_line') {
         frameKey = Math.floor(state.time * 3.0 + a.animOffset * 2) % 2 === 0 ? 'talk' : 'idle_alt';
       } else {
         frameKey = 'idle_alt';
@@ -6030,19 +6471,26 @@ function openChapterModal(chapterNum) {
   const body = document.getElementById('modal-body');
 
   if (chapterNum === 2) {
-    const unlocked = state.orion.lit >= 1;
+    const unlocked = state.orion.lit >= 1 || state.clearedStages.has(1);
     badge.textContent = unlocked ? 'STAGE 2 • ĐÃ MỞ KHÓA' : 'STAGE 2 • CHƯA MỞ KHÓA';
     title.textContent = unlocked ? 'VỊNH MẶT NẠ' : '🔒 ???';
     body.textContent = unlocked
-      ? 'Stage 2 — Vịnh Mặt Nạ đã mở khóa! Sẵn sàng chèo thuyền giải cứu A Thắng, A Hưng & A Long!'
+      ? 'Stage 2 — Vịnh Mặt Nạ đã mở khóa! Sẵn sàng tiến vào làng thổ dân giải cứu RFM!'
       : 'Hoàn thành Stage 1 rồi quay lại Stage Select để mở khóa Stage 2!';
-  } else {
-    const unlocked = state.orion.lit >= 2;
+  } else if (chapterNum === 3) {
+    const unlocked = state.orion.lit >= 2 || state.clearedStages.has(2);
     badge.textContent = unlocked ? 'STAGE 3 • ĐÃ MỞ KHÓA' : 'STAGE 3 • CHƯA MỞ KHÓA';
-    title.textContent = unlocked ? 'VÙNG ĐẤT ẢO ẢNH' : '🔒 ???';
+    title.textContent = unlocked ? 'NHÀ TÙ TRƯỞNG' : '🔒 ???';
     body.textContent = unlocked
-      ? `Stage 3 đã mở khóa! Trận quyết chiến cuối cùng đang được chuẩn bị cho ${getActiveRoster().length} đồng đội!`
-      : 'Hoàn thành Stage 2 để mở khóa Stage 3!';
+      ? 'Stage 3 — Nhà Tù Trưởng đã mở khóa! Tiến vào gặp Tù trưởng Mỹ nào!'
+      : 'Hoàn thành Stage 2 để mở khóa Stage 3 (Nhà Tù Trưởng)!';
+  } else {
+    const unlocked = state.clearedStages.has(3);
+    badge.textContent = unlocked ? 'STAGE 4 • ĐÃ MỞ KHÓA' : 'STAGE 4 • CHƯA MỞ KHÓA';
+    title.textContent = unlocked ? 'ĐÀN TẾ ĐỈNH NÚI' : '🔒 ???';
+    body.textContent = unlocked
+      ? 'Stage 4 — Đàn Tế Đỉnh Núi đã mở khóa! Mang kí ức lên núi làm lễ trở về nào!'
+      : 'Hoàn thành Stage 3 (Nhà Tù Trưởng) để mở khóa Stage 4 (Đàn Tế Đỉnh Núi)!';
   }
   modal.classList.remove('hidden');
 }
@@ -6336,16 +6784,15 @@ function wireEvents() {
           triggerButtonFX(card, ['#9c8ce6', '#2cf6ff', '#ffffff']);
           setTimeout(() => openChapterModal(2), 210);
         }
-      } else {
-        const isOpen3 = chNum === 3 && (state.orion.lit >= 2 || state.clearedStages.has(3));
+      } else if (chNum === 3) {
+        const isOpen3 = state.orion.lit >= 2 || state.clearedStages.has(2) || state.clearedStages.has(3);
         if (isOpen3) {
           audio.playChapterEnter();
-          triggerButtonFX(card, ['#ff3b5c', '#ffe26a', '#2cf6ff', '#ffffff']);
+          triggerButtonFX(card, ['#ffe26a', '#5cff9a', '#2cf6ff', '#ffffff']);
           setTimeout(() => {
             switchScreenWithWipe('stage3', () => {
-              resetStage3State();
+              resetStage3State('chief_house');
               audio.startBgm('chapter1');
-              showStageTutorialIfFirstTime(3);
             });
           }, 180);
         } else {
@@ -6353,11 +6800,27 @@ function wireEvents() {
           card.classList.remove('card-shake');
           void card.offsetWidth;
           card.classList.add('card-shake');
-          triggerButtonFX(
-            card,
-            chNum === 3 ? ['#ff3b5c', '#ff9e00', '#ffffff'] : ['#9c8ce6', '#2cf6ff', '#ffffff']
-          );
-          setTimeout(() => openChapterModal(chNum), 210);
+          triggerButtonFX(card, ['#9c8ce6', '#2cf6ff', '#ffffff']);
+          setTimeout(() => openChapterModal(3), 210);
+        }
+      } else {
+        const isOpen4 = chNum === 4 && (state.clearedStages.has(3) || state.clearedStages.has(4));
+        if (isOpen4) {
+          audio.playChapterEnter();
+          triggerButtonFX(card, ['#ff3b5c', '#ffe26a', '#2cf6ff', '#ffffff']);
+          setTimeout(() => {
+            switchScreenWithWipe('stage3', () => {
+              resetStage3State('mountain_altar');
+              audio.startBgm('chapter1');
+            });
+          }, 180);
+        } else {
+          audio.playLocked();
+          card.classList.remove('card-shake');
+          void card.offsetWidth;
+          card.classList.add('card-shake');
+          triggerButtonFX(card, ['#ff3b5c', '#ff9e00', '#ffffff']);
+          setTimeout(() => openChapterModal(4), 210);
         }
       }
     });
@@ -6484,6 +6947,16 @@ function wireEvents() {
       else audio.playClick();
       triggerButtonFX(s2TimerBox, ['#5cff9a', '#ffe26a', '#2cf6ff']);
       syncStage2Hud();
+    });
+  }
+
+  // Stage 2 top-right circular-arrow Restart button
+  const btnS2Restart = document.getElementById('btn-s2-restart');
+  if (btnS2Restart) {
+    btnS2Restart.addEventListener('click', () => {
+      audio.playClick();
+      triggerButtonFX(btnS2Restart, ['#ffe26a', '#2cf6ff', '#ffffff']);
+      resetStage2State();
     });
   }
 
