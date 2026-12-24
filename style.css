@@ -3426,8 +3426,13 @@ html, body {
 }
 
 @keyframes popIn {
-  0% { transform: scale(0.84); opacity: 0; }
+  0% { transform: scale(0.92); opacity: 0; }
   100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes dialogueSlideIn {
+  0% { transform: translateY(14px) scale(0.975); opacity: 0; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
 }
 
 @keyframes cardShake {
@@ -3541,7 +3546,7 @@ html, body {
     0 0 36px rgba(44, 246, 255, 0.28);
   padding: 20px 30px 18px;
   cursor: pointer;
-  animation: popIn 0.2s steps(4);
+  animation: dialogueSlideIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .stage3-dialogue-box.is-shaman {
@@ -4036,6 +4041,7 @@ html, body {
 .npc-dialogue-text {
   font-size: 21px;
   line-height: 1.44;
+  min-height: 118px;
   margin: 0 0 8px;
 }
 
@@ -4091,9 +4097,10 @@ html, body {
 
 .item-reward-banner {
   position: absolute;
-  left: 50%;
+  left: 0;
+  right: 0;
+  margin: 0 auto;
   bottom: 42px;
-  transform: translateX(-50%);
   width: 820px;
   max-width: 90%;
   padding: 20px 32px 18px;
@@ -4105,7 +4112,7 @@ html, body {
     0 0 0 4px #05030d,
     0 0 44px rgba(255, 226, 106, 0.42),
     inset 0 0 26px rgba(44, 246, 255, 0.16);
-  animation: popIn 0.22s steps(5);
+  animation: dialogueSlideIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .item-reward-banner.hidden {

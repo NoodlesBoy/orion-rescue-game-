@@ -25,7 +25,7 @@ class ArcadeAudio {
     this.stage2NpcOutroTrack = new Audio('./assets/npc_stage2_outro.mp3?v=106');
     this.stage2NpcOutroTrack.preload = 'auto';
     this.stage2NpcOutroTrack.volume = 0.96;
-    this.stage3NpcOutroTrack = new Audio('./assets/npc_stage3_outro.mp3?v=109');
+    this.stage3NpcOutroTrack = new Audio('./assets/npc_stage3_outro.mp3?v=112');
     this.stage3NpcOutroTrack.preload = 'auto';
     this.stage3NpcOutroTrack.volume = 0.96;
     this.stageNpcClips = {
