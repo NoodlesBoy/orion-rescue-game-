@@ -597,6 +597,10 @@ function drawRfmAtlasFrame(ctx, slug, frameKey, footX, footY, targetH, facing = 
   ctx.drawImage(img, f.x, f.y, f.w, f.h, -Math.round(dw * (f.anchorX ?? 0.5)), -dh, dw, dh);
   ctx.restore(); return true;
 }
+const NPC_TALK_PATTERN = ['talk1', 'talk1', 'idle', 'talk2', 'talk2', 'idle', 'talk1', 'idle'];
+function getNpcTalkingFrame(t) {
+  return NPC_TALK_PATTERN[Math.floor(Math.max(0, t) * 1.15) % NPC_TALK_PATTERN.length];
+}
 function drawNpcFrame(ctx, frameKey, footX, footY, targetH) {
   const img = assets.npcDanhChotSheet;
   const f = NPC_DANH_CHOT_META.frames[frameKey] || NPC_DANH_CHOT_META.frames.idle;
@@ -1446,8 +1450,8 @@ function updateAndDrawStage1Npc(dt) {
     }
     const talking = audio.isStage1NpcVoicePlaying() || s1n.typedChars < spec.text.length;
     const isShockBeat = /stage3/.test(String(s1n.eventKey || '')) && s1n.typedChars < spec.text.length * 0.25;
-    npcFrame = isShockBeat ? 'shock' : (talking ? (Math.floor(state.time * 3.5) % 2 === 0 ? 'talk1' : 'talk2') : 'idle');
-    hopY = talking ? -Math.abs(Math.sin(state.time * 6.8)) * 3 : Math.sin(state.time * 2.2) * 1.5;
+    npcFrame = isShockBeat ? 'shock' : (talking ? getNpcTalkingFrame(s1n.t) : 'idle');
+    hopY = talking ? Math.sin(state.time * 3.2) * 1.5 : Math.sin(state.time * 2.0) * 1.2;
     const wave = document.getElementById('stage1-npc-voice-wave');
     if (wave) wave.classList.toggle('hidden', !audio.isStage1NpcVoicePlaying());
   }
@@ -1810,14 +1814,14 @@ function updateAndDrawNpcIntro(dt) {
         hopY = -Math.abs(Math.sin(ni.t * 13)) * 8;
       }
     } else {
-      // Speaking center-stage: talk1 <-> talk2 synced with TTS; salute/cheer/point beats by progress
+      // Speaking center-stage: natural calm talk gestures (hold ~1.7s, relax to idle between hands) + salute/cheer/point beats
       const talking = audio.isNpcVoicePlaying() || ni.typedChars < NPC_INTRO_SPEECH.length;
       const speechP = NPC_INTRO_SPEECH.length ? ni.typedChars / NPC_INTRO_SPEECH.length : 1;
       if (!talking && speechP >= 1) npcFrame = 'point_forward';
       else if (speechP < 0.12) npcFrame = 'salute';
       else if (speechP > 0.82 && speechP < 0.95) npcFrame = 'cheer';
-      else npcFrame = talking ? (Math.floor(state.time * 3.4) % 2 === 0 ? 'talk1' : 'talk2') : 'idle';
-      hopY = talking ? -Math.abs(Math.sin(state.time * 6.8)) * 3 : Math.sin(state.time * 2.2) * 1.5;
+      else npcFrame = talking ? getNpcTalkingFrame(ni.t) : 'idle';
+      hopY = talking ? Math.sin(state.time * 3.2) * 1.5 : Math.sin(state.time * 2.0) * 1.2;
     }
 
     // Soft rounded elliptical contact shadow under Danh Chột's boots
@@ -2758,8 +2762,8 @@ function drawSelectScene(dt) {
       frameKey = `walk${idx}`;
       bobY = idx % 2 === 1 ? -3 : 0;
     } else {
-      frameKey = Math.floor(state.time * 3.2) % 2 === 0 ? 'rps' : 'talk';
-      bobY = -Math.abs(Math.sin(state.time * 7)) * 6;
+      frameKey = Math.floor(state.time * 2.0) % 2 === 0 ? 'talk' : 'idle_alt';
+      bobY = -Math.abs(Math.sin(state.time * 5)) * 3;
     }
 
     selectPreviewCtx.save();
@@ -4661,20 +4665,10 @@ function updateChapter1(dt) {
     s.y += s.vy * dt;
   }
 
-  // Stage Director: keep RPS and Talking flowing organically across the room!
-  state.rpsCooldown -= dt;
+  // Stage Director: keep Talking flowing organically across the beach (RPS disabled)
   state.talkCooldown -= dt;
 
-  const anyRps = state.chars.some((c) => c.action === 'rps' || c.action === 'walk_to_rps');
   const anyTalk = state.chars.some((c) => c.action === 'talk' || c.action === 'walk_to_talk');
-
-  if (!anyRps && state.rpsCooldown <= 0) {
-    if (schedulePairSocial('rps')) {
-      state.rpsCooldown = 6.2 + Math.random() * 3.2;
-    } else {
-      state.rpsCooldown = 1.6;
-    }
-  }
 
   if (!anyTalk && state.talkCooldown <= 0) {
     if (schedulePairSocial('talk')) {
