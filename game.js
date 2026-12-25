@@ -1,4 +1,4 @@
-import { audio } from './audio.js?v=112';
+import { audio } from './audio.js?v=128';
 
 // ============================================================================
 // CONSTANTS & CHARACTER ROSTER (9 Orion heroes in matching black polo uniform)
@@ -25,31 +25,24 @@ const STAGE1_BOAT = {
   y: 430,
 };
 
-// 10 Official Kick-Off Statements (Warm up Kick Off — Galaxy S26 Ultra Privacy Display)
+// 9 Official Kick-Off Statements (Warm up Kick Off — Galaxy S26 Ultra Privacy Display)
 const S26_QUESTIONS = [
   {
     id: 1,
-    topic: 'MÀU SẮC',
-    before: 'Dòng sản phẩm mới năm nay sẽ có',
-    answer: '4',
-    after: 'phiên bản màu sắc.',
-  },
-  {
-    id: 2,
     topic: 'MÀN HÌNH',
     before: 'Phiên bản cao nhất có màn hình lớn tới',
     answer: '6',
     after: '.9 inch.',
   },
   {
-    id: 3,
+    id: 2,
     topic: 'THỜI LƯỢNG PIN',
     before: 'Để mang lại thời lượng sử dụng bền bỉ, sản phẩm mới sẽ mang đến sự nâng cấp về dung lượng',
     answer: 'Pin',
     after: '.',
   },
   {
-    id: 4,
+    id: 3,
     topic: 'CHỤP ĐÊM',
     before: 'Nhờ sự cải tiến của công nghệ Pro',
     noSpaceBefore: true,
@@ -57,42 +50,42 @@ const S26_QUESTIONS = [
     after: 'Engine, ảnh chụp đêm trên sản phẩm mới sẽ trở nên sắc nét hơn, sáng hơn và rõ hơn.',
   },
   {
-    id: 5,
+    id: 4,
     topic: 'TRỢ LÝ THÔNG MINH',
     before: 'Năm nay, Samsung sẽ nâng cấp',
     answer: 'Galaxy',
     after: 'AI thông minh hơn, giúp hỗ trợ người dùng trong công việc hằng ngày.',
   },
   {
-    id: 6,
+    id: 5,
     topic: 'THIẾT KẾ',
     before: 'Sản phẩm mới mang đến thiết kế mỏng',
     answer: 'nhẹ',
     after: 'hơn, giúp người dùng cầm nắm thoải mái suốt cả ngày.',
   },
   {
-    id: 7,
+    id: 6,
     topic: 'CON CHIP THẾ HỆ MỚI',
     before: 'Với con chip thế hệ mới, sản phẩm năm nay sẽ mang đến',
     answer: 'hiệu',
     after: 'năng mạnh mẽ hơn, giúp người dùng chơi game và làm việc mượt mà hơn.',
   },
   {
-    id: 8,
+    id: 7,
     topic: 'HIỂN THỊ NGOÀI TRỜI',
     before: 'Màn hình của sản phẩm được nâng cấp về độ',
     answer: 'sáng',
     after: 'màn hình, giúp hiển thị rõ nét ngay cả dưới ánh nắng.',
   },
   {
-    id: 9,
+    id: 8,
     topic: 'VẬN HÀNH ỔN ĐỊNH',
     before: 'Sản phẩm mới sẽ được cải tiến về khả năng tản',
     answer: 'nhiệt',
     after: ', giúp máy vận hành mát mẻ và ổn định hơn khi sử dụng lâu.',
   },
   {
-    id: 10,
+    id: 9,
     topic: 'PRIVACY DISPLAY',
     before: 'Màn hình chống',
     answer: 'nhìn',
@@ -587,7 +580,8 @@ const state = {
 const ATLAS_META = {"0":{"standH":229,"frames":{"walk0":{"x":0,"y":6,"w":122,"h":229,"anchorX":0.541},"walk1":{"x":124,"y":6,"w":122,"h":229,"anchorX":0.515},"walk2":{"x":248,"y":6,"w":130,"h":229,"anchorX":0.533},"walk3":{"x":380,"y":6,"w":122,"h":229,"anchorX":0.514},"idle_alt":{"x":504,"y":6,"w":127,"h":229,"anchorX":0.518},"talk":{"x":633,"y":6,"w":162,"h":229,"anchorX":0.428},"escape1":{"x":797,"y":9,"w":159,"h":226,"anchorX":0.498},"escape2":{"x":958,"y":9,"w":156,"h":226,"anchorX":0.49},"rps":{"x":1116,"y":36,"w":185,"h":199,"anchorX":0.496},"hurt_walk0":{"x":1303,"y":41,"w":155,"h":194,"anchorX":0.55},"hurt_walk1":{"x":1460,"y":43,"w":151,"h":192,"anchorX":0.553},"ko":{"x":1613,"y":83,"w":224,"h":152,"anchorX":0.5}}},"1":{"standH":232,"frames":{"walk0":{"x":0,"y":0,"w":115,"h":232,"anchorX":0.493},"walk1":{"x":117,"y":0,"w":102,"h":232,"anchorX":0.505},"walk2":{"x":221,"y":0,"w":121,"h":232,"anchorX":0.461},"walk3":{"x":344,"y":0,"w":113,"h":232,"anchorX":0.507},"idle_alt":{"x":459,"y":4,"w":86,"h":228,"anchorX":0.495},"talk":{"x":547,"y":2,"w":119,"h":230,"anchorX":0.376},"escape1":{"x":668,"y":6,"w":136,"h":226,"anchorX":0.477},"escape2":{"x":806,"y":21,"w":137,"h":211,"anchorX":0.482},"rps":{"x":945,"y":24,"w":173,"h":208,"anchorX":0.429},"hurt_walk0":{"x":1120,"y":32,"w":124,"h":200,"anchorX":0.541},"hurt_walk1":{"x":1246,"y":33,"w":123,"h":199,"anchorX":0.55},"ko":{"x":1371,"y":76,"w":184,"h":156,"anchorX":0.5}}},"2":{"standH":230,"frames":{"walk0":{"x":0,"y":2,"w":104,"h":230,"anchorX":0.509},"walk1":{"x":106,"y":5,"w":101,"h":227,"anchorX":0.51},"walk2":{"x":209,"y":2,"w":108,"h":230,"anchorX":0.511},"walk3":{"x":319,"y":3,"w":107,"h":229,"anchorX":0.479},"idle_alt":{"x":428,"y":2,"w":87,"h":230,"anchorX":0.505},"talk":{"x":517,"y":2,"w":121,"h":230,"anchorX":0.371},"escape1":{"x":640,"y":0,"w":141,"h":232,"anchorX":0.466},"escape2":{"x":783,"y":12,"w":153,"h":220,"anchorX":0.529},"rps":{"x":938,"y":23,"w":176,"h":209,"anchorX":0.427},"hurt_walk0":{"x":1116,"y":34,"w":131,"h":198,"anchorX":0.576},"hurt_walk1":{"x":1249,"y":34,"w":134,"h":198,"anchorX":0.575},"ko":{"x":1385,"y":79,"w":185,"h":153,"anchorX":0.5}}},"3":{"standH":231,"frames":{"walk0":{"x":0,"y":3,"w":135,"h":231,"anchorX":0.501},"walk1":{"x":137,"y":3,"w":109,"h":231,"anchorX":0.517},"walk2":{"x":248,"y":2,"w":129,"h":232,"anchorX":0.486},"walk3":{"x":379,"y":0,"w":96,"h":234,"anchorX":0.517},"idle_alt":{"x":477,"y":5,"w":94,"h":229,"anchorX":0.5},"talk":{"x":573,"y":4,"w":130,"h":230,"anchorX":0.37},"escape1":{"x":705,"y":7,"w":148,"h":227,"anchorX":0.493},"escape2":{"x":855,"y":18,"w":155,"h":216,"anchorX":0.495},"rps":{"x":1012,"y":27,"w":191,"h":207,"anchorX":0.427},"hurt_walk0":{"x":1205,"y":30,"w":134,"h":204,"anchorX":0.546},"hurt_walk1":{"x":1341,"y":32,"w":134,"h":202,"anchorX":0.549},"ko":{"x":1477,"y":74,"w":198,"h":160,"anchorX":0.5}}},"4":{"standH":231,"frames":{"walk0":{"x":0,"y":2,"w":125,"h":231,"anchorX":0.49},"walk1":{"x":127,"y":2,"w":104,"h":231,"anchorX":0.501},"walk2":{"x":233,"y":2,"w":125,"h":231,"anchorX":0.466},"walk3":{"x":360,"y":0,"w":89,"h":233,"anchorX":0.517},"idle_alt":{"x":451,"y":4,"w":85,"h":229,"anchorX":0.49},"talk":{"x":538,"y":4,"w":117,"h":229,"anchorX":0.372},"escape1":{"x":657,"y":14,"w":137,"h":219,"anchorX":0.444},"escape2":{"x":796,"y":22,"w":132,"h":211,"anchorX":0.483},"rps":{"x":930,"y":27,"w":172,"h":206,"anchorX":0.424},"hurt_walk0":{"x":1104,"y":34,"w":123,"h":199,"anchorX":0.547},"hurt_walk1":{"x":1229,"y":35,"w":124,"h":198,"anchorX":0.549},"ko":{"x":1355,"y":73,"w":182,"h":160,"anchorX":0.5}}},"5":{"standH":228,"frames":{"walk0":{"x":0,"y":2,"w":116,"h":228,"anchorX":0.532},"walk1":{"x":118,"y":2,"w":104,"h":228,"anchorX":0.503},"walk2":{"x":224,"y":2,"w":125,"h":228,"anchorX":0.496},"walk3":{"x":351,"y":2,"w":101,"h":228,"anchorX":0.487},"idle_alt":{"x":454,"y":0,"w":86,"h":230,"anchorX":0.503},"talk":{"x":542,"y":1,"w":119,"h":229,"anchorX":0.372},"escape1":{"x":663,"y":3,"w":127,"h":227,"anchorX":0.469},"escape2":{"x":792,"y":10,"w":129,"h":220,"anchorX":0.51},"rps":{"x":923,"y":16,"w":152,"h":214,"anchorX":0.377},"hurt_walk0":{"x":1077,"y":42,"w":125,"h":188,"anchorX":0.562},"hurt_walk1":{"x":1204,"y":45,"w":125,"h":185,"anchorX":0.566},"ko":{"x":1331,"y":163,"w":224,"h":67,"anchorX":0.5}}},"6":{"standH":233,"frames":{"walk0":{"x":0,"y":1,"w":121,"h":233,"anchorX":0.501},"walk1":{"x":123,"y":1,"w":108,"h":234,"anchorX":0.5},"walk2":{"x":234,"y":1,"w":125,"h":234,"anchorX":0.473},"walk3":{"x":362,"y":2,"w":122,"h":233,"anchorX":0.508},"idle_alt":{"x":486,"y":9,"w":89,"h":226,"anchorX":0.499},"talk":{"x":577,"y":9,"w":123,"h":226,"anchorX":0.378},"escape1":{"x":702,"y":15,"w":139,"h":220,"anchorX":0.493},"escape2":{"x":843,"y":27,"w":137,"h":208,"anchorX":0.486},"rps":{"x":983,"y":23,"w":182,"h":212,"anchorX":0.432},"hurt_walk0":{"x":1167,"y":32,"w":130,"h":203,"anchorX":0.541},"hurt_walk1":{"x":1299,"y":32,"w":132,"h":203,"anchorX":0.548},"ko":{"x":1433,"y":81,"w":196,"h":154,"anchorX":0.5}}},"7":{"standH":229,"frames":{"walk0":{"x":0,"y":27,"w":160,"h":229,"anchorX":0.519},"walk1":{"x":162,"y":26,"w":108,"h":230,"anchorX":0.532},"walk2":{"x":272,"y":27,"w":147,"h":229,"anchorX":0.515},"walk3":{"x":421,"y":25,"w":110,"h":231,"anchorX":0.534},"idle_alt":{"x":533,"y":26,"w":114,"h":230,"anchorX":0.511},"talk":{"x":649,"y":26,"w":159,"h":230,"anchorX":0.376},"escape1":{"x":810,"y":0,"w":158,"h":256,"anchorX":0.518},"escape2":{"x":970,"y":1,"w":159,"h":255,"anchorX":0.511},"rps":{"x":1131,"y":50,"w":159,"h":206,"anchorX":0.466},"hurt_walk0":{"x":1292,"y":63,"w":144,"h":193,"anchorX":0.536},"hurt_walk1":{"x":1438,"y":63,"w":145,"h":193,"anchorX":0.531},"ko":{"x":1585,"y":111,"w":162,"h":145,"anchorX":0.5}}},"8":{"standH":227,"frames":{"walk0":{"x":0,"y":5,"w":116,"h":227,"anchorX":0.488},"walk1":{"x":118,"y":5,"w":87,"h":227,"anchorX":0.549},"walk2":{"x":207,"y":5,"w":127,"h":227,"anchorX":0.471},"walk3":{"x":336,"y":5,"w":85,"h":227,"anchorX":0.562},"idle_alt":{"x":423,"y":2,"w":90,"h":230,"anchorX":0.503},"talk":{"x":515,"y":0,"w":124,"h":232,"anchorX":0.365},"escape1":{"x":641,"y":9,"w":157,"h":223,"anchorX":0.469},"escape2":{"x":800,"y":16,"w":158,"h":216,"anchorX":0.474},"rps":{"x":960,"y":21,"w":184,"h":211,"anchorX":0.403},"hurt_walk0":{"x":1146,"y":32,"w":132,"h":200,"anchorX":0.56},"hurt_walk1":{"x":1280,"y":32,"w":134,"h":200,"anchorX":0.56},"ko":{"x":1416,"y":75,"w":198,"h":157,"anchorX":0.5}}},"10":{"frames":{"ko":{"y":73,"w":192,"anchorX":0.482,"h":157,"x":1409},"talk":{"y":2,"w":121,"anchorX":0.397,"h":228,"x":566},"rps":{"y":22,"w":179,"anchorX":0.388,"h":208,"x":966},"escape2":{"y":21,"w":136,"anchorX":0.482,"h":209,"x":828},"hurt_walk0":{"y":31,"w":129,"anchorX":0.496,"h":199,"x":1147},"escape1":{"y":11,"w":137,"anchorX":0.489,"h":219,"x":689},"idle_alt":{"y":3,"w":88,"anchorX":0.517,"h":227,"x":476},"walk2":{"y":0,"w":124,"anchorX":0.464,"h":230,"x":229},"walk1":{"y":0,"w":106,"anchorX":0.5,"h":230,"x":121},"walk0":{"y":0,"w":119,"anchorX":0.496,"h":230,"x":0},"walk3":{"y":0,"w":119,"anchorX":0.5,"h":230,"x":355},"hurt_walk1":{"y":31,"w":129,"anchorX":0.496,"h":199,"x":1278}},"standH":230},"11":{"frames":{"ko":{"y":67,"w":187,"anchorX":0.569,"h":171,"x":1494},"talk":{"y":7,"w":144,"anchorX":0.391,"h":231,"x":591},"rps":{"y":19,"w":182,"anchorX":0.4,"h":219,"x":1055},"escape2":{"y":14,"w":147,"anchorX":0.507,"h":224,"x":906},"hurt_walk0":{"y":33,"w":125,"anchorX":0.52,"h":205,"x":1239},"escape1":{"y":9,"w":167,"anchorX":0.51,"h":229,"x":737},"idle_alt":{"y":8,"w":105,"anchorX":0.522,"h":230,"x":484},"walk2":{"y":2,"w":126,"anchorX":0.526,"h":236,"x":239},"walk1":{"y":2,"w":110,"anchorX":0.547,"h":236,"x":127},"walk0":{"y":0,"w":125,"anchorX":0.532,"h":238,"x":0},"walk3":{"y":0,"w":115,"anchorX":0.559,"h":238,"x":367},"hurt_walk1":{"y":34,"w":126,"anchorX":0.506,"h":204,"x":1366}},"standH":230},"12":{"frames":{"ko":{"y":54,"w":166,"anchorX":0.494,"h":183,"x":1364},"talk":{"y":8,"w":129,"anchorX":0.357,"h":229,"x":550},"rps":{"y":0,"w":161,"anchorX":0.363,"h":237,"x":966},"escape2":{"y":17,"w":140,"anchorX":0.468,"h":220,"x":824},"hurt_walk0":{"y":3,"w":114,"anchorX":0.496,"h":234,"x":1129},"escape1":{"y":8,"w":141,"anchorX":0.504,"h":229,"x":681},"idle_alt":{"y":7,"w":85,"anchorX":0.494,"h":230,"x":463},"walk2":{"y":7,"w":128,"anchorX":0.477,"h":230,"x":223},"walk1":{"y":7,"w":104,"anchorX":0.495,"h":230,"x":117},"walk0":{"y":7,"w":115,"anchorX":0.5,"h":230,"x":0},"walk3":{"y":7,"w":108,"anchorX":0.509,"h":230,"x":353},"hurt_walk1":{"y":34,"w":117,"anchorX":0.487,"h":203,"x":1245}},"standH":230},"13":{"frames":{"ko":{"y":65,"w":180,"anchorX":0.408,"h":171,"x":1367},"talk":{"y":6,"w":134,"anchorX":0.364,"h":230,"x":560},"rps":{"y":23,"w":127,"anchorX":0.479,"h":213,"x":1002},"escape2":{"y":11,"w":149,"anchorX":0.455,"h":225,"x":851},"hurt_walk0":{"y":34,"w":115,"anchorX":0.479,"h":202,"x":1131},"escape1":{"y":10,"w":153,"anchorX":0.465,"h":226,"x":696},"idle_alt":{"y":6,"w":94,"anchorX":0.51,"h":230,"x":464},"walk2":{"y":1,"w":126,"anchorX":0.504,"h":235,"x":227},"walk1":{"y":1,"w":103,"anchorX":0.5,"h":235,"x":122},"walk0":{"y":2,"w":120,"anchorX":0.487,"h":234,"x":0},"walk3":{"y":0,"w":107,"anchorX":0.49,"h":236,"x":355},"hurt_walk1":{"y":35,"w":117,"anchorX":0.468,"h":201,"x":1248}},"standH":230},"14":{"frames":{"ko":{"y":61,"w":195,"anchorX":0.5,"h":170,"x":1460},"talk":{"y":1,"w":122,"anchorX":0.5,"h":230,"x":586},"rps":{"y":19,"w":170,"anchorX":0.5,"h":212,"x":1022},"escape2":{"y":27,"w":154,"anchorX":0.5,"h":204,"x":866},"hurt_walk0":{"y":31,"w":131,"anchorX":0.5,"h":200,"x":1194},"escape1":{"y":10,"w":154,"anchorX":0.5,"h":221,"x":710},"idle_alt":{"y":1,"w":103,"anchorX":0.5,"h":230,"x":481},"walk2":{"y":0,"w":128,"anchorX":0.5,"h":231,"x":228},"walk1":{"y":0,"w":112,"anchorX":0.5,"h":231,"x":114},"walk0":{"y":0,"w":112,"anchorX":0.5,"h":231,"x":0},"walk3":{"y":0,"w":121,"anchorX":0.5,"h":231,"x":358},"hurt_walk1":{"y":30,"w":131,"anchorX":0.5,"h":201,"x":1327}},"standH":230},"15":{"frames":{"ko":{"y":71,"w":173,"anchorX":0.5,"h":165,"x":1423},"talk":{"y":7,"w":123,"anchorX":0.5,"h":229,"x":538},"rps":{"y":22,"w":161,"anchorX":0.5,"h":214,"x":954},"escape2":{"y":23,"w":144,"anchorX":0.5,"h":213,"x":808},"hurt_walk0":{"y":41,"w":151,"anchorX":0.5,"h":195,"x":1117},"escape1":{"y":16,"w":143,"anchorX":0.5,"h":220,"x":663},"idle_alt":{"y":6,"w":85,"anchorX":0.5,"h":230,"x":451},"walk2":{"y":4,"w":139,"anchorX":0.5,"h":232,"x":214},"walk1":{"y":3,"w":92,"anchorX":0.5,"h":233,"x":120},"walk0":{"y":4,"w":118,"anchorX":0.5,"h":232,"x":0},"walk3":{"y":2,"w":94,"anchorX":0.5,"h":234,"x":355},"hurt_walk1":{"y":41,"w":151,"anchorX":0.5,"h":195,"x":1270}},"standH":230},"16":{"frames":{"ko":{"y":54,"w":200,"anchorX":0.5,"h":178,"x":1404},"talk":{"y":3,"w":131,"anchorX":0.5,"h":229,"x":538},"rps":{"y":21,"w":154,"anchorX":0.5,"h":211,"x":984},"escape2":{"y":13,"w":154,"anchorX":0.5,"h":219,"x":828},"hurt_walk0":{"y":27,"w":130,"anchorX":0.5,"h":205,"x":1140},"escape1":{"y":9,"w":155,"anchorX":0.5,"h":223,"x":671},"idle_alt":{"y":2,"w":94,"anchorX":0.5,"h":230,"x":442},"walk2":{"y":2,"w":122,"anchorX":0.5,"h":230,"x":211},"walk1":{"y":0,"w":99,"anchorX":0.5,"h":232,"x":110},"walk0":{"y":2,"w":108,"anchorX":0.5,"h":230,"x":0},"walk3":{"y":1,"w":105,"anchorX":0.5,"h":231,"x":335},"hurt_walk1":{"y":27,"w":130,"anchorX":0.5,"h":205,"x":1272}},"standH":230},"17":{"frames":{"ko":{"y":71,"w":182,"anchorX":0.5,"h":159,"x":1201},"talk":{"y":1,"w":114,"anchorX":0.5,"h":229,"x":491},"rps":{"y":9,"w":100,"anchorX":0.5,"h":221,"x":871},"escape2":{"y":15,"w":130,"anchorX":0.5,"h":215,"x":739},"hurt_walk0":{"y":24,"w":112,"anchorX":0.5,"h":206,"x":973},"escape1":{"y":9,"w":130,"anchorX":0.5,"h":221,"x":607},"idle_alt":{"y":0,"w":76,"anchorX":0.5,"h":230,"x":413},"walk2":{"y":5,"w":112,"anchorX":0.5,"h":225,"x":205},"walk1":{"y":5,"w":92,"anchorX":0.5,"h":225,"x":111},"walk0":{"y":6,"w":109,"anchorX":0.5,"h":224,"x":0},"walk3":{"y":4,"w":92,"anchorX":0.5,"h":226,"x":319},"hurt_walk1":{"y":23,"w":112,"anchorX":0.5,"h":207,"x":1087}},"standH":230},"18":{"frames":{"ko":{"y":49,"w":184,"anchorX":0.5,"h":185,"x":1491},"talk":{"y":4,"w":141,"anchorX":0.5,"h":230,"x":612},"rps":{"y":16,"w":180,"anchorX":0.5,"h":218,"x":1043},"escape2":{"y":18,"w":135,"anchorX":0.5,"h":216,"x":906},"hurt_walk0":{"y":25,"w":129,"anchorX":0.5,"h":209,"x":1225},"escape1":{"y":9,"w":149,"anchorX":0.5,"h":225,"x":755},"idle_alt":{"y":6,"w":120,"anchorX":0.5,"h":228,"x":490},"walk2":{"y":6,"w":135,"anchorX":0.5,"h":228,"x":246},"walk1":{"y":3,"w":111,"anchorX":0.5,"h":231,"x":133},"walk0":{"y":3,"w":131,"anchorX":0.5,"h":231,"x":0},"walk3":{"y":0,"w":105,"anchorX":0.5,"h":234,"x":383},"hurt_walk1":{"y":29,"w":133,"anchorX":0.5,"h":205,"x":1356}},"standH":230}};
 
 const RFM_ATLAS_META = {"thang":{"standH":230,"frames":{"walk0":{"x":0,"y":19,"w":187,"h":230,"anchorX":0.557},"walk1":{"x":189,"y":19,"w":152,"h":230,"anchorX":0.669},"walk2":{"x":343,"y":19,"w":186,"h":230,"anchorX":0.557},"walk3":{"x":531,"y":19,"w":153,"h":230,"anchorX":0.666},"idle":{"x":686,"y":19,"w":143,"h":230,"anchorX":0.595},"talk":{"x":831,"y":19,"w":181,"h":230,"anchorX":0.484},"cheer1":{"x":1014,"y":0,"w":162,"h":249,"anchorX":0.484},"cheer2":{"x":1178,"y":9,"w":166,"h":240,"anchorX":0.476}}},"hung":{"standH":236,"frames":{"walk0":{"x":0,"y":16,"w":198,"h":236,"anchorX":0.465},"walk1":{"x":200,"y":16,"w":113,"h":236,"anchorX":0.547},"walk2":{"x":315,"y":16,"w":215,"h":236,"anchorX":0.472},"walk3":{"x":532,"y":16,"w":115,"h":236,"anchorX":0.548},"idle":{"x":649,"y":16,"w":121,"h":236,"anchorX":0.561},"talk":{"x":772,"y":16,"w":163,"h":236,"anchorX":0.427},"cheer1":{"x":937,"y":0,"w":168,"h":252,"anchorX":0.469},"cheer2":{"x":1107,"y":49,"w":178,"h":203,"anchorX":0.5}}},"long":{"standH":228,"frames":{"walk0":{"x":0,"y":20,"w":193,"h":228,"anchorX":0.495},"walk1":{"x":195,"y":20,"w":110,"h":228,"anchorX":0.376},"walk2":{"x":307,"y":20,"w":200,"h":228,"anchorX":0.513},"walk3":{"x":509,"y":20,"w":111,"h":228,"anchorX":0.376},"idle":{"x":622,"y":20,"w":120,"h":228,"anchorX":0.428},"talk":{"x":744,"y":20,"w":157,"h":228,"anchorX":0.544},"cheer1":{"x":903,"y":0,"w":159,"h":248,"anchorX":0.475},"cheer2":{"x":1064,"y":8,"w":166,"h":240,"anchorX":0.506}}}};
-const NPC_DANH_CHOT_META = {"standH":230,"frames":{"walk0":{"x":12,"y":10,"w":121,"h":231,"anchorX":0.508},"walk1":{"x":141,"y":10,"w":89,"h":231,"anchorX":0.534},"walk2":{"x":238,"y":10,"w":123,"h":231,"anchorX":0.495},"walk3":{"x":369,"y":10,"w":89,"h":231,"anchorX":0.539},"idle":{"x":466,"y":11,"w":84,"h":230,"anchorX":0.501},"talk1":{"x":558,"y":11,"w":118,"h":230,"anchorX":0.651},"talk2":{"x":684,"y":11,"w":120,"h":230,"anchorX":0.361},"cheer":{"x":812,"y":10,"w":145,"h":231,"anchorX":0.486},"hop_down":{"x":965,"y":70,"w":134,"h":171,"anchorX":0.512},"salute":{"x":1107,"y":23,"w":99,"h":218,"anchorX":0.562},"shock":{"x":1214,"y":21,"w":99,"h":220,"anchorX":0.49},"point_forward":{"x":1321,"y":41,"w":185,"h":200,"anchorX":0.407}}};
+const NPC_DANH_CHOT_META = {"standH":360,"frames":{"walk0":{"x":10,"y":17,"w":196,"h":357,"anchorX":0.495},"walk1":{"x":216,"y":15,"w":129,"h":359,"anchorX":0.507},"walk2":{"x":355,"y":15,"w":163,"h":359,"anchorX":0.516},"walk3":{"x":528,"y":14,"w":145,"h":360,"anchorX":0.486},"idle":{"x":683,"y":14,"w":127,"h":360,"anchorX":0.533},"talk1":{"x":820,"y":14,"w":176,"h":360,"anchorX":0.355},"talk2":{"x":1006,"y":12,"w":235,"h":362,"anchorX":0.48},"cheer":{"x":1251,"y":12,"w":216,"h":362,"anchorX":0.494},"hop_down":{"x":1477,"y":27,"w":235,"h":347,"anchorX":0.503},"salute":{"x":1722,"y":14,"w":160,"h":360,"anchorX":0.561},"shock":{"x":1892,"y":14,"w":140,"h":360,"anchorX":0.501},"point_forward":{"x":2042,"y":14,"w":220,"h":360,"anchorX":0.369}}};
+const NPC_GODDESS_META = {"standH":360,"frames":{"hover_idle":{"x":10,"y":12,"w":171,"h":362,"anchorX":0.505},"summon_arms":{"x":191,"y":12,"w":221,"h":362,"anchorX":0.521},"talk1":{"x":422,"y":14,"w":174,"h":360,"anchorX":0.584},"talk2":{"x":606,"y":14,"w":185,"h":360,"anchorX":0.487},"laugh_evil":{"x":801,"y":14,"w":140,"h":360,"anchorX":0.462},"point_challenge":{"x":951,"y":14,"w":192,"h":360,"anchorX":0.56},"lightning_cast":{"x":1153,"y":16,"w":191,"h":358,"anchorX":0.494},"smirk":{"x":1354,"y":16,"w":168,"h":358,"anchorX":0.507}}};
 function drawRfmAtlasFrame(ctx, slug, frameKey, footX, footY, targetH, facing = 1) {
   const img = assets.rfmAtlases && assets.rfmAtlases[slug];
   const meta = RFM_ATLAS_META[slug];
@@ -605,81 +599,112 @@ function getNpcTalkingFrame(t) {
 }
 // Exact Muse face-center bust crop coordinates for Classic RPG close-up portrait box (128x128)
 const NPC_PORTRAIT_CROPS = {
-  idle:          { cx: 44, cy: 52, span: 102 },
-  talk1:         { cx: 74, cy: 52, span: 108 },
-  talk2:         { cx: 50, cy: 52, span: 108 },
-  cheer:         { cx: 72, cy: 54, span: 120 },
-  salute:        { cx: 53, cy: 50, span: 104 },
-  shock:         { cx: 50, cy: 54, span: 106 },
-  point_forward: { cx: 88, cy: 54, span: 116 },
+  idle:          { cx: 55, cy: 42, span: 108 },
+  talk1:         { cx: 53, cy: 43, span: 108 },
+  talk2:         { cx: 50, cy: 42, span: 108 },
+  cheer:         { cx: 76, cy: 47, span: 108 },
+  salute:        { cx: 57, cy: 47, span: 108 },
+  shock:         { cx: 63, cy: 43, span: 108 },
+  point_forward: { cx: 72, cy: 49, span: 108 },
 };
-function drawNpcRpgPortrait(canvasId, frameId, frameKey, talking, t) {
+function drawNpcRpgPortrait(canvasId, frameId, frameKey, talking, t, speakerType = 'dung') {
   const cv = document.getElementById(canvasId);
   if (!cv) return;
   const ctx = cv.getContext('2d');
   const W = cv.width, H = cv.height;
   ctx.clearRect(0, 0, W, H);
 
-  // Classic RPG HUD navy backdrop with mood-reactive aura
-  const isShock = frameKey === 'shock';
-  const isCheer = frameKey === 'cheer';
-  const isPoint = frameKey === 'point_forward';
-  const bg = ctx.createRadialGradient(W * 0.5, H * 0.42, 8, W * 0.5, H * 0.48, W * 0.72);
-  if (isShock) {
-    bg.addColorStop(0, '#4a1b2c');
-    bg.addColorStop(0.55, '#251026');
-    bg.addColorStop(1, '#110a1e');
-  } else if (isCheer) {
-    bg.addColorStop(0, '#3e2d5c');
-    bg.addColorStop(0.55, '#1e193d');
-    bg.addColorStop(1, '#100c22');
-  } else {
-    bg.addColorStop(0, '#282350');
-    bg.addColorStop(0.6, '#171430');
-    bg.addColorStop(1, '#0e0b1f');
-  }
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, W, H);
+  const isGoddess = speakerType === 'goddess';
+  const isShock = !isGoddess && frameKey === 'shock';
+  const isCheer = !isGoddess && frameKey === 'cheer';
+  const isPoint = !isGoddess && frameKey === 'point_forward';
 
-  // Subtle retro pixel speedlines / grid accents inside portrait frame
-  ctx.fillStyle = isShock ? 'rgba(255, 110, 90, 0.08)' : isCheer ? 'rgba(255, 226, 106, 0.09)' : 'rgba(110, 244, 255, 0.06)';
-  for (let y = 4; y < H; y += 6) ctx.fillRect(0, y, W, 2);
-
-  // Update portrait frame mood border classes
   const frameEl = document.getElementById(frameId);
   if (frameEl) {
-    frameEl.classList.toggle('is-speaking', !!talking && !isShock && !isCheer);
+    frameEl.classList.toggle('is-goddess', isGoddess);
+    frameEl.classList.toggle('is-speaking', !isGoddess && !!talking && !isShock && !isCheer);
     frameEl.classList.toggle('is-cheer', isCheer);
     frameEl.classList.toggle('is-shock', isShock);
   }
 
+  // Prefer crisp dedicated R4 close-up portrait bust for Giàng A Dũng & Thần đảo Giàng Lếu Nhi!
+  const dedicatedPortrait = isGoddess ? assets.npcGiangLeuNhiPortrait : assets.npcGiangADungPortrait;
+  if (dedicatedPortrait && dedicatedPortrait.naturalWidth) {
+    const bobY = talking ? Math.round(Math.sin(t * (isGoddess ? 4.4 : 5.2)) * 1.6) : Math.round(Math.sin(t * 2.1) * 1.0);
+    const shakeX = isShock ? Math.round(Math.sin(t * 36) * 2) : 0;
+    ctx.fillStyle = '#141126';
+    ctx.fillRect(0, 0, W, H);
+    ctx.save();
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(dedicatedPortrait, shakeX - 2, bobY - 2, W + 4, H + 4);
+    ctx.restore();
+
+    // Subtle atmospheric scanlines + mystical sparks for goddess / glint for cheer
+    ctx.fillStyle = isGoddess
+      ? 'rgba(130, 240, 255, 0.08)'
+      : isShock ? 'rgba(255, 110, 90, 0.08)' : isCheer ? 'rgba(255, 226, 106, 0.09)' : 'rgba(110, 244, 255, 0.05)';
+    for (let y = 4; y < H; y += 6) ctx.fillRect(0, y, W, 2);
+
+    if (isGoddess) {
+      const pulse = 0.45 + 0.5 * Math.abs(Math.sin(t * 4.8));
+      ctx.fillStyle = `rgba(94, 244, 255, ${pulse.toFixed(2)})`;
+      ctx.fillRect(10, 12, 6, 2); ctx.fillRect(12, 10, 2, 6);
+      ctx.fillStyle = `rgba(196, 120, 255, ${(0.9 - pulse * 0.4).toFixed(2)})`;
+      ctx.fillRect(W - 18, 18, 6, 2); ctx.fillRect(W - 16, 16, 2, 6);
+    } else if (isCheer || isPoint) {
+      const pulse = 0.45 + 0.5 * Math.abs(Math.sin(t * 5.5));
+      ctx.fillStyle = `rgba(255, 240, 150, ${pulse.toFixed(2)})`;
+      ctx.fillRect(10, 10, 6, 2); ctx.fillRect(12, 8, 2, 6);
+    }
+    return;
+  }
+
+  // Fallback to sprite sheet head crop if dedicated portrait hasn't loaded yet
+  const bg = ctx.createRadialGradient(W * 0.5, H * 0.42, 8, W * 0.5, H * 0.48, W * 0.72);
+  bg.addColorStop(0, '#282350'); bg.addColorStop(0.6, '#171430'); bg.addColorStop(1, '#0e0b1f');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
   const img = assets.npcDanhChotSheet;
   const f = NPC_DANH_CHOT_META.frames[frameKey] || NPC_DANH_CHOT_META.frames.idle;
   if (!img || !img.naturalWidth || !f) return;
-
   const crop = NPC_PORTRAIT_CROPS[frameKey] || NPC_PORTRAIT_CROPS.idle;
   const scale = W / crop.span;
-  const shakeX = isShock ? Math.round(Math.sin(t * 36) * 2) : 0;
-  const bobY = talking ? Math.round(Math.sin(t * 5.2) * 1.5) : Math.round(Math.sin(t * 2.1) * 1);
-  const drawW = Math.round(f.w * scale);
-  const drawH = Math.round(f.h * scale);
-  const dx = Math.round(W * 0.5 - crop.cx * scale + shakeX);
-  const dy = Math.round(H * 0.46 - crop.cy * scale + bobY);
-
-  ctx.save();
-  ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(img, f.x, f.y, f.w, f.h, dx, dy, drawW, drawH);
+  ctx.save(); ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(img, f.x, f.y, f.w, f.h, Math.round(W * 0.5 - crop.cx * scale), Math.round(H * 0.46 - crop.cy * scale), Math.round(f.w * scale), Math.round(f.h * scale));
   ctx.restore();
-
-  // Subtle crisp pixel highlight glint on top-left corner when cheering or pointing
-  if (isCheer || isPoint) {
-    const pulse = 0.45 + 0.5 * Math.abs(Math.sin(t * 5.5));
-    ctx.fillStyle = `rgba(255, 240, 150, ${pulse.toFixed(2)})`;
-    ctx.fillRect(10, 10, 6, 2);
-    ctx.fillRect(12, 8, 2, 6);
-    ctx.fillRect(W - 18, 16, 4, 2);
-    ctx.fillRect(W - 17, 15, 2, 4);
+}
+function drawGoddessFrame(ctx, frameKey, footX, footY, targetH) {
+  const img = assets.npcGiangLeuNhiSheet;
+  const f = NPC_GODDESS_META.frames[frameKey] || NPC_GODDESS_META.frames.hover_idle;
+  if (!img || !img.naturalWidth || !f) return false;
+  const scale = targetH / (NPC_GODDESS_META.standH || 235);
+  const dw = Math.round(f.w * scale), dh = Math.round(f.h * scale);
+  ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(img, f.x, f.y, f.w, f.h, Math.round(footX - dw * (f.anchorX ?? 0.5)), Math.round(footY - dh), dw, dh);
+  ctx.restore(); return true;
+}
+function getGoddessAnimFrame(progress, talking, t, eventKey = 'stage1_goddess') {
+  if (eventKey === 'stage1_goddess_outro1') {
+    if (!talking && progress >= 1) return 'summon_arms';
+    if (progress < 0.16) return 'smirk';
+    if (progress > 0.78) return 'summon_arms';
+    const praiseCycle = ['talk1', 'smirk', 'talk2', 'talk1'];
+    return talking ? praiseCycle[Math.floor(Math.max(0, t) * 1.05) % praiseCycle.length] : 'hover_idle';
   }
+  if (eventKey === 'stage1_goddess_outro2') {
+    if (!talking && progress >= 1) return 'lightning_cast';
+    if (progress < 0.14) return 'summon_arms';
+    if (progress >= 0.56) return 'lightning_cast';
+    const giftCycle = ['talk1', 'talk2', 'summon_arms', 'talk1'];
+    return talking ? giftCycle[Math.floor(Math.max(0, t) * 1.1) % giftCycle.length] : 'hover_idle';
+  }
+  if (!talking && progress >= 1) return 'point_challenge';
+  if (progress < 0.09) return 'summon_arms';
+  if (progress >= 0.58 && progress < 0.76) return 'lightning_cast';
+  if (progress >= 0.76 && progress < 0.90) return 'laugh_evil';
+  if (progress >= 0.90) return 'point_challenge';
+  const talkCycle = ['talk1', 'talk2', 'smirk', 'talk1', 'point_challenge', 'talk2'];
+  return talking ? talkCycle[Math.floor(Math.max(0, t) * 1.05) % talkCycle.length] : 'hover_idle';
 }
 function getNpcStagePortraitFrame(eventKey, progress, talking, t) {
   const key = String(eventKey || '');
@@ -749,6 +774,9 @@ const assets = {
   npcJeepParked: null,
   npcJeepDriving: null,
   npcDanhChotSheet: null,
+  npcGiangADungPortrait: null,
+  npcGiangLeuNhiPortrait: null,
+  npcGiangLeuNhiSheet: null,
   carrySheets: {}, // Bespoke 4-frame heavy-crate-carrying sprite sheets for ALL 40 TLDs (R1/R2/R3/R4)
   atlases: {}, // atlases[id] = single HTMLImageElement holding all 12 frames for character id
 };
@@ -786,11 +814,11 @@ function loadAllAssets() {
   // Independent parallel image loads — ZERO blocking, ZERO waterfall, ZERO meta fetch!
   loadImagePersistent('./assets/menu_bg.jpg?v=11', (img) => { assets.menuBg = img; });
   loadImagePersistent('./assets/stage_select_island_map.jpg?v=91', (img) => { assets.stageSelectMap = img; });
-  loadImagePersistent('./assets/map_jeep_token.png?v=119', (img) => { assets.mapSteamToken = img; });
+  loadImagePersistent('./assets/map_jeep_token.png?v=127', (img) => { assets.mapSteamToken = img; });
   loadImagePersistent('./assets/stage_island_bg.jpg?v=50', (img) => { assets.stageBg = img; });
   loadImagePersistent('./assets/stage1_heal_fx_sheet.png?v=83', (img) => { assets.stage1HealFxSheet = img; });
   loadImagePersistent('./assets/stage1_shield_fx_sheet.png?v=104', (img) => { assets.stage1ShieldFxSheet = img; });
-  loadImagePersistent('./assets/item_health_potion.png?v=106', (img) => { assets.itemHealthPotion = img; });
+  loadImagePersistent('./assets/item_battery_potion.png?v=124', (img) => { assets.itemHealthPotion = img; });
   loadImagePersistent('./assets/item_translation_bread.png?v=106', (img) => { assets.itemTranslationBread = img; });
   loadImagePersistent('./assets/stage2_village_bg.jpg?v=54', (img) => { assets.stage2Bg = img; });
   loadImagePersistent('./assets/stage2_cauldron_pot.png?v=57', (img) => { assets.stage2CauldronPot = img; });
@@ -813,9 +841,12 @@ function loadAllAssets() {
   loadImagePersistent('./assets/stage4_shaman_atlas.png?v=93', (img) => { assets.stage4ShamanAtlas = img; });
   loadImagePersistent('./assets/stage4_memory_crate.png?v=94', (img) => { assets.stage4Crate = img; });
   loadImagePersistent('./assets/npc_jungle_road_bg.jpg?v=102', (img) => { assets.npcJungleBg = img; });
-  loadImagePersistent('./assets/npc_jeep_parked.png?v=119', (img) => { assets.npcJeepParked = img; });
-  loadImagePersistent('./assets/npc_jeep_driving.png?v=119', (img) => { assets.npcJeepDriving = img; });
-  loadImagePersistent('./assets/npc_danh_chot_sheet.png?v=119', (img) => { assets.npcDanhChotSheet = img; });
+  loadImagePersistent('./assets/npc_jeep_parked.png?v=127', (img) => { assets.npcJeepParked = img; });
+  loadImagePersistent('./assets/npc_jeep_driving.png?v=127', (img) => { assets.npcJeepDriving = img; });
+  loadImagePersistent('./assets/npc_danh_chot_sheet.png?v=127', (img) => { assets.npcDanhChotSheet = img; });
+  loadImagePersistent('./assets/npc_giang_a_dung_portrait.png?v=126', (img) => { assets.npcGiangADungPortrait = img; });
+  loadImagePersistent('./assets/npc_giang_leu_nhi_portrait.png?v=126', (img) => { assets.npcGiangLeuNhiPortrait = img; });
+  loadImagePersistent('./assets/npc_giang_leu_nhi_sheet.png?v=127', (img) => { assets.npcGiangLeuNhiSheet = img; });
   for (const slug of ['thang', 'hung', 'long']) {
     loadImagePersistent(`./assets/stage2_${slug}_atlas.png?v=120`, (img) => { assets.rfmAtlases[slug] = img; });
   }
@@ -1023,29 +1054,61 @@ const npcIntroCanvas = document.getElementById('npc-intro-canvas');
 const npcIntroCtx = npcIntroCanvas ? npcIntroCanvas.getContext('2d') : null;
 
 const NPC_INTRO_SPEECH =
-  'Chào mừng các bạn đến với thế giới Jumanji - hoang đảo bí ẩn. Tất cả chúng ta sẽ bước vào hành trình phiêu lưu qua ba chặng kỳ bí, nơi kiến thức, sự ăn ý và tinh thần đồng đội là chìa khoá để giải cứu những người đồng đội của chúng ta. Và tôi là Danh Chột - người đồng hành với các bạn vượt qua các thử thách lần này.\nCác bạn hãy sát cánh cùng tôi nhé.';
+  'Chào mừng các bạn đến với thế giới Jumanji - hoang đảo bí ẩn. Tất cả chúng ta sẽ bước vào hành trình phiêu lưu qua ba chặng kỳ bí, nơi kiến thức, sự ăn ý và tinh thần đồng đội là chìa khoá để giải cứu những người đồng đội của chúng ta. Và tôi là Giàng A Dũng - người đồng hành với các bạn vượt qua các thử thách lần này.\nCác bạn hãy sát cánh cùng tôi nhé.';
 
 const NPC_EVENT_SCRIPTS = {
   stage1_intro: {
-    speaker: '🧭 DANH CHỘT • BỜ BIỂN SẤM SÉT',
-    nextPrompt: '✦ NHẤN MÀN HÌNH ĐỂ BẮT ĐẦU BỜ BIỂN SẤM SÉT ▶ ✦',
-    text: 'Chặng đầu tiên mà chúng ta cần vượt qua là Bờ biển sấm sét - nơi các anh Team Leader đang bị giam giữ. Nhiệm vụ của các bạn PS chính là tham gia trả lời các câu hỏi để giải cứu các anh Team Leader của mình. Mỗi câu hỏi sẽ ẩn chứa những thông tin mà sản phẩm sắp tới được trang bị, hãy giơ tay và hô thật to tên Team Leader để giành quyền trả lời. Hãy để Việt Dũng Tiger dẫn dắt các bạn vượt thử thách này!',
+    speaker: '🧭 GIÀNG A DŨNG • BỜ BIỂN SẤM SÉT',
+    portraitTag: 'GIÀNG A DŨNG',
+    speakerType: 'dung',
+    nextPrompt: '✦ NHẤN MÀN HÌNH ĐỂ GẶP THẦN ĐẢO ▶ ✦',
+    text: 'Ồ! Hoá ra các anh Team Leader của chúng ta đang tụ tập hết ở đây rồi! Nhưng muốn tiếp tục hành trình rời khỏi hoang đảo, chúng ta phải mở được cánh cổng rừng ở phía xa kia. Nhưng đừng tưởng đi qua là xong! Không dễ thế đâu — cánh cổng rừng phía trước đang bị khoá chặt và phong ấn bởi vị thần quyền năng nhất cái đảo này: Thần đảo Giàng Lếu Nhi!',
+    runIn: false,
+  },
+  stage1_goddess: {
+    speaker: '⚡ THẦN ĐẢO GIÀNG LẾU NHI • BỜ BIỂN SẤM SÉT',
+    portraitTag: 'GIÀNG LẾU NHI',
+    speakerType: 'goddess',
+    nextPrompt: '✦ NHẤN MÀN HÌNH ĐỂ MỞ CỔNG NGAY THÔI ▶ ✦',
+    text: 'Kẻ nào dám gọi tên ta? Muốn bước qua cánh cổng phong ấn của Bờ Biển Sấm Sét, các ngươi phải chứng minh bản lĩnh qua 9 câu hỏi ẩn chứa bí mật về siêu phẩm sắp tới! Mỗi Team Leader đang nắm giữ 10 máu. Nhiệm vụ của các bạn PS là giơ tay thật nhanh và hô vang tên Team Leader để giành quyền trả lời. Trả lời đúng: Sấm sét giáng xuống toàn đảo, chỉ duy nhất Team Leader trả lời đúng là có khiên bảo vệ bình an vô sự, còn những người trả lời sai thì ta không đảm bảo sự an toàn đâu nhé. Hahaha! Các bạn PS đã sẵn sàng giải cứu Team Leader chưa? Mở cổng ngay thôi!',
+    runIn: false,
+  },
+  stage1_goddess_outro1: {
+    speaker: '⚡ THẦN ĐẢO GIÀNG LẾU NHI • KHEN THƯỞNG STAGE 1',
+    portraitTag: 'GIÀNG LẾU NHI',
+    speakerType: 'goddess',
+    nextPrompt: '✦ NHẤN MÀN HÌNH ĐỂ NHẬN PHỤC HỒI THỂ LỰC ▶ ✦',
+    text: 'Khá lắm, các ngươi đã vượt qua thử thách của ta. Các ngươi đã chứng minh là mình xứng đáng để đi tiếp trong hành trình này. Để khen thưởng cho các ngươi, ta sẽ phục hồi thể lực cho các ngươi!',
+    runIn: false,
+  },
+  stage1_goddess_outro2: {
+    speaker: '⚡ THẦN ĐẢO GIÀNG LẾU NHI • TRAO VŨ KHÍ THẦN BÍ',
+    portraitTag: 'GIÀNG LẾU NHI',
+    speakerType: 'goddess',
+    nextPrompt: '✦ NHẤN MÀN HÌNH ĐỂ NHẬN VŨ KHÍ ▶ ✦',
+    text: 'Và hơn thế nữa, ta cũng sẽ trao cho các ngươi một món vũ khí vô cùng mạnh mẽ để đồng hành cùng các ngươi trong thử thách sắp tới!',
     runIn: false,
   },
   stage1_outro: {
-    speaker: '🧭 DANH CHỘT • HOÀN THÀNH STAGE 1',
+    speaker: '🧭 GIÀNG A DŨNG • HOÀN THÀNH STAGE 1',
+    portraitTag: 'GIÀNG A DŨNG',
+    speakerType: 'dung',
     nextPrompt: '✦ NHẤN MÀN HÌNH ĐỂ TIẾN ĐẾN LÀNG ĐỊA NGỤC ▶ ✦',
-    text: 'Wowww! Chúng ta đã hoàn thành thử thách 1, giải cứu được các anh Team Leader và nhận được Thuốc Hồi Máu quý báu. Giờ hãy chạy thật nhanh đến thử thách số 2: Làng Địa Ngục để giải cứu các anh RFM tuyệt vời của chúng ta. Đây sẽ là thử thách rất nguy hiểm vì các anh RFM của chúng ta đang bị thổ dân trên đảo bắt giữ vì bất đồng ngôn ngữ. Tôi sẽ cử Hải Nhi Fox đồng hành cùng các bạn!',
+    text: 'Wowww! Chúng ta đã hoàn thành thử thách 1, giải cứu được các anh Team Leader và nhận được Bình Năng Lượng Pin quý báu. Giờ hãy chạy thật nhanh đến thử thách số 2: Làng Địa Ngục để giải cứu các anh RFM tuyệt vời của chúng ta. Đây sẽ là thử thách rất nguy hiểm vì các anh RFM của chúng ta đang bị thổ dân trên đảo bắt giữ vì bất đồng ngôn ngữ. Tôi sẽ cử Hải Nhi Fox đồng hành cùng các bạn!',
     runIn: true,
   },
   stage2_outro: {
-    speaker: '🧭 DANH CHỘT • HOÀN THÀNH STAGE 2',
+    speaker: '🧭 GIÀNG A DŨNG • HOÀN THÀNH STAGE 2',
+    portraitTag: 'GIÀNG A DŨNG',
+    speakerType: 'dung',
     nextPrompt: '✦ NHẤN MÀN HÌNH ĐỂ ĐẾN NHÀ TÙ TRƯỞNG ▶ ✦',
     text: 'Tuyệt vời! Tất cả chúng ta đã đoàn tụ với nhau và giành được vật phẩm Bánh Mì Chuyển Ngữ. Nhưng có vẻ chưa thật sự hoàn hảo vì chúng ta vẫn chưa biết làm sao để thoát khỏi hoang đảo. Hãy cùng đến Nhà Tù Trưởng để tìm sự trợ giúp. Hy vọng ông ấy sẽ giúp được chúng ta!',
     runIn: true,
   },
   stage3_outro: {
-    speaker: '🧭 DANH CHỘT • KẾT THÚC STAGE 3',
+    speaker: '🧭 GIÀNG A DŨNG • KẾT THÚC STAGE 3',
+    portraitTag: 'GIÀNG A DŨNG',
+    speakerType: 'dung',
     nextPrompt: '✦ NHẤN MÀN HÌNH ĐỂ GẶP THẦY MO KIÊN CAPYBARA ▶ ✦',
     text: 'Ồ không! Có vẻ thử thách đang ngày một khó khăn hơn khi Tù Trưởng đã bị mất nhiều kí ức do tuổi cao sức yếu. Liệu chúng ta phải chịu thua sao? Hãy cùng nhau đi gặp thầy mo Kiên Capybara để tìm đáp án nhé!',
     runIn: true,
@@ -1054,24 +1117,155 @@ const NPC_EVENT_SCRIPTS = {
 
 const ITEM_REWARD_CONFIGS = {
   health_potion: {
-    eyebrow: '★ NHẬN VẬT PHẨM QUÝ BÁU ★',
-    title: 'THUỐC HỒI MÁU',
-    sub: 'Phần thưởng hoàn thành Stage 1 • Bờ Biển Sấm Sét',
-    glowRgba: 'rgba(255, 82, 119, ',
+    eyebrow: '★ PHẦN THƯỞNG HOÀN THÀNH STAGE 1 ★',
+    title: 'BÌNH NĂNG LƯỢNG PIN',
+    sub: '',
+    glowRgba: 'rgba(44, 246, 255, ',
     rayRgba: 'rgba(255, 226, 106, ',
-    sparkColors: ['#ff5277', '#ffe26a', '#ffffff', '#ff9db3'],
+    sparkColors: ['#2cf6ff', '#5cff9a', '#ffe26a', '#ffffff'],
     getImg: () => assets.itemHealthPotion,
   },
   translation_bread: {
-    eyebrow: '★ NHẬN VẬT PHẨM QUÝ BÁU ★',
+    eyebrow: '★ PHẦN THƯỞNG HOÀN THÀNH STAGE 2 ★',
     title: 'BÁNH MÌ CHUYỂN NGỮ',
-    sub: 'Phần thưởng giải cứu RFM • Stage 2 Làng Địa Ngục',
+    sub: '',
     glowRgba: 'rgba(44, 246, 255, ',
     rayRgba: 'rgba(255, 226, 106, ',
     sparkColors: ['#2cf6ff', '#ffe26a', '#ffffff', '#5cff9a'],
     getImg: () => assets.itemTranslationBread,
   },
+  memory_crate: {
+    eyebrow: '★ PHẦN THƯỞNG HOÀN THÀNH STAGE 3 ★',
+    title: 'HÒM KÍ ỨC',
+    sub: '',
+    glowRgba: 'rgba(255, 200, 74, ',
+    rayRgba: 'rgba(110, 244, 255, ',
+    sparkColors: ['#ffe26a', '#ff9d2e', '#6ef4ff', '#ffffff'],
+    getImg: () => assets.stage4Crate,
+  },
+  four_light_orbs: {
+    eyebrow: '★ PHẦN THƯỞNG HOÀN THÀNH STAGE 1 ★',
+    title: '4 ĐỐM SÁNG RỰC RỠ',
+    sub: '',
+    glowRgba: 'rgba(255, 232, 130, ',
+    rayRgba: 'rgba(110, 244, 255, ',
+    sparkColors: ['#fff6b8', '#ffe26a', '#5ef4ff', '#e882ff', '#5cff9a', '#ffffff'],
+    getImg: () => null,
+    drawCustom: (ctx, cx, cy, drawSize, drawSilhouette, t, phase) => {
+      drawFourLightOrbsReward(ctx, cx, cy, drawSize, drawSilhouette, t, phase);
+    },
+  },
 };
+
+function drawFourLightOrbsReward(ctx, cx, cy, drawSize, drawSilhouette, t, phase) {
+  const baseScale = drawSize / 286;
+  const centerY = cy - Math.round(34 * baseScale);
+  const spreadMul = phase === 'enter' ? 0.72 : phase === 'evolve' ? 0.88 + Math.sin(t * 14) * 0.06 : 1.0;
+
+  // 4 distinct radiant light orbs hovering in a wide majestic celestial arc (150px apart, clear above banner!)
+  const specs = [
+    { ox: -222, oy:  16, core: '#fffdf0', mid: '#ffe054', outer: '#ff8c1a', rgb: '255, 214, 72',  phase: 0.0 },
+    { ox:  -74, oy: -28, core: '#f0ffff', mid: '#44f2ff', outer: '#0090ff', rgb: '68, 242, 255',  phase: 1.5 },
+    { ox:   74, oy: -28, core: '#fff2ff', mid: '#ea6eff', outer: '#9b30ff', rgb: '234, 110, 255', phase: 3.1 },
+    { ox:  222, oy:  16, core: '#f0fff7', mid: '#4dff98', outer: '#00c46a', rgb: '77, 255, 152',  phase: 4.6 },
+  ];
+
+  const pts = specs.map((s) => {
+    const bob = phase === 'reveal' ? Math.sin(t * 3.0 + s.phase) * 9 * baseScale : Math.sin(t * 10 + s.phase) * 4 * baseScale;
+    return {
+      ...s,
+      x: cx + s.ox * spreadMul * baseScale,
+      y: centerY + s.oy * spreadMul * baseScale + bob,
+    };
+  });
+
+  // Subtle translucent energy arc connecting the 4 orbs behind them
+  if (!drawSilhouette) {
+    ctx.save();
+    const linkAlpha = phase === 'reveal' ? 0.36 + 0.14 * Math.sin(t * 4.2) : 0.24;
+    ctx.strokeStyle = `rgba(255, 246, 198, ${linkAlpha.toFixed(3)})`;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, pts[0].y);
+    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  const orbR = Math.max(14, 24 * baseScale);
+
+  // Draw each of the 4 blazing radiant orbs distinctly — crisp colored halos + intense compact cores + razor star flares!
+  for (const p of pts) {
+    const pulse = 1 + Math.sin(t * 4.8 + p.phase) * 0.08;
+    const r = orbR * pulse;
+
+    // 1) Rich distinct colored outer halo (source-over prevents 4 glows from washing into 1 white blob!)
+    ctx.save();
+    const outerR = r * 2.55;
+    const halo = ctx.createRadialGradient(p.x, p.y, r * 0.25, p.x, p.y, outerR);
+    if (drawSilhouette) {
+      halo.addColorStop(0, 'rgba(255, 255, 255, 0.96)');
+      halo.addColorStop(0.45, 'rgba(255, 255, 255, 0.42)');
+      halo.addColorStop(1, 'rgba(255, 255, 255, 0)');
+    } else {
+      halo.addColorStop(0, `rgba(${p.rgb}, 0.92)`);
+      halo.addColorStop(0.42, `rgba(${p.rgb}, 0.48)`);
+      halo.addColorStop(0.75, `rgba(${p.rgb}, 0.16)`);
+      halo.addColorStop(1, `rgba(${p.rgb}, 0)`);
+    }
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, outerR, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 2) Crisp 4-point slender diamond starburst flares tinted with each orb's hue!
+    ctx.globalCompositeOperation = 'lighter';
+    const spikeLen = r * (2.55 + 0.28 * Math.sin(t * 5.8 + p.phase));
+    const spikeW = Math.max(2.6, r * 0.18);
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    const drawSpike = (len, width, fillStyle) => {
+      ctx.fillStyle = fillStyle;
+      ctx.beginPath();
+      ctx.moveTo(0, -len);
+      ctx.lineTo(width, 0);
+      ctx.lineTo(0, len);
+      ctx.lineTo(-width, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(-len, 0);
+      ctx.lineTo(0, width);
+      ctx.lineTo(len, 0);
+      ctx.lineTo(0, -width);
+      ctx.closePath();
+      ctx.fill();
+    };
+    drawSpike(spikeLen * 1.12, spikeW * 1.35, drawSilhouette ? 'rgba(255,255,255,0.65)' : `rgba(${p.rgb}, 0.78)`);
+    drawSpike(spikeLen * 0.86, spikeW * 0.72, 'rgba(255, 255, 255, 0.96)');
+    ctx.rotate(Math.PI / 4);
+    drawSpike(spikeLen * 0.46, spikeW * 0.62, drawSilhouette ? 'rgba(255,255,255,0.55)' : `rgba(${p.rgb}, 0.72)`);
+    ctx.restore();
+
+    // 3) Compact luminous jewel sphere (saturated rim + bright incandescent white center!)
+    const coreG = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r * 1.15);
+    if (drawSilhouette) {
+      coreG.addColorStop(0, '#ffffff');
+      coreG.addColorStop(0.65, '#ffffff');
+      coreG.addColorStop(1, 'rgba(255, 255, 255, 0)');
+    } else {
+      coreG.addColorStop(0, '#ffffff');
+      coreG.addColorStop(0.42, p.core);
+      coreG.addColorStop(0.74, p.mid);
+      coreG.addColorStop(1, `rgba(${p.rgb}, 0)`);
+    }
+    ctx.fillStyle = coreG;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, r * 1.15, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+}
 
 const stage1NpcCanvas = document.getElementById('stage1-npc-canvas');
 const stage1NpcCtx = stage1NpcCanvas ? stage1NpcCanvas.getContext('2d') : null;
@@ -1323,10 +1517,11 @@ function updateAndDrawItemReward(dt) {
   ctx.fillStyle = fullAura;
   ctx.fillRect(0, 0, VIEW_W, VIEW_H);
 
-  const auraR = ir.phase === 'evolve' ? 290 + Math.sin(ir.t * 24) * 38 : 280;
+  const isCustomOrbs = ir.itemKey === 'four_light_orbs';
+  const auraR = ir.phase === 'evolve' ? 290 + Math.sin(ir.t * 24) * 38 : (isCustomOrbs ? 340 : 280);
   const aura = ctx.createRadialGradient(drawX, drawY, 20, drawX, drawY, auraR);
-  aura.addColorStop(0, drawSilhouette ? 'rgba(255, 255, 255, 0.90)' : `${cfg.glowRgba}0.62)`);
-  aura.addColorStop(0.5, `${cfg.glowRgba}0.28)`);
+  aura.addColorStop(0, drawSilhouette ? (isCustomOrbs ? 'rgba(255, 255, 255, 0.35)' : 'rgba(255, 255, 255, 0.90)') : `${cfg.glowRgba}${isCustomOrbs ? '0.20' : '0.62'})`);
+  aura.addColorStop(0.5, `${cfg.glowRgba}${isCustomOrbs ? '0.10' : '0.28'})`);
   aura.addColorStop(1, 'rgba(0, 0, 0, 0)');
   ctx.fillStyle = aura;
   ctx.beginPath();
@@ -1365,15 +1560,19 @@ function updateAndDrawItemReward(dt) {
     ctx.restore();
   }
 
-  // 6) Draw the Item Sprite (White Silhouette <-> Real Full-Color Hi-Bit Sprite!)
-  const spriteToDraw = drawSilhouette && sil ? sil : img;
-  if (spriteToDraw && (spriteToDraw.naturalWidth || spriteToDraw.width)) {
-    ctx.save();
-    ctx.imageSmoothingEnabled = false;
-    const dx = Math.round(drawX - drawSize / 2);
-    const dy = Math.round(drawY - drawSize / 2);
-    ctx.drawImage(spriteToDraw, dx, dy, drawSize, drawSize);
-    ctx.restore();
+  // 6) Draw the Item Sprite (Custom Radiant Renderer OR White Silhouette <-> Real Full-Color Sprite!)
+  if (typeof cfg.drawCustom === 'function') {
+    cfg.drawCustom(ctx, drawX, drawY, drawSize, drawSilhouette, ir.t, ir.phase);
+  } else {
+    const spriteToDraw = drawSilhouette && sil ? sil : img;
+    if (spriteToDraw && (spriteToDraw.naturalWidth || spriteToDraw.width)) {
+      ctx.save();
+      ctx.imageSmoothingEnabled = false;
+      const dx = Math.round(drawX - drawSize / 2);
+      const dy = Math.round(drawY - drawSize / 2);
+      ctx.drawImage(spriteToDraw, dx, dy, drawSize, drawSize);
+      ctx.restore();
+    }
   }
 
   // 7) Reveal firework sparkles
@@ -1413,12 +1612,17 @@ function enterStage1NpcSpeechPhase() {
   s1n.typedChars = 0;
   const dlg = document.getElementById('stage1-npc-dialogue-box');
   const spk = document.getElementById('stage1-npc-speaker');
+  const pTag = document.getElementById('stage1-npc-portrait-tag');
   const txt = document.getElementById('stage1-npc-dialogue-text');
   const nxt = document.getElementById('stage1-npc-dialogue-next');
   const replayBtn = document.getElementById('btn-s1-npc-replay');
   if (spk) spk.textContent = spec.speaker;
+  if (pTag) pTag.textContent = spec.portraitTag || 'GIÀNG A DŨNG';
   if (nxt) nxt.textContent = spec.nextPrompt;
-  if (dlg) dlg.classList.remove('hidden');
+  if (dlg) {
+    dlg.classList.remove('hidden');
+    dlg.classList.toggle('is-goddess', spec.speakerType === 'goddess');
+  }
   if (txt) txt.textContent = '';
   if (replayBtn) replayBtn.classList.remove('hidden');
   if (!s1n.voiceStarted) {
@@ -1448,6 +1652,7 @@ function startNpcStageEvent(eventKey, onComplete = null) {
   if (spk) spk.textContent = spec.speaker;
   if (nxt) nxt.textContent = spec.nextPrompt;
   if (ov) ov.classList.remove('hidden');
+  document.body.classList.add('stage1-npc-open');
   if (wave) wave.classList.add('hidden');
   if (stage1NpcCtx) stage1NpcCtx.clearRect(0, 0, VIEW_W, VIEW_H);
   // Classic RPG Option 2: open portrait dialogue box immediately at the bottom without blocking center stage!
@@ -1456,10 +1661,13 @@ function startNpcStageEvent(eventKey, onComplete = null) {
 
 function startStage1NpcBriefing() {
   startNpcStageEvent('stage1_intro', () => {
-    if (state.screen === 'chapter1') {
-      audio.startBgm('chapter1');
-      showStageTutorialIfFirstTime(1);
-    }
+    if (state.screen !== 'chapter1') return;
+    audio.playGoddessSummon();
+    startNpcStageEvent('stage1_goddess', () => {
+      if (state.screen === 'chapter1') {
+        audio.startBgm('chapter1');
+      }
+    });
   });
 }
 
@@ -1474,6 +1682,7 @@ function finishStage1NpcBriefing(silent = false, invokeCallback = true) {
   const ov = document.getElementById('stage1-npc-overlay');
   const wave = document.getElementById('stage1-npc-voice-wave');
   if (ov) ov.classList.add('hidden');
+  document.body.classList.remove('stage1-npc-open');
   if (wave) wave.classList.add('hidden');
   if (!silent) audio.playClick();
   if (invokeCallback && typeof cb === 'function') cb();
@@ -1514,8 +1723,60 @@ function updateAndDrawStage1Npc(dt) {
     }
     const talking = audio.isStage1NpcVoicePlaying() || s1n.typedChars < spec.text.length;
     const progress = spec.text.length ? s1n.typedChars / spec.text.length : 1;
-    const portraitFrame = getNpcStagePortraitFrame(s1n.eventKey, progress, talking, s1n.t);
-    drawNpcRpgPortrait('stage1-npc-portrait-canvas', 'stage1-npc-portrait-frame', portraitFrame, talking, state.time);
+    const isGoddess = spec.speakerType === 'goddess';
+
+    // When Thần đảo Giàng Lếu Nhi appears in Stage 1, materialize her hovering mystically above center-stage!
+    if (isGoddess && stage1NpcCtx) {
+      const ctx = stage1NpcCtx;
+      const gx = 504;
+      const appear = clamp(s1n.t / 0.42, 0, 1);
+      const easeOut = 1 - Math.pow(1 - appear, 3);
+      const hoverBob = Math.sin(state.time * 2.8) * 8;
+      const gy = Math.round(lerp(275, 382, easeOut) + hoverBob);
+      const drawH = Math.round(lerp(228, 282, easeOut));
+
+      // Mystical turquoise-violet goddess aura & orbiting spirit motes
+      const auraR = 170 + Math.sin(state.time * 4.2) * 14;
+      const g = ctx.createRadialGradient(gx, gy - drawH * 0.48, 12, gx, gy - drawH * 0.48, auraR);
+      g.addColorStop(0, `rgba(94, 244, 255, ${(0.34 * easeOut).toFixed(2)})`);
+      g.addColorStop(0.5, `rgba(168, 85, 247, ${(0.22 * easeOut).toFixed(2)})`);
+      g.addColorStop(1, 'rgba(16, 10, 36, 0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(gx, gy - drawH * 0.48, auraR, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Soft mystical floating ground glow ring below her feet
+      drawSoftEllipseShadow(ctx, gx, 400, Math.round(58 * easeOut), Math.round(13 * easeOut), 0.34);
+
+      // Orbiting pixel spirit embers
+      for (let i = 0; i < 8; i++) {
+        const ang = state.time * 1.9 + (i * Math.PI * 2) / 8;
+        const px = Math.round(gx + Math.cos(ang) * (88 + (i % 2) * 26));
+        const py = Math.round(gy - drawH * 0.46 + Math.sin(ang * 1.3) * 62);
+        ctx.fillStyle = i % 2 === 0 ? 'rgba(94, 244, 255, 0.85)' : 'rgba(216, 140, 255, 0.82)';
+        ctx.fillRect(px, py, 5, 5);
+      }
+
+      // Draw animated 8-frame Thần đảo Giàng Lếu Nhi tribal goddess sprite!
+      ctx.save();
+      ctx.globalAlpha = easeOut;
+      const gFrame = getGoddessAnimFrame(progress, talking, s1n.t, s1n.eventKey);
+      drawGoddessFrame(ctx, gFrame, gx, gy, drawH);
+      ctx.restore();
+
+      // Dramatic cyan-violet summoning flash on initial materialization (first 0.35s)
+      if (s1n.t < 0.35) {
+        const fl = (1 - s1n.t / 0.35) * 0.52;
+        ctx.fillStyle = `rgba(120, 248, 255, ${fl.toFixed(3)})`;
+        ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+      }
+    }
+
+    const portraitFrame = isGoddess
+      ? getGoddessAnimFrame(progress, talking, s1n.t, s1n.eventKey)
+      : getNpcStagePortraitFrame(s1n.eventKey, progress, talking, s1n.t);
+    drawNpcRpgPortrait('stage1-npc-portrait-canvas', 'stage1-npc-portrait-frame', portraitFrame, talking, state.time, spec.speakerType || 'dung');
     const wave = document.getElementById('stage1-npc-voice-wave');
     if (wave) wave.classList.toggle('hidden', !audio.isStage1NpcVoicePlaying());
   }
@@ -1557,9 +1818,32 @@ function triggerStage1RewardAndOutro() {
   if (state.orion.lit + state.orion.pending < 3) {
     state.orion.pending += 1;
   }
-  startPokemonItemReveal('health_potion', () => {
-    startNpcStageEvent('stage1_outro', () => {
-      goBackToStageSelectFromOutro();
+
+  // Stage 1 Finale Sequence:
+  // 1) Thần đảo Giàng Lếu Nhi congratulates & restores stamina ->
+  // 2) Pokemon Reveal #1: Bình Năng Lượng Pin (+ heal all TLs to 10/10) ->
+  // 3) Thần đảo Giàng Lếu Nhi bestows a powerful weapon ->
+  // 4) Pokemon Reveal #2: 4 Đốm Sáng Rực Rỡ ->
+  // 5) Giàng A Dũng Stage 1 Outro -> Stage Select
+  audio.playGoddessSummon();
+  startNpcStageEvent('stage1_goddess_outro1', () => {
+    // Restore every Team Leader's stamina back to full 10/10 HP!
+    state.chars.forEach((ch) => {
+      ch.hp = ch.maxHp;
+      ch.charredTimer = 0;
+      refreshHudRow(ch.id, false);
+    });
+    updateTeamBanners();
+
+    startPokemonItemReveal('health_potion', () => {
+      audio.playGoddessSummon();
+      startNpcStageEvent('stage1_goddess_outro2', () => {
+        startPokemonItemReveal('four_light_orbs', () => {
+          startNpcStageEvent('stage1_outro', () => {
+            goBackToStageSelectFromOutro();
+          });
+        });
+      });
     });
   });
 }
@@ -3663,10 +3947,10 @@ function buildHudDom() {
     btn.type = 'button';
     btn.className = 'portrait-btn';
     btn.id = `hud-portrait-${ch.id}`;
-    btn.title = `Chọn ${ch.tag} trả lời câu hỏi mở khóa thuyền!`;
+    btn.title = `Chọn ${ch.tag} trả lời câu hỏi mở cổng rừng!`;
     btn.innerHTML = `
       <img id="hud-img-${ch.id}" src="${ch.portraitSrc}" alt="${ch.tag}" />
-      <div class="portrait-hit-cue" id="hud-cue-${ch.id}">⛵ CHỌN</div>
+      <div class="portrait-hit-cue" id="hud-cue-${ch.id}">🌿 CHỌN</div>
       <div class="portrait-flash"></div>
       <div class="portrait-ko-stamp">K.O.</div>
       <div class="portrait-hotseat-stamp">TRẢ LỜI</div>
@@ -3726,7 +4010,7 @@ function refreshHudRow(id, popLostHeart = false) {
           ? 'K.O.'
           : mode === 'pick_wrong'
             ? '⚡ -1 MÁU'
-            : '⛵';
+            : '🌿';
   }
   btn.title =
     mode === 'pick_correct'
@@ -3738,7 +4022,7 @@ function refreshHudRow(id, popLostHeart = false) {
           : `Ấn vào cổng cây để mở câu hỏi!`;
 
   if (state.boatQuiz.unlocked) {
-    stateTxt.textContent = 'LÊN THUYỀN ★';
+    stateTxt.textContent = 'ĐÃ MỞ CỔNG ★';
     stateTxt.className = 'prisoner-state-text hotseat';
   } else if (ch.hp >= 7) {
     stateTxt.textContent = 'KHỎE';
@@ -3780,7 +4064,7 @@ function syncBoatQuizUi() {
   if (tip) {
     tip.classList.remove('hotseat-active', 'pick-wrong', 'pick-correct');
     if (bq.unlocked) {
-      tip.textContent = '⛵ ĐÃ MỞ KHÓA THUYỀN! LÊN THUYỀN THÔI!';
+      tip.textContent = '🌿 ĐÃ MỞ CỔNG RỪNG! TIẾN LÊN THÔI!';
       tip.classList.add('hotseat-active');
     } else if (bq.pendingMode === 'pick_wrong') {
       tip.textContent = '⚡ Chọn nhân vật bị trừ 1 máu!';
@@ -3814,7 +4098,7 @@ const STAGE_TUTORIALS = {
       '<strong>Giơ tay và hô to tên Team Leader</strong> để giành quyền trả lời.',
       '<strong>Trả lời đúng</strong>: Sét đánh toàn bộ đảo, riêng Team Leader được chọn sẽ có <strong>khiên bảo vệ</strong> và <strong>không bị trừ máu</strong>.',
       '<strong>Trả lời sai</strong>: Team Leader của đội bị sét đánh, <strong>trừ 1 máu</strong>.',
-      'Sau <strong>10 câu hỏi</strong>, cổng cây mở ra để các Team Leader tiến vào Làng Địa Ngục (Stage 2).',
+      'Sau <strong>9 câu hỏi</strong>, cổng cây mở ra để các Team Leader tiến vào Làng Địa Ngục (Stage 2).',
     ],
   },
   2: {
@@ -3976,20 +4260,20 @@ function onStage1PortraitClick(id, portraitBtnEl = null) {
 }
 
 function handleSkipAllDamage(triggerBtnEl = null) {
-  if (state.boatQuiz.unlocked) return;
+  if (state.boatQuiz.unlocked || state.boatQuiz.outroTriggered) return;
+  if (state.stage1Npc.active) finishStage1NpcBriefing(true, false);
   if (state.boatQuiz.quizOpen) closeQuizOverlay(true);
   state.boatQuiz.pendingMode = 'idle';
 
   if (triggerBtnEl) {
-    triggerButtonFX(triggerBtnEl, ['#ff9f1c', '#ff3859', '#ffe26a', '#ffffff']);
+    triggerButtonFX(triggerBtnEl, ['#5cff9a', '#ffe26a', '#2cf6ff', '#ffffff']);
   }
 
-  // Nobody answered right -> ALL alive characters lose 1 HP (lightning strike!) & advance to next question!
-  const alive = state.chars.filter((c) => c.hp > 0);
-  alive.forEach((ch, idx) => {
-    damagePrisoner(ch.id, null, true, idx === 0);
-  });
-  advanceBoatQuestionProgress();
+  // Fast-complete all 9 Stage 1 questions -> immediately unlock gate & trigger Thần đảo Giàng Lếu Nhi finale!
+  state.boatQuiz.answeredCount = S26_QUESTIONS.length;
+  state.boatQuiz.questionIdx = 0;
+  syncBoatQuizUi();
+  triggerBoatUnlockedCelebration();
 }
 
 function isPointOnStage1Boat(sx, sy) {
@@ -4119,7 +4403,7 @@ function triggerBoatUnlockedCelebration() {
     x: STAGE1_BOAT.x,
     y: STAGE1_BOAT.y - 75,
     vy: -42,
-    text: 'MỞ KHÓA THUYỀN! ★',
+    text: 'MỞ CỔNG RỪNG! ★',
     color: '#5cff9a',
     scale: 1.25,
     life: 2.2,
@@ -5261,24 +5545,26 @@ function drawStage1Boat(ctx) {
     });
   }
 
-  // 3) Crisp Interactive Prompt Badge floating neatly above the Tribal Gate crossbar!
-  const badgeY = Math.round(234 + Math.sin(state.time * 4.2) * 4);
-  const tagText = bq.unlocked
-    ? '🌿 CỔNG RỪNG ĐÃ MỞ! TIẾN VÀO LÀNG THỔ DÂN! ★'
-    : `🔒 MỞ CỔNG RỪNG (${bq.answeredCount}/${S26_QUESTIONS.length}) • ẤN ĐỂ HỎI`;
-  ctx.font = 'bold 16px "Chakra Petch", sans-serif';
-  const tw = Math.ceil(ctx.measureText(tagText).width) + 26;
-  const th = 28;
-  const tx = Math.round(cx - tw / 2);
+  // 3) Crisp Interactive Prompt Badge floating neatly above the Tribal Gate crossbar (hidden during NPC/Goddess cutscene!)
+  if (!state.stage1Npc.active) {
+    const badgeY = Math.round(234 + Math.sin(state.time * 4.2) * 4);
+    const tagText = bq.unlocked
+      ? '🌿 CỔNG RỪNG ĐÃ MỞ! TIẾN VÀO LÀNG THỔ DÂN! ★'
+      : `🔒 MỞ CỔNG RỪNG (${bq.answeredCount}/${S26_QUESTIONS.length}) • ẤN ĐỂ HỎI`;
+    ctx.font = 'bold 16px "Chakra Petch", sans-serif';
+    const tw = Math.ceil(ctx.measureText(tagText).width) + 26;
+    const th = 28;
+    const tx = Math.round(cx - tw / 2);
 
-  ctx.fillStyle = '#090612';
-  ctx.fillRect(tx - 3, badgeY - 3, tw + 6, th + 6);
-  ctx.fillStyle = bq.unlocked ? '#5cff9a' : bq.hoveringBoat ? '#5ef4ff' : '#ffd54f';
-  ctx.fillRect(tx, badgeY, tw, th);
-  ctx.fillStyle = '#12081a';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(tagText, cx, badgeY + th / 2 + 1);
+    ctx.fillStyle = '#090612';
+    ctx.fillRect(tx - 3, badgeY - 3, tw + 6, th + 6);
+    ctx.fillStyle = bq.unlocked ? '#5cff9a' : bq.hoveringBoat ? '#5ef4ff' : '#ffd54f';
+    ctx.fillRect(tx, badgeY, tw, th);
+    ctx.fillStyle = '#12081a';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(tagText, cx, badgeY + th / 2 + 1);
+  }
 
   ctx.restore();
 }
@@ -5628,8 +5914,8 @@ function getStage2LinePool(elapsedSec) {
 
 const STAGE2_BOAT_SHOUTS = [
   'Cố lên anh em!!',
-  'Chèo mạnh lên!!',
-  'Sắp tới bờ rồi!!',
+  'Chạy nhanh lên!!',
+  'Sắp tới làng rồi!!',
   'Đợi tụi em!!',
 ];
 
@@ -5665,7 +5951,7 @@ function syncStage2Hud() {
   }
   if (timerLabel) {
     if (allFreed) {
-      const _caps = getStage2Captives(); timerLabel.textContent = `★ ĐÃ GIẢI CỨU THÀNH CÔNG CẢ ${_caps.length} ANH! ★`; if (banner) { const _names = _caps.map((c) => c.name).join(', '); banner.textContent = `★ THUYỀN CỨU HỘ ĐÃ CẬP BẾN! ${_names} ĐÃ ĐƯỢC GIẢI CỨU! ★`; }
+      const _caps = getStage2Captives(); timerLabel.textContent = `★ ĐÃ GIẢI CỨU THÀNH CÔNG CẢ ${_caps.length} ANH! ★`; if (banner) { const _names = _caps.map((c) => c.name).join(', '); banner.textContent = `★ GIẢI CỨU THÀNH CÔNG! ${_names} ĐÃ ĐƯỢC ĐOÀN TỤ! ★`; }
     } else if (s2.arrived) {
       timerLabel.textContent = '🔓 ẤN VÀO TỪNG NỒI ĐỂ CỨU ANH!';
     } else if (s2.running) {
@@ -5673,7 +5959,7 @@ function syncStage2Hud() {
         ? '🏃 CÁC TEAM LEADER ĐANG CHẠY VÀO LÀNG...'
         : '🏃 CÁC TEAM LEADER ĐANG CHẠY VÀO LÀNG...';
     } else {
-      timerLabel.textContent = '⛵ CÁC TEAM LEADER ĐANG ĐẾN (ẤN ĐỂ BẮT ĐẦU)';
+      timerLabel.textContent = '🏃 CÁC TEAM LEADER ĐANG ĐẾN (ẤN ĐỂ BẮT ĐẦU)';
     }
   }
   if (banner) {
@@ -6183,7 +6469,7 @@ function updateStage2(dt) {
         s2.bubbles.push({
           x: VIEW_W / 2,
           y: appr.boatY - 56,
-          text: 'Xuống thuyền đi bộ tới nào!! 🏃',
+          text: 'Xông vào làng giải cứu nào!! 🏃',
           style: 'rps',
           timer: 2.6,
         });
@@ -7518,13 +7804,15 @@ function finishStage3AndReturn(btnEl = null) {
   syncStage3Ui();
 
   if (completedMode === 'chief_house') {
-    // Stage 3 (Nhà Tù Trưởng) cleared -> NPC Danh Chột appears to introduce Stage 4 (thầy mo Kiên Capypara), then unlocks Stage 4!
+    // Stage 3 (Nhà Tù Trưởng) cleared -> Pokemon-evolution item reveal "HÒM KÍ ỨC", then NPC Danh Chột outro -> unlocks Stage 4!
     state.pendingClearedStages.add(3);
     if (btnEl) {
       triggerButtonFX(btnEl, ['#5cff9a', '#ffe26a', '#2cf6ff', '#ffffff']);
     }
-    startNpcStageEvent('stage3_outro', () => {
-      goBackToStageSelectFromOutro();
+    startPokemonItemReveal('memory_crate', () => {
+      startNpcStageEvent('stage3_outro', () => {
+        goBackToStageSelectFromOutro();
+      });
     });
     return;
   }

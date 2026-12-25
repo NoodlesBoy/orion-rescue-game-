@@ -9,17 +9,26 @@ class ArcadeAudio {
     this.introTrack = new Audio('./assets/intro_music.m4a?v=34');
     this.introTrack.preload = 'auto';
     this.introTrack.volume = 0.78;
-    this.npcVoiceTrack = new Audio('./assets/npc_danh_chot_intro.mp3?v=103');
+    this.npcVoiceTrack = new Audio('./assets/npc_danh_chot_intro.mp3?v=126');
     this.npcVoiceTrack.preload = 'auto';
     this.npcVoiceTrack.volume = 0.96;
     this.npcVoicePlaying = false;
     this.npcVoiceTrack.addEventListener('ended', () => { this.npcVoicePlaying = false; });
     this.npcVoiceTrack.addEventListener('pause', () => { this.npcVoicePlaying = false; });
 
-    this.stage1NpcVoiceTrack = new Audio('./assets/npc_stage1_intro.mp3?v=108');
+    this.stage1NpcVoiceTrack = new Audio('./assets/npc_stage1_intro.mp3?v=126');
     this.stage1NpcVoiceTrack.preload = 'auto';
     this.stage1NpcVoiceTrack.volume = 0.96;
-    this.stage1NpcOutroTrack = new Audio('./assets/npc_stage1_outro.mp3?v=109');
+    this.stage1GoddessVoiceTrack = new Audio('./assets/npc_giang_leu_nhi_stage1.mp3?v=128');
+    this.stage1GoddessVoiceTrack.preload = 'auto';
+    this.stage1GoddessVoiceTrack.volume = 0.98;
+    this.stage1GoddessOutro1Track = new Audio('./assets/npc_giang_leu_nhi_outro1.mp3?v=128');
+    this.stage1GoddessOutro1Track.preload = 'auto';
+    this.stage1GoddessOutro1Track.volume = 0.98;
+    this.stage1GoddessOutro2Track = new Audio('./assets/npc_giang_leu_nhi_outro2.mp3?v=128');
+    this.stage1GoddessOutro2Track.preload = 'auto';
+    this.stage1GoddessOutro2Track.volume = 0.98;
+    this.stage1NpcOutroTrack = new Audio('./assets/npc_stage1_outro.mp3?v=124');
     this.stage1NpcOutroTrack.preload = 'auto';
     this.stage1NpcOutroTrack.volume = 0.96;
     this.stage2NpcOutroTrack = new Audio('./assets/npc_stage2_outro.mp3?v=106');
@@ -30,6 +39,9 @@ class ArcadeAudio {
     this.stage3NpcOutroTrack.volume = 0.96;
     this.stageNpcClips = {
       stage1_intro: this.stage1NpcVoiceTrack,
+      stage1_goddess: this.stage1GoddessVoiceTrack,
+      stage1_goddess_outro1: this.stage1GoddessOutro1Track,
+      stage1_goddess_outro2: this.stage1GoddessOutro2Track,
       stage1_outro: this.stage1NpcOutroTrack,
       stage2_outro: this.stage2NpcOutroTrack,
       stage3_outro: this.stage3NpcOutroTrack,
@@ -204,6 +216,16 @@ class ArcadeAudio {
     this.noise(0.32, 0.095, 0, 950);
     this.tone(240, 0.24, 'sawtooth', 0.055, 0, 62);
     this.tone(95, 0.14, 'triangle', 0.08, 0.24, 46);
+  }
+
+  playGoddessSummon() {
+    this.ensureContext();
+    // Dramatic tribal thunder rumble + eerie mystical shimmer for Thần đảo Giàng Lếu Nhi!
+    this.noise(0.45, 0.11, 0, 220);
+    this.tone(118, 0.65, 'sawtooth', 0.065, 0, 52);
+    this.tone(587.33, 0.22, 'sine', 0.055, 0.06, 880);
+    this.tone(698.46, 0.28, 'triangle', 0.05, 0.14, 1046.5);
+    this.tone(932.33, 0.42, 'sine', 0.045, 0.22, 622.25);
   }
 
   tone(freq, dur, type = 'square', vol = 0.08, delay = 0, slideTo = null) {

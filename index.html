@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=69" />
+  <link rel="stylesheet" href="./style.css?v=129" />
 </head>
 <body>
   <div id="arcade-shell">
@@ -53,13 +53,13 @@
         </div>
       </section>
 
-      <!-- ================= NPC DANH CHỘT JEEP INTRO CUTSCENE ================= -->
-      <section id="screen-npc-intro" class="screen" aria-label="Danh Chột Dẫn Truyện Jumanji">
+      <!-- ================= NPC GIÀNG A DŨNG JEEP INTRO CUTSCENE ================= -->
+      <section id="screen-npc-intro" class="screen" aria-label="Giàng A Dũng Dẫn Truyện Jumanji">
         <canvas id="npc-intro-canvas" width="1344" height="756"></canvas>
         <div class="crt-scanlines crt-subtle"></div>
 
         <div class="npc-intro-topbar">
-          <button id="btn-npc-replay" class="mini-arcade-btn hidden" type="button" title="Nghe lại giọng giới thiệu của Danh Chột">
+          <button id="btn-npc-replay" class="mini-arcade-btn hidden" type="button" title="Nghe lại giọng giới thiệu của Giàng A Dũng">
             🔊 NGHE LẠI
           </button>
           <button id="btn-npc-skip" class="mini-arcade-btn" type="button" title="Tiếp tục vào Chọn Người Chơi">
@@ -70,7 +70,7 @@
         <div id="npc-dialogue-box" class="stage3-dialogue-box npc-dialogue-box hidden" role="dialog" aria-live="polite">
           <div id="npc-intro-portrait-frame" class="npc-rpg-portrait-frame" aria-hidden="true">
             <canvas id="npc-intro-portrait-canvas" width="128" height="128"></canvas>
-            <span class="npc-rpg-portrait-tag">DANH CHỘT</span>
+            <span class="npc-rpg-portrait-tag">GIÀNG A DŨNG</span>
           </div>
           <div class="npc-rpg-body">
             <p id="npc-dialogue-text" class="stage3-dialogue-text npc-dialogue-text"></p>
@@ -317,7 +317,7 @@
               <div class="hud-title-main">BỜ BIỂN SẤM SÉT</div>
             </header>
 
-            <div id="hud-tip" class="hud-tip" title="Ấn vào chiếc thuyền trên mặt nước để mở câu hỏi">
+            <div id="hud-tip" class="hud-tip" title="Ấn vào cổng cây để mở câu hỏi">
               🌿 Ấn vào cổng cây để mở câu hỏi!
             </div>
 
@@ -325,7 +325,7 @@
             <div id="prisoner-list" class="prisoner-list"></div>
 
             <footer class="hud-footer">
-              <button id="btn-skip-all-dmg" class="hud-util-btn hud-skip-btn" type="button" title="Không ai trả lời đúng — Trừ 1 máu tất cả & chuyển câu tiếp theo">
+              <button id="btn-skip-all-dmg" class="hud-util-btn hud-skip-btn" type="button" title="Qua nhanh toàn bộ 9 câu hỏi (Hoàn thành Stage 1)">
                 &gt;
               </button>
               <button id="btn-ch1-sound" class="hud-util-btn sound-toggle-btn" type="button" title="Bật / Tắt âm thanh">
@@ -368,7 +368,7 @@
         </div>
 
         <div id="stage2-rescued-banner" class="stage2-rescued-banner hidden">
-          ★ THUYỀN CỨU HỘ ĐÃ CẬP BẾN! MR. THẮNG, MR. HƯNG & MR. LONG ĐÃ ĐƯỢC GIẢI CỨU! ★
+          ★ GIẢI CỨU THÀNH CÔNG! MR. THẮNG, MR. HƯNG & MR. LONG ĐÃ ĐƯỢC ĐOÀN TỤ! ★
         </div>
       </section>
 
@@ -454,21 +454,19 @@
       <div id="item-reward-overlay" class="item-reward-overlay hidden" role="dialog" aria-modal="true" aria-label="Nhận vật phẩm quý báu">
         <canvas id="item-reward-canvas" width="1344" height="756"></canvas>
         <div id="item-reward-banner" class="item-reward-banner hidden">
-          <div id="item-reward-eyebrow" class="item-reward-eyebrow">★ NHẬN VẬT PHẨM QUÝ BÁU ★</div>
-          <div id="item-reward-title" class="item-reward-title">THUỐC HỒI MÁU</div>
-          <div id="item-reward-sub" class="item-reward-sub">Phần thưởng hoàn thành Stage 1</div>
-          <div id="item-reward-hint" class="item-reward-hint">✦ NHẤN MÀN HÌNH ĐỂ TIẾP TỤC ✦</div>
+          <div id="item-reward-eyebrow" class="item-reward-eyebrow">★ PHẦN THƯỞNG HOÀN THÀNH STAGE 1 ★</div>
+          <div id="item-reward-title" class="item-reward-title">BÌNH NĂNG LƯỢNG PIN</div>
         </div>
       </div>
 
-      <!-- ================= GLOBAL NPC DANH CHỘT STAGE BRIEFING / OUTRO OVERLAY ================= -->
-      <div id="stage1-npc-overlay" class="stage1-npc-overlay hidden" role="dialog" aria-modal="true" aria-label="Danh Chột dẫn chuyện">
+      <!-- ================= GLOBAL NPC GIÀNG A DŨNG & THẦN ĐẢO STAGE BRIEFING / OUTRO OVERLAY ================= -->
+      <div id="stage1-npc-overlay" class="stage1-npc-overlay hidden" role="dialog" aria-modal="true" aria-label="Giàng A Dũng dẫn chuyện">
         <canvas id="stage1-npc-canvas" width="1344" height="756"></canvas>
 
         <div id="stage1-npc-dialogue-box" class="stage3-dialogue-box npc-dialogue-box hidden" aria-live="polite">
           <div id="stage1-npc-portrait-frame" class="npc-rpg-portrait-frame" aria-hidden="true">
             <canvas id="stage1-npc-portrait-canvas" width="128" height="128"></canvas>
-            <span class="npc-rpg-portrait-tag">DANH CHỘT</span>
+            <span id="stage1-npc-portrait-tag" class="npc-rpg-portrait-tag">GIÀNG A DŨNG</span>
           </div>
           <div class="npc-rpg-body">
             <p id="stage1-npc-dialogue-text" class="stage3-dialogue-text npc-dialogue-text"></p>
@@ -506,14 +504,14 @@
             </div>
 
             <div class="quiz-top-bar hibit-quiz-topbar">
-              <span id="quiz-badge" class="quiz-badge">CÂU HỎI 1 / 10 • WARM UP KICK OFF</span>
-              <span id="quiz-topic" class="quiz-topic">DỰ ÁN ORION</span>
+              <span id="quiz-badge" class="quiz-badge">CÂU HỎI 1 / 9 • WARM UP KICK OFF</span>
+              <span id="quiz-topic" class="quiz-topic">MÀN HÌNH</span>
             </div>
 
             <div class="quiz-statement-stage">
               <div class="quiz-question-box hibit-statement-box">
                 <p id="quiz-question-text" class="quiz-question-text hibit-statement-text">
-                  Dòng sản phẩm mới năm nay sẽ có <button id="quiz-privacy-chip" class="privacy-display-chip is-masked" type="button" title="Ấn để tắt Privacy Display và hiện đáp án"><span class="privacy-mask-layer" aria-hidden="true"><span class="privacy-dash-bars"><i></i><i></i><i></i><i></i></span></span><span class="privacy-answer-value">4</span></button> phiên bản màu sắc.
+                  Phiên bản cao nhất có màn hình lớn tới <button id="quiz-privacy-chip" class="privacy-display-chip is-masked" type="button" title="Ấn để tắt Privacy Display và hiện đáp án"><span class="privacy-mask-layer" aria-hidden="true"><span class="privacy-dash-bars"><i></i><i></i><i></i><i></i></span></span><span class="privacy-answer-value">6</span></button> .9 inch.
                 </p>
               </div>
               <div class="privacy-hint-line">
@@ -537,6 +535,6 @@
     </div>
   </div>
 
-  <script type="module" src="./game.js?v=123"></script>
+  <script type="module" src="./game.js?v=129"></script>
 </body>
 </html>
