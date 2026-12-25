@@ -1839,9 +1839,7 @@ function triggerStage1RewardAndOutro() {
       audio.playGoddessSummon();
       startNpcStageEvent('stage1_goddess_outro2', () => {
         startPokemonItemReveal('four_light_orbs', () => {
-          startNpcStageEvent('stage1_outro', () => {
-            goBackToStageSelectFromOutro();
-          });
+          goBackToStageSelectFromOutro();
         });
       });
     });
