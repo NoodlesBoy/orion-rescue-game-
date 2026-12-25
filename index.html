@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=65" />
+  <link rel="stylesheet" href="./style.css?v=67" />
 </head>
 <body>
   <div id="arcade-shell">
@@ -68,14 +68,20 @@
         </div>
 
         <div id="npc-dialogue-box" class="stage3-dialogue-box npc-dialogue-box hidden" role="dialog" aria-live="polite">
-          <div class="npc-dlg-header">
-            <div class="stage3-dialogue-speaker npc-speaker-badge">🧭 DANH CHỘT • NGƯỜI ĐỒNG HÀNH JUMANJI</div>
-            <div id="npc-voice-wave" class="npc-voice-wave hidden" aria-hidden="true">
-              <span></span><span></span><span></span><span></span><span></span>
-            </div>
+          <div id="npc-intro-portrait-frame" class="npc-rpg-portrait-frame" aria-hidden="true">
+            <canvas id="npc-intro-portrait-canvas" width="128" height="128"></canvas>
+            <span class="npc-rpg-portrait-tag">DANH CHỘT</span>
           </div>
-          <p id="npc-dialogue-text" class="stage3-dialogue-text npc-dialogue-text"></p>
-          <div id="npc-dialogue-next" class="stage3-dialogue-next">✦ NHẤN MÀN HÌNH ĐỂ BẮT ĐẦU CHỌN NGƯỜI CHƠI ▶ ✦</div>
+          <div class="npc-rpg-body">
+            <div class="npc-dlg-header">
+              <div class="stage3-dialogue-speaker npc-speaker-badge">🧭 DANH CHỘT • NGƯỜI ĐỒNG HÀNH JUMANJI</div>
+              <div id="npc-voice-wave" class="npc-voice-wave hidden" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span>
+              </div>
+            </div>
+            <p id="npc-dialogue-text" class="stage3-dialogue-text npc-dialogue-text"></p>
+            <div id="npc-dialogue-next" class="stage3-dialogue-next">✦ NHẤN MÀN HÌNH ĐỂ BẮT ĐẦU CHỌN NGƯỜI CHƠI ▶ ✦</div>
+          </div>
         </div>
       </section>
 
@@ -460,24 +466,29 @@
       <div id="stage1-npc-overlay" class="stage1-npc-overlay hidden" role="dialog" aria-modal="true" aria-label="Danh Chột dẫn chuyện">
         <canvas id="stage1-npc-canvas" width="1344" height="756"></canvas>
 
-        <div class="npc-intro-topbar">
-          <button id="btn-s1-npc-replay" class="mini-arcade-btn hidden" type="button" title="Nghe lại giọng nói của Danh Chột">
-            🔊 NGHE LẠI
-          </button>
-          <button id="btn-s1-npc-skip" class="mini-arcade-btn" type="button" title="Tiếp tục">
-            TIẾP TỤC ▶
-          </button>
-        </div>
-
         <div id="stage1-npc-dialogue-box" class="stage3-dialogue-box npc-dialogue-box hidden" aria-live="polite">
-          <div class="npc-dlg-header">
-            <div id="stage1-npc-speaker" class="stage3-dialogue-speaker npc-speaker-badge">🧭 DANH CHỘT • BỜ BIỂN SẤM SÉT</div>
-            <div id="stage1-npc-voice-wave" class="npc-voice-wave hidden" aria-hidden="true">
-              <span></span><span></span><span></span><span></span><span></span>
-            </div>
+          <div id="stage1-npc-portrait-frame" class="npc-rpg-portrait-frame" aria-hidden="true">
+            <canvas id="stage1-npc-portrait-canvas" width="128" height="128"></canvas>
+            <span class="npc-rpg-portrait-tag">DANH CHỘT</span>
           </div>
-          <p id="stage1-npc-dialogue-text" class="stage3-dialogue-text npc-dialogue-text"></p>
-          <div id="stage1-npc-dialogue-next" class="stage3-dialogue-next">✦ NHẤN MÀN HÌNH ĐỂ TIẾP TỤC ▶ ✦</div>
+          <div class="npc-rpg-body">
+            <div class="npc-dlg-header">
+              <div id="stage1-npc-speaker" class="stage3-dialogue-speaker npc-speaker-badge">🧭 DANH CHỘT • BỜ BIỂN SẤM SÉT</div>
+              <div class="npc-dlg-actions">
+                <div id="stage1-npc-voice-wave" class="npc-voice-wave hidden" aria-hidden="true">
+                  <span></span><span></span><span></span><span></span><span></span>
+                </div>
+                <button id="btn-s1-npc-replay" class="mini-arcade-btn npc-inline-btn hidden" type="button" title="Nghe lại giọng nói của Danh Chột">
+                  🔊 NGHE LẠI
+                </button>
+                <button id="btn-s1-npc-skip" class="mini-arcade-btn npc-inline-btn" type="button" title="Tiếp tục">
+                  TIẾP TỤC ▶
+                </button>
+              </div>
+            </div>
+            <p id="stage1-npc-dialogue-text" class="stage3-dialogue-text npc-dialogue-text"></p>
+            <div id="stage1-npc-dialogue-next" class="stage3-dialogue-next">✦ NHẤN MÀN HÌNH ĐỂ TIẾP TỤC ▶ ✦</div>
+          </div>
         </div>
       </div>
 
@@ -541,6 +552,6 @@
     </div>
   </div>
 
-  <script type="module" src="./game.js?v=121"></script>
+  <script type="module" src="./game.js?v=122"></script>
 </body>
 </html>

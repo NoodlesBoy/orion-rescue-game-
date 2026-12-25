@@ -3980,15 +3980,110 @@ html, body {
 }
 
 .npc-dialogue-box {
-  bottom: 18px;
+  bottom: 20px;
   width: 1180px;
   max-width: 94%;
   border-color: #ffe26a;
-  padding: 16px 28px 14px;
+  padding: 16px 26px 14px 18px;
+  display: flex;
+  align-items: stretch;
+  gap: 20px;
   box-shadow:
     0 10px 0 #05030d,
     0 0 0 4px #05030d,
     0 0 42px rgba(255, 226, 106, 0.34);
+}
+
+.npc-rpg-portrait-frame {
+  position: relative;
+  width: 138px;
+  height: 138px;
+  flex-shrink: 0;
+  align-self: center;
+  background: #141126;
+  border: 4px solid #ffe26a;
+  box-shadow:
+    0 6px 0 #05030d,
+    0 0 0 3px #05030d,
+    inset 0 0 0 2px rgba(44, 246, 255, 0.25);
+  overflow: hidden;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.npc-rpg-portrait-frame.is-speaking {
+  border-color: #6ef4ff;
+  box-shadow:
+    0 6px 0 #05030d,
+    0 0 0 3px #05030d,
+    0 0 20px rgba(110, 244, 255, 0.45),
+    inset 0 0 0 2px rgba(255, 226, 106, 0.4);
+}
+
+.npc-rpg-portrait-frame.is-cheer {
+  border-color: #ffe26a;
+  box-shadow:
+    0 6px 0 #05030d,
+    0 0 0 3px #05030d,
+    0 0 24px rgba(255, 226, 106, 0.58),
+    inset 0 0 0 2px rgba(255, 246, 194, 0.5);
+}
+
+.npc-rpg-portrait-frame.is-shock {
+  border-color: #ff6b6b;
+  box-shadow:
+    0 6px 0 #05030d,
+    0 0 0 3px #05030d,
+    0 0 24px rgba(255, 92, 92, 0.55),
+    inset 0 0 0 2px rgba(255, 196, 107, 0.45);
+}
+
+.npc-rpg-portrait-frame canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: pixelated;
+}
+
+.npc-rpg-portrait-tag {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 2px 4px 1px;
+  text-align: center;
+  font-family: 'Chakra Petch', sans-serif;
+  font-weight: 800;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: #ffe97a;
+  background: rgba(7, 5, 20, 0.9);
+  border-top: 2px solid rgba(255, 226, 106, 0.78);
+  pointer-events: none;
+}
+
+.npc-dlg-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.npc-inline-btn {
+  padding: 4px 10px !important;
+  font-size: 11px !important;
+  min-height: 26px !important;
+  line-height: 1 !important;
+}
+
+.npc-inline-btn.hidden {
+  display: none !important;
+}
+
+.npc-rpg-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
 }
 
 .npc-dlg-header {
@@ -4039,25 +4134,25 @@ html, body {
 }
 
 .npc-dialogue-text {
-  font-size: 21px;
+  font-size: 20px;
   line-height: 1.44;
-  min-height: 118px;
+  min-height: 98px;
   margin: 0 0 8px;
 }
 
-/* Global NPC Danh Chột Stage Briefing / Outro Overlay */
+/* Global NPC Danh Chột Classic RPG Bottom Dialogue Overlay (non-blocking — stage stays clearly visible!) */
 .stage1-npc-overlay {
   position: absolute;
   inset: 0;
   z-index: 86;
   cursor: pointer;
-  background: radial-gradient(
-    ellipse at 50% 42%,
-    rgba(8, 12, 28, 0.28) 0%,
-    rgba(5, 7, 18, 0.68) 65%,
-    rgba(3, 4, 12, 0.86) 100%
+  background: linear-gradient(
+    180deg,
+    rgba(4, 6, 16, 0.05) 0%,
+    rgba(4, 6, 16, 0.14) 56%,
+    rgba(4, 6, 16, 0.68) 100%
   );
-  animation: fadeOverlayIn 0.22s ease-out;
+  animation: fadeOverlayIn 0.2s ease-out;
 }
 
 .stage1-npc-overlay.hidden {

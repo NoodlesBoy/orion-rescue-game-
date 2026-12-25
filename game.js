@@ -601,6 +601,99 @@ const NPC_TALK_PATTERN = ['talk1', 'talk1', 'idle', 'talk2', 'talk2', 'idle', 't
 function getNpcTalkingFrame(t) {
   return NPC_TALK_PATTERN[Math.floor(Math.max(0, t) * 1.15) % NPC_TALK_PATTERN.length];
 }
+// Exact Muse face-center bust crop coordinates for Classic RPG close-up portrait box (128x128)
+const NPC_PORTRAIT_CROPS = {
+  idle:          { cx: 44, cy: 52, span: 102 },
+  talk1:         { cx: 74, cy: 52, span: 108 },
+  talk2:         { cx: 50, cy: 52, span: 108 },
+  cheer:         { cx: 72, cy: 54, span: 120 },
+  salute:        { cx: 53, cy: 50, span: 104 },
+  shock:         { cx: 50, cy: 54, span: 106 },
+  point_forward: { cx: 88, cy: 54, span: 116 },
+};
+function drawNpcRpgPortrait(canvasId, frameId, frameKey, talking, t) {
+  const cv = document.getElementById(canvasId);
+  if (!cv) return;
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H);
+
+  // Classic RPG HUD navy backdrop with mood-reactive aura
+  const isShock = frameKey === 'shock';
+  const isCheer = frameKey === 'cheer';
+  const isPoint = frameKey === 'point_forward';
+  const bg = ctx.createRadialGradient(W * 0.5, H * 0.42, 8, W * 0.5, H * 0.48, W * 0.72);
+  if (isShock) {
+    bg.addColorStop(0, '#4a1b2c');
+    bg.addColorStop(0.55, '#251026');
+    bg.addColorStop(1, '#110a1e');
+  } else if (isCheer) {
+    bg.addColorStop(0, '#3e2d5c');
+    bg.addColorStop(0.55, '#1e193d');
+    bg.addColorStop(1, '#100c22');
+  } else {
+    bg.addColorStop(0, '#282350');
+    bg.addColorStop(0.6, '#171430');
+    bg.addColorStop(1, '#0e0b1f');
+  }
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // Subtle retro pixel speedlines / grid accents inside portrait frame
+  ctx.fillStyle = isShock ? 'rgba(255, 110, 90, 0.08)' : isCheer ? 'rgba(255, 226, 106, 0.09)' : 'rgba(110, 244, 255, 0.06)';
+  for (let y = 4; y < H; y += 6) ctx.fillRect(0, y, W, 2);
+
+  // Update portrait frame mood border classes
+  const frameEl = document.getElementById(frameId);
+  if (frameEl) {
+    frameEl.classList.toggle('is-speaking', !!talking && !isShock && !isCheer);
+    frameEl.classList.toggle('is-cheer', isCheer);
+    frameEl.classList.toggle('is-shock', isShock);
+  }
+
+  const img = assets.npcDanhChotSheet;
+  const f = NPC_DANH_CHOT_META.frames[frameKey] || NPC_DANH_CHOT_META.frames.idle;
+  if (!img || !img.naturalWidth || !f) return;
+
+  const crop = NPC_PORTRAIT_CROPS[frameKey] || NPC_PORTRAIT_CROPS.idle;
+  const scale = W / crop.span;
+  const shakeX = isShock ? Math.round(Math.sin(t * 36) * 2) : 0;
+  const bobY = talking ? Math.round(Math.sin(t * 5.2) * 1.5) : Math.round(Math.sin(t * 2.1) * 1);
+  const drawW = Math.round(f.w * scale);
+  const drawH = Math.round(f.h * scale);
+  const dx = Math.round(W * 0.5 - crop.cx * scale + shakeX);
+  const dy = Math.round(H * 0.46 - crop.cy * scale + bobY);
+
+  ctx.save();
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(img, f.x, f.y, f.w, f.h, dx, dy, drawW, drawH);
+  ctx.restore();
+
+  // Subtle crisp pixel highlight glint on top-left corner when cheering or pointing
+  if (isCheer || isPoint) {
+    const pulse = 0.45 + 0.5 * Math.abs(Math.sin(t * 5.5));
+    ctx.fillStyle = `rgba(255, 240, 150, ${pulse.toFixed(2)})`;
+    ctx.fillRect(10, 10, 6, 2);
+    ctx.fillRect(12, 8, 2, 6);
+    ctx.fillRect(W - 18, 16, 4, 2);
+    ctx.fillRect(W - 17, 15, 2, 4);
+  }
+}
+function getNpcStagePortraitFrame(eventKey, progress, talking, t) {
+  const key = String(eventKey || '');
+  if (!talking && progress >= 1) return 'point_forward';
+  if (key === 'stage3_outro') {
+    if (progress < 0.28) return 'shock';
+    if (progress > 0.84) return 'point_forward';
+  } else if (key === 'stage1_outro' || key === 'stage2_outro') {
+    if (progress < 0.22) return 'cheer';
+    if (progress > 0.84) return 'point_forward';
+  } else {
+    if (progress < 0.14) return 'salute';
+    if (progress > 0.84) return 'point_forward';
+  }
+  return talking ? getNpcTalkingFrame(t) : 'idle';
+}
 function drawNpcFrame(ctx, frameKey, footX, footY, targetH) {
   const img = assets.npcDanhChotSheet;
   const f = NPC_DANH_CHOT_META.frames[frameKey] || NPC_DANH_CHOT_META.frames.idle;
@@ -1340,24 +1433,23 @@ function startNpcStageEvent(eventKey, onComplete = null) {
   audio.stopStage1NpcVoice();
   s1n.active = true;
   s1n.eventKey = eventKey;
-  s1n.phase = 'walk_in';
+  s1n.phase = 'idle';
   s1n.t = 0;
   s1n.typedChars = 0;
   s1n.voiceStarted = false;
   s1n.dust = [];
   s1n.onComplete = onComplete;
   const ov = document.getElementById('stage1-npc-overlay');
-  const dlg = document.getElementById('stage1-npc-dialogue-box');
   const spk = document.getElementById('stage1-npc-speaker');
   const nxt = document.getElementById('stage1-npc-dialogue-next');
-  const replayBtn = document.getElementById('btn-s1-npc-replay');
   const wave = document.getElementById('stage1-npc-voice-wave');
   if (spk) spk.textContent = spec.speaker;
   if (nxt) nxt.textContent = spec.nextPrompt;
   if (ov) ov.classList.remove('hidden');
-  if (dlg) dlg.classList.add('hidden');
-  if (replayBtn) replayBtn.classList.add('hidden');
   if (wave) wave.classList.add('hidden');
+  if (stage1NpcCtx) stage1NpcCtx.clearRect(0, 0, VIEW_W, VIEW_H);
+  // Classic RPG Option 2: open portrait dialogue box immediately at the bottom without blocking center stage!
+  enterStage1NpcSpeechPhase();
 }
 
 function startStage1NpcBriefing() {
@@ -1406,89 +1498,25 @@ function advanceStage1NpcBriefing() {
 
 function updateAndDrawStage1Npc(dt) {
   const s1n = state.stage1Npc;
-  if (!s1n.active || !stage1NpcCtx) return;
-  const ctx = stage1NpcCtx;
+  if (!s1n.active) return;
   const spec = getActiveNpcEventScript();
   s1n.t += dt;
 
-  const WALK_DUR = spec.runIn ? 0.68 : 0.85;
-  let nx = 672;
-  let ny = 528;
-  let drawH = 304;
-  let npcFrame = 'idle';
-  let hopY = 0;
+  if (stage1NpcCtx) stage1NpcCtx.clearRect(0, 0, VIEW_W, VIEW_H);
 
-  if (s1n.phase === 'walk_in') {
-    const p = clamp(s1n.t / WALK_DUR, 0, 1);
-    const e = easeInOutCubic(p);
-    nx = lerp(spec.runIn ? 140 : 290, 672, e);
-    ny = lerp(552, 528, e);
-    drawH = lerp(276, 304, e);
-    const walkSeq = ['walk0', 'walk1', 'walk2', 'walk3'];
-    npcFrame = walkSeq[Math.floor(s1n.t * (spec.runIn ? 13 : 9)) % 4];
-    hopY = -Math.abs(Math.sin(s1n.t * (spec.runIn ? 20 : 14))) * (spec.runIn ? 12 : 8);
-    if (Math.random() < dt * (spec.runIn ? 24 : 14)) {
-      s1n.dust.push({
-        x: nx - 18,
-        y: ny - 4,
-        vx: -28 - Math.random() * 44,
-        vy: -14 - Math.random() * 24,
-        size: spec.runIn ? 8 : 6,
-        life: 0.4,
-        maxLife: 0.4,
-        color: '#f0d7a0',
-      });
-    }
-    if (p >= 1) {
-      enterStage1NpcSpeechPhase();
-    }
-  } else if (s1n.phase === 'speech') {
+  if (s1n.phase === 'speech') {
     if (s1n.typedChars < spec.text.length) {
       s1n.typedChars = Math.min(spec.text.length, s1n.typedChars + dt * 28);
       const txt = document.getElementById('stage1-npc-dialogue-text');
       if (txt) txt.textContent = spec.text.slice(0, Math.floor(s1n.typedChars));
     }
     const talking = audio.isStage1NpcVoicePlaying() || s1n.typedChars < spec.text.length;
-    const isShockBeat = /stage3/.test(String(s1n.eventKey || '')) && s1n.typedChars < spec.text.length * 0.25;
-    npcFrame = isShockBeat ? 'shock' : (talking ? getNpcTalkingFrame(s1n.t) : 'idle');
-    hopY = talking ? Math.sin(state.time * 3.2) * 1.5 : Math.sin(state.time * 2.0) * 1.2;
+    const progress = spec.text.length ? s1n.typedChars / spec.text.length : 1;
+    const portraitFrame = getNpcStagePortraitFrame(s1n.eventKey, progress, talking, s1n.t);
+    drawNpcRpgPortrait('stage1-npc-portrait-canvas', 'stage1-npc-portrait-frame', portraitFrame, talking, state.time);
     const wave = document.getElementById('stage1-npc-voice-wave');
     if (wave) wave.classList.toggle('hidden', !audio.isStage1NpcVoicePlaying());
   }
-
-  for (let i = s1n.dust.length - 1; i >= 0; i--) {
-    const d = s1n.dust[i];
-    d.x += d.vx * dt;
-    d.y += d.vy * dt;
-    d.life -= dt;
-    if (d.life <= 0) s1n.dust.splice(i, 1);
-  }
-
-  ctx.clearRect(0, 0, VIEW_W, VIEW_H);
-
-  // Subtle golden explorer spotlight halo behind Danh Chột
-  const halo = ctx.createRadialGradient(nx, ny - 150, 20, nx, ny - 150, 220);
-  halo.addColorStop(0, 'rgba(255, 226, 106, 0.24)');
-  halo.addColorStop(0.55, 'rgba(44, 246, 255, 0.08)');
-  halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
-  ctx.fillStyle = halo;
-  ctx.beginPath();
-  ctx.arc(nx, ny - 150, 220, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Sand dust puffs
-  for (const d of s1n.dust) {
-    ctx.fillStyle = d.color;
-    ctx.globalAlpha = clamp(d.life / d.maxLife, 0, 1) * 0.85;
-    ctx.fillRect(Math.round(d.x / 2) * 2, Math.round(d.y / 2) * 2, d.size, d.size);
-  }
-  ctx.globalAlpha = 1;
-
-  // Soft rounded elliptical ground contact shadow under Danh Chột
-  drawSoftEllipseShadow(ctx, nx, ny - 2, 68, 16, 0.54);
-
-  // NPC Danh Chột sprite (12-frame sheet: walk/idle/talk1/talk2 + event poses)
-  drawNpcFrame(ctx, npcFrame, nx, ny + hopY, drawH);
 }
 
 function drawSoftEllipseShadow(ctx, cx, cy, rx, ry, alpha = 0.52) {
@@ -1814,7 +1842,7 @@ function updateAndDrawNpcIntro(dt) {
         hopY = -Math.abs(Math.sin(ni.t * 13)) * 8;
       }
     } else {
-      // Speaking center-stage: natural calm talk gestures (hold ~1.7s, relax to idle between hands) + salute/cheer/point beats
+      // Speaking center-stage: natural calm talk gestures + synced RPG close-up portrait
       const talking = audio.isNpcVoicePlaying() || ni.typedChars < NPC_INTRO_SPEECH.length;
       const speechP = NPC_INTRO_SPEECH.length ? ni.typedChars / NPC_INTRO_SPEECH.length : 1;
       if (!talking && speechP >= 1) npcFrame = 'point_forward';
@@ -1822,6 +1850,7 @@ function updateAndDrawNpcIntro(dt) {
       else if (speechP > 0.82 && speechP < 0.95) npcFrame = 'cheer';
       else npcFrame = talking ? getNpcTalkingFrame(ni.t) : 'idle';
       hopY = talking ? Math.sin(state.time * 3.2) * 1.5 : Math.sin(state.time * 2.0) * 1.2;
+      drawNpcRpgPortrait('npc-intro-portrait-canvas', 'npc-intro-portrait-frame', npcFrame, talking, state.time);
     }
 
     // Soft rounded elliptical contact shadow under Danh Chột's boots
