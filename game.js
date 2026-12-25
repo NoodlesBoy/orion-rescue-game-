@@ -520,6 +520,8 @@ const state = {
     memoryAssembling: false,
     memoryAssembleStart: 0,
     memoryTimers: [],
+    typedChars: 0,
+    typedPhase: '',
   },
   npcIntro: {
     phase: 'idle', // 'idle' | 'jeep_drive' | 'step_out' | 'speech'
@@ -6836,6 +6838,8 @@ function getStage3Dialogue(phase) {
   if (phase === 'chief_team_line') {
     return {
       speaker: '⚔️ S TEAM',
+      portraitKind: 's_team',
+      portraitTag: 'S TEAM',
       isShaman: false,
       text: 'Xin chào Tù trưởng Mỹ ! Chúng tôi đã gom đủ 3 vật tế đúng như nghi lễ yêu cầu. Xin tù trưởng hãy giúp chúng tôi làm phép để quay trở về. Cả buổi lễ Kick-Off đang đợi chúng tôi !',
       nextHint: '✦ NHẤN MÀN HÌNH ĐỂ TIẾP TỤC ✦',
@@ -6844,6 +6848,8 @@ function getStage3Dialogue(phase) {
   if (phase === 'chief_forget') {
     return {
       speaker: '🪶 TÙ TRƯỞNG MỸ',
+      portraitKind: 'chief_my',
+      portraitTag: 'TÙ TRƯỞNG MỸ',
       isShaman: true,
       text: 'Muốn được trở về thì bảo vật là chưa đủ đâu. Chúng ta sẽ cần phải tìm được thần chú nữa. Thần chú đó là...là....là....\nSao tự dưng ta không nhớ ra câu thần chú thế nhỉ. Các bạn PS ơi ! Các bạn giúp ta với:',
       nextHint: '✦ NHẤN MÀN HÌNH ĐỂ XEM LUẬT CHƠI ✦',
@@ -6852,12 +6858,138 @@ function getStage3Dialogue(phase) {
   if (phase === 'altar_team_line') {
     return {
       speaker: '⚔️ S TEAM',
+      portraitKind: 's_team',
+      portraitTag: 'S TEAM',
       isShaman: false,
       text: `Xin chào thầy mo ${trainerName}, chúng tôi đã thu thập được kí ức của tù trưởng Mỹ. Xin thầy mo hãy giúp chúng tôi tìm ra câu thần chú`,
       nextHint: '✦ NHẤN MÀN HÌNH ĐỂ CHỌN THÙNG KÍ ỨC ✦',
     };
   }
   return null;
+}
+
+// Live animated Classic RPG close-up portrait renderer for Stage 3 & Stage 4 dialogue box (S Team / Tù Trưởng Mỹ)
+function drawStage3RpgPortrait(dlg, talking, t) {
+  const cv = document.getElementById('stage3-dialogue-portrait-canvas');
+  if (!cv || !dlg) return;
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const isChief = dlg.portraitKind === 'chief_my';
+  const bg = ctx.createRadialGradient(W * 0.5, H * 0.42, 8, W * 0.5, H * 0.48, W * 0.72);
+  if (isChief) {
+    bg.addColorStop(0, '#472c58');
+    bg.addColorStop(0.55, '#22183c');
+    bg.addColorStop(1, '#100c22');
+  } else {
+    bg.addColorStop(0, '#1e355c');
+    bg.addColorStop(0.58, '#141a38');
+    bg.addColorStop(1, '#0d0c20');
+  }
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // Subtle retro pixel scanlines matching Danh Chột's RPG portrait
+  ctx.fillStyle = isChief ? 'rgba(255, 226, 106, 0.08)' : 'rgba(110, 244, 255, 0.07)';
+  for (let y = 4; y < H; y += 6) ctx.fillRect(0, y, W, 2);
+
+  const frameEl = document.getElementById('stage3-dialogue-portrait-frame');
+  if (frameEl) {
+    frameEl.classList.toggle('is-speaking', !isChief && !!talking);
+    frameEl.classList.toggle('is-cheer', isChief);
+    frameEl.classList.remove('is-shock');
+  }
+  const tagEl = document.getElementById('stage3-dialogue-portrait-tag');
+  if (tagEl && dlg.portraitTag) tagEl.textContent = dlg.portraitTag;
+
+  const bobY = talking ? Math.round(Math.sin(t * 4.8) * 1.5) : Math.round(Math.sin(t * 2.0) * 1);
+
+  if (isChief) {
+    // Tù Trưởng Mỹ close-up bust from assets.stage3ThayMySheet (908x380, 4 frames, face around x=109, y=128)
+    const sh = assets.stage3ThayMySheet;
+    if (sh && sh.naturalWidth) {
+      const fCount = 4;
+      const fW = Math.floor(sh.naturalWidth / fCount);
+      const fH = sh.naturalHeight;
+      const fIdx = talking ? (Math.floor(t * 1.9) % fCount) : 0;
+      // Crop close-up around headdress + expressive face + robe collar, flipped facing RIGHT!
+      const cropSpan = 172;
+      const scale = W / cropSpan;
+      const drawW = Math.round(fW * scale);
+      const drawH = Math.round(fH * scale);
+      ctx.save();
+      ctx.imageSmoothingEnabled = false;
+      ctx.translate(Math.round(W * 0.52), Math.round(H * 0.56 + bobY));
+      ctx.scale(-1, 1); // Face RIGHT toward dialogue text!
+      ctx.drawImage(
+        sh,
+        fIdx * fW, 0, fW, fH,
+        Math.round(-106 * scale),
+        Math.round(-134 * scale),
+        drawW,
+        drawH
+      );
+      ctx.restore();
+
+      // Playful floating golden pixel '?' thought spark while Tù Trưởng Mỹ forgets the spell!
+      const qBob = Math.round(Math.sin(t * 4.5) * 3);
+      ctx.fillStyle = '#070514';
+      ctx.font = '900 22px "Chakra Petch", sans-serif';
+      ctx.fillText('?', W - 26, 30 + qBob);
+      ctx.fillStyle = '#ffe26a';
+      ctx.fillText('?', W - 28, 28 + qBob);
+    }
+    return;
+  }
+
+  // S TEAM live squad RPG portrait: Active lead RFM (left-back) + Active lead Team Leader (right-front)
+  const s3 = state.stage3;
+  const rfmActor = (s3.actors || []).find((a) => a.kind === 'rfm');
+  const activeRoster = getActiveRoster();
+  const leadHero = activeRoster[0] || ROSTER[0];
+  const talkBeat = talking ? (Math.floor(t * 1.8) % 2 === 0) : false;
+
+  ctx.save();
+  ctx.imageSmoothingEnabled = false;
+
+  // 1) Lead RFM bust on left-back (if any RFM is active in this region)
+  if (rfmActor) {
+    const rfmImg = assets.rfmAtlases && assets.rfmAtlases[rfmActor.slug];
+    const rfmMeta = RFM_ATLAS_META[rfmActor.slug];
+    if (rfmImg && rfmImg.naturalWidth && rfmMeta) {
+      const f = rfmMeta.frames[talkBeat ? 'talk' : 'idle'] || rfmMeta.frames.idle;
+      const scale = (W / 128) * 1.04;
+      const dw = Math.round(f.w * scale);
+      const dh = Math.round(f.h * scale);
+      const anchorX = f.anchorX ?? 0.5;
+      ctx.drawImage(rfmImg, f.x, f.y, f.w, f.h, Math.round(W * 0.30 - dw * anchorX), Math.round(14 + bobY), dw, dh);
+    } else {
+      const capFree = assets.stage2Captives[rfmActor.slug] && assets.stage2Captives[rfmActor.slug].free;
+      if (capFree && capFree.naturalWidth) {
+        const dh = Math.round(H * 1.72);
+        const dw = Math.round(dh * (capFree.naturalWidth / capFree.naturalHeight));
+        ctx.drawImage(capFree, Math.round(W * 0.30 - dw * 0.5), Math.round(14 + bobY), dw, dh);
+      }
+    }
+  }
+
+  // 2) Lead Team Leader bust on right-front (or centered if no RFM)
+  if (leadHero) {
+    const atlas = assets.atlases[leadHero.id];
+    const meta = ATLAS_META[leadHero.id];
+    if (atlas && atlas.naturalWidth && meta) {
+      const f = meta.frames[talkBeat ? 'talk' : 'idle_alt'] || meta.frames.walk0;
+      const scale = (W / (rfmActor ? 114 : 104));
+      const dw = Math.round(f.w * scale);
+      const dh = Math.round(f.h * scale);
+      const anchorX = f.anchorX ?? 0.5;
+      const cx = rfmActor ? W * 0.68 : W * 0.50;
+      ctx.drawImage(atlas, f.x, f.y, f.w, f.h, Math.round(cx - dw * anchorX), Math.round(10 + bobY), dw, dh);
+    }
+  }
+
+  ctx.restore();
 }
 
 function getStage4CrateRects() {
@@ -7274,14 +7406,22 @@ function syncStage3Ui() {
 
   const dlg = getStage3Dialogue(s3.phase);
   if (dlg && box) {
+    const isNewLine = s3.typedPhase !== s3.phase;
+    if (isNewLine) {
+      s3.typedPhase = s3.phase;
+      s3.typedChars = 0;
+    }
     box.classList.remove('hidden');
     box.classList.toggle('is-shaman', !!dlg.isShaman);
     box.classList.toggle('is-spell-only', !!dlg.isSpellOnly);
     if (speakerEl) speakerEl.textContent = dlg.speaker;
-    if (textEl) textEl.textContent = dlg.text;
+    if (textEl) textEl.textContent = dlg.text.slice(0, Math.floor(s3.typedChars));
     if (nextEl) nextEl.textContent = dlg.nextHint;
     if (hint) hint.classList.add('hidden');
+    drawStage3RpgPortrait(dlg, s3.typedChars < dlg.text.length, state.time);
   } else {
+    s3.typedPhase = '';
+    s3.typedChars = 0;
     if (box) box.classList.remove('is-spell-only');
     if (box) box.classList.add('hidden');
     if (hint) {
@@ -7361,6 +7501,8 @@ function resetStage3State(mode = 'chief_house') {
   s3.dust = [];
   s3.flashAlpha = 0.3;
   s3.completed = false;
+  s3.typedChars = 0;
+  s3.typedPhase = '';
   s3.skyConstellationSounded = false;
   s3.skySparkles = [];
   syncStage3Ui();
@@ -7413,6 +7555,16 @@ function advanceStage3Phase(clickX = null, clickY = null) {
   if (tut && !tut.classList.contains('hidden')) return;
   const memOv = document.getElementById('stage4-memory-overlay');
   if (memOv && !memOv.classList.contains('hidden')) return;
+
+  // If a Stage 3/4 RPG dialogue is still typing out, first click completes the line cleanly!
+  const activeDlg = getStage3Dialogue(s3.phase);
+  if (activeDlg && s3.typedChars < activeDlg.text.length) {
+    s3.typedChars = activeDlg.text.length;
+    const textEl = document.getElementById('stage3-dialogue-text');
+    if (textEl) textEl.textContent = activeDlg.text;
+    audio.playClick();
+    return;
+  }
 
   if (s3.mode === 'chief_house') {
     // STAGE 3: NHÀ TÙ TRƯỞNG
@@ -7491,6 +7643,17 @@ function advanceStage3Phase(clickX = null, clickY = null) {
 function updateStage3(dt) {
   const s3 = state.stage3;
   s3.phaseTime += dt;
+
+  // Live Classic RPG typewriter & animated close-up portrait update for Stage 3 & Stage 4 dialogue box
+  const activeDlg = getStage3Dialogue(s3.phase);
+  if (activeDlg) {
+    if (s3.typedChars < activeDlg.text.length) {
+      s3.typedChars = Math.min(activeDlg.text.length, s3.typedChars + dt * 44);
+      const textEl = document.getElementById('stage3-dialogue-text');
+      if (textEl) textEl.textContent = activeDlg.text.slice(0, Math.floor(s3.typedChars));
+    }
+    drawStage3RpgPortrait(activeDlg, s3.typedChars < activeDlg.text.length, state.time);
+  }
   if (s3.flashAlpha > 0) {
     s3.flashAlpha = Math.max(0, s3.flashAlpha - dt * 2.1);
   }
