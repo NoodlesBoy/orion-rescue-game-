@@ -1,4 +1,4 @@
-import { audio } from './audio.js?v=140';
+import { audio } from './audio.js?v=143';
 
 // ============================================================================
 // CONSTANTS & CHARACTER ROSTER (9 Orion heroes in matching black polo uniform)
@@ -539,14 +539,17 @@ const state = {
   },
   stage2Intro: {
     active: false,
-    phase: 'idle', // 'idle' | 'dung_spot' | 'dung_walk' | 'tribal_talk' | 'dung_confused'
+    mode: 'intro', // 'intro' | 'outro'
+    phase: 'idle', // intro: 'dung_spot'|'dung_walk'|'tribal_talk'|'dung_confused'; outro: 'outro_dung1'|'outro_tribal_babble'|'outro_give_bread'|'outro_tribal_vn'|'outro_dung2'
     t: 0,
     typedChars: 0,
     voiceStarted: false,
+    breadSounded: false,
     dust: [],
     fireflies: [],
     glyphs: [],
     questions: [],
+    breadSparks: [],
     onComplete: null,
   },
   itemReward: {
@@ -676,7 +679,7 @@ function drawNpcRpgPortrait(canvasId, frameId, frameKey, talking, t, speakerType
       ctx.fillRect(10, 12, 6, 2); ctx.fillRect(12, 10, 2, 6);
       ctx.fillStyle = `rgba(196, 120, 255, ${(0.9 - pulse * 0.4).toFixed(2)})`;
       ctx.fillRect(W - 18, 18, 6, 2); ctx.fillRect(W - 16, 16, 2, 6);
-    } else if (isTribal && talking) {
+    } else if (isTribal && talking && state.stage2Intro.phase !== 'outro_tribal_vn') {
       ctx.save();
       ctx.font = '800 16px "Chakra Petch", sans-serif';
       ctx.fillStyle = '#ffdf73';
@@ -684,6 +687,12 @@ function drawNpcRpgPortrait(canvasId, frameId, frameKey, talking, t, speakerType
       ctx.fillStyle = '#6ef4ff';
       ctx.fillText('#?', W - 26, 24 + Math.round(Math.cos(t * 6.5) * 2));
       ctx.restore();
+    } else if (isTribal && state.stage2Intro.phase === 'outro_tribal_vn') {
+      const sp = 0.5 + 0.5 * Math.sin(t * 7);
+      ctx.fillStyle = `rgba(255, 230, 106, ${(0.55 + sp * 0.45).toFixed(2)})`;
+      ctx.fillRect(10, 14, 6, 2); ctx.fillRect(12, 12, 2, 6);
+      ctx.fillStyle = `rgba(44, 246, 255, ${(0.95 - sp * 0.4).toFixed(2)})`;
+      ctx.fillRect(W - 18, 16, 6, 2); ctx.fillRect(W - 16, 14, 2, 6);
     } else if (isShock && (frameKey === 'confused_blink' || frameKey === 'confused_scratch')) {
       ctx.save();
       ctx.font = '800 20px "Chakra Petch", sans-serif';
@@ -766,14 +775,20 @@ function drawNpcFrame(ctx, frameKey, footX, footY, targetH) {
   ctx.drawImage(img, f.x, f.y, f.w, f.h, Math.round(footX - dw * (f.anchorX ?? 0.5)), Math.round(footY - dh), dw, dh);
   ctx.restore(); return true;
 }
-function drawTribalWomanFrame(ctx, frameKey, footX, footY, targetH) {
+function drawTribalWomanFrame(ctx, frameKey, footX, footY, targetH, facing = 1) {
   const img = assets.npcTribalWomanSheet;
   const f = NPC_TRIBAL_WOMAN_META.frames[frameKey] || NPC_TRIBAL_WOMAN_META.frames.idle;
   if (!img || !img.naturalWidth || !f) return false;
   const scale = targetH / (NPC_TRIBAL_WOMAN_META.standH || 360);
   const dw = Math.round(f.w * scale), dh = Math.round(f.h * scale);
   ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(img, f.x, f.y, f.w, f.h, Math.round(footX - dw * (f.anchorX ?? 0.5)), Math.round(footY - dh), dw, dh);
+  if (facing === -1) {
+    ctx.translate(Math.round(footX), Math.round(footY));
+    ctx.scale(-1, 1);
+    ctx.drawImage(img, f.x, f.y, f.w, f.h, -Math.round(dw * (f.anchorX ?? 0.5)), -dh, dw, dh);
+  } else {
+    ctx.drawImage(img, f.x, f.y, f.w, f.h, Math.round(footX - dw * (f.anchorX ?? 0.5)), Math.round(footY - dh), dw, dh);
+  }
   ctx.restore(); return true;
 }
 
@@ -1394,6 +1409,10 @@ const STAGE2_INTRO_LINES = {
   dung_spot: 'Chúng ta đã hoàn thành thử thách đầu tiên, giải cứu được các anh Team Leader. Nhưng các anh RFM đâu rồi nhỉ ? Chúng ta phải nhanh chóng tìm các anh và tìm đường để thoát khỏi hòn đảo này thôi ! Ồ đằng kia có người dân bản địa kìa....Chúng ta lại hỏi họ xem sao !',
   tribal_talk: '@!#§¤¿¡?! ∆ΩΨ@#%§! ✦#@?★&%∑! Ω◈!@#§∞❖?! %&@#✦∆※!',
   dung_confused: 'Ủa ? Cô ấy vừa nói gì thế ? Để mình tra từ điển xem sao',
+  outro_dung1: 'Tuyệt vời! Tất cả chúng ta đã đoàn tụ với nhau và giành được vật phẩm Bánh Mì Chuyển Ngữ. Nhưng chúng ta vẫn chưa biết làm sao để thoát khỏi hoang đảo. Chúng ta thử hỏi người bản địa xem có cách nào không !',
+  outro_tribal_babble: '@!#§¤¿¡?! ∆ΩΨ@#%§! ✦#@?★&%∑! Ω◈!@#§∞❖?! %&@#✦∆※!',
+  outro_tribal_vn: 'Đã bảo là ngồi trong nồi 1 lúc nữa nước ấm lên rồi thì mới bỏ lá thuốc vào được, tôi nói các ông không hiểu ah ? Ngồi yên đi thì mới khoẻ lại được...',
+  outro_dung2: 'Ồ hoá ra là người dân làng này đang muốn chữa thương cho các anh RFM...Chúng ta hiểu lầm họ rồi. Cô gì ơi, cô dẫn chúng tôi đi gặp trưởng làng được không ?',
 };
 const STAGE2_TRIBAL_GLYPH_POOL = ['@', '!', '#', '§', '¤', '¿', '¡', '∆', 'Ω', 'Ψ', '✦', '❖', '◈', '※', '∑', '%', '&', '?!'];
 
@@ -1418,8 +1437,10 @@ function enterStage2IntroPhase(phase) {
   s2i.t = 0;
   s2i.typedChars = 0;
   s2i.voiceStarted = false;
+  s2i.breadSounded = false;
   s2i.glyphs = [];
   s2i.questions = [];
+  s2i.breadSparks = [];
 
   const dlg = document.getElementById('stage2-intro-dialogue-box');
   if (phase === 'dung_spot') {
@@ -1438,19 +1459,42 @@ function enterStage2IntroPhase(phase) {
     setStage2IntroDialogue('dung', 'GIÀNG A DŨNG', false);
     s2i.voiceStarted = true;
     audio.playNpcClip('stage2_intro2');
+  } else if (phase === 'outro_dung1') {
+    setStage2IntroDialogue('dung', 'GIÀNG A DŨNG', false);
+    s2i.voiceStarted = true;
+    audio.playNpcClip('stage2_outro1');
+  } else if (phase === 'outro_tribal_babble') {
+    setStage2IntroDialogue('tribal', 'NỮ THỔ DÂN', true);
+    s2i.voiceStarted = true;
+    audio.playNpcClip('stage2_tribal');
+  } else if (phase === 'outro_give_bread') {
+    if (dlg) dlg.classList.add('hidden');
+    audio.stopStage1NpcVoice();
+    audio.playClick();
+  } else if (phase === 'outro_tribal_vn') {
+    setStage2IntroDialogue('tribal', 'NỮ THỔ DÂN', false);
+    s2i.voiceStarted = true;
+    audio.playNpcClip('stage2_tribal_vn');
+  } else if (phase === 'outro_dung2') {
+    setStage2IntroDialogue('dung', 'GIÀNG A DŨNG', false);
+    s2i.voiceStarted = true;
+    audio.playNpcClip('stage2_outro2');
   }
 }
 
-function startStage2VillageGateIntro(onComplete = null) {
+function initStage2VillageGateCutscene(mode, firstPhase, onComplete = null) {
   clearPendingRewardTimer();
   const s2i = state.stage2Intro;
   audio.stopBgm(false);
   audio.stopStage1NpcVoice();
   s2i.active = true;
+  s2i.mode = mode;
   s2i.onComplete = onComplete;
   s2i.dust = [];
   s2i.glyphs = [];
   s2i.questions = [];
+  s2i.breadSparks = [];
+  s2i.breadSounded = false;
   s2i.fireflies = Array.from({ length: 24 }, () => ({
     x: Math.random() * VIEW_W,
     y: 70 + Math.random() * 440,
@@ -1462,7 +1506,15 @@ function startStage2VillageGateIntro(onComplete = null) {
   const ov = document.getElementById('stage2-intro-overlay');
   if (ov) ov.classList.remove('hidden');
   document.body.classList.add('stage2-intro-open');
-  enterStage2IntroPhase('dung_spot');
+  enterStage2IntroPhase(firstPhase);
+}
+
+function startStage2VillageGateIntro(onComplete = null) {
+  initStage2VillageGateCutscene('intro', 'dung_spot', onComplete);
+}
+
+function startStage2VillageGateOutro(onComplete = null) {
+  initStage2VillageGateCutscene('outro', 'outro_dung1', onComplete);
 }
 
 function finishStage2VillageGateIntro(silent = false, invokeCallback = true) {
@@ -1471,6 +1523,7 @@ function finishStage2VillageGateIntro(silent = false, invokeCallback = true) {
   const cb = s2i.onComplete;
   s2i.active = false;
   s2i.phase = 'idle';
+  s2i.mode = 'intro';
   s2i.onComplete = null;
   audio.stopStage1NpcVoice();
   const ov = document.getElementById('stage2-intro-overlay');
@@ -1486,43 +1539,60 @@ function advanceStage2VillageGateIntro() {
   const s2i = state.stage2Intro;
   if (!s2i.active) return;
 
-  if (s2i.phase === 'dung_spot') {
-    const line = STAGE2_INTRO_LINES.dung_spot;
-    if (s2i.typedChars < line.length) {
+  const completeLineIfTyping = (key) => {
+    const line = STAGE2_INTRO_LINES[key];
+    if (line && s2i.typedChars < line.length) {
       s2i.typedChars = line.length;
       const txt = document.getElementById('stage2-intro-dialogue-text');
       if (txt) txt.textContent = line;
-      return;
+      return true;
     }
+    return false;
+  };
+
+  // --- INTRO MODE ---
+  if (s2i.phase === 'dung_spot') {
+    if (completeLineIfTyping('dung_spot')) return;
     enterStage2IntroPhase('dung_walk');
     return;
   }
-
   if (s2i.phase === 'dung_walk') {
     if (s2i.t > 0.25) enterStage2IntroPhase('tribal_talk');
     return;
   }
-
   if (s2i.phase === 'tribal_talk') {
-    const line = STAGE2_INTRO_LINES.tribal_talk;
-    if (s2i.typedChars < line.length) {
-      s2i.typedChars = line.length;
-      const txt = document.getElementById('stage2-intro-dialogue-text');
-      if (txt) txt.textContent = line;
-      return;
-    }
+    if (completeLineIfTyping('tribal_talk')) return;
     enterStage2IntroPhase('dung_confused');
     return;
   }
-
   if (s2i.phase === 'dung_confused') {
-    const line = STAGE2_INTRO_LINES.dung_confused;
-    if (s2i.typedChars < line.length) {
-      s2i.typedChars = line.length;
-      const txt = document.getElementById('stage2-intro-dialogue-text');
-      if (txt) txt.textContent = line;
-      return;
-    }
+    if (completeLineIfTyping('dung_confused')) return;
+    finishStage2VillageGateIntro(false, true);
+    return;
+  }
+
+  // --- OUTRO MODE (Return to Village Gate + Bánh Mì Chuyển Ngữ) ---
+  if (s2i.phase === 'outro_dung1') {
+    if (completeLineIfTyping('outro_dung1')) return;
+    enterStage2IntroPhase('outro_tribal_babble');
+    return;
+  }
+  if (s2i.phase === 'outro_tribal_babble') {
+    if (completeLineIfTyping('outro_tribal_babble')) return;
+    enterStage2IntroPhase('outro_give_bread');
+    return;
+  }
+  if (s2i.phase === 'outro_give_bread') {
+    if (s2i.t > 0.35) enterStage2IntroPhase('outro_tribal_vn');
+    return;
+  }
+  if (s2i.phase === 'outro_tribal_vn') {
+    if (completeLineIfTyping('outro_tribal_vn')) return;
+    enterStage2IntroPhase('outro_dung2');
+    return;
+  }
+  if (s2i.phase === 'outro_dung2') {
+    if (completeLineIfTyping('outro_dung2')) return;
     finishStage2VillageGateIntro(false, true);
   }
 }
@@ -1534,14 +1604,17 @@ function updateAndDrawStage2Intro(dt) {
   s2i.t += dt;
 
   const WALK_DUR = 1.45;
+  const GIVE_BREAD_DUR = 3.05;
   if (s2i.phase === 'dung_walk' && s2i.t >= WALK_DUR) {
     enterStage2IntroPhase('tribal_talk');
+  } else if (s2i.phase === 'outro_give_bread' && s2i.t >= GIVE_BREAD_DUR) {
+    enterStage2IntroPhase('outro_tribal_vn');
   }
 
   // Typewriter progression for speech phases
   const activeLine = STAGE2_INTRO_LINES[s2i.phase];
   if (activeLine && s2i.typedChars < activeLine.length) {
-    const speed = s2i.phase === 'tribal_talk' ? 32 : 28;
+    const speed = (s2i.phase === 'tribal_talk' || s2i.phase === 'outro_tribal_babble') ? 32 : 28;
     s2i.typedChars = Math.min(activeLine.length, s2i.typedChars + dt * speed);
     const txt = document.getElementById('stage2-intro-dialogue-text');
     if (txt) txt.textContent = activeLine.slice(0, Math.floor(s2i.typedChars));
@@ -1549,6 +1622,7 @@ function updateAndDrawStage2Intro(dt) {
 
   const talking = audio.isStage1NpcVoicePlaying() || (activeLine ? s2i.typedChars < activeLine.length : false);
   const progress = activeLine && activeLine.length ? s2i.typedChars / activeLine.length : 1;
+  const isOutro = s2i.mode === 'outro';
 
   // 1) Draw Village Gate Background (1344x756)
   ctx.clearRect(0, 0, VIEW_W, VIEW_H);
@@ -1586,20 +1660,18 @@ function updateAndDrawStage2Intro(dt) {
   }
   ctx.globalAlpha = 1;
 
-  // 2) Compute character positions & animation frames across all 4 phases
+  // 2) Compute character positions & animation frames across Intro & Outro phases
   let dungX = 290, dungY = 548, dungH = 278, dungFrame = 'idle', dungHop = 0;
   let twX = 834, twY = 510, twH = 236, twFrame = 'idle', twHop = 0, twAlpha = 0.96;
+  let drawBreadFn = null;
+  let eatBurstAlpha = 0;
+  let eatRingProgress = 0;
 
   if (s2i.phase === 'dung_spot') {
     dungX = 290; dungY = 548; dungH = 278;
-    if (progress > 0.62) {
-      dungFrame = 'point_forward';
-    } else {
-      dungFrame = talking ? getNpcTalkingFrame(s2i.t) : 'point_forward';
-    }
+    dungFrame = progress > 0.62 ? 'point_forward' : (talking ? getNpcTalkingFrame(s2i.t) : 'point_forward');
     dungHop = talking ? Math.sin(state.time * 3.4) * 1.4 : Math.sin(state.time * 2.0) * 1.0;
 
-    // Tribal Woman stands on the open sandy path right outside the village gate (clear of the campfire!)
     twX = 834; twY = 510; twH = 236;
     twFrame = progress > 0.65 ? 'wave_greet' : 'idle';
     twHop = Math.sin(state.time * 2.4) * 1.2;
@@ -1609,11 +1681,9 @@ function updateAndDrawStage2Intro(dt) {
     dungX = lerp(290, 504, e);
     dungY = lerp(548, 552, e);
     dungH = lerp(278, 288, e);
-    const walkSeq = ['walk0', 'walk1', 'walk2', 'walk3'];
-    dungFrame = walkSeq[Math.floor(s2i.t * 8.2) % 4];
+    dungFrame = ['walk0', 'walk1', 'walk2', 'walk3'][Math.floor(s2i.t * 8.2) % 4];
     dungHop = -Math.abs(Math.sin(s2i.t * 13)) * 8;
 
-    // Kick up soft sandy path puffs at his boots!
     if (Math.random() < 0.42) {
       s2i.dust.push({
         x: dungX - 24 + (Math.random() - 0.5) * 18,
@@ -1627,26 +1697,23 @@ function updateAndDrawStage2Intro(dt) {
       });
     }
 
-    // Tribal Woman steps out warmly from the village gate waving!
     twX = lerp(834, 818, e);
     twY = lerp(510, 552, e);
     twH = lerp(236, 286, e);
     twFrame = p < 0.72 ? 'wave_greet' : 'babble1';
     twHop = -Math.abs(Math.sin(s2i.t * 7.5)) * 5;
-  } else if (s2i.phase === 'tribal_talk') {
-    dungX = 504; dungY = 552; dungH = 288;
-    // Dũng reacts progressively: shock -> bewildered shrug -> perplexed head scratch!
+  } else if (s2i.phase === 'tribal_talk' || s2i.phase === 'outro_tribal_babble') {
+    dungX = isOutro ? 516 : 504; dungY = 552; dungH = 288;
     if (s2i.t < 0.65) dungFrame = 'shock';
     else if (s2i.t < 1.85) dungFrame = 'confused_blink';
     else dungFrame = Math.floor(s2i.t * 0.8) % 2 === 0 ? 'confused_scratch' : 'confused_blink';
     dungHop = Math.sin(state.time * 2.5) * 1.1;
 
-    twX = 818; twY = 552; twH = 286;
+    twX = isOutro ? 856 : 818; twY = 552; twH = 286;
     const babbleSeq = ['babble1', 'babble2', 'babble_point', 'babble_clap', 'babble1', 'babble2'];
     twFrame = talking ? babbleSeq[Math.floor(s2i.t * 2.2) % babbleSeq.length] : 'babble1';
     twHop = talking ? -Math.abs(Math.sin(state.time * 8.2)) * 5 : Math.sin(state.time * 2.2) * 1.2;
 
-    // Spawn lively floating exotic strange-language glyphs around Tribal Woman!
     if (talking && s2i.glyphs.length < 10 && Math.random() < 0.20) {
       const side = Math.random() < 0.6 ? -1 : 1;
       s2i.glyphs.push({
@@ -1661,7 +1728,6 @@ function updateAndDrawStage2Intro(dt) {
         maxLife: 1.7,
       });
     }
-    // Spawn puzzled floating `?` marks over Dũng's head!
     if (s2i.t > 0.7 && s2i.questions.length < 5 && Math.random() < 0.08) {
       s2i.questions.push({
         x: dungX + (Math.random() - 0.5) * 76,
@@ -1675,7 +1741,6 @@ function updateAndDrawStage2Intro(dt) {
     }
   } else if (s2i.phase === 'dung_confused') {
     dungX = 504; dungY = 552; dungH = 288;
-    // First half ("Ủa? Cô ấy vừa nói gì thế?"): confused head-scratch / shrug -> Second half ("Để mình tra từ điển xem sao"): opens & flips dictionary!
     if (progress < 0.46) {
       dungFrame = s2i.t < 0.9 ? 'confused_scratch' : 'confused_blink';
       if (s2i.questions.length < 5 && Math.random() < 0.11) {
@@ -1694,10 +1759,167 @@ function updateAndDrawStage2Intro(dt) {
     }
     dungHop = Math.sin(state.time * 3.0) * 1.2;
 
-    // Tribal Woman watches Dũng adorably: tilts head curiously then smiles warmly as he flips his dictionary!
     twX = 818; twY = 552; twH = 286;
     twFrame = progress < 0.52 ? 'tilt_curious' : 'laugh_warm';
     twHop = Math.sin(state.time * 2.2) * 1.2;
+  } else if (s2i.phase === 'outro_dung1') {
+    dungX = 516; dungY = 552; dungH = 288;
+    if (progress < 0.24) dungFrame = 'cheer';
+    else if (progress > 0.78) dungFrame = 'point_forward';
+    else dungFrame = talking ? getNpcTalkingFrame(s2i.t) : 'talk1';
+    dungHop = talking ? Math.sin(state.time * 3.6) * 1.5 : Math.sin(state.time * 2.0) * 1.0;
+
+    twX = 856; twY = 552; twH = 286;
+    twFrame = progress > 0.72 ? 'babble1' : 'wave_greet';
+    twHop = Math.sin(state.time * 2.6) * 1.4;
+  } else if (s2i.phase === 'outro_give_bread') {
+    twX = 856; twY = 552; twH = 286;
+    if (s2i.t < 0.95) {
+      // Dũng walks forward holding glowing Bánh Mì Chuyển Ngữ toward Nữ Thổ Dân
+      const p = clamp(s2i.t / 0.95, 0, 1);
+      const e = easeInOutCubic(p);
+      dungX = lerp(516, 696, e);
+      dungY = 552; dungH = 288;
+      dungFrame = p < 0.82 ? ['walk0', 'walk1', 'walk2', 'walk3'][Math.floor(s2i.t * 8.5) % 4] : 'point_forward';
+      dungHop = p < 0.82 ? -Math.abs(Math.sin(s2i.t * 13)) * 7 : 0;
+
+      if (p < 0.82 && Math.random() < 0.35) {
+        s2i.dust.push({
+          x: dungX - 20 + (Math.random() - 0.5) * 14,
+          y: dungY - 4,
+          vx: -24 - Math.random() * 26,
+          vy: -12 - Math.random() * 18,
+          size: 5 + Math.random() * 5,
+          life: 0.4, maxLife: 0.55,
+          color: '#e6c896',
+        });
+      }
+
+      twFrame = p < 0.55 ? 'tilt_curious' : 'wave_greet';
+      twHop = Math.sin(state.time * 3.0) * 1.4;
+
+      const bx = dungX + 68;
+      const by = dungY - 166 + Math.sin(state.time * 7) * 5;
+      if (Math.random() < 0.45) {
+        s2i.breadSparks.push({
+          x: bx + (Math.random() - 0.5) * 40,
+          y: by + (Math.random() - 0.5) * 32,
+          vx: (Math.random() - 0.5) * 34,
+          vy: -(20 + Math.random() * 34),
+          color: Math.random() < 0.5 ? '#ffe26a' : '#2cf6ff',
+          size: 4 + Math.random() * 4,
+          life: 0.5 + Math.random() * 0.35, maxLife: 0.85,
+        });
+      }
+      drawBreadFn = () => {
+        const img = assets.itemTranslationBread;
+        const glow = ctx.createRadialGradient(bx, by, 6, bx, by, 56);
+        glow.addColorStop(0, 'rgba(255, 240, 150, 0.88)');
+        glow.addColorStop(0.55, 'rgba(44, 246, 255, 0.36)');
+        glow.addColorStop(1, 'rgba(44, 246, 255, 0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath(); ctx.arc(bx, by, 56, 0, Math.PI * 2); ctx.fill();
+        if (img && img.naturalWidth) {
+          const bw = 84;
+          const bh = Math.round(bw * (img.naturalHeight / img.naturalWidth));
+          ctx.save();
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
+          ctx.drawImage(img, Math.round(bx - bw / 2), Math.round(by - bh / 2), bw, bh);
+          ctx.restore();
+        }
+      };
+    } else if (s2i.t < 1.55) {
+      // Bread arcs from Dũng's hands into Nữ Thổ Dân as she happily takes a bite!
+      const p = clamp((s2i.t - 0.95) / 0.60, 0, 1);
+      const e = easeInOutCubic(p);
+      dungX = lerp(696, 652, e);
+      dungY = 552; dungH = 288;
+      dungFrame = 'point_forward';
+      dungHop = 0;
+
+      twFrame = p < 0.55 ? 'babble_clap' : 'laugh_warm';
+      twHop = -Math.abs(Math.sin(p * Math.PI * 3)) * 10;
+
+      const bx = lerp(764, twX - 8, e);
+      const by = lerp(386, twY - 210, e) - Math.sin(p * Math.PI) * 58;
+      const bScale = p < 0.55 ? 1.08 : lerp(1.08, 0.14, (p - 0.55) / 0.45);
+      drawBreadFn = () => {
+        const img = assets.itemTranslationBread;
+        const glowR = Math.max(10, 56 * bScale);
+        const glow = ctx.createRadialGradient(bx, by, 4, bx, by, glowR);
+        glow.addColorStop(0, 'rgba(255, 244, 170, 0.92)');
+        glow.addColorStop(0.55, 'rgba(44, 246, 255, 0.45)');
+        glow.addColorStop(1, 'rgba(44, 246, 255, 0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath(); ctx.arc(bx, by, glowR, 0, Math.PI * 2); ctx.fill();
+        if (img && img.naturalWidth && bScale > 0.16) {
+          const bw = Math.round(84 * bScale);
+          const bh = Math.round(bw * (img.naturalHeight / img.naturalWidth));
+          ctx.save();
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
+          ctx.drawImage(img, Math.round(bx - bw / 2), Math.round(by - bh / 2), bw, bh);
+          ctx.restore();
+        }
+      };
+    } else {
+      // Magical translation activation burst! Dũng steps back while Nữ Thổ Dân glows with Vietnamese comprehension!
+      const p = clamp((s2i.t - 1.55) / (GIVE_BREAD_DUR - 1.55), 0, 1);
+      const e = 1 - Math.pow(1 - p, 3);
+      if (!s2i.breadSounded) {
+        s2i.breadSounded = true;
+        audio.playCardReveal();
+        for (let k = 0; k < 28; k++) {
+          const ang = (Math.PI * 2 * k) / 28 + Math.random() * 0.25;
+          const spd = 75 + Math.random() * 145;
+          s2i.breadSparks.push({
+            x: twX,
+            y: twY - 175,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 35,
+            color: ['#ffe26a', '#2cf6ff', '#5cff9a', '#ffffff'][k % 4],
+            size: 5 + Math.random() * 5,
+            life: 0.85 + Math.random() * 0.45,
+            maxLife: 1.3,
+          });
+        }
+      }
+      dungX = lerp(652, 516, e);
+      dungY = 552; dungH = 288;
+      dungFrame = p < 0.45 ? 'cheer' : 'idle';
+      dungHop = Math.sin(state.time * 3.0) * 1.2;
+
+      twFrame = p < 0.55 ? 'laugh_warm' : 'babble_point';
+      twHop = -Math.abs(Math.sin(p * Math.PI * 2)) * 8;
+      eatRingProgress = p;
+      eatBurstAlpha = p < 0.78 ? 1 : clamp(1 - (p - 0.78) / 0.22, 0, 1);
+    }
+  } else if (s2i.phase === 'outro_tribal_vn') {
+    dungX = 516; dungY = 552; dungH = 288;
+    if (progress < 0.34) dungFrame = 'shock';
+    else if (progress < 0.72) dungFrame = 'confused_blink';
+    else dungFrame = 'confused_scratch';
+    dungHop = Math.sin(state.time * 2.4) * 1.1;
+
+    twX = 856; twY = 552; twH = 286;
+    const talkSeq = ['babble_point', 'babble1', 'babble2', 'tilt_curious', 'babble_point'];
+    twFrame = talking ? talkSeq[Math.floor(s2i.t * 2.1) % talkSeq.length] : 'tilt_curious';
+    twHop = talking ? -Math.abs(Math.sin(state.time * 6.8)) * 3.5 : Math.sin(state.time * 2.0) * 1.0;
+  } else if (s2i.phase === 'outro_dung2') {
+    dungX = 516; dungY = 552; dungH = 288;
+    if (progress < 0.42) {
+      dungFrame = s2i.t < 1.1 ? 'confused_scratch' : 'talk1';
+    } else if (progress > 0.78) {
+      dungFrame = 'point_forward';
+    } else {
+      dungFrame = talking ? getNpcTalkingFrame(s2i.t) : 'talk2';
+    }
+    dungHop = talking ? Math.sin(state.time * 3.2) * 1.4 : Math.sin(state.time * 2.0) * 1.0;
+
+    twX = 856; twY = 552; twH = 286;
+    twFrame = progress < 0.55 ? 'laugh_warm' : 'wave_greet';
+    twHop = Math.sin(state.time * 2.6) * 1.5;
   }
 
   // Draw sandy dust puffs
@@ -1722,6 +1944,19 @@ function updateAndDrawStage2Intro(dt) {
       draw: () => {
         ctx.save();
         ctx.globalAlpha = twAlpha;
+        // Translation aura halo behind Nữ Thổ Dân when bread activates
+        if (eatBurstAlpha > 0) {
+          const r = 46 + eatRingProgress * 138;
+          const halo = ctx.createRadialGradient(twX, twY - 165, 10, twX, twY - 165, r);
+          halo.addColorStop(0, `rgba(255, 240, 150, ${0.52 * eatBurstAlpha})`);
+          halo.addColorStop(0.55, `rgba(44, 246, 255, ${0.32 * eatBurstAlpha})`);
+          halo.addColorStop(1, 'rgba(44, 246, 255, 0)');
+          ctx.fillStyle = halo;
+          ctx.beginPath(); ctx.arc(twX, twY - 165, r, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = `rgba(255, 232, 120, ${0.85 * (1 - eatRingProgress)})`;
+          ctx.lineWidth = 5;
+          ctx.beginPath(); ctx.arc(twX, twY - 165, 36 + eatRingProgress * 126, 0, Math.PI * 2); ctx.stroke();
+        }
         drawSoftEllipseShadow(ctx, twX, twY - 2, Math.round(twH * 0.22), Math.round(twH * 0.052), 0.48);
         drawTribalWomanFrame(ctx, twFrame, twX, twY + twHop, twH);
         ctx.restore();
@@ -1735,8 +1970,80 @@ function updateAndDrawStage2Intro(dt) {
       },
     },
   ];
+
+  // In Outro mode, the rescued RFMs stand proudly beside Giàng A Dũng!
+  if (isOutro) {
+    const rfms = getStage2Captives();
+    const rfmXs = rfms.length === 1 ? [252] : rfms.length === 2 ? [184, 330] : [116, 238, 364];
+    rfms.forEach((cap, idx) => {
+      const rx = rfmXs[idx] ?? (132 + idx * 112);
+      const ry = 532 + (idx % 2) * 14;
+      const rh = 252;
+      let rfmKey = 'idle';
+      let rHop = Math.sin(state.time * 2.2 + idx * 1.1) * 1.2;
+      if (s2i.phase === 'outro_dung1' && progress < 0.45) {
+        rfmKey = Math.floor(state.time * 3.8 + idx) % 2 === 0 ? 'cheer1' : 'cheer2';
+        rHop = -Math.abs(Math.sin(state.time * 6.5 + idx)) * 6;
+      } else if (s2i.phase === 'outro_give_bread' && s2i.t >= 1.55) {
+        rfmKey = Math.floor(state.time * 3.6 + idx) % 2 === 0 ? 'cheer1' : 'cheer2';
+        rHop = -Math.abs(Math.sin(state.time * 6.0 + idx)) * 5;
+      } else if (s2i.phase === 'outro_dung2') {
+        rfmKey = progress > 0.45 ? (Math.floor(state.time * 3.0 + idx) % 2 === 0 ? 'cheer1' : 'talk') : 'talk';
+      } else if (s2i.phase === 'outro_tribal_vn') {
+        rfmKey = idx === 1 ? 'talk' : 'idle';
+      }
+      actors.push({
+        y: ry,
+        draw: () => {
+          drawSoftEllipseShadow(ctx, rx, ry - 2, Math.round(rh * 0.21), Math.round(rh * 0.048), 0.44);
+          if (!drawRfmAtlasFrame(ctx, cap.slug, rfmKey, rx, ry + rHop, rh, 1)) {
+            const capAssets = assets.stage2Captives[cap.slug];
+            const img = capAssets && capAssets.free;
+            if (img && img.naturalWidth) {
+              const dw = Math.round(rh * (img.naturalWidth / img.naturalHeight));
+              ctx.drawImage(img, Math.round(rx - dw / 2), Math.round(ry + rHop - rh), dw, rh);
+            }
+          }
+        },
+      });
+    });
+  }
+
   actors.sort((a, b) => a.y - b.y);
   actors.forEach((a) => a.draw());
+
+  // Draw offered/flying Bánh Mì Chuyển Ngữ on top of characters
+  if (drawBreadFn) drawBreadFn();
+
+  // Draw bread magic sparkles
+  for (let i = s2i.breadSparks.length - 1; i >= 0; i--) {
+    const sp = s2i.breadSparks[i];
+    sp.x += sp.vx * dt;
+    sp.y += sp.vy * dt;
+    sp.vy += 40 * dt;
+    sp.life -= dt;
+    if (sp.life <= 0) { s2i.breadSparks.splice(i, 1); continue; }
+    ctx.fillStyle = sp.color;
+    ctx.globalAlpha = clamp(sp.life / sp.maxLife, 0, 1);
+    ctx.fillRect(Math.round(sp.x - sp.size / 2), Math.round(sp.y - sp.size / 2), Math.round(sp.size), Math.round(sp.size));
+  }
+  ctx.globalAlpha = 1;
+
+  // Draw floating translation-activation callout above Nữ Thổ Dân when she eats the bread
+  if (eatBurstAlpha > 0) {
+    const ty = twY - twH - 22 - eatRingProgress * 22;
+    ctx.save();
+    ctx.globalAlpha = eatBurstAlpha;
+    ctx.font = '800 26px "Chakra Petch", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = '#090616';
+    const label = '✨ ĐÃ ĂN BÁNH MÌ CHUYỂN NGỮ! ✨';
+    ctx.strokeText(label, twX, ty);
+    ctx.fillStyle = '#ffe66a';
+    ctx.fillText(label, twX, ty);
+    ctx.restore();
+  }
 
   // Draw floating exotic strange-language glyphs around Tribal Woman
   for (let i = s2i.glyphs.length - 1; i >= 0; i--) {
@@ -1779,12 +2086,10 @@ function updateAndDrawStage2Intro(dt) {
   }
 
   // Sync bottom RPG portrait frame during speech phases
-  if (s2i.phase === 'dung_spot') {
+  if (s2i.phase === 'dung_spot' || s2i.phase === 'dung_confused' || s2i.phase === 'outro_dung1' || s2i.phase === 'outro_dung2') {
     drawNpcRpgPortrait('stage2-intro-portrait-canvas', 'stage2-intro-portrait-frame', dungFrame, talking, state.time, 'dung');
-  } else if (s2i.phase === 'tribal_talk') {
+  } else if (s2i.phase === 'tribal_talk' || s2i.phase === 'outro_tribal_babble' || s2i.phase === 'outro_tribal_vn') {
     drawNpcRpgPortrait('stage2-intro-portrait-canvas', 'stage2-intro-portrait-frame', twFrame, talking, state.time, 'tribal');
-  } else if (s2i.phase === 'dung_confused') {
-    drawNpcRpgPortrait('stage2-intro-portrait-canvas', 'stage2-intro-portrait-frame', dungFrame, talking, state.time, 'dung');
   }
 }
 
@@ -2372,7 +2677,7 @@ function triggerStage2RewardAndOutro() {
     state.orion.pending += 1;
   }
   startPokemonItemReveal('translation_bread', () => {
-    startNpcStageEvent('stage2_outro', () => {
+    startStage2VillageGateOutro(() => {
       goBackToStageSelectFromOutro();
     });
   });
@@ -8230,9 +8535,11 @@ function spawnStage3Actors(mode = 'chief_house') {
   rfms.forEach((cap, idx) => {
     const frac = rfms.length === 1 ? 0.5 : idx / (rfms.length - 1);
     const destX = isAltar
-      ? (rfms.length === 1 ? 248 : lerp(172, 295, frac))
-      : (rfms.length === 1 ? 610 : lerp(505, 690, frac));
-    const destY = (isAltar ? 648 : 542) + (idx % 2) * 10;
+      ? (rfms.length === 1 ? 136 : lerp(64, 194, frac))
+      : (rfms.length === 1 ? 548 : lerp(456, 628, frac));
+    const destY = isAltar
+      ? (652 + (idx % 2) * 4)
+      : (542 + (idx % 2) * 10);
     const isR1Rfm = cap.slug === 'thang' || cap.slug === 'hung' || cap.slug === 'long';
     actors.push({
       kind: 'rfm',
@@ -8248,18 +8555,46 @@ function spawnStage3Actors(mode = 'chief_house') {
     });
   });
 
+  // Nữ Thổ Dân (local village guide) accompanies S TEAM into Chief's House (Stage 3) & up to the Mountain Altar (Stage 4)!
+  actors.push({
+    kind: 'tribal_guide',
+    startX: isAltar ? -85 : -70,
+    x: isAltar ? -85 : -70,
+    y: isAltar ? 656 : 550,
+    destX: isAltar ? 264 : 756,
+    destY: isAltar ? 656 : 550,
+    h: isAltar ? 182 : 194,
+    delay: 0.02,
+    animOffset: 0.25,
+  });
+
   // Remaining Stage 1 Teamleads (excluding the 3 real TLD carriers on Stage 4 so nobody is duplicated!)
   const walkTeamleads = isAltar ? teamleads.filter((h) => !carrierTldIds.has(h.id)) : teamleads;
   const tlCount = walkTeamleads.length;
   walkTeamleads.forEach((hero, idx) => {
-    const row = idx % 2;
-    const rowIdx = Math.floor(idx / 2);
-    const rowTotal = Math.ceil((tlCount - row) / 2);
-    const frac = rowTotal <= 1 ? 0.5 : rowIdx / (rowTotal - 1);
-    const destX = isAltar
-      ? lerp(58, 224, frac) + row * 20
-      : lerp(68, 390, frac) + row * 24;
-    const destY = isAltar ? (row === 0 ? 590 : 652) : (row === 0 ? 534 : 552);
+    let destX;
+    let destY;
+    if (isAltar) {
+      if (tlCount <= 6) {
+        const frac = tlCount <= 1 ? 0.5 : idx / (tlCount - 1);
+        destX = lerp(42, 232, frac);
+        destY = 574;
+      } else {
+        const row = idx % 2;
+        const rowIdx = Math.floor(idx / 2);
+        const rowTotal = Math.ceil((tlCount - row) / 2);
+        const frac = rowTotal <= 1 ? 0.5 : rowIdx / (rowTotal - 1);
+        destX = lerp(36, 230, frac) + row * 12;
+        destY = row === 0 ? 556 : 582;
+      }
+    } else {
+      const row = idx % 2;
+      const rowIdx = Math.floor(idx / 2);
+      const rowTotal = Math.ceil((tlCount - row) / 2);
+      const frac = rowTotal <= 1 ? 0.5 : rowIdx / (rowTotal - 1);
+      destX = lerp(62, 368, frac) + row * 22;
+      destY = row === 0 ? 534 : 552;
+    }
     actors.push({
       kind: 'tld',
       id: hero.id,
@@ -9083,6 +9418,29 @@ function drawStage3Scene(dt) {
           ctx.drawImage(img, -Math.round(dw / 2), -dh, dw, dh);
         }
       }
+      ctx.restore();
+    } else if (a.kind === 'tribal_guide') {
+      const dh = a.h || 192;
+      const runPhase = state.time * 15 + a.animOffset * 4;
+      const runHop = isMoving ? -Math.abs(Math.round(Math.sin(runPhase) * 8)) : Math.sin(state.time * 2.4) * 1.2;
+      const runTilt = isMoving ? 0.06 : 0;
+      let twKey = 'idle';
+      if (isMoving) {
+        twKey = ['wave_greet', 'babble_point', 'idle', 'babble1'][Math.floor(state.time * 5.5) % 4];
+      } else if (s3.phase === 'chief_team_line' || s3.phase === 'altar_team_line') {
+        twKey = Math.floor(state.time * 2.2) % 2 === 0 ? 'wave_greet' : 'babble_point';
+      } else if (s3.phase === 'chief_forget' || s3.phase === 'chief_rules') {
+        twKey = Math.floor(state.time * 1.6) % 2 === 0 ? 'tilt_curious' : 'idle';
+      } else if (s3.phase === 'deliver_crates' || s3.phase === 'pick_box' || s3.phase === 'shaman_spell_found') {
+        twKey = Math.floor(state.time * 2.4) % 2 === 0 ? 'babble_clap' : 'laugh_warm';
+      } else if (s3.phase === 'ritual_ascend') {
+        twKey = Math.floor(state.time * 3.0) % 2 === 0 ? 'wave_greet' : 'laugh_warm';
+      }
+      drawSoftEllipseShadow(ctx, a.x, a.y - 2, Math.round(dh * 0.22), Math.round(dh * 0.05), 0.42);
+      ctx.save();
+      ctx.translate(Math.round(a.x), Math.round(a.y + runHop));
+      if (runTilt) ctx.rotate(runTilt);
+      drawTribalWomanFrame(ctx, twKey, 0, 0, dh, -1);
       ctx.restore();
     }
   }

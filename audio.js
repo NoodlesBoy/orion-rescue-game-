@@ -43,6 +43,15 @@ class ArcadeAudio {
     this.stage2NpcOutroTrack = new Audio('./assets/npc_stage2_outro.mp3?v=140');
     this.stage2NpcOutroTrack.preload = 'auto';
     this.stage2NpcOutroTrack.volume = 0.96;
+    this.stage2Outro1Track = new Audio('./assets/npc_stage2_outro1.mp3?v=143');
+    this.stage2Outro1Track.preload = 'auto';
+    this.stage2Outro1Track.volume = 0.96;
+    this.stage2TribalVnTrack = new Audio('./assets/npc_tribal_woman_vn.mp3?v=143');
+    this.stage2TribalVnTrack.preload = 'auto';
+    this.stage2TribalVnTrack.volume = 0.96;
+    this.stage2Outro2Track = new Audio('./assets/npc_stage2_outro2.mp3?v=143');
+    this.stage2Outro2Track.preload = 'auto';
+    this.stage2Outro2Track.volume = 0.96;
     this.stage3TeamLineTrack = new Audio('./assets/npc_stage3_team_line.mp3?v=140');
     this.stage3TeamLineTrack.preload = 'auto';
     this.stage3TeamLineTrack.volume = 0.96;
@@ -65,6 +74,9 @@ class ArcadeAudio {
       stage2_tribal: this.stage2TribalTrack,
       stage2_intro2: this.stage2Intro2Track,
       stage2_outro: this.stage2NpcOutroTrack,
+      stage2_outro1: this.stage2Outro1Track,
+      stage2_tribal_vn: this.stage2TribalVnTrack,
+      stage2_outro2: this.stage2Outro2Track,
       stage3_team_line: this.stage3TeamLineTrack,
       stage3_shaman_forget: this.stage3ShamanForgetTrack,
       stage4_team_line: this.stage4TeamLineTrack,
