@@ -1,4 +1,4 @@
-import { audio } from './audio.js?v=128';
+import { audio } from './audio.js?v=140';
 
 // ============================================================================
 // CONSTANTS & CHARACTER ROSTER (9 Orion heroes in matching black polo uniform)
@@ -268,7 +268,7 @@ const REGION_ROSTERS = {
 
 const TRAINERS_BY_REGION = {
   R1: [
-    { id: 'kien', name: 'Kiên', portraitSrc: './assets/stage4_shaman_portrait.png?v=94', color: '#ffe26a', placeholder: false },
+    { id: 'kien', name: 'Kiên', portraitSrc: './assets/stage4_shaman_portrait.png?v=139', color: '#ffe26a', placeholder: false },
     { id: 'tu',   name: 'Tú',   portraitSrc: null, color: '#6ef4ff', placeholder: true },
   ],
   R2: [],
@@ -294,7 +294,7 @@ function getActiveTrainer(region = state.selectedRegion) {
   return {
     id: 'kien_temp',
     name: 'Kiên',
-    portraitSrc: './assets/stage4_shaman_portrait.png?v=94',
+    portraitSrc: './assets/stage4_shaman_portrait.png?v=139',
     color: '#ffe26a',
     placeholder: true,
     isFallback: true,
@@ -537,6 +537,18 @@ const state = {
     dust: [],
     onComplete: null,
   },
+  stage2Intro: {
+    active: false,
+    phase: 'idle', // 'idle' | 'dung_spot' | 'dung_walk' | 'tribal_talk' | 'dung_confused'
+    t: 0,
+    typedChars: 0,
+    voiceStarted: false,
+    dust: [],
+    fireflies: [],
+    glyphs: [],
+    questions: [],
+    onComplete: null,
+  },
   itemReward: {
     active: false,
     itemKey: 'health_potion',
@@ -579,9 +591,11 @@ const state = {
 // Pre-packed 9-character sprite atlas metadata (embedded inline = zero extra fetch round-trip!)
 const ATLAS_META = {"0":{"standH":229,"frames":{"walk0":{"x":0,"y":6,"w":122,"h":229,"anchorX":0.541},"walk1":{"x":124,"y":6,"w":122,"h":229,"anchorX":0.515},"walk2":{"x":248,"y":6,"w":130,"h":229,"anchorX":0.533},"walk3":{"x":380,"y":6,"w":122,"h":229,"anchorX":0.514},"idle_alt":{"x":504,"y":6,"w":127,"h":229,"anchorX":0.518},"talk":{"x":633,"y":6,"w":162,"h":229,"anchorX":0.428},"escape1":{"x":797,"y":9,"w":159,"h":226,"anchorX":0.498},"escape2":{"x":958,"y":9,"w":156,"h":226,"anchorX":0.49},"rps":{"x":1116,"y":36,"w":185,"h":199,"anchorX":0.496},"hurt_walk0":{"x":1303,"y":41,"w":155,"h":194,"anchorX":0.55},"hurt_walk1":{"x":1460,"y":43,"w":151,"h":192,"anchorX":0.553},"ko":{"x":1613,"y":83,"w":224,"h":152,"anchorX":0.5}}},"1":{"standH":232,"frames":{"walk0":{"x":0,"y":0,"w":115,"h":232,"anchorX":0.493},"walk1":{"x":117,"y":0,"w":102,"h":232,"anchorX":0.505},"walk2":{"x":221,"y":0,"w":121,"h":232,"anchorX":0.461},"walk3":{"x":344,"y":0,"w":113,"h":232,"anchorX":0.507},"idle_alt":{"x":459,"y":4,"w":86,"h":228,"anchorX":0.495},"talk":{"x":547,"y":2,"w":119,"h":230,"anchorX":0.376},"escape1":{"x":668,"y":6,"w":136,"h":226,"anchorX":0.477},"escape2":{"x":806,"y":21,"w":137,"h":211,"anchorX":0.482},"rps":{"x":945,"y":24,"w":173,"h":208,"anchorX":0.429},"hurt_walk0":{"x":1120,"y":32,"w":124,"h":200,"anchorX":0.541},"hurt_walk1":{"x":1246,"y":33,"w":123,"h":199,"anchorX":0.55},"ko":{"x":1371,"y":76,"w":184,"h":156,"anchorX":0.5}}},"2":{"standH":230,"frames":{"walk0":{"x":0,"y":2,"w":104,"h":230,"anchorX":0.509},"walk1":{"x":106,"y":5,"w":101,"h":227,"anchorX":0.51},"walk2":{"x":209,"y":2,"w":108,"h":230,"anchorX":0.511},"walk3":{"x":319,"y":3,"w":107,"h":229,"anchorX":0.479},"idle_alt":{"x":428,"y":2,"w":87,"h":230,"anchorX":0.505},"talk":{"x":517,"y":2,"w":121,"h":230,"anchorX":0.371},"escape1":{"x":640,"y":0,"w":141,"h":232,"anchorX":0.466},"escape2":{"x":783,"y":12,"w":153,"h":220,"anchorX":0.529},"rps":{"x":938,"y":23,"w":176,"h":209,"anchorX":0.427},"hurt_walk0":{"x":1116,"y":34,"w":131,"h":198,"anchorX":0.576},"hurt_walk1":{"x":1249,"y":34,"w":134,"h":198,"anchorX":0.575},"ko":{"x":1385,"y":79,"w":185,"h":153,"anchorX":0.5}}},"3":{"standH":231,"frames":{"walk0":{"x":0,"y":3,"w":135,"h":231,"anchorX":0.501},"walk1":{"x":137,"y":3,"w":109,"h":231,"anchorX":0.517},"walk2":{"x":248,"y":2,"w":129,"h":232,"anchorX":0.486},"walk3":{"x":379,"y":0,"w":96,"h":234,"anchorX":0.517},"idle_alt":{"x":477,"y":5,"w":94,"h":229,"anchorX":0.5},"talk":{"x":573,"y":4,"w":130,"h":230,"anchorX":0.37},"escape1":{"x":705,"y":7,"w":148,"h":227,"anchorX":0.493},"escape2":{"x":855,"y":18,"w":155,"h":216,"anchorX":0.495},"rps":{"x":1012,"y":27,"w":191,"h":207,"anchorX":0.427},"hurt_walk0":{"x":1205,"y":30,"w":134,"h":204,"anchorX":0.546},"hurt_walk1":{"x":1341,"y":32,"w":134,"h":202,"anchorX":0.549},"ko":{"x":1477,"y":74,"w":198,"h":160,"anchorX":0.5}}},"4":{"standH":231,"frames":{"walk0":{"x":0,"y":2,"w":125,"h":231,"anchorX":0.49},"walk1":{"x":127,"y":2,"w":104,"h":231,"anchorX":0.501},"walk2":{"x":233,"y":2,"w":125,"h":231,"anchorX":0.466},"walk3":{"x":360,"y":0,"w":89,"h":233,"anchorX":0.517},"idle_alt":{"x":451,"y":4,"w":85,"h":229,"anchorX":0.49},"talk":{"x":538,"y":4,"w":117,"h":229,"anchorX":0.372},"escape1":{"x":657,"y":14,"w":137,"h":219,"anchorX":0.444},"escape2":{"x":796,"y":22,"w":132,"h":211,"anchorX":0.483},"rps":{"x":930,"y":27,"w":172,"h":206,"anchorX":0.424},"hurt_walk0":{"x":1104,"y":34,"w":123,"h":199,"anchorX":0.547},"hurt_walk1":{"x":1229,"y":35,"w":124,"h":198,"anchorX":0.549},"ko":{"x":1355,"y":73,"w":182,"h":160,"anchorX":0.5}}},"5":{"standH":228,"frames":{"walk0":{"x":0,"y":2,"w":116,"h":228,"anchorX":0.532},"walk1":{"x":118,"y":2,"w":104,"h":228,"anchorX":0.503},"walk2":{"x":224,"y":2,"w":125,"h":228,"anchorX":0.496},"walk3":{"x":351,"y":2,"w":101,"h":228,"anchorX":0.487},"idle_alt":{"x":454,"y":0,"w":86,"h":230,"anchorX":0.503},"talk":{"x":542,"y":1,"w":119,"h":229,"anchorX":0.372},"escape1":{"x":663,"y":3,"w":127,"h":227,"anchorX":0.469},"escape2":{"x":792,"y":10,"w":129,"h":220,"anchorX":0.51},"rps":{"x":923,"y":16,"w":152,"h":214,"anchorX":0.377},"hurt_walk0":{"x":1077,"y":42,"w":125,"h":188,"anchorX":0.562},"hurt_walk1":{"x":1204,"y":45,"w":125,"h":185,"anchorX":0.566},"ko":{"x":1331,"y":163,"w":224,"h":67,"anchorX":0.5}}},"6":{"standH":233,"frames":{"walk0":{"x":0,"y":1,"w":121,"h":233,"anchorX":0.501},"walk1":{"x":123,"y":1,"w":108,"h":234,"anchorX":0.5},"walk2":{"x":234,"y":1,"w":125,"h":234,"anchorX":0.473},"walk3":{"x":362,"y":2,"w":122,"h":233,"anchorX":0.508},"idle_alt":{"x":486,"y":9,"w":89,"h":226,"anchorX":0.499},"talk":{"x":577,"y":9,"w":123,"h":226,"anchorX":0.378},"escape1":{"x":702,"y":15,"w":139,"h":220,"anchorX":0.493},"escape2":{"x":843,"y":27,"w":137,"h":208,"anchorX":0.486},"rps":{"x":983,"y":23,"w":182,"h":212,"anchorX":0.432},"hurt_walk0":{"x":1167,"y":32,"w":130,"h":203,"anchorX":0.541},"hurt_walk1":{"x":1299,"y":32,"w":132,"h":203,"anchorX":0.548},"ko":{"x":1433,"y":81,"w":196,"h":154,"anchorX":0.5}}},"7":{"standH":229,"frames":{"walk0":{"x":0,"y":27,"w":160,"h":229,"anchorX":0.519},"walk1":{"x":162,"y":26,"w":108,"h":230,"anchorX":0.532},"walk2":{"x":272,"y":27,"w":147,"h":229,"anchorX":0.515},"walk3":{"x":421,"y":25,"w":110,"h":231,"anchorX":0.534},"idle_alt":{"x":533,"y":26,"w":114,"h":230,"anchorX":0.511},"talk":{"x":649,"y":26,"w":159,"h":230,"anchorX":0.376},"escape1":{"x":810,"y":0,"w":158,"h":256,"anchorX":0.518},"escape2":{"x":970,"y":1,"w":159,"h":255,"anchorX":0.511},"rps":{"x":1131,"y":50,"w":159,"h":206,"anchorX":0.466},"hurt_walk0":{"x":1292,"y":63,"w":144,"h":193,"anchorX":0.536},"hurt_walk1":{"x":1438,"y":63,"w":145,"h":193,"anchorX":0.531},"ko":{"x":1585,"y":111,"w":162,"h":145,"anchorX":0.5}}},"8":{"standH":227,"frames":{"walk0":{"x":0,"y":5,"w":116,"h":227,"anchorX":0.488},"walk1":{"x":118,"y":5,"w":87,"h":227,"anchorX":0.549},"walk2":{"x":207,"y":5,"w":127,"h":227,"anchorX":0.471},"walk3":{"x":336,"y":5,"w":85,"h":227,"anchorX":0.562},"idle_alt":{"x":423,"y":2,"w":90,"h":230,"anchorX":0.503},"talk":{"x":515,"y":0,"w":124,"h":232,"anchorX":0.365},"escape1":{"x":641,"y":9,"w":157,"h":223,"anchorX":0.469},"escape2":{"x":800,"y":16,"w":158,"h":216,"anchorX":0.474},"rps":{"x":960,"y":21,"w":184,"h":211,"anchorX":0.403},"hurt_walk0":{"x":1146,"y":32,"w":132,"h":200,"anchorX":0.56},"hurt_walk1":{"x":1280,"y":32,"w":134,"h":200,"anchorX":0.56},"ko":{"x":1416,"y":75,"w":198,"h":157,"anchorX":0.5}}},"10":{"frames":{"ko":{"y":73,"w":192,"anchorX":0.482,"h":157,"x":1409},"talk":{"y":2,"w":121,"anchorX":0.397,"h":228,"x":566},"rps":{"y":22,"w":179,"anchorX":0.388,"h":208,"x":966},"escape2":{"y":21,"w":136,"anchorX":0.482,"h":209,"x":828},"hurt_walk0":{"y":31,"w":129,"anchorX":0.496,"h":199,"x":1147},"escape1":{"y":11,"w":137,"anchorX":0.489,"h":219,"x":689},"idle_alt":{"y":3,"w":88,"anchorX":0.517,"h":227,"x":476},"walk2":{"y":0,"w":124,"anchorX":0.464,"h":230,"x":229},"walk1":{"y":0,"w":106,"anchorX":0.5,"h":230,"x":121},"walk0":{"y":0,"w":119,"anchorX":0.496,"h":230,"x":0},"walk3":{"y":0,"w":119,"anchorX":0.5,"h":230,"x":355},"hurt_walk1":{"y":31,"w":129,"anchorX":0.496,"h":199,"x":1278}},"standH":230},"11":{"frames":{"ko":{"y":67,"w":187,"anchorX":0.569,"h":171,"x":1494},"talk":{"y":7,"w":144,"anchorX":0.391,"h":231,"x":591},"rps":{"y":19,"w":182,"anchorX":0.4,"h":219,"x":1055},"escape2":{"y":14,"w":147,"anchorX":0.507,"h":224,"x":906},"hurt_walk0":{"y":33,"w":125,"anchorX":0.52,"h":205,"x":1239},"escape1":{"y":9,"w":167,"anchorX":0.51,"h":229,"x":737},"idle_alt":{"y":8,"w":105,"anchorX":0.522,"h":230,"x":484},"walk2":{"y":2,"w":126,"anchorX":0.526,"h":236,"x":239},"walk1":{"y":2,"w":110,"anchorX":0.547,"h":236,"x":127},"walk0":{"y":0,"w":125,"anchorX":0.532,"h":238,"x":0},"walk3":{"y":0,"w":115,"anchorX":0.559,"h":238,"x":367},"hurt_walk1":{"y":34,"w":126,"anchorX":0.506,"h":204,"x":1366}},"standH":230},"12":{"frames":{"ko":{"y":54,"w":166,"anchorX":0.494,"h":183,"x":1364},"talk":{"y":8,"w":129,"anchorX":0.357,"h":229,"x":550},"rps":{"y":0,"w":161,"anchorX":0.363,"h":237,"x":966},"escape2":{"y":17,"w":140,"anchorX":0.468,"h":220,"x":824},"hurt_walk0":{"y":3,"w":114,"anchorX":0.496,"h":234,"x":1129},"escape1":{"y":8,"w":141,"anchorX":0.504,"h":229,"x":681},"idle_alt":{"y":7,"w":85,"anchorX":0.494,"h":230,"x":463},"walk2":{"y":7,"w":128,"anchorX":0.477,"h":230,"x":223},"walk1":{"y":7,"w":104,"anchorX":0.495,"h":230,"x":117},"walk0":{"y":7,"w":115,"anchorX":0.5,"h":230,"x":0},"walk3":{"y":7,"w":108,"anchorX":0.509,"h":230,"x":353},"hurt_walk1":{"y":34,"w":117,"anchorX":0.487,"h":203,"x":1245}},"standH":230},"13":{"frames":{"ko":{"y":65,"w":180,"anchorX":0.408,"h":171,"x":1367},"talk":{"y":6,"w":134,"anchorX":0.364,"h":230,"x":560},"rps":{"y":23,"w":127,"anchorX":0.479,"h":213,"x":1002},"escape2":{"y":11,"w":149,"anchorX":0.455,"h":225,"x":851},"hurt_walk0":{"y":34,"w":115,"anchorX":0.479,"h":202,"x":1131},"escape1":{"y":10,"w":153,"anchorX":0.465,"h":226,"x":696},"idle_alt":{"y":6,"w":94,"anchorX":0.51,"h":230,"x":464},"walk2":{"y":1,"w":126,"anchorX":0.504,"h":235,"x":227},"walk1":{"y":1,"w":103,"anchorX":0.5,"h":235,"x":122},"walk0":{"y":2,"w":120,"anchorX":0.487,"h":234,"x":0},"walk3":{"y":0,"w":107,"anchorX":0.49,"h":236,"x":355},"hurt_walk1":{"y":35,"w":117,"anchorX":0.468,"h":201,"x":1248}},"standH":230},"14":{"frames":{"ko":{"y":61,"w":195,"anchorX":0.5,"h":170,"x":1460},"talk":{"y":1,"w":122,"anchorX":0.5,"h":230,"x":586},"rps":{"y":19,"w":170,"anchorX":0.5,"h":212,"x":1022},"escape2":{"y":27,"w":154,"anchorX":0.5,"h":204,"x":866},"hurt_walk0":{"y":31,"w":131,"anchorX":0.5,"h":200,"x":1194},"escape1":{"y":10,"w":154,"anchorX":0.5,"h":221,"x":710},"idle_alt":{"y":1,"w":103,"anchorX":0.5,"h":230,"x":481},"walk2":{"y":0,"w":128,"anchorX":0.5,"h":231,"x":228},"walk1":{"y":0,"w":112,"anchorX":0.5,"h":231,"x":114},"walk0":{"y":0,"w":112,"anchorX":0.5,"h":231,"x":0},"walk3":{"y":0,"w":121,"anchorX":0.5,"h":231,"x":358},"hurt_walk1":{"y":30,"w":131,"anchorX":0.5,"h":201,"x":1327}},"standH":230},"15":{"frames":{"ko":{"y":71,"w":173,"anchorX":0.5,"h":165,"x":1423},"talk":{"y":7,"w":123,"anchorX":0.5,"h":229,"x":538},"rps":{"y":22,"w":161,"anchorX":0.5,"h":214,"x":954},"escape2":{"y":23,"w":144,"anchorX":0.5,"h":213,"x":808},"hurt_walk0":{"y":41,"w":151,"anchorX":0.5,"h":195,"x":1117},"escape1":{"y":16,"w":143,"anchorX":0.5,"h":220,"x":663},"idle_alt":{"y":6,"w":85,"anchorX":0.5,"h":230,"x":451},"walk2":{"y":4,"w":139,"anchorX":0.5,"h":232,"x":214},"walk1":{"y":3,"w":92,"anchorX":0.5,"h":233,"x":120},"walk0":{"y":4,"w":118,"anchorX":0.5,"h":232,"x":0},"walk3":{"y":2,"w":94,"anchorX":0.5,"h":234,"x":355},"hurt_walk1":{"y":41,"w":151,"anchorX":0.5,"h":195,"x":1270}},"standH":230},"16":{"frames":{"ko":{"y":54,"w":200,"anchorX":0.5,"h":178,"x":1404},"talk":{"y":3,"w":131,"anchorX":0.5,"h":229,"x":538},"rps":{"y":21,"w":154,"anchorX":0.5,"h":211,"x":984},"escape2":{"y":13,"w":154,"anchorX":0.5,"h":219,"x":828},"hurt_walk0":{"y":27,"w":130,"anchorX":0.5,"h":205,"x":1140},"escape1":{"y":9,"w":155,"anchorX":0.5,"h":223,"x":671},"idle_alt":{"y":2,"w":94,"anchorX":0.5,"h":230,"x":442},"walk2":{"y":2,"w":122,"anchorX":0.5,"h":230,"x":211},"walk1":{"y":0,"w":99,"anchorX":0.5,"h":232,"x":110},"walk0":{"y":2,"w":108,"anchorX":0.5,"h":230,"x":0},"walk3":{"y":1,"w":105,"anchorX":0.5,"h":231,"x":335},"hurt_walk1":{"y":27,"w":130,"anchorX":0.5,"h":205,"x":1272}},"standH":230},"17":{"frames":{"ko":{"y":71,"w":182,"anchorX":0.5,"h":159,"x":1201},"talk":{"y":1,"w":114,"anchorX":0.5,"h":229,"x":491},"rps":{"y":9,"w":100,"anchorX":0.5,"h":221,"x":871},"escape2":{"y":15,"w":130,"anchorX":0.5,"h":215,"x":739},"hurt_walk0":{"y":24,"w":112,"anchorX":0.5,"h":206,"x":973},"escape1":{"y":9,"w":130,"anchorX":0.5,"h":221,"x":607},"idle_alt":{"y":0,"w":76,"anchorX":0.5,"h":230,"x":413},"walk2":{"y":5,"w":112,"anchorX":0.5,"h":225,"x":205},"walk1":{"y":5,"w":92,"anchorX":0.5,"h":225,"x":111},"walk0":{"y":6,"w":109,"anchorX":0.5,"h":224,"x":0},"walk3":{"y":4,"w":92,"anchorX":0.5,"h":226,"x":319},"hurt_walk1":{"y":23,"w":112,"anchorX":0.5,"h":207,"x":1087}},"standH":230},"18":{"frames":{"ko":{"y":49,"w":184,"anchorX":0.5,"h":185,"x":1491},"talk":{"y":4,"w":141,"anchorX":0.5,"h":230,"x":612},"rps":{"y":16,"w":180,"anchorX":0.5,"h":218,"x":1043},"escape2":{"y":18,"w":135,"anchorX":0.5,"h":216,"x":906},"hurt_walk0":{"y":25,"w":129,"anchorX":0.5,"h":209,"x":1225},"escape1":{"y":9,"w":149,"anchorX":0.5,"h":225,"x":755},"idle_alt":{"y":6,"w":120,"anchorX":0.5,"h":228,"x":490},"walk2":{"y":6,"w":135,"anchorX":0.5,"h":228,"x":246},"walk1":{"y":3,"w":111,"anchorX":0.5,"h":231,"x":133},"walk0":{"y":3,"w":131,"anchorX":0.5,"h":231,"x":0},"walk3":{"y":0,"w":105,"anchorX":0.5,"h":234,"x":383},"hurt_walk1":{"y":29,"w":133,"anchorX":0.5,"h":205,"x":1356}},"standH":230}};
 
-const RFM_ATLAS_META = {"thang":{"standH":230,"frames":{"walk0":{"x":0,"y":19,"w":187,"h":230,"anchorX":0.557},"walk1":{"x":189,"y":19,"w":152,"h":230,"anchorX":0.669},"walk2":{"x":343,"y":19,"w":186,"h":230,"anchorX":0.557},"walk3":{"x":531,"y":19,"w":153,"h":230,"anchorX":0.666},"idle":{"x":686,"y":19,"w":143,"h":230,"anchorX":0.595},"talk":{"x":831,"y":19,"w":181,"h":230,"anchorX":0.484},"cheer1":{"x":1014,"y":0,"w":162,"h":249,"anchorX":0.484},"cheer2":{"x":1178,"y":9,"w":166,"h":240,"anchorX":0.476}}},"hung":{"standH":236,"frames":{"walk0":{"x":0,"y":16,"w":198,"h":236,"anchorX":0.465},"walk1":{"x":200,"y":16,"w":113,"h":236,"anchorX":0.547},"walk2":{"x":315,"y":16,"w":215,"h":236,"anchorX":0.472},"walk3":{"x":532,"y":16,"w":115,"h":236,"anchorX":0.548},"idle":{"x":649,"y":16,"w":121,"h":236,"anchorX":0.561},"talk":{"x":772,"y":16,"w":163,"h":236,"anchorX":0.427},"cheer1":{"x":937,"y":0,"w":168,"h":252,"anchorX":0.469},"cheer2":{"x":1107,"y":49,"w":178,"h":203,"anchorX":0.5}}},"long":{"standH":228,"frames":{"walk0":{"x":0,"y":20,"w":193,"h":228,"anchorX":0.495},"walk1":{"x":195,"y":20,"w":110,"h":228,"anchorX":0.376},"walk2":{"x":307,"y":20,"w":200,"h":228,"anchorX":0.513},"walk3":{"x":509,"y":20,"w":111,"h":228,"anchorX":0.376},"idle":{"x":622,"y":20,"w":120,"h":228,"anchorX":0.428},"talk":{"x":744,"y":20,"w":157,"h":228,"anchorX":0.544},"cheer1":{"x":903,"y":0,"w":159,"h":248,"anchorX":0.475},"cheer2":{"x":1064,"y":8,"w":166,"h":240,"anchorX":0.506}}}};
-const NPC_DANH_CHOT_META = {"standH":360,"frames":{"walk0":{"x":10,"y":17,"w":196,"h":357,"anchorX":0.495},"walk1":{"x":216,"y":15,"w":129,"h":359,"anchorX":0.507},"walk2":{"x":355,"y":15,"w":163,"h":359,"anchorX":0.516},"walk3":{"x":528,"y":14,"w":145,"h":360,"anchorX":0.486},"idle":{"x":683,"y":14,"w":127,"h":360,"anchorX":0.533},"talk1":{"x":820,"y":14,"w":176,"h":360,"anchorX":0.355},"talk2":{"x":1006,"y":12,"w":235,"h":362,"anchorX":0.48},"cheer":{"x":1251,"y":12,"w":216,"h":362,"anchorX":0.494},"hop_down":{"x":1477,"y":27,"w":235,"h":347,"anchorX":0.503},"salute":{"x":1722,"y":14,"w":160,"h":360,"anchorX":0.561},"shock":{"x":1892,"y":14,"w":140,"h":360,"anchorX":0.501},"point_forward":{"x":2042,"y":14,"w":220,"h":360,"anchorX":0.369}}};
-const NPC_GODDESS_META = {"standH":360,"frames":{"hover_idle":{"x":10,"y":12,"w":171,"h":362,"anchorX":0.505},"summon_arms":{"x":191,"y":12,"w":221,"h":362,"anchorX":0.521},"talk1":{"x":422,"y":14,"w":174,"h":360,"anchorX":0.584},"talk2":{"x":606,"y":14,"w":185,"h":360,"anchorX":0.487},"laugh_evil":{"x":801,"y":14,"w":140,"h":360,"anchorX":0.462},"point_challenge":{"x":951,"y":14,"w":192,"h":360,"anchorX":0.56},"lightning_cast":{"x":1153,"y":16,"w":191,"h":358,"anchorX":0.494},"smirk":{"x":1354,"y":16,"w":168,"h":358,"anchorX":0.507}}};
+const RFM_ATLAS_META = {"thang":{"standH":330,"hd":true,"frames":{"walk0":{"x":0,"y":35,"w":194,"h":326,"anchorX":0.505},"walk1":{"x":202,"y":31,"w":134,"h":330,"anchorX":0.521},"walk2":{"x":344,"y":33,"w":188,"h":328,"anchorX":0.504},"walk3":{"x":540,"y":33,"w":159,"h":328,"anchorX":0.534},"idle":{"x":707,"y":31,"w":130,"h":330,"anchorX":0.567},"cheer1":{"x":845,"y":0,"w":192,"h":361,"anchorX":0.519},"cheer2":{"x":1045,"y":7,"w":211,"h":354,"anchorX":0.458},"talk":{"x":1264,"y":31,"w":184,"h":330,"anchorX":0.404}}},"hung":{"standH":330,"hd":true,"frames":{"walk0":{"x":0,"y":24,"w":193,"h":325,"anchorX":0.529},"walk1":{"x":201,"y":20,"w":154,"h":329,"anchorX":0.529},"walk2":{"x":363,"y":24,"w":191,"h":325,"anchorX":0.538},"walk3":{"x":562,"y":20,"w":146,"h":329,"anchorX":0.519},"idle":{"x":716,"y":19,"w":126,"h":330,"anchorX":0.547},"cheer1":{"x":850,"y":2,"w":187,"h":347,"anchorX":0.479},"cheer2":{"x":1045,"y":0,"w":203,"h":349,"anchorX":0.427},"talk":{"x":1256,"y":18,"w":175,"h":331,"anchorX":0.399}}},"long":{"standH":330,"hd":true,"frames":{"walk0":{"x":0,"y":17,"w":187,"h":328,"anchorX":0.479},"walk1":{"x":195,"y":11,"w":146,"h":334,"anchorX":0.551},"walk2":{"x":349,"y":15,"w":187,"h":330,"anchorX":0.478},"walk3":{"x":544,"y":12,"w":146,"h":333,"anchorX":0.554},"idle":{"x":698,"y":15,"w":141,"h":330,"anchorX":0.583},"cheer1":{"x":847,"y":0,"w":205,"h":345,"anchorX":0.477},"cheer2":{"x":1060,"y":5,"w":228,"h":340,"anchorX":0.453},"talk":{"x":1296,"y":14,"w":189,"h":331,"anchorX":0.426}}}};
+const STAGE2_R1_CAULDRON_META = {"thang":{"chill0":{"x":12,"y":12,"w":234,"h":276,"anchorX":116,"anchorY":256,"scale":0.5},"chill1":{"x":258,"y":12,"w":244,"h":276,"anchorX":125,"anchorY":256,"scale":0.5},"warm0":{"x":514,"y":12,"w":245,"h":276,"anchorX":124,"anchorY":256,"scale":0.5},"warm1":{"x":771,"y":15,"w":256,"h":273,"anchorX":121,"anchorY":253,"scale":0.5},"boil0":{"x":1039,"y":13,"w":244,"h":275,"anchorX":122,"anchorY":254,"scale":0.5},"boil1":{"x":1295,"y":34,"w":302,"h":254,"anchorX":150,"anchorY":254,"scale":0.5}},"hung":{"chill0":{"x":12,"y":301,"w":221,"h":270,"anchorX":109,"anchorY":254,"scale":0.5},"chill1":{"x":245,"y":300,"w":227,"h":271,"anchorX":112,"anchorY":255,"scale":0.5},"warm0":{"x":484,"y":301,"w":221,"h":270,"anchorX":109,"anchorY":254,"scale":0.5},"warm1":{"x":717,"y":302,"w":240,"h":269,"anchorX":109,"anchorY":253,"scale":0.5},"boil0":{"x":969,"y":305,"w":226,"h":266,"anchorX":112,"anchorY":251,"scale":0.5},"boil1":{"x":1207,"y":320,"w":295,"h":251,"anchorX":147,"anchorY":251,"scale":0.5}},"long":{"chill0":{"x":12,"y":583,"w":267,"h":283,"anchorX":130,"anchorY":256,"scale":0.5},"chill1":{"x":291,"y":583,"w":275,"h":283,"anchorX":135,"anchorY":256,"scale":0.5},"warm0":{"x":578,"y":583,"w":276,"h":283,"anchorX":131,"anchorY":256,"scale":0.5},"warm1":{"x":866,"y":585,"w":289,"h":281,"anchorX":133,"anchorY":254,"scale":0.5},"boil0":{"x":1167,"y":583,"w":277,"h":283,"anchorX":134,"anchorY":256,"scale":0.5},"boil1":{"x":1456,"y":600,"w":302,"h":266,"anchorX":150,"anchorY":254,"scale":0.5}}};
+const NPC_DANH_CHOT_META = {"standH":360,"frames":{"walk0":{"x":10,"y":17,"w":196,"h":357,"anchorX":0.495},"walk1":{"x":216,"y":15,"w":129,"h":359,"anchorX":0.507},"walk2":{"x":355,"y":15,"w":163,"h":359,"anchorX":0.516},"walk3":{"x":528,"y":14,"w":145,"h":360,"anchorX":0.486},"idle":{"x":683,"y":14,"w":127,"h":360,"anchorX":0.533},"talk1":{"x":820,"y":14,"w":176,"h":360,"anchorX":0.355},"talk2":{"x":1006,"y":12,"w":235,"h":362,"anchorX":0.48},"cheer":{"x":1251,"y":12,"w":216,"h":362,"anchorX":0.494},"hop_down":{"x":1477,"y":27,"w":235,"h":347,"anchorX":0.503},"salute":{"x":1722,"y":14,"w":160,"h":360,"anchorX":0.561},"shock":{"x":1892,"y":14,"w":140,"h":360,"anchorX":0.501},"point_forward":{"x":2042,"y":14,"w":220,"h":360,"anchorX":0.369},"confused_blink":{"x":2272,"y":14,"w":234,"h":360,"anchorX":0.483},"confused_scratch":{"x":2516,"y":14,"w":165,"h":360,"anchorX":0.54},"dict_open":{"x":2691,"y":13,"w":148,"h":361,"anchorX":0.42},"dict_flip":{"x":2849,"y":14,"w":154,"h":360,"anchorX":0.359}}};
+const NPC_GODDESS_META = {"standH":360,"frames":{"hover_idle":{"x":10,"y":11,"w":223,"h":358,"anchorX":0.501},"summon_arms":{"x":243,"y":0,"w":263,"h":369,"anchorX":0.5},"talk1":{"x":516,"y":12,"w":245,"h":357,"anchorX":0.546},"talk2":{"x":771,"y":12,"w":245,"h":357,"anchorX":0.497},"laugh_evil":{"x":1026,"y":15,"w":227,"h":354,"anchorX":0.51},"point_challenge":{"x":1263,"y":19,"w":299,"h":350,"anchorX":0.628},"lightning_cast":{"x":1572,"y":15,"w":271,"h":354,"anchorX":0.59},"smirk":{"x":1853,"y":18,"w":191,"h":351,"anchorX":0.423}}};
+const NPC_TRIBAL_WOMAN_META = {"standH":360,"frames":{"idle":{"x":10,"y":12,"w":118,"h":360,"anchorX":0.512},"wave_greet":{"x":138,"y":12,"w":161,"h":360,"anchorX":0.647},"babble1":{"x":309,"y":12,"w":178,"h":360,"anchorX":0.656},"babble2":{"x":497,"y":14,"w":167,"h":358,"anchorX":0.667},"babble_point":{"x":674,"y":12,"w":147,"h":360,"anchorX":0.452},"babble_clap":{"x":831,"y":12,"w":133,"h":360,"anchorX":0.574},"tilt_curious":{"x":974,"y":18,"w":138,"h":354,"anchorX":0.494},"laugh_warm":{"x":1122,"y":15,"w":121,"h":357,"anchorX":0.54}}};
 function drawRfmAtlasFrame(ctx, slug, frameKey, footX, footY, targetH, facing = 1) {
   const img = assets.rfmAtlases && assets.rfmAtlases[slug];
   const meta = RFM_ATLAS_META[slug];
@@ -589,7 +603,9 @@ function drawRfmAtlasFrame(ctx, slug, frameKey, footX, footY, targetH, facing = 
   if (!img || !img.naturalWidth || !f) return false;
   const scale = targetH / (meta.standH || 230);
   const dw = Math.round(f.w * scale), dh = Math.round(f.h * scale);
-  ctx.save(); ctx.translate(Math.round(footX), Math.round(footY)); ctx.scale(facing, 1);
+  ctx.save();
+  if (meta.hd) { ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; }
+  ctx.translate(Math.round(footX), Math.round(footY)); ctx.scale(facing, 1);
   ctx.drawImage(img, f.x, f.y, f.w, f.h, -Math.round(dw * (f.anchorX ?? 0.5)), -dh, dw, dh);
   ctx.restore(); return true;
 }
@@ -615,23 +631,29 @@ function drawNpcRpgPortrait(canvasId, frameId, frameKey, talking, t, speakerType
   ctx.clearRect(0, 0, W, H);
 
   const isGoddess = speakerType === 'goddess';
-  const isShock = !isGoddess && frameKey === 'shock';
-  const isCheer = !isGoddess && frameKey === 'cheer';
-  const isPoint = !isGoddess && frameKey === 'point_forward';
+  const isTribal = speakerType === 'tribal';
+  const isShock = !isGoddess && !isTribal && (frameKey === 'shock' || frameKey === 'confused_blink' || frameKey === 'confused_scratch');
+  const isCheer = !isGoddess && !isTribal && frameKey === 'cheer';
+  const isPoint = !isGoddess && !isTribal && frameKey === 'point_forward';
 
   const frameEl = document.getElementById(frameId);
   if (frameEl) {
     frameEl.classList.toggle('is-goddess', isGoddess);
-    frameEl.classList.toggle('is-speaking', !isGoddess && !!talking && !isShock && !isCheer);
+    frameEl.classList.toggle('is-tribal', isTribal);
+    frameEl.classList.toggle('is-speaking', !isGoddess && !isTribal && !!talking && !isShock && !isCheer);
     frameEl.classList.toggle('is-cheer', isCheer);
     frameEl.classList.toggle('is-shock', isShock);
   }
 
-  // Prefer crisp dedicated R4 close-up portrait bust for Giàng A Dũng & Thần đảo Giàng Lếu Nhi!
-  const dedicatedPortrait = isGoddess ? assets.npcGiangLeuNhiPortrait : assets.npcGiangADungPortrait;
+  // Prefer crisp dedicated HD close-up portrait bust for Giàng A Dũng, Thần đảo Giàng Lếu Nhi & Nữ Thổ Dân!
+  const dedicatedPortrait = isGoddess
+    ? assets.npcGiangLeuNhiPortrait
+    : isTribal
+      ? assets.npcTribalWomanPortrait
+      : assets.npcGiangADungPortrait;
   if (dedicatedPortrait && dedicatedPortrait.naturalWidth) {
-    const bobY = talking ? Math.round(Math.sin(t * (isGoddess ? 4.4 : 5.2)) * 1.6) : Math.round(Math.sin(t * 2.1) * 1.0);
-    const shakeX = isShock ? Math.round(Math.sin(t * 36) * 2) : 0;
+    const bobY = talking ? Math.round(Math.sin(t * (isGoddess ? 4.4 : isTribal ? 6.4 : 5.2)) * 1.6) : Math.round(Math.sin(t * 2.1) * 1.0);
+    const shakeX = isShock && frameKey === 'shock' ? Math.round(Math.sin(t * 36) * 2) : 0;
     ctx.fillStyle = '#141126';
     ctx.fillRect(0, 0, W, H);
     ctx.save();
@@ -640,10 +662,12 @@ function drawNpcRpgPortrait(canvasId, frameId, frameKey, talking, t, speakerType
     ctx.drawImage(dedicatedPortrait, shakeX - 2, bobY - 2, W + 4, H + 4);
     ctx.restore();
 
-    // Subtle atmospheric scanlines + mystical sparks for goddess / glint for cheer
+    // Subtle atmospheric scanlines + mystical sparks for goddess / warm tribal glint / cheer glint
     ctx.fillStyle = isGoddess
       ? 'rgba(130, 240, 255, 0.08)'
-      : isShock ? 'rgba(255, 110, 90, 0.08)' : isCheer ? 'rgba(255, 226, 106, 0.09)' : 'rgba(110, 244, 255, 0.05)';
+      : isTribal
+        ? 'rgba(255, 178, 92, 0.07)'
+        : isShock ? 'rgba(255, 110, 90, 0.08)' : isCheer ? 'rgba(255, 226, 106, 0.09)' : 'rgba(110, 244, 255, 0.05)';
     for (let y = 4; y < H; y += 6) ctx.fillRect(0, y, W, 2);
 
     if (isGoddess) {
@@ -652,6 +676,20 @@ function drawNpcRpgPortrait(canvasId, frameId, frameKey, talking, t, speakerType
       ctx.fillRect(10, 12, 6, 2); ctx.fillRect(12, 10, 2, 6);
       ctx.fillStyle = `rgba(196, 120, 255, ${(0.9 - pulse * 0.4).toFixed(2)})`;
       ctx.fillRect(W - 18, 18, 6, 2); ctx.fillRect(W - 16, 16, 2, 6);
+    } else if (isTribal && talking) {
+      ctx.save();
+      ctx.font = '800 16px "Chakra Petch", sans-serif';
+      ctx.fillStyle = '#ffdf73';
+      ctx.fillText('@!', 8, 22 + Math.round(Math.sin(t * 7) * 2));
+      ctx.fillStyle = '#6ef4ff';
+      ctx.fillText('#?', W - 26, 24 + Math.round(Math.cos(t * 6.5) * 2));
+      ctx.restore();
+    } else if (isShock && (frameKey === 'confused_blink' || frameKey === 'confused_scratch')) {
+      ctx.save();
+      ctx.font = '800 20px "Chakra Petch", sans-serif';
+      ctx.fillStyle = '#ffe26a';
+      ctx.fillText('?', W - 22, 26 + Math.round(Math.sin(t * 6) * 2));
+      ctx.restore();
     } else if (isCheer || isPoint) {
       const pulse = 0.45 + 0.5 * Math.abs(Math.sin(t * 5.5));
       ctx.fillStyle = `rgba(255, 240, 150, ${pulse.toFixed(2)})`;
@@ -709,11 +747,8 @@ function getGoddessAnimFrame(progress, talking, t, eventKey = 'stage1_goddess') 
 function getNpcStagePortraitFrame(eventKey, progress, talking, t) {
   const key = String(eventKey || '');
   if (!talking && progress >= 1) return 'point_forward';
-  if (key === 'stage3_outro') {
-    if (progress < 0.28) return 'shock';
-    if (progress > 0.84) return 'point_forward';
-  } else if (key === 'stage1_outro' || key === 'stage2_outro') {
-    if (progress < 0.22) return 'cheer';
+  if (key === 'stage1_outro' || key === 'stage2_outro' || key === 'stage3_outro') {
+    if (progress < 0.24) return 'cheer';
     if (progress > 0.84) return 'point_forward';
   } else {
     if (progress < 0.14) return 'salute';
@@ -725,7 +760,17 @@ function drawNpcFrame(ctx, frameKey, footX, footY, targetH) {
   const img = assets.npcDanhChotSheet;
   const f = NPC_DANH_CHOT_META.frames[frameKey] || NPC_DANH_CHOT_META.frames.idle;
   if (!img || !img.naturalWidth || !f) return false;
-  const scale = targetH / (NPC_DANH_CHOT_META.standH || 230);
+  const scale = targetH / (NPC_DANH_CHOT_META.standH || 360);
+  const dw = Math.round(f.w * scale), dh = Math.round(f.h * scale);
+  ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(img, f.x, f.y, f.w, f.h, Math.round(footX - dw * (f.anchorX ?? 0.5)), Math.round(footY - dh), dw, dh);
+  ctx.restore(); return true;
+}
+function drawTribalWomanFrame(ctx, frameKey, footX, footY, targetH) {
+  const img = assets.npcTribalWomanSheet;
+  const f = NPC_TRIBAL_WOMAN_META.frames[frameKey] || NPC_TRIBAL_WOMAN_META.frames.idle;
+  if (!img || !img.naturalWidth || !f) return false;
+  const scale = targetH / (NPC_TRIBAL_WOMAN_META.standH || 360);
   const dw = Math.round(f.w * scale), dh = Math.round(f.h * scale);
   ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(img, f.x, f.y, f.w, f.h, Math.round(footX - dw * (f.anchorX ?? 0.5)), Math.round(footY - dh), dw, dh);
@@ -749,6 +794,7 @@ const assets = {
   itemTranslationBread: null,
   itemWhiteSilhouettes: {},
   stage2Bg: null,
+  stage2VillageGateBg: null,
   stage2Boat: null,
   stage2Cauldron: null,
   stage2CauldronPot: null,
@@ -756,6 +802,7 @@ const assets = {
   stage2FireSheet: null,
   stage2VeggiesSheet: null,
   stage2HoodedSheet: null,
+  stage2R1CauldronSheet: null,
   stage2MerlionHuman: null,
   stage2PisaHuman: null,
   stage2HanoiMetro: null,
@@ -769,6 +816,7 @@ const assets = {
   stage3ThayMyIdle: null,
   stage3ThayMyCast: null,
   stage4ShamanAtlas: null,
+  stage4ShamanPortrait: null,
   stage4Crate: null,
   npcJungleBg: null,
   npcJeepParked: null,
@@ -777,6 +825,8 @@ const assets = {
   npcGiangADungPortrait: null,
   npcGiangLeuNhiPortrait: null,
   npcGiangLeuNhiSheet: null,
+  npcTribalWomanPortrait: null,
+  npcTribalWomanSheet: null,
   carrySheets: {}, // Bespoke 4-frame heavy-crate-carrying sprite sheets for ALL 40 TLDs (R1/R2/R3/R4)
   atlases: {}, // atlases[id] = single HTMLImageElement holding all 12 frames for character id
 };
@@ -821,10 +871,12 @@ function loadAllAssets() {
   loadImagePersistent('./assets/item_battery_potion.png?v=124', (img) => { assets.itemHealthPotion = img; });
   loadImagePersistent('./assets/item_translation_bread.png?v=106', (img) => { assets.itemTranslationBread = img; });
   loadImagePersistent('./assets/stage2_village_bg.jpg?v=54', (img) => { assets.stage2Bg = img; });
+  loadImagePersistent('./assets/stage2_village_gate_bg.jpg?v=131', (img) => { assets.stage2VillageGateBg = img; });
   loadImagePersistent('./assets/stage2_cauldron_pot.png?v=57', (img) => { assets.stage2CauldronPot = img; });
   loadImagePersistent('./assets/stage2_logs_static.png?v=59', (img) => { assets.stage2LogsStatic = img; });
   loadImagePersistent('./assets/stage2_flames_only_sheet.png?v=59', (img) => { assets.stage2FireSheet = img; });
   loadImagePersistent('./assets/stage2_hooded_sit_sheet.png?v=120', (img) => { assets.stage2HoodedSheet = img; });
+  loadImagePersistent('./assets/stage2_r1_cauldron_sheet.png?v=137', (img) => { assets.stage2R1CauldronSheet = img; });
   loadImagePersistent('./assets/stage2_merlion_human.jpg?v=63', (img) => { assets.stage2MerlionHuman = img; });
   loadImagePersistent('./assets/stage2_pisa_human.jpg?v=65', (img) => { assets.stage2PisaHuman = img; });
   loadImagePersistent('./assets/stage2_hanoi_metro.jpg?v=66', (img) => { assets.stage2HanoiMetro = img; });
@@ -838,24 +890,28 @@ function loadAllAssets() {
   loadImagePersistent('./assets/stage3_thay_my_sheet.png?v=71', (img) => { assets.stage3ThayMySheet = img; });
   loadImagePersistent('./assets/stage3_thay_my_idle.png?v=69', (img) => { assets.stage3ThayMyIdle = img; });
   loadImagePersistent('./assets/stage3_thay_my_cast.png?v=69', (img) => { assets.stage3ThayMyCast = img; });
-  loadImagePersistent('./assets/stage4_shaman_atlas.png?v=93', (img) => { assets.stage4ShamanAtlas = img; });
+  loadImagePersistent('./assets/stage4_shaman_atlas.png?v=139', (img) => { assets.stage4ShamanAtlas = img; });
+  loadImagePersistent('./assets/stage4_shaman_portrait.png?v=139', (img) => { assets.stage4ShamanPortrait = img; });
   loadImagePersistent('./assets/stage4_memory_crate.png?v=94', (img) => { assets.stage4Crate = img; });
   loadImagePersistent('./assets/npc_jungle_road_bg.jpg?v=102', (img) => { assets.npcJungleBg = img; });
   loadImagePersistent('./assets/npc_jeep_parked.png?v=127', (img) => { assets.npcJeepParked = img; });
   loadImagePersistent('./assets/npc_jeep_driving.png?v=127', (img) => { assets.npcJeepDriving = img; });
-  loadImagePersistent('./assets/npc_danh_chot_sheet.png?v=127', (img) => { assets.npcDanhChotSheet = img; });
+  loadImagePersistent('./assets/npc_danh_chot_sheet.png?v=131', (img) => { assets.npcDanhChotSheet = img; });
   loadImagePersistent('./assets/npc_giang_a_dung_portrait.png?v=126', (img) => { assets.npcGiangADungPortrait = img; });
-  loadImagePersistent('./assets/npc_giang_leu_nhi_portrait.png?v=126', (img) => { assets.npcGiangLeuNhiPortrait = img; });
-  loadImagePersistent('./assets/npc_giang_leu_nhi_sheet.png?v=127', (img) => { assets.npcGiangLeuNhiSheet = img; });
+  loadImagePersistent('./assets/npc_giang_leu_nhi_portrait.png?v=141', (img) => { assets.npcGiangLeuNhiPortrait = img; });
+  loadImagePersistent('./assets/npc_giang_leu_nhi_sheet.png?v=141', (img) => { assets.npcGiangLeuNhiSheet = img; });
+  loadImagePersistent('./assets/npc_tribal_woman_portrait.png?v=131', (img) => { assets.npcTribalWomanPortrait = img; });
+  loadImagePersistent('./assets/npc_tribal_woman_sheet.png?v=132', (img) => { assets.npcTribalWomanSheet = img; });
   for (const slug of ['thang', 'hung', 'long']) {
-    loadImagePersistent(`./assets/stage2_${slug}_atlas.png?v=120`, (img) => { assets.rfmAtlases[slug] = img; });
+    loadImagePersistent(`./assets/stage2_${slug}_atlas.png?v=137`, (img) => { assets.rfmAtlases[slug] = img; });
   }
   for (const slug of ['thang', 'hung', 'long', 'r2_bao_dat', 'r3_khiem', 'r3_thuan', 'r3_duc_danh', 'r4_luan', 'r4_nghi']) {
     assets.stage2Captives[slug] = { tied: null, free: null };
     loadImagePersistent(`./assets/stage2_${slug}_tied.png?v=114`, (img) => {
       assets.stage2Captives[slug].tied = img;
     });
-    loadImagePersistent(`./assets/stage2_${slug}_free.png?v=120`, (img) => {
+    const freeVer = (slug === 'thang' || slug === 'hung' || slug === 'long') ? '137' : '120';
+    loadImagePersistent(`./assets/stage2_${slug}_free.png?v=${freeVer}`, (img) => {
       assets.stage2Captives[slug].free = img;
     });
   }
@@ -1109,8 +1165,8 @@ const NPC_EVENT_SCRIPTS = {
     speaker: '🧭 GIÀNG A DŨNG • KẾT THÚC STAGE 3',
     portraitTag: 'GIÀNG A DŨNG',
     speakerType: 'dung',
-    nextPrompt: '✦ NHẤN MÀN HÌNH ĐỂ GẶP THẦY MO KIÊN CAPYBARA ▶ ✦',
-    text: 'Ồ không! Có vẻ thử thách đang ngày một khó khăn hơn khi Tù Trưởng đã bị mất nhiều kí ức do tuổi cao sức yếu. Liệu chúng ta phải chịu thua sao? Hãy cùng nhau đi gặp thầy mo Kiên Capybara để tìm đáp án nhé!',
+    nextPrompt: '✦ NHẤN MÀN HÌNH ĐỂ LÊN ĐÀN TẾ ĐỈNH NÚI ▶ ✦',
+    text: 'Tuyệt vời ! Chúng ta đã có được tất cả các mảnh kí ức của thầy mo Kiên ở đây rồi. Nhưng câu thần chú ở đâu thế nhỉ ? Cùng nhau lên đàn tế để xem thầy mo làm gì nào !',
     runIn: true,
   },
 };
@@ -1136,12 +1192,15 @@ const ITEM_REWARD_CONFIGS = {
   },
   memory_crate: {
     eyebrow: '★ PHẦN THƯỞNG HOÀN THÀNH STAGE 3 ★',
-    title: 'HÒM KÍ ỨC',
+    title: '3 HÒM KÍ ỨC',
     sub: '',
     glowRgba: 'rgba(255, 200, 74, ',
     rayRgba: 'rgba(110, 244, 255, ',
-    sparkColors: ['#ffe26a', '#ff9d2e', '#6ef4ff', '#ffffff'],
+    sparkColors: ['#ffe26a', '#ff9d2e', '#6ef4ff', '#ff8ea6', '#ffffff'],
     getImg: () => assets.stage4Crate,
+    drawCustom: (ctx, cx, cy, drawSize, drawSilhouette, t, phase) => {
+      drawThreeMemoryCratesReward(ctx, cx, cy, drawSize, drawSilhouette, t, phase);
+    },
   },
   four_light_orbs: {
     eyebrow: '★ PHẦN THƯỞNG HOÀN THÀNH STAGE 1 ★',
@@ -1156,6 +1215,63 @@ const ITEM_REWARD_CONFIGS = {
     },
   },
 };
+
+function drawThreeMemoryCratesReward(ctx, cx, cy, drawSize, drawSilhouette, t, phase) {
+  const img = assets.stage4Crate;
+  const sil = getWhiteSilhouetteForItem('memory_crate', img);
+  const sprite = drawSilhouette && sil ? sil : img;
+  const baseScale = drawSize / 286;
+  const spreadMul = phase === 'enter' ? 0.62 : phase === 'evolve' ? 0.88 + Math.sin(t * 14) * 0.05 : 1.0;
+  const centerY = cy - Math.round(14 * baseScale);
+
+  const crates = [
+    { label: 'GIA ĐÌNH',  ox: -278, oy:  16, sizeMul: 0.78, glow: 'rgba(255, 142, 166, ', phase: 0.0 },
+    { label: 'GIẢI TRÍ',  ox:  278, oy:  16, sizeMul: 0.78, glow: 'rgba(110, 244, 255, ', phase: 2.1 },
+    { label: 'CÔNG VIỆC', ox:    0, oy: -12, sizeMul: 0.90, glow: 'rgba(255, 226, 106, ', phase: 1.05 },
+  ];
+
+  // Draw side crates first, then center CÔNG VIỆC crate slightly forward for clean depth!
+  for (const c of crates) {
+    const bob = phase === 'reveal' ? Math.sin(t * 3.1 + c.phase) * 8 * baseScale : Math.sin(t * 9 + c.phase) * 4 * baseScale;
+    const x = Math.round(cx + c.ox * spreadMul * baseScale);
+    const y = Math.round(centerY + c.oy * spreadMul * baseScale + bob);
+    const sz = Math.round(drawSize * c.sizeMul);
+    const aspect = img && img.naturalWidth ? (img.naturalHeight / img.naturalWidth) : 1;
+    const cw = sz;
+    const ch = Math.round(sz * aspect);
+    const dx = Math.round(x - cw / 2);
+    const dy = Math.round(y - ch / 2);
+
+    ctx.save();
+    // Soft per-crate tinted glow halo
+    const rGlow = Math.round(cw * 0.72);
+    const g = ctx.createRadialGradient(x, y, cw * 0.12, x, y, rGlow);
+    g.addColorStop(0, drawSilhouette ? 'rgba(255, 255, 255, 0.55)' : `${c.glow}0.44)`);
+    g.addColorStop(0.6, drawSilhouette ? 'rgba(255, 255, 255, 0.18)' : `${c.glow}0.16)`);
+    g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(x, y, rGlow, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (sprite && (sprite.naturalWidth || sprite.width)) {
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(sprite, dx, dy, cw, ch);
+    }
+
+    // Crisp Vietnamese plaque text right on top of each crate (only when revealed / full-color flash!)
+    if (!drawSilhouette) {
+      const fontSize = Math.max(14, Math.round(cw * 0.112));
+      ctx.font = `800 ${fontSize}px "Chakra Petch", "Be Vietnam Pro", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#241205';
+      ctx.fillText(c.label, x, dy + Math.round(ch * 0.595), Math.round(cw * 0.54));
+    }
+    ctx.restore();
+  }
+}
 
 function drawFourLightOrbsReward(ctx, cx, cy, drawSize, drawSilhouette, t, phase) {
   const baseScale = drawSize / 286;
@@ -1269,8 +1385,408 @@ function drawFourLightOrbsReward(ctx, cx, cy, drawSize, drawSilhouette, t, phase
 
 const stage1NpcCanvas = document.getElementById('stage1-npc-canvas');
 const stage1NpcCtx = stage1NpcCanvas ? stage1NpcCanvas.getContext('2d') : null;
+const stage2IntroCanvas = document.getElementById('stage2-intro-canvas');
+const stage2IntroCtx = stage2IntroCanvas ? stage2IntroCanvas.getContext('2d') : null;
 const itemRewardCanvas = document.getElementById('item-reward-canvas');
 const itemRewardCtx = itemRewardCanvas ? itemRewardCanvas.getContext('2d') : null;
+
+const STAGE2_INTRO_LINES = {
+  dung_spot: 'Chúng ta đã hoàn thành thử thách đầu tiên, giải cứu được các anh Team Leader. Nhưng các anh RFM đâu rồi nhỉ ? Chúng ta phải nhanh chóng tìm các anh và tìm đường để thoát khỏi hòn đảo này thôi ! Ồ đằng kia có người dân bản địa kìa....Chúng ta lại hỏi họ xem sao !',
+  tribal_talk: '@!#§¤¿¡?! ∆ΩΨ@#%§! ✦#@?★&%∑! Ω◈!@#§∞❖?! %&@#✦∆※!',
+  dung_confused: 'Ủa ? Cô ấy vừa nói gì thế ? Để mình tra từ điển xem sao',
+};
+const STAGE2_TRIBAL_GLYPH_POOL = ['@', '!', '#', '§', '¤', '¿', '¡', '∆', 'Ω', 'Ψ', '✦', '❖', '◈', '※', '∑', '%', '&', '?!'];
+
+function setStage2IntroDialogue(speakerType, tag, isGlyphs = false) {
+  const dlg = document.getElementById('stage2-intro-dialogue-box');
+  const pTag = document.getElementById('stage2-intro-portrait-tag');
+  const txt = document.getElementById('stage2-intro-dialogue-text');
+  if (pTag) pTag.textContent = tag;
+  if (txt) {
+    txt.textContent = '';
+    txt.classList.toggle('is-tribal-glyphs', !!isGlyphs);
+  }
+  if (dlg) {
+    dlg.classList.remove('hidden');
+    dlg.classList.toggle('is-tribal', speakerType === 'tribal');
+  }
+}
+
+function enterStage2IntroPhase(phase) {
+  const s2i = state.stage2Intro;
+  s2i.phase = phase;
+  s2i.t = 0;
+  s2i.typedChars = 0;
+  s2i.voiceStarted = false;
+  s2i.glyphs = [];
+  s2i.questions = [];
+
+  const dlg = document.getElementById('stage2-intro-dialogue-box');
+  if (phase === 'dung_spot') {
+    setStage2IntroDialogue('dung', 'GIÀNG A DŨNG', false);
+    s2i.voiceStarted = true;
+    audio.playNpcClip('stage2_intro1');
+  } else if (phase === 'dung_walk') {
+    if (dlg) dlg.classList.add('hidden');
+    audio.stopStage1NpcVoice();
+    audio.playClick();
+  } else if (phase === 'tribal_talk') {
+    setStage2IntroDialogue('tribal', 'NỮ THỔ DÂN', true);
+    s2i.voiceStarted = true;
+    audio.playNpcClip('stage2_tribal');
+  } else if (phase === 'dung_confused') {
+    setStage2IntroDialogue('dung', 'GIÀNG A DŨNG', false);
+    s2i.voiceStarted = true;
+    audio.playNpcClip('stage2_intro2');
+  }
+}
+
+function startStage2VillageGateIntro(onComplete = null) {
+  clearPendingRewardTimer();
+  const s2i = state.stage2Intro;
+  audio.stopBgm(false);
+  audio.stopStage1NpcVoice();
+  s2i.active = true;
+  s2i.onComplete = onComplete;
+  s2i.dust = [];
+  s2i.glyphs = [];
+  s2i.questions = [];
+  s2i.fireflies = Array.from({ length: 24 }, () => ({
+    x: Math.random() * VIEW_W,
+    y: 70 + Math.random() * 440,
+    vy: -(10 + Math.random() * 18),
+    phase: Math.random() * Math.PI * 2,
+    color: Math.random() < 0.55 ? '#ffe885' : '#7ef9ff',
+  }));
+
+  const ov = document.getElementById('stage2-intro-overlay');
+  if (ov) ov.classList.remove('hidden');
+  document.body.classList.add('stage2-intro-open');
+  enterStage2IntroPhase('dung_spot');
+}
+
+function finishStage2VillageGateIntro(silent = false, invokeCallback = true) {
+  const s2i = state.stage2Intro;
+  if (!s2i.active) return;
+  const cb = s2i.onComplete;
+  s2i.active = false;
+  s2i.phase = 'idle';
+  s2i.onComplete = null;
+  audio.stopStage1NpcVoice();
+  const ov = document.getElementById('stage2-intro-overlay');
+  const dlg = document.getElementById('stage2-intro-dialogue-box');
+  if (ov) ov.classList.add('hidden');
+  if (dlg) dlg.classList.add('hidden');
+  document.body.classList.remove('stage2-intro-open');
+  if (!silent) audio.playClick();
+  if (invokeCallback && typeof cb === 'function') cb();
+}
+
+function advanceStage2VillageGateIntro() {
+  const s2i = state.stage2Intro;
+  if (!s2i.active) return;
+
+  if (s2i.phase === 'dung_spot') {
+    const line = STAGE2_INTRO_LINES.dung_spot;
+    if (s2i.typedChars < line.length) {
+      s2i.typedChars = line.length;
+      const txt = document.getElementById('stage2-intro-dialogue-text');
+      if (txt) txt.textContent = line;
+      return;
+    }
+    enterStage2IntroPhase('dung_walk');
+    return;
+  }
+
+  if (s2i.phase === 'dung_walk') {
+    if (s2i.t > 0.25) enterStage2IntroPhase('tribal_talk');
+    return;
+  }
+
+  if (s2i.phase === 'tribal_talk') {
+    const line = STAGE2_INTRO_LINES.tribal_talk;
+    if (s2i.typedChars < line.length) {
+      s2i.typedChars = line.length;
+      const txt = document.getElementById('stage2-intro-dialogue-text');
+      if (txt) txt.textContent = line;
+      return;
+    }
+    enterStage2IntroPhase('dung_confused');
+    return;
+  }
+
+  if (s2i.phase === 'dung_confused') {
+    const line = STAGE2_INTRO_LINES.dung_confused;
+    if (s2i.typedChars < line.length) {
+      s2i.typedChars = line.length;
+      const txt = document.getElementById('stage2-intro-dialogue-text');
+      if (txt) txt.textContent = line;
+      return;
+    }
+    finishStage2VillageGateIntro(false, true);
+  }
+}
+
+function updateAndDrawStage2Intro(dt) {
+  const s2i = state.stage2Intro;
+  if (!s2i.active || !stage2IntroCtx) return;
+  const ctx = stage2IntroCtx;
+  s2i.t += dt;
+
+  const WALK_DUR = 1.45;
+  if (s2i.phase === 'dung_walk' && s2i.t >= WALK_DUR) {
+    enterStage2IntroPhase('tribal_talk');
+  }
+
+  // Typewriter progression for speech phases
+  const activeLine = STAGE2_INTRO_LINES[s2i.phase];
+  if (activeLine && s2i.typedChars < activeLine.length) {
+    const speed = s2i.phase === 'tribal_talk' ? 32 : 28;
+    s2i.typedChars = Math.min(activeLine.length, s2i.typedChars + dt * speed);
+    const txt = document.getElementById('stage2-intro-dialogue-text');
+    if (txt) txt.textContent = activeLine.slice(0, Math.floor(s2i.typedChars));
+  }
+
+  const talking = audio.isStage1NpcVoicePlaying() || (activeLine ? s2i.typedChars < activeLine.length : false);
+  const progress = activeLine && activeLine.length ? s2i.typedChars / activeLine.length : 1;
+
+  // 1) Draw Village Gate Background (1344x756)
+  ctx.clearRect(0, 0, VIEW_W, VIEW_H);
+  ctx.save();
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  if (assets.stage2VillageGateBg && assets.stage2VillageGateBg.naturalWidth) {
+    ctx.drawImage(assets.stage2VillageGateBg, 0, 0, VIEW_W, VIEW_H);
+  } else {
+    ctx.fillStyle = '#1b1426';
+    ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+  }
+  ctx.restore();
+
+  // Warm flickering torch halos at the wooden village gate
+  const torchPulse = 0.8 + 0.2 * Math.sin(state.time * 9.5);
+  [[598, 300], [872, 294]].forEach(([tx, ty]) => {
+    const tg = ctx.createRadialGradient(tx, ty, 6, tx, ty, 78 * torchPulse);
+    tg.addColorStop(0, 'rgba(255, 224, 120, 0.34)');
+    tg.addColorStop(0.55, 'rgba(255, 130, 30, 0.14)');
+    tg.addColorStop(1, 'rgba(255, 90, 10, 0)');
+    ctx.fillStyle = tg;
+    ctx.beginPath();
+    ctx.arc(tx, ty, 78 * torchPulse, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // Floating jungle sunlight motes
+  for (const f of s2i.fireflies) {
+    f.y += f.vy * dt;
+    if (f.y < 60) { f.y = 520; f.x = Math.random() * VIEW_W; }
+    ctx.fillStyle = f.color;
+    ctx.globalAlpha = 0.22 + 0.44 * Math.abs(Math.sin(state.time * 2.8 + f.phase));
+    ctx.fillRect(Math.round(f.x), Math.round(f.y), 4, 4);
+  }
+  ctx.globalAlpha = 1;
+
+  // 2) Compute character positions & animation frames across all 4 phases
+  let dungX = 290, dungY = 548, dungH = 278, dungFrame = 'idle', dungHop = 0;
+  let twX = 834, twY = 510, twH = 236, twFrame = 'idle', twHop = 0, twAlpha = 0.96;
+
+  if (s2i.phase === 'dung_spot') {
+    dungX = 290; dungY = 548; dungH = 278;
+    if (progress > 0.62) {
+      dungFrame = 'point_forward';
+    } else {
+      dungFrame = talking ? getNpcTalkingFrame(s2i.t) : 'point_forward';
+    }
+    dungHop = talking ? Math.sin(state.time * 3.4) * 1.4 : Math.sin(state.time * 2.0) * 1.0;
+
+    // Tribal Woman stands on the open sandy path right outside the village gate (clear of the campfire!)
+    twX = 834; twY = 510; twH = 236;
+    twFrame = progress > 0.65 ? 'wave_greet' : 'idle';
+    twHop = Math.sin(state.time * 2.4) * 1.2;
+  } else if (s2i.phase === 'dung_walk') {
+    const p = clamp(s2i.t / WALK_DUR, 0, 1);
+    const e = easeInOutCubic(p);
+    dungX = lerp(290, 504, e);
+    dungY = lerp(548, 552, e);
+    dungH = lerp(278, 288, e);
+    const walkSeq = ['walk0', 'walk1', 'walk2', 'walk3'];
+    dungFrame = walkSeq[Math.floor(s2i.t * 8.2) % 4];
+    dungHop = -Math.abs(Math.sin(s2i.t * 13)) * 8;
+
+    // Kick up soft sandy path puffs at his boots!
+    if (Math.random() < 0.42) {
+      s2i.dust.push({
+        x: dungX - 24 + (Math.random() - 0.5) * 18,
+        y: dungY - 4 + (Math.random() - 0.5) * 6,
+        vx: -28 - Math.random() * 34,
+        vy: -14 - Math.random() * 24,
+        size: 6 + Math.random() * 6,
+        life: 0.45 + Math.random() * 0.25,
+        maxLife: 0.7,
+        color: Math.random() < 0.5 ? '#e6c896' : '#c99e63',
+      });
+    }
+
+    // Tribal Woman steps out warmly from the village gate waving!
+    twX = lerp(834, 818, e);
+    twY = lerp(510, 552, e);
+    twH = lerp(236, 286, e);
+    twFrame = p < 0.72 ? 'wave_greet' : 'babble1';
+    twHop = -Math.abs(Math.sin(s2i.t * 7.5)) * 5;
+  } else if (s2i.phase === 'tribal_talk') {
+    dungX = 504; dungY = 552; dungH = 288;
+    // Dũng reacts progressively: shock -> bewildered shrug -> perplexed head scratch!
+    if (s2i.t < 0.65) dungFrame = 'shock';
+    else if (s2i.t < 1.85) dungFrame = 'confused_blink';
+    else dungFrame = Math.floor(s2i.t * 0.8) % 2 === 0 ? 'confused_scratch' : 'confused_blink';
+    dungHop = Math.sin(state.time * 2.5) * 1.1;
+
+    twX = 818; twY = 552; twH = 286;
+    const babbleSeq = ['babble1', 'babble2', 'babble_point', 'babble_clap', 'babble1', 'babble2'];
+    twFrame = talking ? babbleSeq[Math.floor(s2i.t * 2.2) % babbleSeq.length] : 'babble1';
+    twHop = talking ? -Math.abs(Math.sin(state.time * 8.2)) * 5 : Math.sin(state.time * 2.2) * 1.2;
+
+    // Spawn lively floating exotic strange-language glyphs around Tribal Woman!
+    if (talking && s2i.glyphs.length < 10 && Math.random() < 0.20) {
+      const side = Math.random() < 0.6 ? -1 : 1;
+      s2i.glyphs.push({
+        ch: STAGE2_TRIBAL_GLYPH_POOL[Math.floor(Math.random() * STAGE2_TRIBAL_GLYPH_POOL.length)],
+        x: twX + side * (54 + Math.random() * 48),
+        y: twY - twH * 0.74 + (Math.random() - 0.5) * 44,
+        vx: side * (16 + Math.random() * 24),
+        vy: -(34 + Math.random() * 28),
+        color: ['#ffe26a', '#ff8c42', '#6ef4ff', '#ff70a6', '#72ff9f'][Math.floor(Math.random() * 5)],
+        size: 20 + Math.floor(Math.random() * 12),
+        life: 1.15 + Math.random() * 0.55,
+        maxLife: 1.7,
+      });
+    }
+    // Spawn puzzled floating `?` marks over Dũng's head!
+    if (s2i.t > 0.7 && s2i.questions.length < 5 && Math.random() < 0.08) {
+      s2i.questions.push({
+        x: dungX + (Math.random() - 0.5) * 76,
+        y: dungY - dungH - 6,
+        vy: -(24 + Math.random() * 18),
+        phase: Math.random() * Math.PI * 2,
+        size: 22 + Math.floor(Math.random() * 10),
+        life: 1.1 + Math.random() * 0.4,
+        maxLife: 1.5,
+      });
+    }
+  } else if (s2i.phase === 'dung_confused') {
+    dungX = 504; dungY = 552; dungH = 288;
+    // First half ("Ủa? Cô ấy vừa nói gì thế?"): confused head-scratch / shrug -> Second half ("Để mình tra từ điển xem sao"): opens & flips dictionary!
+    if (progress < 0.46) {
+      dungFrame = s2i.t < 0.9 ? 'confused_scratch' : 'confused_blink';
+      if (s2i.questions.length < 5 && Math.random() < 0.11) {
+        s2i.questions.push({
+          x: dungX + (Math.random() - 0.5) * 72,
+          y: dungY - dungH - 8,
+          vy: -(26 + Math.random() * 16),
+          phase: Math.random() * Math.PI * 2,
+          size: 24 + Math.floor(Math.random() * 8),
+          life: 1.0 + Math.random() * 0.4,
+          maxLife: 1.4,
+        });
+      }
+    } else {
+      dungFrame = Math.floor(s2i.t * 2.8) % 2 === 0 ? 'dict_flip' : 'dict_open';
+    }
+    dungHop = Math.sin(state.time * 3.0) * 1.2;
+
+    // Tribal Woman watches Dũng adorably: tilts head curiously then smiles warmly as he flips his dictionary!
+    twX = 818; twY = 552; twH = 286;
+    twFrame = progress < 0.52 ? 'tilt_curious' : 'laugh_warm';
+    twHop = Math.sin(state.time * 2.2) * 1.2;
+  }
+
+  // Draw sandy dust puffs
+  for (let i = s2i.dust.length - 1; i >= 0; i--) {
+    const d = s2i.dust[i];
+    d.x += d.vx * dt;
+    d.y += d.vy * dt;
+    d.life -= dt;
+    if (d.life <= 0) { s2i.dust.splice(i, 1); continue; }
+    ctx.fillStyle = d.color;
+    ctx.globalAlpha = clamp(d.life / d.maxLife, 0, 1) * 0.72;
+    ctx.beginPath();
+    ctx.arc(d.x, d.y, d.size * 0.55, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  // Draw characters back-to-front by foot Y so depth is natural!
+  const actors = [
+    {
+      y: twY,
+      draw: () => {
+        ctx.save();
+        ctx.globalAlpha = twAlpha;
+        drawSoftEllipseShadow(ctx, twX, twY - 2, Math.round(twH * 0.22), Math.round(twH * 0.052), 0.48);
+        drawTribalWomanFrame(ctx, twFrame, twX, twY + twHop, twH);
+        ctx.restore();
+      },
+    },
+    {
+      y: dungY,
+      draw: () => {
+        drawSoftEllipseShadow(ctx, dungX, dungY - 2, Math.round(dungH * 0.23), Math.round(dungH * 0.052), 0.52);
+        drawNpcFrame(ctx, dungFrame, dungX, dungY + dungHop, dungH);
+      },
+    },
+  ];
+  actors.sort((a, b) => a.y - b.y);
+  actors.forEach((a) => a.draw());
+
+  // Draw floating exotic strange-language glyphs around Tribal Woman
+  for (let i = s2i.glyphs.length - 1; i >= 0; i--) {
+    const g = s2i.glyphs[i];
+    g.x += g.vx * dt;
+    g.y += g.vy * dt;
+    g.life -= dt;
+    if (g.life <= 0) { s2i.glyphs.splice(i, 1); continue; }
+    const a = clamp(g.life / g.maxLife, 0, 1);
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, a * 1.4);
+    ctx.font = `800 ${g.size}px "Chakra Petch", "Segoe UI Symbol", sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = '#12081c';
+    ctx.strokeText(g.ch, g.x, g.y);
+    ctx.fillStyle = g.color;
+    ctx.fillText(g.ch, g.x, g.y);
+    ctx.restore();
+  }
+
+  // Draw floating comic `?` marks above confused Giàng A Dũng
+  for (let i = s2i.questions.length - 1; i >= 0; i--) {
+    const q = s2i.questions[i];
+    q.y += q.vy * dt;
+    q.life -= dt;
+    if (q.life <= 0) { s2i.questions.splice(i, 1); continue; }
+    const a = clamp(q.life / q.maxLife, 0, 1);
+    const qx = q.x + Math.sin(state.time * 6 + q.phase) * 7;
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, a * 1.5);
+    ctx.font = `800 ${q.size}px "Chakra Petch", sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = '#090616';
+    ctx.strokeText('?', qx, q.y);
+    ctx.fillStyle = '#ffe66a';
+    ctx.fillText('?', qx, q.y);
+    ctx.restore();
+  }
+
+  // Sync bottom RPG portrait frame during speech phases
+  if (s2i.phase === 'dung_spot') {
+    drawNpcRpgPortrait('stage2-intro-portrait-canvas', 'stage2-intro-portrait-frame', dungFrame, talking, state.time, 'dung');
+  } else if (s2i.phase === 'tribal_talk') {
+    drawNpcRpgPortrait('stage2-intro-portrait-canvas', 'stage2-intro-portrait-frame', twFrame, talking, state.time, 'tribal');
+  } else if (s2i.phase === 'dung_confused') {
+    drawNpcRpgPortrait('stage2-intro-portrait-canvas', 'stage2-intro-portrait-frame', dungFrame, talking, state.time, 'dung');
+  }
+}
 
 function clearPendingRewardTimer() {
   if (state.pendingRewardTimer) {
@@ -4156,7 +4672,7 @@ function showChiefHouseRulesPopup() {
   if (title) title.textContent = 'NHÀ TÙ TRƯỞNG MỸ';
   if (list) {
     list.innerHTML = [
-      '<strong>Tù trưởng tuổi cao sức yếu</strong>, không thể nhớ được thần chú. Nhưng may mắn là tù trưởng đã ghi lại Thần chú đang được giấu ở <strong>dưới ghế của các bạn</strong> qua những bức ảnh.',
+      '<strong>Thầy mo tuổi cao sức yếu</strong>, không thể nhớ được thần chú. Nhưng may mắn là thầy mo đã ghi lại Thần chú đang được giấu ở <strong>dưới ghế của các bạn</strong> qua những bức ảnh.',
       'Các bạn hãy lấy bức ảnh đó và đưa cho <strong>Team Leader</strong> của mình. Các anh Team Leader hãy phân loại những kí ức đó ra làm 3 chủ đề <strong>Gia Đình</strong>, <strong>Công Việc</strong> và <strong>Giải Trí</strong>.',
       'Sau đó các anh <strong>Team Leader</strong> hãy đem tất cả những kí ức đó <strong>lên núi</strong>.',
     ].map((s) => `<li>${s}</li>`).join('');
@@ -5843,9 +6359,9 @@ if (stage2Ctx) stage2Ctx.imageSmoothingEnabled = false;
 
 const STAGE2_CAPTIVES_BY_REGION = {
   R1: [
-    { slug: 'thang', name: 'MR. THẮNG', sport: 'TENNIS', x: 240, y: 706, h: 278, color: '#5ecbff', portraitSrc: './assets/r1_rfm_thang_portrait.png?v=119' },
-    { slug: 'hung',  name: 'MR. HƯNG',  sport: 'PICKLEBALL', x: 672, y: 716, h: 300, color: '#ffe26a', portraitSrc: './assets/r1_rfm_hung_portrait.png?v=119' },
-    { slug: 'long',  name: 'MR. LONG',  sport: 'BÓNG RỔ', x: 1104, y: 706, h: 268, color: '#ff6b8b', portraitSrc: './assets/r1_rfm_long_portrait.png?v=119' },
+    { slug: 'thang', name: 'MR. THẮNG', sport: 'TENNIS', x: 240, y: 706, h: 234, color: '#5ecbff', portraitSrc: './assets/r1_rfm_thang_portrait.png?v=137' },
+    { slug: 'hung',  name: 'MR. HƯNG',  sport: 'PICKLEBALL', x: 672, y: 716, h: 234, color: '#ffe26a', portraitSrc: './assets/r1_rfm_hung_portrait.png?v=137' },
+    { slug: 'long',  name: 'MR. LONG',  sport: 'BÓNG RỔ', x: 1104, y: 706, h: 234, color: '#ff6b8b', portraitSrc: './assets/r1_rfm_long_portrait.png?v=137' },
   ],
   R2: [
     { slug: 'r2_bao_dat', name: 'MR. BẢO ĐẠT', sport: 'RFM R2', x: 672, y: 716, h: 256, color: '#5ecbff', portraitSrc: './assets/r2/r2_bao_dat_portrait.png?v=80' },
@@ -6100,10 +6616,10 @@ function freeStage2Captive(slug) {
     });
   }
 
-  const idx = getStage2Captives().indexOf(cap);
+  const idx = Math.max(0, getStage2Captives().findIndex((c) => c.slug === cap.slug));
   s2.bubbles.push({
     x: cap.x,
-    y: cap.y - 342,
+    y: cap.y - 300,
     text: STAGE2_CHEER_LINES[idx % STAGE2_CHEER_LINES.length],
     style: 'happy',
     timer: 5.0,
@@ -6889,41 +7405,93 @@ function drawStage2Scene(dt) {
       ctx.restore();
     }
 
-    // 4) Draw HOODED RFM clipped to the EXACT CURVED INNER OVAL of the cauldron rim!
-    // Calm before 50s elapsed; rescue waving animation starts at 50s and accelerates as water heats up!
-    if (!isFreed && assets.stage2HoodedSheet) {
-      const col = getHoodColForSlug(cap.slug);
+    // 4) Draw UNHOODED 3-State R1 RFM (Chill 0-45s -> Warm/Sweaty 45-70s -> Boiling Panic 70-90s!)
+    //    or hooded fallback for R2/R3/R4, clipped cleanly to the EXACT CURVED INNER OVAL of the cauldron rim!
+    if (!isFreed) {
       const elapsedSec = s2.duration - s2.remaining;
-      const isPanicking = elapsedSec >= 50 || s2.arrived;
-      const heatFactor = s2.arrived ? 1 : clamp((elapsedSec - 50) / 40, 0, 1);
-      const animFrame = isPanicking ? (Math.floor(s2.panicPhase + idx * 0.7) % 2) : 0;
-      const hb = STAGE2_HOOD_BOXES[animFrame * 4 + col];
-      const hoodScale = 0.56;
-      const dw = Math.round(hb.w * hoodScale);
-      const dh = Math.round(hb.h * hoodScale);
-      const shiverX = isPanicking
-        ? Math.sin(state.time * lerp(6, 26, heatFactor) + idx * 2.1) * lerp(1.0, 4.2, heatFactor)
-        : 0;
-      const bobY = (isPanicking
-        ? Math.sin(state.time * lerp(3.2, 14, heatFactor) + idx * 1.4) * lerp(1.6, 4.4, heatFactor)
-        : Math.sin(state.time * 1.4 + idx * 1.4) * 1.0) + (isHovered ? -5 : 0);
-      const dx = Math.round(cap.x - dw / 2 + shiverX);
-      const dy = Math.round(rimY - dh + 46 + bobY);
-
-      // Build an open-topped clip shape whose bottom follows the EXACT curved inner lip of the cauldron!
+      const r1CauldronSet = STAGE2_R1_CAULDRON_META[cap.slug];
       const rimCenterY = potTop + potH * 0.145;
       const rimRx = potW * 0.345;
       const rimRy = potH * 0.112;
-      ctx.save();
-      ctx.beginPath();
-      ctx.moveTo(cap.x - rimRx, potTop - 220);
-      ctx.lineTo(cap.x + rimRx, potTop - 220);
-      ctx.lineTo(cap.x + rimRx, rimCenterY);
-      ctx.ellipse(cap.x, rimCenterY, rimRx, rimRy, 0, 0, Math.PI, false);
-      ctx.closePath();
-      ctx.clip();
-      ctx.drawImage(assets.stage2HoodedSheet, hb.x, hb.y, hb.w, hb.h, dx, dy, dw, dh);
-      ctx.restore();
+
+      if (r1CauldronSet && assets.stage2R1CauldronSheet && assets.stage2R1CauldronSheet.naturalWidth) {
+        const isBoiling = elapsedSec >= 70 || s2.arrived;
+        const isWarm = !isBoiling && elapsedSec >= 45;
+        let frameKey = 'chill0';
+        let shiverX = 0;
+        let bobY = Math.sin(state.time * 1.45 + idx * 1.3) * 1.1;
+
+        if (isBoiling) {
+          const boilFactor = s2.arrived ? 1 : clamp((elapsedSec - 70) / 20, 0, 1);
+          frameKey = (Math.floor(s2.panicPhase + idx * 0.7) % 2 === 0) ? 'boil0' : 'boil1';
+          shiverX = Math.sin(state.time * lerp(14, 28, boilFactor) + idx * 2.1) * lerp(2.0, 4.4, boilFactor);
+          bobY = Math.sin(state.time * lerp(8, 15, boilFactor) + idx * 1.4) * lerp(2.2, 4.4, boilFactor);
+        } else if (isWarm) {
+          const warmFactor = clamp((elapsedSec - 45) / 25, 0, 1);
+          const warmBeat = elapsedSec >= 50
+            ? Math.floor(s2.panicPhase * 0.75 + idx * 0.7)
+            : Math.floor(state.time * 0.9 + idx * 0.8);
+          frameKey = (warmBeat % 2 === 0) ? 'warm0' : 'warm1';
+          shiverX = elapsedSec >= 50
+            ? Math.sin(state.time * lerp(6, 13, warmFactor) + idx * 1.9) * lerp(0.7, 1.9, warmFactor)
+            : 0;
+          bobY = Math.sin(state.time * lerp(2.4, 5.2, warmFactor) + idx * 1.4) * lerp(1.2, 2.2, warmFactor);
+        } else {
+          // 0-45s: Cool/pleasant spa bath — calm happy smiling alternation!
+          frameKey = (Math.floor(state.time * 0.65 + idx * 0.9) % 2 === 0) ? 'chill0' : 'chill1';
+        }
+        if (isHovered) bobY -= 5;
+
+        const cm = r1CauldronSet[frameKey] || r1CauldronSet.chill0;
+        const cScale = cm.scale || 1;
+        const dw = Math.round(cm.w * cScale);
+        const dh = Math.round(cm.h * cScale);
+        const dx = Math.round(cap.x - cm.anchorX * cScale + shiverX);
+        const dy = Math.round(rimY + 32 - cm.anchorY * cScale + bobY);
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(cap.x - rimRx - 44, potTop - 220);
+        ctx.lineTo(cap.x + rimRx + 44, potTop - 220);
+        ctx.lineTo(cap.x + rimRx + 44, rimCenterY);
+        ctx.lineTo(cap.x + rimRx, rimCenterY);
+        ctx.ellipse(cap.x, rimCenterY, rimRx, rimRy, 0, 0, Math.PI, false);
+        ctx.lineTo(cap.x - rimRx - 44, rimCenterY);
+        ctx.closePath();
+        ctx.clip();
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(assets.stage2R1CauldronSheet, cm.x, cm.y, cm.w, cm.h, dx, dy, dw, dh);
+        ctx.restore();
+      } else if (assets.stage2HoodedSheet) {
+        const col = getHoodColForSlug(cap.slug);
+        const isPanicking = elapsedSec >= 50 || s2.arrived;
+        const heatFactor = s2.arrived ? 1 : clamp((elapsedSec - 50) / 40, 0, 1);
+        const animFrame = isPanicking ? (Math.floor(s2.panicPhase + idx * 0.7) % 2) : 0;
+        const hb = STAGE2_HOOD_BOXES[animFrame * 4 + col];
+        const hoodScale = 0.56;
+        const dw = Math.round(hb.w * hoodScale);
+        const dh = Math.round(hb.h * hoodScale);
+        const shiverX = isPanicking
+          ? Math.sin(state.time * lerp(6, 26, heatFactor) + idx * 2.1) * lerp(1.0, 4.2, heatFactor)
+          : 0;
+        const bobY = (isPanicking
+          ? Math.sin(state.time * lerp(3.2, 14, heatFactor) + idx * 1.4) * lerp(1.6, 4.4, heatFactor)
+          : Math.sin(state.time * 1.4 + idx * 1.4) * 1.0) + (isHovered ? -5 : 0);
+        const dx = Math.round(cap.x - dw / 2 + shiverX);
+        const dy = Math.round(rimY - dh + 46 + bobY);
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(cap.x - rimRx, potTop - 220);
+        ctx.lineTo(cap.x + rimRx, potTop - 220);
+        ctx.lineTo(cap.x + rimRx, rimCenterY);
+        ctx.ellipse(cap.x, rimCenterY, rimRx, rimRy, 0, 0, Math.PI, false);
+        ctx.closePath();
+        ctx.clip();
+        ctx.drawImage(assets.stage2HoodedSheet, hb.x, hb.y, hb.w, hb.h, dx, dy, dw, dh);
+        ctx.restore();
+      }
     }
 
     // 5) Draw FRONT CURVED LIP, HANDLES & UNBROKEN ROUND BELLY of the black iron cauldron cleanly IN FRONT of the RFM!
@@ -6954,28 +7522,34 @@ function drawStage2Scene(dt) {
       ctx.drawImage(assets.stage2FireSheet, ffb.x, ffb.y, ffb.w, ffb.h, fx, fy, fw, fh);
     }
 
-    // 6) Rising cartoon pixel steam wisps & bubbles from inside the hot cauldron (just like Tom & Jerry!)
+    // 6) Rising cartoon pixel steam wisps & bubbles scaling naturally with water temperature (Chill -> Warm -> Boiling!)
     if (!isFreed) {
-      for (let st = 0; st < 4; st++) {
-        const sp = (state.time * 0.9 + st * 0.25 + idx * 0.19) % 1;
-        const sx = Math.round(cap.x + (st - 1.5) * 34 + Math.sin(sp * 7 + st + idx) * 8);
-        const sy = Math.round(rimY - 6 - sp * 78);
-        const sz = Math.round(6 + sp * 8);
-        ctx.fillStyle = `rgba(238, 248, 255, ${(0.36 * (1 - sp)).toFixed(2)})`;
+      const elapsedSec = s2.duration - s2.remaining;
+      const isBoilSteam = elapsedSec >= 70 || s2.arrived;
+      const isWarmSteam = !isBoilSteam && elapsedSec >= 45;
+      const wispCount = isBoilSteam ? 7 : isWarmSteam ? 5 : 2;
+      const steamSpeed = isBoilSteam ? 1.55 : isWarmSteam ? 1.0 : 0.55;
+      const steamAlpha = isBoilSteam ? 0.52 : isWarmSteam ? 0.36 : 0.18;
+      for (let st = 0; st < wispCount; st++) {
+        const sp = (state.time * steamSpeed + st / wispCount + idx * 0.19) % 1;
+        const sx = Math.round(cap.x + (st - (wispCount - 1) / 2) * (isBoilSteam ? 24 : 34) + Math.sin(sp * 7 + st + idx) * 8);
+        const sy = Math.round(rimY - 6 - sp * (isBoilSteam ? 96 : 72));
+        const sz = Math.round((isBoilSteam ? 8 : 6) + sp * 8);
+        ctx.fillStyle = `rgba(238, 248, 255, ${(steamAlpha * (1 - sp)).toFixed(2)})`;
         ctx.fillRect(sx - Math.floor(sz / 2), sy - Math.floor(sz / 2), sz, sz);
       }
     }
 
     // 9) If FREED: RFM jumps happily OUT & IN FRONT of the pot celebrating, revealing their clean name!
     if (isFreed && freeImg) {
-      const targetH = cap.h || 268;
-      const hopY = -Math.abs(Math.sin(state.time * 6.8 + idx * 1.5)) * 16;
+      const targetH = cap.h || 234;
+      const hopY = -Math.abs(Math.sin(state.time * 6.8 + idx * 1.5)) * 14;
       ctx.save();
       ctx.filter = 'drop-shadow(0 0 12px rgba(92, 255, 154, 0.72))';
       const cheerKey = Math.floor(state.time * 3.4 + idx) % 2 === 0 ? 'cheer1' : 'cheer2';
-      if (!drawRfmAtlasFrame(ctx, cap.slug, cheerKey, cap.x, cap.y + 10 + hopY, targetH)) {
+      if (!drawRfmAtlasFrame(ctx, cap.slug, cheerKey, cap.x, cap.y - 14 + hopY, targetH)) {
         const targetW = Math.round((freeImg.naturalWidth / freeImg.naturalHeight) * targetH);
-        ctx.drawImage(freeImg, Math.round(cap.x - targetW / 2), Math.round(cap.y - targetH + 10 + hopY), targetW, targetH);
+        ctx.drawImage(freeImg, Math.round(cap.x - targetW / 2), Math.round(cap.y - targetH - 14 + hopY), targetW, targetH);
       }
       ctx.restore();
     }
@@ -7006,7 +7580,7 @@ function drawStage2Scene(dt) {
       const tw = Math.ceil(ctx.measureText(tag).width) + 22;
       const th = 26;
       const tx = Math.round(cap.x - tw / 2);
-      const ty = Math.round(cap.y + 10);
+      const ty = Math.round(cap.y - 8);
       ctx.fillStyle = '#0c0814';
       ctx.fillRect(tx - 2, ty - 2, tw + 4, th + 4);
       ctx.fillStyle = '#5cff9a';
@@ -7051,36 +7625,20 @@ function syncSoundButtons() {
 const stage3Canvas = document.getElementById('stage3-canvas');
 const stage3Ctx = stage3Canvas ? stage3Canvas.getContext('2d') : null;
 
-// Tù Trưởng Mỹ calibrated to match Teamlead (192px) & RFM (~190px) head-to-feet height!
-// Cell height 380px has head-to-feet = ~275px -> drawH = 264 gives exact 191px head-to-feet height!
-const STAGE3_CHIEF_HOUSE_POS = { x: 1054, y: 604, drawH: 264 };
-const STAGE4_ALTAR_POS = { x: 978, y: 556, drawH: 200 };
-const STAGE4_SHAMAN_META = {
-  standH: 230,
-  frames: {
-    walk0:      { x: 0,    y: 0,  w: 200, h: 230, anchorX: 0.475 },
-    walk1:      { x: 202,  y: 0,  w: 203, h: 230, anchorX: 0.478 },
-    walk2:      { x: 407,  y: 0,  w: 209, h: 230, anchorX: 0.478 },
-    walk3:      { x: 618,  y: 0,  w: 194, h: 230, anchorX: 0.451 },
-    idle_alt:   { x: 814,  y: 3,  w: 193, h: 227, anchorX: 0.458 },
-    talk:       { x: 1009, y: 2,  w: 208, h: 228, anchorX: 0.494 },
-    escape1:    { x: 1219, y: 11, w: 202, h: 219, anchorX: 0.45  },
-    escape2:    { x: 1423, y: 21, w: 186, h: 209, anchorX: 0.45  },
-    rps:        { x: 1611, y: 22, w: 192, h: 208, anchorX: 0.454 },
-    hurt_walk0: { x: 1805, y: 31, w: 196, h: 199, anchorX: 0.45  },
-    hurt_walk1: { x: 2003, y: 31, w: 209, h: 199, anchorX: 0.45  },
-    ko:         { x: 2214, y: 70, w: 212, h: 160, anchorX: 0.55  },
-  },
-};
+// Tù Trưởng Mỹ & Thầy Mo Kiên (đeo mặt nạ Aku Aku) standing together cleanly above Stage 3 dialogue box!
+const STAGE3_CHIEF_HOUSE_POS = { x: 1110, y: 572, drawH: 264 };
+const STAGE3_SHAMAN_HOUSE_POS = { x: 938, y: 550, drawH: 174 };
+const STAGE4_ALTAR_POS = { x: 1086, y: 556, drawH: 184 };
+const STAGE4_SHAMAN_META = {"standH":300,"hd":true,"frames":{"idle":{"x":10,"y":10,"w":273,"h":356,"anchorX":0.466},"talk1":{"x":293,"y":10,"w":318,"h":356,"anchorX":0.546},"talk2":{"x":621,"y":10,"w":321,"h":356,"anchorX":0.537},"forget":{"x":952,"y":13,"w":282,"h":353,"anchorX":0.514},"cast1":{"x":1244,"y":10,"w":332,"h":356,"anchorX":0.509},"cast2":{"x":1586,"y":1,"w":310,"h":365,"anchorX":0.522},"walk0":{"x":1906,"y":11,"w":298,"h":355,"anchorX":0.463},"cheer":{"x":2214,"y":0,"w":301,"h":366,"anchorX":0.503}}};
 const STAGE3_BRAZIERS = [
   { x: 789, y: 458 },
   { x: 1184, y: 458 },
 ];
 
 const STAGE4_CRATES = [
-  { key: 'family',        label: 'GIA ĐÌNH',  accent: '#ff8ea6', carryX: 392, carryY: 544, pickX: 432, pickY: 472, delay: 0.0 },
-  { key: 'work',          label: 'CÔNG VIỆC', accent: '#ffe26a', carryX: 544, carryY: 562, pickX: 672, pickY: 488, delay: 0.16 },
-  { key: 'entertainment', label: 'GIẢI TRÍ',  accent: '#6ef4ff', carryX: 696, carryY: 544, pickX: 912, pickY: 472, delay: 0.32 },
+  { key: 'family',        label: 'GIA ĐÌNH',  accent: '#ff8ea6', carryX: 368, carryY: 544, pickX: 386, pickY: 472, delay: 0.0 },
+  { key: 'work',          label: 'CÔNG VIỆC', accent: '#ffe26a', carryX: 514, carryY: 562, pickX: 614, pickY: 488, delay: 0.16 },
+  { key: 'entertainment', label: 'GIẢI TRÍ',  accent: '#6ef4ff', carryX: 660, carryY: 544, pickX: 842, pickY: 472, delay: 0.32 },
 ];
 
 // 11 Work Memory sentences + exact highlighted keywords from user spec -> "Orion đỉnh cao, Orion khác biệt, Orion siêu bùng nổ"
@@ -7125,17 +7683,19 @@ function getStage3Dialogue(phase) {
       portraitKind: 's_team',
       portraitTag: 'S TEAM',
       isShaman: false,
-      text: 'Xin chào Tù trưởng Mỹ ! Chúng tôi đã gom đủ 3 vật tế đúng như nghi lễ yêu cầu. Xin tù trưởng hãy giúp chúng tôi làm phép để quay trở về. Cả buổi lễ Kick-Off đang đợi chúng tôi !',
+      voiceClip: 'stage3_team_line',
+      text: `Xin chào Tù trưởng Mỹ ! Xin chào thầy mo ${trainerName} ! Chúng tôi bị một hố đen kéo tới hòn đảo này. Xin tù trưởng và thầy mo hãy giúp chúng tôi làm phép để quay trở về. Cả buổi lễ Kick-Off đang đợi chúng tôi !`,
       nextHint: '✦ NHẤN MÀN HÌNH ĐỂ TIẾP TỤC ✦',
     };
   }
   if (phase === 'chief_forget') {
     return {
-      speaker: '🪶 TÙ TRƯỞNG MỸ',
-      portraitKind: 'chief_my',
-      portraitTag: 'TÙ TRƯỞNG MỸ',
+      speaker: `🪶 THẦY MO ${trainerName.toUpperCase()}`,
+      portraitKind: 'shaman',
+      portraitTag: `THẦY MO ${trainerName.toUpperCase()}`,
       isShaman: true,
-      text: 'Muốn được trở về thì bảo vật là chưa đủ đâu. Chúng ta sẽ cần phải tìm được thần chú nữa. Thần chú đó là...là....là....\nSao tự dưng ta không nhớ ra câu thần chú thế nhỉ. Các bạn PS ơi ! Các bạn giúp ta với:',
+      voiceClip: 'stage3_shaman_forget',
+      text: 'Muốn được trở về cũng dễ thôi. Các ngươi đã có được 3 bảo vật của đảo ta, nhưng các ngươi cần thêm câu thần chú để làm lễ nữa. Thần chú đó là....là....là...là gì ý nhỉ ? Sao đúng lúc cần thì lại không thể nhớ ra thế này ! May mắn là ta cũng đã có ghi lại câu thần chú này vào các mảnh kí ức của ta rồi. Các bạn PS ơi ! Các bạn giúp ta với !',
       nextHint: '✦ NHẤN MÀN HÌNH ĐỂ XEM LUẬT CHƠI ✦',
     };
   }
@@ -7145,7 +7705,8 @@ function getStage3Dialogue(phase) {
       portraitKind: 's_team',
       portraitTag: 'S TEAM',
       isShaman: false,
-      text: `Xin chào thầy mo ${trainerName}, chúng tôi đã thu thập được kí ức của tù trưởng Mỹ. Xin thầy mo hãy giúp chúng tôi tìm ra câu thần chú`,
+      voiceClip: 'stage4_team_line',
+      text: `Xin chào thầy mo ${trainerName}, chúng tôi đã thu thập được kí ức của thầy mo rồi. Xin thầy mo hãy giúp chúng tôi tìm ra câu thần chú`,
       nextHint: '✦ NHẤN MÀN HÌNH ĐỂ CHỌN THÙNG KÍ ỨC ✦',
     };
   }
@@ -7161,8 +7722,10 @@ function drawStage3RpgPortrait(dlg, talking, t) {
   ctx.clearRect(0, 0, W, H);
 
   const isChief = dlg.portraitKind === 'chief_my';
+  const isShaman = dlg.portraitKind === 'shaman';
+  const isMystic = isChief || isShaman;
   const bg = ctx.createRadialGradient(W * 0.5, H * 0.42, 8, W * 0.5, H * 0.48, W * 0.72);
-  if (isChief) {
+  if (isMystic) {
     bg.addColorStop(0, '#472c58');
     bg.addColorStop(0.55, '#22183c');
     bg.addColorStop(1, '#100c22');
@@ -7175,19 +7738,48 @@ function drawStage3RpgPortrait(dlg, talking, t) {
   ctx.fillRect(0, 0, W, H);
 
   // Subtle retro pixel scanlines matching Danh Chột's RPG portrait
-  ctx.fillStyle = isChief ? 'rgba(255, 226, 106, 0.08)' : 'rgba(110, 244, 255, 0.07)';
+  ctx.fillStyle = isMystic ? 'rgba(255, 226, 106, 0.08)' : 'rgba(110, 244, 255, 0.07)';
   for (let y = 4; y < H; y += 6) ctx.fillRect(0, y, W, 2);
 
   const frameEl = document.getElementById('stage3-dialogue-portrait-frame');
   if (frameEl) {
-    frameEl.classList.toggle('is-speaking', !isChief && !!talking);
-    frameEl.classList.toggle('is-cheer', isChief);
+    frameEl.classList.toggle('is-speaking', !isMystic && !!talking);
+    frameEl.classList.toggle('is-cheer', isMystic);
     frameEl.classList.remove('is-shock');
   }
   const tagEl = document.getElementById('stage3-dialogue-portrait-tag');
   if (tagEl && dlg.portraitTag) tagEl.textContent = dlg.portraitTag;
 
   const bobY = talking ? Math.round(Math.sin(t * 4.8) * 1.5) : Math.round(Math.sin(t * 2.0) * 1);
+
+  if (isShaman) {
+    // Thầy Mo Kiên (Aku Aku masked) crisp 2D HD bust portrait!
+    const sp = assets.stage4ShamanPortrait;
+    if (sp && sp.naturalWidth) {
+      ctx.save();
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      const pad = 4;
+      ctx.drawImage(sp, -pad, -pad + bobY, W + pad * 2, H + pad * 2);
+      ctx.restore();
+    } else if (assets.stage4ShamanAtlas && assets.stage4ShamanAtlas.naturalWidth) {
+      const f = STAGE4_SHAMAN_META.frames.forget || STAGE4_SHAMAN_META.frames.idle;
+      ctx.save();
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      const sc = W / (f.w * 0.72);
+      ctx.drawImage(assets.stage4ShamanAtlas, f.x, f.y, f.w, f.h, Math.round((W - f.w * sc) / 2), Math.round(4 + bobY), Math.round(f.w * sc), Math.round(f.h * sc));
+      ctx.restore();
+    }
+    // Playful floating golden '?' thought spark while Thầy Mo forgets the spell!
+    const qBob = Math.round(Math.sin(t * 4.5) * 3);
+    ctx.fillStyle = '#070514';
+    ctx.font = '900 22px "Chakra Petch", sans-serif';
+    ctx.fillText('?', W - 26, 30 + qBob);
+    ctx.fillStyle = '#ffe26a';
+    ctx.fillText('?', W - 28, 28 + qBob);
+    return;
+  }
 
   if (isChief) {
     // Tù Trưởng Mỹ close-up bust from assets.stage3ThayMySheet (908x380, 4 frames, face around x=109, y=128)
@@ -7243,11 +7835,14 @@ function drawStage3RpgPortrait(dlg, talking, t) {
     const rfmMeta = RFM_ATLAS_META[rfmActor.slug];
     if (rfmImg && rfmImg.naturalWidth && rfmMeta) {
       const f = rfmMeta.frames[talkBeat ? 'talk' : 'idle'] || rfmMeta.frames.idle;
-      const scale = (W / 128) * 1.04;
+      const scale = (W / 128) * 1.04 * (230 / (rfmMeta.standH || 230));
       const dw = Math.round(f.w * scale);
       const dh = Math.round(f.h * scale);
       const anchorX = f.anchorX ?? 0.5;
+      ctx.save();
+      if (rfmMeta.hd) { ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; }
       ctx.drawImage(rfmImg, f.x, f.y, f.w, f.h, Math.round(W * 0.30 - dw * anchorX), Math.round(14 + bobY), dw, dh);
+      ctx.restore();
     } else {
       const capFree = assets.stage2Captives[rfmActor.slug] && assets.stage2Captives[rfmActor.slug].free;
       if (capFree && capFree.naturalWidth) {
@@ -7636,8 +8231,9 @@ function spawnStage3Actors(mode = 'chief_house') {
     const frac = rfms.length === 1 ? 0.5 : idx / (rfms.length - 1);
     const destX = isAltar
       ? (rfms.length === 1 ? 248 : lerp(172, 295, frac))
-      : (rfms.length === 1 ? 610 : lerp(475, 670, frac));
-    const destY = (isAltar ? 648 : 668) + (idx % 2) * 18;
+      : (rfms.length === 1 ? 610 : lerp(505, 690, frac));
+    const destY = (isAltar ? 648 : 542) + (idx % 2) * 10;
+    const isR1Rfm = cap.slug === 'thang' || cap.slug === 'hung' || cap.slug === 'long';
     actors.push({
       kind: 'rfm',
       slug: cap.slug,
@@ -7646,7 +8242,7 @@ function spawnStage3Actors(mode = 'chief_house') {
       y: destY,
       destX,
       destY,
-      h: Math.round((cap.h || 260) * 0.72),
+      h: isR1Rfm ? 194 : Math.round((cap.h || 260) * 0.72),
       delay: idx * 0.08,
       animOffset: idx * 0.4,
     });
@@ -7662,8 +8258,8 @@ function spawnStage3Actors(mode = 'chief_house') {
     const frac = rowTotal <= 1 ? 0.5 : rowIdx / (rowTotal - 1);
     const destX = isAltar
       ? lerp(58, 224, frac) + row * 20
-      : lerp(95, 430, frac) + row * 28;
-    const destY = row === 0 ? 590 : 652;
+      : lerp(68, 390, frac) + row * 24;
+    const destY = isAltar ? (row === 0 ? 590 : 652) : (row === 0 ? 534 : 552);
     actors.push({
       kind: 'tld',
       id: hero.id,
@@ -7694,6 +8290,7 @@ function syncStage3Ui() {
     if (isNewLine) {
       s3.typedPhase = s3.phase;
       s3.typedChars = 0;
+      if (dlg.voiceClip) audio.playNpcClip(dlg.voiceClip);
     }
     box.classList.remove('hidden');
     box.classList.toggle('is-shaman', !!dlg.isShaman);
@@ -7702,8 +8299,9 @@ function syncStage3Ui() {
     if (textEl) textEl.textContent = dlg.text.slice(0, Math.floor(s3.typedChars));
     if (nextEl) nextEl.textContent = dlg.nextHint;
     if (hint) hint.classList.add('hidden');
-    drawStage3RpgPortrait(dlg, s3.typedChars < dlg.text.length, state.time);
+    drawStage3RpgPortrait(dlg, s3.typedChars < dlg.text.length || audio.isStage1NpcVoicePlaying(), state.time);
   } else {
+    if (s3.typedPhase) audio.stopStage1NpcVoice();
     s3.typedPhase = '';
     s3.typedChars = 0;
     if (box) box.classList.remove('is-spell-only');
@@ -7731,11 +8329,11 @@ function setStage3CameraTarget(phase) {
   const s3 = state.stage3;
   const isChief = s3.mode === 'chief_house';
   if (phase === 'chief_forget' || phase === 'chief_rules') {
-    s3.targetZoom = 1.46;
+    s3.targetZoom = 1.38;
     const halfW = VIEW_W / (2 * s3.targetZoom);
     const halfH = VIEW_H / (2 * s3.targetZoom);
-    s3.targetCamX = clamp(1020, halfW, VIEW_W - halfW);
-    s3.targetCamY = clamp(470, halfH, VIEW_H - halfH);
+    s3.targetCamX = clamp(1005, halfW, VIEW_W - halfW);
+    s3.targetCamY = clamp(445, halfH, VIEW_H - halfH);
   } else if (phase === 'ritual_ascend') {
     s3.targetZoom = 1.12;
     const halfW = VIEW_W / (2 * s3.targetZoom);
@@ -7757,6 +8355,7 @@ function setStage3CameraTarget(phase) {
 
 function resetStage3State(mode = 'chief_house') {
   closeStage4MemoryWindow();
+  audio.stopStage1NpcVoice();
   const s3 = state.stage3;
   s3.mode = mode;
   s3.phase = 'approach';
@@ -7794,6 +8393,7 @@ function resetStage3State(mode = 'chief_house') {
 
 function finishStage3AndReturn(btnEl = null) {
   closeStage4MemoryWindow();
+  audio.stopStage1NpcVoice();
   const s3 = state.stage3;
   if (s3.completed) return;
   s3.completed = true;
@@ -7938,7 +8538,7 @@ function updateStage3(dt) {
       const textEl = document.getElementById('stage3-dialogue-text');
       if (textEl) textEl.textContent = activeDlg.text.slice(0, Math.floor(s3.typedChars));
     }
-    drawStage3RpgPortrait(activeDlg, s3.typedChars < activeDlg.text.length, state.time);
+    drawStage3RpgPortrait(activeDlg, s3.typedChars < activeDlg.text.length || audio.isStage1NpcVoicePlaying(), state.time);
   }
   if (s3.flashAlpha > 0) {
     s3.flashAlpha = Math.max(0, s3.flashAlpha - dt * 2.1);
@@ -8323,34 +8923,29 @@ function drawStage3Scene(dt) {
     }
   }
 
-  // 3) Stage 3 (Tù Trưởng Mỹ) OR Stage 4 (New 12-frame Hi-Bit Shaman on the Mountain Altar!)
+  // 3) Stage 3 (Tù Trưởng Mỹ & Thầy Mo Kiên đeo mặt nạ Aku Aku đứng cùng nhau!) OR Stage 4 (Thầy Mo Kiên trên Đàn Tế Đỉnh Núi!)
   const isChiefFocus = s3.phase === 'chief_forget' || s3.phase === 'chief_rules' || s3.phase === 'altar_chief_line' || s3.phase === 'pause_beat' || s3.phase === 'shaman_spell_found' || s3.phase === 'ritual_ascend';
-  const ritualFps = s3.phase === 'ritual_ascend' ? 3.2 : (isChiefFocus ? 2.1 : 1.5);
+  const ritualFps = s3.phase === 'ritual_ascend' ? 3.2 : (isChiefFocus ? 1.8 : 1.3);
   const facingX = s3.phase === 'ritual_ascend' ? 1 : -1;
 
-  // Grounded pixel contact shadow on floor / altar stone
-  ctx.fillStyle = 'rgba(7, 5, 20, 0.52)';
-  ctx.fillRect(chiefPos.x - 44, chiefPos.y - 7, 88, 10);
-  ctx.fillRect(chiefPos.x - 34, chiefPos.y - 10, 68, 14);
-
-  if (!isChiefHouse && assets.stage4ShamanAtlas && assets.stage4ShamanAtlas.naturalWidth) {
-    let frameKey = 'idle_alt';
-    let hopOffset = 0;
-    if (s3.phase === 'ritual_ascend') {
-      frameKey = Math.floor(state.time * 4.2) % 2 === 0 ? 'escape1' : 'escape2';
-      hopOffset = -Math.abs(Math.round(Math.sin(state.time * 9.5) * 5));
-    } else if (s3.phase === 'pick_box' || s3.phase === 'memory_window') {
-      frameKey = Math.floor(state.time * 2.4) % 2 === 0 ? 'talk' : 'idle_alt';
-    } else {
-      frameKey = Math.floor(state.time * 1.2) % 2 === 0 ? 'idle_alt' : 'walk0';
-    }
-    const f = STAGE4_SHAMAN_META.frames[frameKey] || STAGE4_SHAMAN_META.frames.idle_alt;
-    const scale = chiefPos.drawH / (STAGE4_SHAMAN_META.standH || 230);
+  const drawShamanAku = (pos, frameKey, hopY = 0, faceDir = -1) => {
+    if (!assets.stage4ShamanAtlas || !assets.stage4ShamanAtlas.naturalWidth) return;
+    const f = STAGE4_SHAMAN_META.frames[frameKey] || STAGE4_SHAMAN_META.frames.idle;
+    const scale = pos.drawH / (STAGE4_SHAMAN_META.standH || 300);
     const dw = Math.round(f.w * scale);
     const dh = Math.round(f.h * scale);
+    // Soft grounded oval shadow under sandals
     ctx.save();
-    ctx.translate(chiefPos.x, chiefPos.y + hopOffset);
-    ctx.scale(facingX, 1);
+    ctx.fillStyle = 'rgba(7, 5, 20, 0.44)';
+    ctx.beginPath();
+    ctx.ellipse(pos.x, pos.y - 2, 46, 11, 0, 0, Math.PI * 2);
+    ctx.fill();
+    if (STAGE4_SHAMAN_META.hd) {
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+    }
+    ctx.translate(pos.x, pos.y + hopY);
+    ctx.scale(faceDir, 1);
     ctx.drawImage(
       assets.stage4ShamanAtlas,
       f.x, f.y, f.w, f.h,
@@ -8360,28 +8955,67 @@ function drawStage3Scene(dt) {
       dh
     );
     ctx.restore();
-  } else if (assets.stage3ThayMySheet && assets.stage3ThayMySheet.naturalWidth) {
-    const sh = assets.stage3ThayMySheet;
-    const fCount = 4;
-    const fW = Math.floor(sh.naturalWidth / fCount);
-    const fH = sh.naturalHeight;
-    const fIdx = Math.floor(state.time * ritualFps) % fCount;
-    const drawH = chiefPos.drawH;
-    const drawW = Math.round(drawH * (fW / fH));
+  };
+
+  if (!isChiefHouse && assets.stage4ShamanAtlas && assets.stage4ShamanAtlas.naturalWidth) {
+    let frameKey = 'idle';
+    let hopOffset = 0;
+    if (s3.phase === 'ritual_ascend') {
+      frameKey = Math.floor(state.time * 3.6) % 2 === 0 ? 'cast1' : 'cast2';
+      hopOffset = -Math.abs(Math.round(Math.sin(state.time * 8.5) * 5));
+    } else if (s3.phase === 'pick_box' || s3.phase === 'memory_window') {
+      frameKey = Math.floor(state.time * 2.0) % 2 === 0 ? 'talk1' : 'talk2';
+    } else if (s3.phase === 'done') {
+      frameKey = 'cheer';
+    } else {
+      frameKey = Math.floor(state.time * 1.1) % 2 === 0 ? 'idle' : 'talk1';
+    }
+    drawShamanAku(chiefPos, frameKey, hopOffset, facingX);
+  } else {
+    // Stage 3: Tù Trưởng Mỹ on the dais + Thầy Mo Kiên (Aku Aku) standing right beside him!
     ctx.save();
-    ctx.translate(chiefPos.x, chiefPos.y);
-    ctx.scale(facingX, 1);
-    ctx.drawImage(sh, fIdx * fW, 0, fW, fH, -Math.round(drawW / 2), -drawH, drawW, drawH);
+    ctx.fillStyle = 'rgba(7, 5, 20, 0.44)';
+    ctx.beginPath();
+    ctx.ellipse(chiefPos.x, chiefPos.y - 44, 42, 10, 0, 0, Math.PI * 2);
+    ctx.fill();
     ctx.restore();
-  } else if (assets.stage3ThayMyIdle && assets.stage3ThayMyIdle.naturalWidth) {
-    const shamanImg = assets.stage3ThayMyIdle;
-    const drawH = 220;
-    const drawW = Math.round(drawH * (shamanImg.naturalWidth / shamanImg.naturalHeight));
-    ctx.save();
-    ctx.translate(chiefPos.x, chiefPos.y);
-    ctx.scale(facingX, 1);
-    ctx.drawImage(shamanImg, -Math.round(drawW / 2), -drawH, drawW, drawH);
-    ctx.restore();
+
+    if (assets.stage3ThayMySheet && assets.stage3ThayMySheet.naturalWidth) {
+      const sh = assets.stage3ThayMySheet;
+      const fCount = 4;
+      const fW = Math.floor(sh.naturalWidth / fCount);
+      const fH = sh.naturalHeight;
+      const fIdx = Math.floor(state.time * ritualFps) % fCount;
+      const drawH = chiefPos.drawH;
+      const drawW = Math.round(drawH * (fW / fH));
+      ctx.save();
+      ctx.translate(chiefPos.x, chiefPos.y);
+      ctx.scale(facingX, 1);
+      ctx.drawImage(sh, fIdx * fW, 0, fW, fH, -Math.round(drawW / 2), -drawH, drawW, drawH);
+      ctx.restore();
+    } else if (assets.stage3ThayMyIdle && assets.stage3ThayMyIdle.naturalWidth) {
+      const shamanImg = assets.stage3ThayMyIdle;
+      const drawH = 220;
+      const drawW = Math.round(drawH * (shamanImg.naturalWidth / shamanImg.naturalHeight));
+      ctx.save();
+      ctx.translate(chiefPos.x, chiefPos.y);
+      ctx.scale(facingX, 1);
+      ctx.drawImage(shamanImg, -Math.round(drawW / 2), -drawH, drawW, drawH);
+      ctx.restore();
+    }
+
+    // Draw Thầy Mo Kiên (wearing Aku Aku wooden mask) right beside Tù Trưởng Mỹ in Stage 3!
+    let shamanFrame = 'idle';
+    if (s3.phase === 'chief_forget') {
+      if (s3.typedChars >= 105) {
+        shamanFrame = Math.floor(state.time * 1.6) % 2 === 0 ? 'forget' : 'talk2';
+      } else {
+        shamanFrame = Math.floor(state.time * 2.2) % 2 === 0 ? 'talk1' : 'talk2';
+      }
+    } else if (s3.phase === 'chief_rules') {
+      shamanFrame = 'forget';
+    }
+    drawShamanAku(STAGE3_SHAMAN_HOUSE_POS, shamanFrame, 0, -1);
   }
 
   // Rising Hi-Bit pixel starlight motes bursting from Tù Trưởng Mỹ's mountain altar during Stage 4 ritual_ascend!
@@ -9359,11 +9993,17 @@ function wireEvents() {
       confirmPlayerSelection();
     } else if (e.key === 'Enter' && state.itemReward.active && !state.wipe.active) {
       advancePokemonItemReveal();
+    } else if (e.key === 'Enter' && state.stage2Intro.active && !state.wipe.active) {
+      advanceStage2VillageGateIntro();
     } else if (e.key === 'Enter' && state.stage1Npc.active && !state.wipe.active) {
       advanceStage1NpcBriefing();
     } else if (e.key === 'Escape') {
       if (state.itemReward.active) {
         finishPokemonItemReveal(false);
+        return;
+      }
+      if (state.stage2Intro.active) {
+        finishStage2VillageGateIntro(false, true);
         return;
       }
       if (state.stage1Npc.active) {
@@ -9416,8 +10056,12 @@ function wireEvents() {
           setTimeout(() => {
             switchScreenWithWipe('stage2', () => {
               resetStage2State();
-              audio.startBgm('chapter1');
-              showStageTutorialIfFirstTime(2);
+              startStage2VillageGateIntro(() => {
+                if (state.screen === 'stage2') {
+                  audio.startBgm('chapter1');
+                  showStageTutorialIfFirstTime(2);
+                }
+              });
             });
           }, 180);
         } else {
@@ -9512,6 +10156,13 @@ function wireEvents() {
   if (stage1NpcOverlay) {
     stage1NpcOverlay.addEventListener('click', () => {
       advanceStage1NpcBriefing();
+    });
+  }
+
+  const stage2IntroOverlay = document.getElementById('stage2-intro-overlay');
+  if (stage2IntroOverlay) {
+    stage2IntroOverlay.addEventListener('click', () => {
+      advanceStage2VillageGateIntro();
     });
   }
   const btnS1NpcReplay = document.getElementById('btn-s1-npc-replay');
@@ -9802,6 +10453,7 @@ function gameLoop(ts) {
       drawStage3Scene(dt);
     }
     if (state.itemReward.active) updateAndDrawItemReward(dt);
+    if (state.stage2Intro.active) updateAndDrawStage2Intro(dt);
     if (state.stage1Npc.active) updateAndDrawStage1Npc(dt);
     updateAndDrawFx(dt);
   } catch (err) {

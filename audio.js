@@ -9,32 +9,50 @@ class ArcadeAudio {
     this.introTrack = new Audio('./assets/intro_music.m4a?v=34');
     this.introTrack.preload = 'auto';
     this.introTrack.volume = 0.78;
-    this.npcVoiceTrack = new Audio('./assets/npc_danh_chot_intro.mp3?v=126');
+    this.npcVoiceTrack = new Audio('./assets/npc_danh_chot_intro.mp3?v=140');
     this.npcVoiceTrack.preload = 'auto';
     this.npcVoiceTrack.volume = 0.96;
     this.npcVoicePlaying = false;
     this.npcVoiceTrack.addEventListener('ended', () => { this.npcVoicePlaying = false; });
     this.npcVoiceTrack.addEventListener('pause', () => { this.npcVoicePlaying = false; });
 
-    this.stage1NpcVoiceTrack = new Audio('./assets/npc_stage1_intro.mp3?v=126');
+    this.stage1NpcVoiceTrack = new Audio('./assets/npc_stage1_intro.mp3?v=140');
     this.stage1NpcVoiceTrack.preload = 'auto';
     this.stage1NpcVoiceTrack.volume = 0.96;
-    this.stage1GoddessVoiceTrack = new Audio('./assets/npc_giang_leu_nhi_stage1.mp3?v=128');
+    this.stage1GoddessVoiceTrack = new Audio('./assets/npc_giang_leu_nhi_stage1.mp3?v=140');
     this.stage1GoddessVoiceTrack.preload = 'auto';
     this.stage1GoddessVoiceTrack.volume = 0.98;
-    this.stage1GoddessOutro1Track = new Audio('./assets/npc_giang_leu_nhi_outro1.mp3?v=128');
+    this.stage1GoddessOutro1Track = new Audio('./assets/npc_giang_leu_nhi_outro1.mp3?v=140');
     this.stage1GoddessOutro1Track.preload = 'auto';
     this.stage1GoddessOutro1Track.volume = 0.98;
-    this.stage1GoddessOutro2Track = new Audio('./assets/npc_giang_leu_nhi_outro2.mp3?v=128');
+    this.stage1GoddessOutro2Track = new Audio('./assets/npc_giang_leu_nhi_outro2.mp3?v=140');
     this.stage1GoddessOutro2Track.preload = 'auto';
     this.stage1GoddessOutro2Track.volume = 0.98;
-    this.stage1NpcOutroTrack = new Audio('./assets/npc_stage1_outro.mp3?v=124');
+    this.stage1NpcOutroTrack = new Audio('./assets/npc_stage1_outro.mp3?v=140');
     this.stage1NpcOutroTrack.preload = 'auto';
     this.stage1NpcOutroTrack.volume = 0.96;
-    this.stage2NpcOutroTrack = new Audio('./assets/npc_stage2_outro.mp3?v=106');
+    this.stage2Intro1Track = new Audio('./assets/npc_stage2_intro1.mp3?v=140');
+    this.stage2Intro1Track.preload = 'auto';
+    this.stage2Intro1Track.volume = 0.96;
+    this.stage2TribalTrack = new Audio('./assets/npc_tribal_woman_gibberish.mp3?v=140');
+    this.stage2TribalTrack.preload = 'auto';
+    this.stage2TribalTrack.volume = 0.96;
+    this.stage2Intro2Track = new Audio('./assets/npc_stage2_intro2.mp3?v=140');
+    this.stage2Intro2Track.preload = 'auto';
+    this.stage2Intro2Track.volume = 0.96;
+    this.stage2NpcOutroTrack = new Audio('./assets/npc_stage2_outro.mp3?v=140');
     this.stage2NpcOutroTrack.preload = 'auto';
     this.stage2NpcOutroTrack.volume = 0.96;
-    this.stage3NpcOutroTrack = new Audio('./assets/npc_stage3_outro.mp3?v=112');
+    this.stage3TeamLineTrack = new Audio('./assets/npc_stage3_team_line.mp3?v=140');
+    this.stage3TeamLineTrack.preload = 'auto';
+    this.stage3TeamLineTrack.volume = 0.96;
+    this.stage3ShamanForgetTrack = new Audio('./assets/npc_stage3_shaman_forget.mp3?v=140');
+    this.stage3ShamanForgetTrack.preload = 'auto';
+    this.stage3ShamanForgetTrack.volume = 0.98;
+    this.stage4TeamLineTrack = new Audio('./assets/npc_stage4_team_line.mp3?v=140');
+    this.stage4TeamLineTrack.preload = 'auto';
+    this.stage4TeamLineTrack.volume = 0.96;
+    this.stage3NpcOutroTrack = new Audio('./assets/npc_stage3_outro.mp3?v=140');
     this.stage3NpcOutroTrack.preload = 'auto';
     this.stage3NpcOutroTrack.volume = 0.96;
     this.stageNpcClips = {
@@ -43,7 +61,13 @@ class ArcadeAudio {
       stage1_goddess_outro1: this.stage1GoddessOutro1Track,
       stage1_goddess_outro2: this.stage1GoddessOutro2Track,
       stage1_outro: this.stage1NpcOutroTrack,
+      stage2_intro1: this.stage2Intro1Track,
+      stage2_tribal: this.stage2TribalTrack,
+      stage2_intro2: this.stage2Intro2Track,
       stage2_outro: this.stage2NpcOutroTrack,
+      stage3_team_line: this.stage3TeamLineTrack,
+      stage3_shaman_forget: this.stage3ShamanForgetTrack,
+      stage4_team_line: this.stage4TeamLineTrack,
       stage3_outro: this.stage3NpcOutroTrack,
     };
     this.activeStageNpcTrack = null;

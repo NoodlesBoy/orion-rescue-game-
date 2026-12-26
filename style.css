@@ -534,6 +534,10 @@ html, body {
   height: 50px;
 }
 
+.preselect-trainer-card .select-hero-portrait img {
+  image-rendering: auto;
+}
+
 .preselect-trainer-card .select-hero-name {
   font-size: 16px;
 }
@@ -588,6 +592,10 @@ html, body {
 .preselect-rfm-card .select-hero-portrait {
   width: 52px;
   height: 52px;
+}
+
+.preselect-rfm-card .select-hero-portrait img {
+  image-rendering: auto;
 }
 
 .preselect-rfm-card .select-hero-portrait img.is-full-sprite {
@@ -4074,6 +4082,64 @@ body.stage1-npc-open #screen-chapter1 .hud-footer {
     0 0 0 4px #05030d,
     0 0 46px rgba(168, 85, 247, 0.52),
     inset 0 0 28px rgba(94, 244, 255, 0.14);
+}
+
+.npc-rpg-portrait-frame.is-tribal {
+  border-color: #ff9c54;
+  box-shadow:
+    0 6px 0 #05030d,
+    0 0 0 3px #05030d,
+    0 0 24px rgba(255, 148, 72, 0.58),
+    inset 0 0 0 2px rgba(94, 244, 210, 0.42);
+}
+
+.npc-rpg-portrait-frame.is-tribal .npc-rpg-portrait-tag {
+  color: #ffd39b;
+  border-top-color: rgba(255, 156, 84, 0.85);
+}
+
+.stage3-dialogue-box.npc-dialogue-box.is-tribal {
+  border-color: #ff9c54;
+  box-shadow:
+    0 10px 0 #05030d,
+    0 0 0 4px #05030d,
+    0 0 44px rgba(255, 140, 66, 0.42),
+    inset 0 0 24px rgba(72, 232, 198, 0.12);
+}
+
+.npc-dialogue-text.is-tribal-glyphs {
+  font-size: 27px;
+  letter-spacing: 0.1em;
+  color: #ffdf73;
+  text-shadow: 2px 2px 0 #2b0d06, 0 0 14px rgba(255, 148, 72, 0.58);
+}
+
+.stage2-intro-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 87;
+  cursor: pointer;
+  background: #0b0816;
+  animation: fadeOverlayIn 0.25s ease-out;
+}
+
+.stage2-intro-overlay.hidden {
+  display: none;
+}
+
+#stage2-intro-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+body.stage2-intro-open #screen-stage2 .stage2-topbar {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
 }
 
 .npc-rpg-portrait-frame canvas {
