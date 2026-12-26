@@ -1219,7 +1219,7 @@ const ITEM_REWARD_CONFIGS = {
   },
   four_light_orbs: {
     eyebrow: '★ PHẦN THƯỞNG HOÀN THÀNH STAGE 1 ★',
-    title: '4 ĐỐM SÁNG RỰC RỠ',
+    title: '4 VÌ TINH TÚ',
     sub: '',
     glowRgba: 'rgba(255, 232, 130, ',
     rayRgba: 'rgba(110, 244, 255, ',
@@ -2644,7 +2644,7 @@ function triggerStage1RewardAndOutro() {
   // 1) Thần đảo Giàng Lếu Nhi congratulates & restores stamina ->
   // 2) Pokemon Reveal #1: Bình Năng Lượng Pin (+ heal all TLs to 10/10) ->
   // 3) Thần đảo Giàng Lếu Nhi bestows a powerful weapon ->
-  // 4) Pokemon Reveal #2: 4 Đốm Sáng Rực Rỡ ->
+  // 4) Pokemon Reveal #2: 4 Vì Tinh Tú ->
   // 5) Giàng A Dũng Stage 1 Outro -> Stage Select
   audio.playGoddessSummon();
   startNpcStageEvent('stage1_goddess_outro1', () => {
